@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ComparisonApiDocsTesting;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 import org.jsoup.Jsoup;
@@ -19,7 +20,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * the catalogue's and the comparison's resources and problem types.
  */
 @WebMvcTest(ApiDocsController.class)
-@Import({ControllerTesting.class, ApiDocsTesting.class})
+@Import({ControllerTesting.class, ApiDocsTesting.class, ComparisonApiDocsTesting.class})
 class ApiDocsControllerIT {
   @Autowired MockMvcTester mvc;
 

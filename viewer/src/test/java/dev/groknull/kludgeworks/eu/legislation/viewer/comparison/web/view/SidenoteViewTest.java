@@ -3,14 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
@@ -42,8 +41,8 @@ import org.junit.jupiter.api.Test;
  */
 class SidenoteViewTest {
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
-  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
-  private static final Function<ActIdentifier, String> CITE = each -> CITATIONS.cited(AVSEC, each);
+  private static final Function<ActIdentifier, String> CITE =
+      CatalogueApis.histories().cited(AVSEC, Language.ENG, List.of())::cite;
   static final LocalDate TODAY = LocalDate.of(2026, 11, 23);
 
   static final ActIdentifier A2017_815 = new ActIdentifier("32017R0815");
@@ -223,7 +222,7 @@ class SidenoteViewTest {
                 null,
                 TODAY,
                 Language.ENG,
-                each -> CITATIONS.cited(sis, each))
+                CatalogueApis.histories().cited(sis, Language.ENG, List.of())::cite)
             .dates()
             .getFirst();
 

@@ -3,7 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
 import com.google.devtools.build.runfiles.AutoBazelRepository;
 import com.google.devtools.build.runfiles.Runfiles;
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
@@ -74,6 +77,11 @@ public final class LegalTexts {
     return STORED.computeIfAbsent(name, LegalTexts::read);
   }
 
+  /** Returns {@code text} as the content module stores it and reads it back. */
+  public static Element stored(XdmNode text) {
+    return Decoder.element(Encoder.encode(text));
+  }
+
   private static Element read(String name) {
     var file = "/" + name + ".xml";
     var path =
@@ -81,7 +89,17 @@ public final class LegalTexts {
             .filter(sample -> sample.endsWith(file))
             .findFirst()
             .orElseThrow(() -> new AssertionError("The converter has no sample text " + name));
-    return Decoder.element(Encoder.encode(sample(path)));
+    return stored(sample(path));
+  }
+
+  /** Returns the outline of {@code text}, as the content module makes it. */
+  public static Outline outline(Element text) {
+    return Outlines.of(text);
+  }
+
+  /** Returns the tags of {@code text}, by the rules of the content module. */
+  public static Tagging tagging(Element text) {
+    return RuleBooks.content(TheTagsOfAText.class).of(text);
   }
 
   /**

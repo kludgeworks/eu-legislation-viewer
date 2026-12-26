@@ -8,8 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -293,7 +291,7 @@ class DifferSamplesTest {
   }
 
   private static Element text(String path) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample(path)));
+    return LegalTexts.stored(LegalTexts.sample(path));
   }
 
   /** {@code value} written out, the same on every run: a map by its keys, in order. */

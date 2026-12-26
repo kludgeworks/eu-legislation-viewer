@@ -8,8 +8,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.Fixture;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
@@ -28,8 +28,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.SidenoteCom
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
@@ -54,8 +52,8 @@ final class ComponentFixtures {
   private static final String SIDENOTE = "sidenote";
   private static final LocalDate TODAY = LocalDate.of(2026, 11, 23);
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
-  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
-  private static final Function<ActIdentifier, String> CITE = each -> CITATIONS.cited(AVSEC, each);
+  private static final Function<ActIdentifier, String> CITE =
+      CatalogueApis.histories().cited(AVSEC, Language.ENG, List.of())::cite;
   private static final ActIdentifier A2026_449 = new ActIdentifier("32026R0449");
   private static final CompareAddress PAGE =
       CompareAddress.ofFragment(
@@ -323,6 +321,6 @@ final class ComponentFixtures {
   }
 
   private static Element text(String celex) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample("06.02.1/" + celex + ".xml")));
+    return LegalTexts.stored(LegalTexts.sample("06.02.1/" + celex + ".xml"));
   }
 }

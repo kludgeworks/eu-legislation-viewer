@@ -4,8 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Encoder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -191,7 +189,7 @@ final class BuiltTexts {
 
   /** Returns the sample text {@code celex} of the Formex version {@code version}. */
   static Element text(String version, String celex) {
-    return Decoder.element(Encoder.encode(LegalTexts.sample(version + "/" + celex + ".xml")));
+    return LegalTexts.stored(LegalTexts.sample(version + "/" + celex + ".xml"));
   }
 
   /** Articles 5 and 6. Article 5(1) has a point (a). */

@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ComparisonApiDocsTesting;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import java.io.UnsupportedEncodingException;
 import org.jsoup.Jsoup;
@@ -17,7 +18,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Tests the About page, which the home page's footer links to by its sections. */
 @WebMvcTest(AboutController.class)
-@Import({ControllerTesting.class, ApiDocsTesting.class})
+@Import({ControllerTesting.class, ApiDocsTesting.class, ComparisonApiDocsTesting.class})
 class AboutControllerIT {
   @Autowired MockMvcTester mvc;
 

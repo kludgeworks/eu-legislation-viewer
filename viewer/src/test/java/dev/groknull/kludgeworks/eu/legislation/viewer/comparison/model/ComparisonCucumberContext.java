@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonRuleBook;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.ContentRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.test.context.ContextConfiguration;
 
@@ -12,6 +10,5 @@ import org.springframework.test.context.ContextConfiguration;
  * the content.
  */
 @CucumberContextConfiguration
-@ContextConfiguration(
-    classes = {ComparisonRuleBook.class, CatalogueRuleBook.class, ContentRuleBook.class})
+@ContextConfiguration(classes = RuleBooks.OfTheComparison.class)
 class ComparisonCucumberContext {}

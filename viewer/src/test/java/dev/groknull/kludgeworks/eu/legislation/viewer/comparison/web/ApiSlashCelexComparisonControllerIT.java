@@ -20,8 +20,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
@@ -73,9 +71,7 @@ import tools.jackson.databind.json.JsonMapper;
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = "server.address=127.0.0.1")
 class ApiSlashCelexComparisonControllerIT {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
   private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
-  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
 
   private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
   private static final TextId EARLIER = new TextId(1);
@@ -143,20 +139,6 @@ class ApiSlashCelexComparisonControllerIT {
     held.put(versions.get(2), new Text.Ready(LATER));
     var difference = FragmentFixtures.difference();
     var comparison = new Comparison(EARLIER, LATER, List.of(difference), List.of(), null);
-    when(laws.of(any(), any(), any()))
-        .thenAnswer(
-            asked -> LAW.of(asked.getArgument(0), asked.getArgument(1), asked.getArgument(2)));
-    when(histories.overTime(any(Act.class), any()))
-        .thenAnswer(asked -> HISTORY.of(asked.getArgument(0), asked.getArgument(1)));
-    when(histories.compared(any(), any(), any(), any(), any(), any()))
-        .thenAnswer(asked ->
-            HISTORY.comparedDays(
-                asked.getArgument(0),
-                asked.getArgument(1),
-                asked.getArgument(2),
-                asked.getArgument(3),
-                asked.getArgument(4),
-                asked.getArgument(5)));
     when(acts.find(any(ActIdentifier.class))).thenReturn(Optional.empty());
     when(acts.find(SLASHED)).thenReturn(Optional.of(slashed));
     when(content.outline(any())).thenReturn(Optional.empty());
@@ -183,7 +165,7 @@ class ApiSlashCelexComparisonControllerIT {
                   LATER,
                   Outline.empty(),
                   Outline.empty(),
-                  HISTORY.amended(
+                  histories.amended(
                       act,
                       from,
                       to,
