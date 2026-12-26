@@ -55,7 +55,8 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * If none is in that language, it is the first of them.
+   * In one language, at most one version starts on a day. If no version of the day is in the
+   * reader's language, the version of the day is the first of them.
    *
    * {@snippet
    *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="one-version-a-day-in-each-language"
@@ -79,8 +80,9 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * The answer is the acts that each version includes, by version: Cellar's list, in its order,
-   * then the acts that its text tags first.
+   * {@link TextTags#named} gives where the text tags an act. The answer is the acts that each
+   * version includes, by version: Cellar's list, in its order, then the acts that its text tags
+   * first.
    *
    * {@snippet
    *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="the-acts-a-version-includes"

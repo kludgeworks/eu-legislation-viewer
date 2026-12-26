@@ -93,8 +93,9 @@ final class WhoMadeADifference {
 
   /**
    * The answer is the acts of which one made the change, in the order of the text that first
-   * includes them. It has none if the conditions are not true: the sidenote then names the first
-   * text that has the change ({@link WhoMadeAChange.FirstTextWithTheChange}).
+   * includes them. It has none if fewer than two acts that are not corrigenda are between the two
+   * texts, or if no one text first includes each of them: the sidenote then names the first text
+   * that has the change ({@link WhoMadeAChange.FirstTextWithTheChange}).
    *
    * {@snippet lang="properties" file="comparison/who-made-a-change.feature" region="no-act-named"}
    *

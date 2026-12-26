@@ -156,7 +156,7 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * The answer is that date, or none.
+   * The answer is the date of provisional application, or none.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-day-of-provisional-application"
@@ -194,7 +194,7 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * The answer is that day, or none.
+   * The answer is the first day from which the act applies provisionally, or none.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="provisional-in-part"}

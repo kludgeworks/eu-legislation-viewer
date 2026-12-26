@@ -218,7 +218,9 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * The answer is whether the two numbers cite the same provision.
+   * A local number refers to the provision that contains it. The numbered occurrences around the
+   * two count outwards, up to two of them that pair or to a number that is not local. The answer is
+   * whether the two numbers cite the same provision.
    *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="local-number-refers-to-its-provision"
@@ -282,7 +284,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * The answer is what it pairs by: its num, else the last part of its eId.
+   * The answer is what an occurrence pairs by at a different place: its num, else the last part of
+   * its eId.
    *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="unnumbered-occurrence-moves-by-its-eid"

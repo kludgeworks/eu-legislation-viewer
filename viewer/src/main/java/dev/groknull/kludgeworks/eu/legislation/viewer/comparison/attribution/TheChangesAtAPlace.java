@@ -23,6 +23,9 @@ final class TheChangesAtAPlace {
   private TheChangesAtAPlace() {}
 
   /**
+   * {@link Difference#holds} tells which difference holds an occurrence, also an occurrence whose
+   * eId does not start with its own eId. For example, an act inserted the chapter cpt_IIIa of
+   * 767/2008 whole: the chapter is one difference, and art_22b in it has no difference of its own.
    * The answer is empty if the comparison is limited to one act and the place has no difference.
    *
    * {@snippet
@@ -68,7 +71,8 @@ final class TheChangesAtAPlace {
   }
 
   /**
-   * The answer is empty if the viewer does not know who made each difference.
+   * {@link TextOccurrences#holds} tells which points and attachments the chapter holds. The answer
+   * is empty if the viewer does not know who made each difference.
    *
    * {@snippet
    *  lang="properties" file="comparison/the-changes-of-one-act.feature" region="chapter-the-annex-keeps-flat"

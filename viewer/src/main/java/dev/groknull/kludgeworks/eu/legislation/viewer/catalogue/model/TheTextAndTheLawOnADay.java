@@ -242,8 +242,8 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The answer is empty if the act has no version, if it applies in full from the first day of the
-   * period, or if Cellar does not give the day from which it applies in full.
+   * The answer is empty if the act has no version, if it applies in full from the first day of its
+   * deferred application, or if Cellar does not give the day from which it applies in full.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="deferred-application-of-the-act"
@@ -300,7 +300,8 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * If no version includes it, the act is a pending amendment from that day.
+   * If no version includes the act, the act is a pending amendment from the day from which the
+   * whole act applies.
    *
    * <p>{@link TheLawOfAnAct} asks this rule and {@link UndatedPendingAmendment}. Each answer
    * counts.

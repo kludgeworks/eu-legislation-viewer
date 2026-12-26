@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
  *   <li>A rule depends on no different rule. The exception: the metarule of a feature depends on
  *       the rules of its feature ({@link RuleDependencies}).
  *   <li>Code that is not a rule, or the metarule of its feature, makes each rule.
- *   <li>A snippet in the Javadoc of a record shows the statement of its own rule ({@link
- *       RuleDocs}).
+ *   <li>Each rule record has one snippet in its Javadoc, and it shows the statement of its own rule
+ *       ({@link RuleDocs}).
  * </ul>
  *
  * <p>It does not find a decision about the law that the code that asks a rule makes without a rule:

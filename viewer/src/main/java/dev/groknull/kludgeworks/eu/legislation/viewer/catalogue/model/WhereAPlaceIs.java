@@ -181,8 +181,8 @@ public final class WhereAPlaceIs {
   }
 
   /**
-   * The two have one eId. A live provision is a provision that is not a kept deletion and is not in
-   * one.
+   * A kept deletion and a live provision with the same number have one eId. A live provision is a
+   * provision that is not a kept deletion and is not in one.
    *
    * {@snippet
    *  lang="properties" file="catalogue/places.feature" region="a-place-is-the-occurrences-it-names"

@@ -125,11 +125,11 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * If the act applies provisionally before its entry into force, this state ends on the day of the
-   * provisional application. For a change, it ends on the day from which the change applies
-   * provisionally, or, if the data does not tell that day, on the first day from which the act
-   * applies provisionally. The period is empty if Cellar gives neither the entry into force nor a
-   * day of provisional application.
+   * If the act applies provisionally before its entry into force, the period in which it is not yet
+   * in force ends on the day of the provisional application. For a change, the period ends on the
+   * day from which the change applies provisionally, or, if the data does not tell that day, on the
+   * first day from which the act applies provisionally. The period is empty if Cellar gives neither
+   * the entry into force nor a day of provisional application.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="not-yet-in-force"}
@@ -277,8 +277,9 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * For example, the change of 22005A0210(01) at Part A of Annex VII to 22002A1230(01), from 1 May
-   * 2004 to 31 October 2005. The period is empty if the data tells the state on each day.
+   * For example, the state of the change of 22005A0210(01) at Part A of Annex VII to 22002A1230(01)
+   * is not known from 1 May 2004 to 31 October 2005: the data does not tell if the change applies
+   * provisionally. The period is empty if the data tells the state on each day.
    *
    * {@snippet lang="properties" file="catalogue/the-state-on-a-day.feature" region="not-known"}
    */

@@ -12,8 +12,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Which days give the state of a change in the history of a provision. The first case that is true
- * gives the answer: the days that Cellar gives for places. The facts are one entry of the history
- * of a provision ({@link ProvisionHistory}).
+ * gives the answer: the days that Cellar gives for places. With no day, the change has the state of
+ * its act as a whole. The facts are one entry of the history of a provision ({@link
+ * ProvisionHistory}).
  *
  * {@snippet
  *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-days-of-a-change-of-a-provision"

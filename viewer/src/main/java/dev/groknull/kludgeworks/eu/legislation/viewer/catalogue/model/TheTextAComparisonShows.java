@@ -52,7 +52,8 @@ public final class TheTextAComparisonShows {
   }
 
   /**
-   * The answer is the act of the change. It is empty if each change there applies.
+   * The answer is the act of the change that does not apply yet. It is empty if each change there
+   * applies.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-a-comparison-shows.feature" region="changes-that-do-not-apply-yet"

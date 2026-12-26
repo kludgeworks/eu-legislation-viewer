@@ -58,6 +58,27 @@ final class DocFixtures {
         /** The record has no snippet. */
         record ALength(int length) {}
 
+        /**
+         * The end mark is below the first example.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-width"}
+         */
+        record AWidth(int width) {}
+
+        /**
+         * The region has no end mark.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-depth"}
+         */
+        record ADepth(int depth) {}
+
+        /**
+         * The snippets are text: {@code {@snippet lang="properties" file="fixture/sizes.feature"
+         * region="a-code"}}. <!-- {@snippet lang="properties" file="fixture/sizes.feature"
+         * region="a-code"} -->
+         */
+        record ACode(int code) {}
+
         record Sizes(int size) {}
       }
       """;
@@ -113,6 +134,29 @@ final class DocFixtures {
           # @end
 
           Example: Four
+            Then it is told
+
+        Rule: a-width · A width
+          # @start region="a-width"
+          A width is a size.
+
+          Example: Five
+            Then it is told
+          # @end
+
+        Rule: a-depth · A depth
+          # @start region="a-depth"
+          A depth is a size.
+
+          Example: Six
+            Then it is told
+
+        Rule: a-code · A code
+          # @start region="a-code"
+          A code is not a size.
+          # @end
+
+          Example: Seven
             Then it is told
       """;
 

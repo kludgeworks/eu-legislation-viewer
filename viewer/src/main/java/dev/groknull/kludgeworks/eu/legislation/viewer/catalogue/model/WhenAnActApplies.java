@@ -74,7 +74,9 @@ public final class WhenAnActApplies {
   }
 
   /**
-   * The answer is the day from which the amendments apply.
+   * If the dates of the act on the day of the amendments get different corrected days, nothing
+   * tells which of them is the day of the amendments. The answer is the day from which the
+   * amendments apply.
    *
    * {@snippet
    *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-corrected-date-moves-its-amendments"

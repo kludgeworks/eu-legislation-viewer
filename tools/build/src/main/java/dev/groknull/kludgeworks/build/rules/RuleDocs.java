@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build.rules;
 
+import com.sun.source.doctree.AttributeTree;
+import com.sun.source.doctree.SnippetTree;
 import com.sun.source.tree.ClassTree;
+import com.sun.source.util.DocTreeScanner;
 import com.sun.source.util.DocTrees;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreePathScanner;
@@ -23,8 +26,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.LongStream;
 import javax.tools.ToolProvider;
 import org.jspecify.annotations.Nullable;
 
@@ -38,21 +41,28 @@ import org.jspecify.annotations.Nullable;
  * reads these marks only with {@code lang="properties"}.
  */
 public final class RuleDocs {
-  private static final Pattern SNIPPET = Pattern.compile("\\{@snippet\\b([^}]*)}");
-
-  private static final Pattern ATTRIBUTE = Pattern.compile("(\\w+)\\s*=\\s*\"([^\"]*)\"");
+  private static final String END = "# @end";
 
   private RuleDocs() {}
 
   /**
-   * Returns the Javadoc of each class in the sources of {@code applied}, by binary name, as one
-   * line. {@code root} is the root of the sources.
+   * One {@code {@snippet}} of a Javadoc.
+   *
+   * @param file the value of its attribute {@code file}, or empty
+   * @param region the value of its attribute {@code region}, or empty
    */
-  public static Map<String, String> read(Path root, Collection<RulesApplied.Applied> applied)
+  public record Snippet(String file, String region) {}
+
+  /**
+   * Returns the snippets in the Javadoc of each class in the sources of {@code applied}, by binary
+   * name. It reads the tree of the Javadoc, so a snippet in {@code {@code}} or in an HTML comment
+   * is text and does not count. {@code root} is the root of the sources.
+   */
+  public static Map<String, List<Snippet>> read(Path root, Collection<RulesApplied.Applied> applied)
       throws IOException {
     var paths =
         applied.stream().map(RulesApplied.Applied::source).distinct().map(root::resolve).toList();
-    var docs = new LinkedHashMap<String, String>();
+    var docs = new LinkedHashMap<String, List<Snippet>>();
     var compiler = Objects.requireNonNull(ToolProvider.getSystemJavaCompiler(), "no javac");
     try (var files = compiler.getStandardFileManager(null, Locale.ROOT, StandardCharsets.UTF_8)) {
       var task =
@@ -72,13 +82,15 @@ public final class RuleDocs {
             var name = outer + tree.getSimpleName();
             var doc = trees.getDocCommentTree(getCurrentPath());
             if (doc != null) {
-              docs.put(
-                  name,
-                  doc.getFullBody().stream()
-                      .map(Object::toString)
-                      .collect(Collectors.joining())
-                      .replaceAll("\\s+", " ")
-                      .strip());
+              var snippets = new ArrayList<Snippet>();
+              new DocTreeScanner<Void, Void>() {
+                @Override
+                public Void visitSnippet(SnippetTree snippet, Void unused) {
+                  snippets.add(snippet(snippet));
+                  return super.visitSnippet(snippet, unused);
+                }
+              }.scan(doc, null);
+              docs.put(name, List.copyOf(snippets));
             }
             return super.visitClass(tree, name + "$");
           }
@@ -88,13 +100,31 @@ public final class RuleDocs {
     return docs;
   }
 
+  /** Returns the attributes {@code file} and {@code region} of a snippet. */
+  private static Snippet snippet(SnippetTree tree) {
+    var values = new HashMap<String, String>();
+    for (var each : tree.getAttributes()) {
+      if (each instanceof AttributeTree attribute) {
+        values.put(
+            attribute.getName().toString(),
+            attribute.getValue() == null
+                ? ""
+                : attribute.getValue().stream()
+                    .map(Object::toString)
+                    .collect(Collectors.joining()));
+      }
+    }
+    return new Snippet(values.getOrDefault("file", ""), values.getOrDefault("region", ""));
+  }
+
   /**
    * Checks each {@code {@snippet}} in the Javadoc of a rule record. The file is {@code <module
    * folder>/<feature>.feature} of the feature that has the rule. The file has the region. The
    * region is the name of the rule. The region mark is below the {@code Rule:} line of that name
-   * and above its first example. So a rule has its snippet in the Javadoc of its record, and in no
-   * other place. Each record of a rule of a feature has a snippet. A metarule has no snippet,
-   * because the feature has no {@code Rule:} of its name. Returns one line for each fault.
+   * and above its first example, and one {@code # @end} is between the mark and that example. The
+   * tool reads only the Javadoc of rule records. Each record of a rule of a feature has a snippet.
+   * A metarule has no snippet, because the feature has no {@code Rule:} of its name. Returns one
+   * line for each fault.
    *
    * @param features the snippet path: the folder of the module folders of the features
    * @param documents the features in {@code features}
@@ -104,7 +134,7 @@ public final class RuleDocs {
       Path features,
       List<GherkinDocument> documents,
       List<RulesApplied.Applied> applied,
-      Map<String, String> docs)
+      Map<String, List<Snippet>> docs)
       throws IOException {
     var files = new HashMap<String, String>();
     var byGroup = new HashMap<String, GherkinDocument>();
@@ -119,9 +149,9 @@ public final class RuleDocs {
     for (var each : RulesApplied.grouped(applied, documents)) {
       var document = Optional.ofNullable(byGroup.get(each.group()));
       var expected = document.map(d -> files.get(d.getUri().orElse(""))).orElse("");
-      var matcher = SNIPPET.matcher(docs.getOrDefault(each.type(), ""));
+      var snippets = docs.getOrDefault(each.type(), List.of());
       // A metarule has no Rule: line, so it has no statement to show.
-      if (document.isPresent() && !RulesApplied.isFeatureRule(each) && !matcher.find()) {
+      if (document.isPresent() && !RulesApplied.isFeatureRule(each) && snippets.isEmpty()) {
         problems.add(
             each.shown()
                 + ": the record of "
@@ -132,15 +162,9 @@ public final class RuleDocs {
                 + each.name()
                 + "\"} to its Javadoc");
       }
-      matcher.reset();
-      while (matcher.find()) {
-        var attributes =
-            ATTRIBUTE
-                .matcher(matcher.group(1))
-                .results()
-                .collect(Collectors.toMap(m -> m.group(1), m -> m.group(2), (a, b) -> b));
-        var file = attributes.getOrDefault("file", "");
-        var region = attributes.getOrDefault("region", "");
+      for (var snippet : snippets) {
+        var file = snippet.file();
+        var region = snippet.region();
         var shown = each.shown();
         var mark = "# @start region=\"" + region + "\"";
         var path = features.resolve(file);
@@ -169,6 +193,18 @@ public final class RuleDocs {
                   + " is not below the Rule line of "
                   + region
                   + " and above its first Example");
+        } else if (document.isPresent()
+            && !endsAboveTheExamples(document.orElseThrow(), rules.get(each.rule()), mark)) {
+          problems.add(
+              shown
+                  + ": the region "
+                  + region
+                  + " in "
+                  + file
+                  + " does not have exactly one "
+                  + END
+                  + " below its mark and above the first Example of "
+                  + region);
         }
       }
     }
@@ -181,19 +217,46 @@ public final class RuleDocs {
     if (text == null) {
       return false;
     }
-    var rule = text.rule();
-    long top = rule.getLocation().getLine();
-    long bottom =
-        rule.getChildren().stream()
-            .map(RuleChild::getScenario)
-            .flatMap(Optional::stream)
-            .map(Scenario::getLocation)
-            .mapToLong(location -> location.getLine())
-            .min()
-            .orElse(Long.MAX_VALUE);
+    long top = text.rule().getLocation().getLine();
+    long bottom = firstExample(text);
+    return lines(document, mark).anyMatch(line -> line > top && line < bottom);
+  }
+
+  /**
+   * Returns whether exactly one {@code # @end} is between the mark below the title of its rule and
+   * the first example of that rule.
+   */
+  private static boolean endsAboveTheExamples(
+      GherkinDocument document, RulesWiki.@Nullable Text text, String mark) {
+    if (text == null) {
+      return false;
+    }
+    long top = text.rule().getLocation().getLine();
+    long bottom = firstExample(text);
+    var start =
+        lines(document, mark)
+            .filter(line -> line > top && line < bottom)
+            .findFirst()
+            .orElse(bottom);
+    return lines(document, END).filter(line -> line > start && line < bottom).count() == 1;
+  }
+
+  /** Returns the line of the first example of a rule, or the largest line if it has none. */
+  private static long firstExample(RulesWiki.Text text) {
+    return text.rule().getChildren().stream()
+        .map(RuleChild::getScenario)
+        .flatMap(Optional::stream)
+        .map(Scenario::getLocation)
+        .mapToLong(location -> location.getLine())
+        .min()
+        .orElse(Long.MAX_VALUE);
+  }
+
+  /** Returns the lines of the comments of a feature that say {@code text}. */
+  private static LongStream lines(GherkinDocument document, String text) {
     return document.getComments().stream()
-        .filter(comment -> comment.getText().strip().equals(mark))
+        .filter(comment -> comment.getText().strip().equals(text))
         .map(Comment::getLocation)
-        .anyMatch(location -> location.getLine() > top && location.getLine() < bottom);
+        .mapToLong(location -> location.getLine());
   }
 }

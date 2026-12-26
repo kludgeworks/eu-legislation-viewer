@@ -65,10 +65,13 @@ know these six things:
    ```
 
    Then put `{@snippet lang="properties" file="catalogue/search.feature"
-   region="a-year-of-two-digits"}` in the Javadoc of the record, above the block tags. The file is
-   the feature from the folder `viewer/src/test/rules`. The region is the name of the rule. The
-   Javadoc does not say the statement again. It can give facts that the statement does not have:
-   the answer, a reason, a note on the code.
+   region="a-year-of-two-digits"}` in the Javadoc of the record, after its text and above the block
+   tags. The file is the feature from the folder `viewer/src/test/rules`. The region is the name of
+   the rule. The region has one `# @end`, above the first example.
+
+   The Javadoc does not say the statement again. It can give facts that the statement does not
+   have: the answer, a reason, a note on the code. Its text comes before the snippet, so each
+   sentence names what it refers to in its own words.
 
 Only a method outside a rule makes a rule. The exception is a metarule: a record with the name of
 its feature, for example `TheStateOnADay` for `the-state-on-a-day.feature`. It makes the rules of

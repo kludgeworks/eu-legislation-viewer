@@ -154,7 +154,8 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * A change with neither is after the others.
+   * A change whose place the latest text does not have, and that no occurrence of that text holds,
+   * is after the others.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-changes-of-an-amending-act"
@@ -253,7 +254,8 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * Empty if no text includes the act.
+   * The first text of an amending act is the first text that includes it. Empty if no text includes
+   * the act.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-first-text-of-an-amending-act"
@@ -284,7 +286,8 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * Only if that text does not have the place are they those of the text before it.
+   * Only if the first text of the amending act does not have the place are the occurrences of the
+   * change those of the text before it.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-occurrences-of-a-change"

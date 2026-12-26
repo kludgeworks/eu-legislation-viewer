@@ -16,8 +16,8 @@ import java.util.Set;
  *
  * <ul>
  *   <li>A directive does not apply from its entry into force: the Member States apply it through
- *       their own measures. Cellar has that day only as the deadline for transposition, and that
- *       deadline is not always the day from which they apply it.
+ *       their own measures. Cellar has the day from which they apply it only as the deadline for
+ *       transposition, and that deadline is not always the day from which they apply it.
  *   <li>The data does not tell the day if Cellar does not know it.
  *   <li>The data does not tell the day for a directive that the Member States apply from more than
  *       one day, because Cellar does not tell which day is for the whole directive. For example,

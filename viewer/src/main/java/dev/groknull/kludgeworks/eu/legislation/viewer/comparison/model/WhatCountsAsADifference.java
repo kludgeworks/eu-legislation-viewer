@@ -116,7 +116,8 @@ final class WhatCountsAsADifference {
   record TwoElements(Element was, Element is) {}
 
   /**
-   * The answer is whether it shows whole, as one difference with the occurrences in it.
+   * The answer is whether the changed occurrence shows whole, as one difference with the
+   * occurrences in it.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="same-acts-one-difference"
@@ -258,8 +259,8 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The Publications Office sets the full stop, and no act changes it. The answer is the num as the
-   * comparison reads it.
+   * The Publications Office sets the full stop after a number, and no act changes it. The answer is
+   * the num as the comparison reads it.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="full-stop-after-a-number-is-no-change"
@@ -275,8 +276,11 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The plain form of an opening quotation mark and of a closing one is the same, and they would
-   * then pair one with the other.
+   * A block reads with each apostrophe and quotation mark in its plain form, and without its form
+   * blanks. For example, "“group”" and "\"group\"" are the same. A token that has a letter or a
+   * digit reads with its apostrophes in their plain form. A quotation mark alone keeps its form,
+   * because the plain form of an opening quotation mark and of a closing one is the same: they
+   * would then pair one with the other.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="form-of-apostrophes-and-quotes"
@@ -318,6 +322,10 @@ final class WhatCountsAsADifference {
   }
 
   /**
+   * As a token, a run of spaces is one space. The spaces of a block do not count: "DOB: 30 March
+   * 1977" and "DOB:30 March 1977" are the same. A change of spaces only reads as empty, so it is no
+   * edit.
+   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="spaces-are-no-change"
    * }

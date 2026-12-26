@@ -20,7 +20,11 @@ public final class Neighbours {
   private Neighbours() {}
 
   /**
-   * The answer is the tag of the act that last changed the neighbour, or that it is as in the
+   * The act that was last is the act of the tags that the texts include last, up to the later text.
+   * If no text up to the later text includes an act of the tags, the neighbour is as in the
+   * original act.
+   *
+   * <p>The answer is the tag of the act that last changed the neighbour, or that it is as in the
    * original act.
    *
    * {@snippet

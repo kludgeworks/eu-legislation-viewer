@@ -97,9 +97,11 @@ public final class TheHistoryOfAProvision {
   }
 
   /**
-   * If the text does not have a place of such a change, the provision of the text that holds that
-   * place counts. For example, Cellar names a deletion of 2025/920 at the text of appendix 3-B of
-   * the annex of 2015/1998, from 21 May 2025.
+   * The place of a change is its place by the rules of places ({@link PlacesOfAText#places}). The
+   * text tags a deleted provision with the act that deleted it. If the text does not have the place
+   * of a change that gives the day of the deletion, the provision of the text that holds that place
+   * counts. For example, Cellar names a deletion of 2025/920 at the text of appendix 3-B of the
+   * annex of 2015/1998, from 21 May 2025.
    *
    * <p>The answer is empty for a provision that is not a deleted provision that the text keeps.
    *

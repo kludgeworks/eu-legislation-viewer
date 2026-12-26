@@ -17,6 +17,7 @@ final class Tags {
   private Tags() {}
 
   /**
+   * If the tables of the occurrence differ, the tags in its tables are not tags of the occurrence.
    * The tags of an occurrence around it name that occurrence. The answer is the tags of the
    * occurrence, each one time.
    *

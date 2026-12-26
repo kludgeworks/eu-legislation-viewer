@@ -13,15 +13,14 @@ class RuleDocsTest {
   @TempDir Path root;
 
   @Test
-  void readsTheJavadocOfANestedRecordByItsBinaryName() throws IOException {
+  void readsTheSnippetOfANestedRecordByItsBinaryName() throws IOException {
     DocFixtures.write(root);
 
     assertThat(
             RuleDocs.read(root.resolve("src"), List.of(applied("the-first-rule", "TheFirstRule"))))
         .containsEntry(
             DocFixtures.RULES + "TheFirstRule",
-            "The first rule is correct. {@snippet lang=\"properties\""
-                + " file=\"fixture/ages.feature\" region=\"the-first-rule\"}");
+            List.of(new RuleDocs.Snippet("fixture/ages.feature", "the-first-rule")));
   }
 
   @Test
@@ -64,6 +63,31 @@ class RuleDocsTest {
         .containsExactly(
             "Rules.ALength: the record of a-length has no snippet: add {@snippet"
                 + " lang=\"properties\" file=\"fixture/sizes.feature\" region=\"a-length\"} to"
+                + " its Javadoc");
+  }
+
+  @Test
+  void findsAnEndMarkBelowTheFirstExample() throws IOException {
+    assertThat(snippets("a-width", "AWidth"))
+        .containsExactly(
+            "Rules.AWidth: the region a-width in fixture/sizes.feature does not have exactly one"
+                + " # @end below its mark and above the first Example of a-width");
+  }
+
+  @Test
+  void findsARegionWithNoEndMark() throws IOException {
+    assertThat(snippets("a-depth", "ADepth"))
+        .containsExactly(
+            "Rules.ADepth: the region a-depth in fixture/sizes.feature does not have exactly one"
+                + " # @end below its mark and above the first Example of a-depth");
+  }
+
+  @Test
+  void findsNoSnippetInCodeOrInAnHtmlComment() throws IOException {
+    assertThat(snippets("a-code", "ACode"))
+        .containsExactly(
+            "Rules.ACode: the record of a-code has no snippet: add {@snippet"
+                + " lang=\"properties\" file=\"fixture/sizes.feature\" region=\"a-code\"} to"
                 + " its Javadoc");
   }
 
