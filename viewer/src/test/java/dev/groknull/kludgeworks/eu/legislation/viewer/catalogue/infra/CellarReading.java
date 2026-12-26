@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 /**
@@ -29,7 +29,7 @@ final class CellarReading {
   private static final class Context {
     static final AnnotationConfigApplicationContext CONTEXT =
         new AnnotationConfigApplicationContext(
-            CatalogueConfiguration.class,
+            CatalogueServices.Rules.class,
             CellarDates.class,
             CellarAmendments.class,
             CellarActAssembler.class);

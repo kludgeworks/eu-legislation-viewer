@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.ContentConfiguration;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.ComponentScan.Filter;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.stereotype.Service;
 
 /**
  * Gives a plain test or a fixture the domain services of the content, from its rule book. The
@@ -21,6 +23,10 @@ public final class ContentServices {
   }
 
   /** The configuration of the rules of the content, for a context of a different module. */
-  @Import(ContentConfiguration.class)
+  @ComponentScan(
+      basePackages = "dev.groknull.kludgeworks.eu.legislation.viewer.content",
+      useDefaultFilters = false,
+      includeFilters = @Filter(type = FilterType.ANNOTATION, classes = Service.class),
+      excludeFilters = @Filter(type = FilterType.REGEX, pattern = ".*\\.application\\..*"))
   public static final class Rules {}
 }

@@ -421,6 +421,7 @@ java_junit5_test(
     ],
     deps = [
         "//tools/build:rules",
+        "@maven//:com_tngtech_archunit_archunit",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",

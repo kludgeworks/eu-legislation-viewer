@@ -108,9 +108,9 @@ class RulesAppliedTest {
 
   @Test
   void takesAnInterfaceThatExtendsTheContractAsNoRule() {
-    assertThat(scan("Bridge").applied())
+    assertThat(values("Bridge"))
         .extracting(RulesApplied.Applied::shown)
-        .containsExactly("CallFixtures.Bridge.Length");
+        .containsExactly("RecordFixtures.Bridge.Length");
   }
 
   @Test
@@ -214,13 +214,6 @@ class RulesAppliedTest {
   /** Returns a rule record as a scan finds it: with no group. */
   private static RulesApplied.Applied applied(String name, String type) {
     return new RulesApplied.Applied("", name, type);
-  }
-
-  private static RulesApplied.Scan scan(String fixture) {
-    var scan =
-        RulesApplied.scan(RulesAppliedTest.class.getClassLoader(), CallFixtures.names(fixture));
-    assertThat(scan.unread()).isEmpty();
-    return scan;
   }
 
   private static RulesApplied.Scan recordScan(String fixture) {

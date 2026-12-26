@@ -61,12 +61,18 @@ its feature that a service asks together, in their order, and gives one answer. 
 of a feature can make the rules of that feature. A metarule adds no statement: the feature has no
 `Rule:` with its name.
 
-Each module with a domain service has one configuration, for example `CatalogueConfiguration`: a
-`@Configuration` that makes a bean of each domain service of the module. Cucumber steps get the
-service by injection, and a unit test gets it from the helper of its module, for example
-`CatalogueServices`. A branch that no example reaches is a coverage gap. An example on a real act
-closes it, else delete the branch.
+A domain service is a Spring `@Service`, and the scan of the application finds it. A test gets it
+from a rule book: the nested class `Rules` of the helper of its module, for example
+`CatalogueServices.Rules`. A rule book makes a bean of each domain service of one module. Cucumber
+steps get the service by injection, and a unit test gets it from the helper of its module. A test
+names only the rule book of its own module.
+
+A branch that no example reaches is a coverage gap. An example on a real act closes it, else delete
+the branch.
 
 `RulesCheckTest` proves that each rule of a feature has one record, and that each record has a rule
-or is a metarule. It does not prove that the code that asks a rule makes no decision about the law
-without a rule. A review of the code finds such a decision.
+or is a metarule. With ArchUnit, it proves that a rule depends on no different rule. The exception
+is a metarule, which depends on the rules of its feature. It also proves that code outside a rule,
+or the metarule of its feature, makes each rule. It does not
+prove that the code that asks a rule makes no decision about the law without a rule. A review of
+the code finds such a decision.
