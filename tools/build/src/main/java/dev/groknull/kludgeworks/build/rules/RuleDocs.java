@@ -15,7 +15,6 @@ import io.cucumber.messages.types.Scenario;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -42,16 +41,19 @@ import org.jspecify.annotations.Nullable;
  */
 public final class RuleDocs {
   private static final String END = "# @end";
+  private static final String LANG = "properties";
 
   private RuleDocs() {}
 
   /**
-   * One {@code {@snippet}} of a Javadoc.
+   * One {@code {@snippet}} of a Javadoc. A component is null when the snippet has no attribute of
+   * that name.
    *
-   * @param file the value of its attribute {@code file}, or empty
-   * @param region the value of its attribute {@code region}, or empty
+   * @param lang the value of its attribute {@code lang}
+   * @param file the value of its attribute {@code file}
+   * @param region the value of its attribute {@code region}
    */
-  public record Snippet(String file, String region) {}
+  public record Snippet(@Nullable String lang, @Nullable String file, @Nullable String region) {}
 
   /**
    * Returns the snippets in the Javadoc of each class in the sources of {@code applied}, by binary
@@ -100,7 +102,7 @@ public final class RuleDocs {
     return docs;
   }
 
-  /** Returns the attributes {@code file} and {@code region} of a snippet. */
+  /** Returns the attributes {@code lang}, {@code file} and {@code region} of a snippet. */
   private static Snippet snippet(SnippetTree tree) {
     var values = new HashMap<String, String>();
     for (var each : tree.getAttributes()) {
@@ -114,28 +116,29 @@ public final class RuleDocs {
                     .collect(Collectors.joining()));
       }
     }
-    return new Snippet(values.getOrDefault("file", ""), values.getOrDefault("region", ""));
+    return new Snippet(values.get("lang"), values.get("file"), values.get("region"));
   }
 
   /**
-   * Checks each {@code {@snippet}} in the Javadoc of a rule record. The file is {@code <module
-   * folder>/<feature>.feature} of the feature that has the rule. The file has the region. The
-   * region is the name of the rule. The region mark is below the {@code Rule:} line of that name
-   * and above its first example, and one {@code # @end} is between the mark and that example. The
-   * tool reads only the Javadoc of rule records. Each record of a rule of a feature has a snippet.
-   * A metarule has no snippet, because the feature has no {@code Rule:} of its name. Returns one
-   * line for each fault.
+   * Checks each {@code {@snippet}} in the Javadoc of a rule record. Each record of a rule of a
+   * feature has one snippet, with the attributes {@code lang}, {@code file} and {@code region}. The
+   * lang is {@code properties}. The file is {@code <module folder>/<feature>.feature} of the
+   * feature that has the rule. A comment line of the file is the region mark. The region is the
+   * name of the rule. The region mark is below the {@code Rule:} line of that name and above its
+   * first example, and one {@code # @end} is between the mark and that example. The tool reads only
+   * the Javadoc of rule records. A metarule has no snippet, because the feature has no {@code
+   * Rule:} of its name. Returns one line for each fault.
    *
    * @param features the snippet path: the folder of the module folders of the features
    * @param documents the features in {@code features}
+   * @param applied the rule records, with the rule or the feature that each applies
    * @param docs the Javadoc of the records, from {@link #read}
    */
   public static List<String> snippets(
       Path features,
       List<GherkinDocument> documents,
       List<RulesApplied.Applied> applied,
-      Map<String, List<Snippet>> docs)
-      throws IOException {
+      Map<String, List<Snippet>> docs) {
     var files = new HashMap<String, String>();
     var byGroup = new HashMap<String, GherkinDocument>();
     for (var document : documents) {
@@ -150,70 +153,110 @@ public final class RuleDocs {
       var document = Optional.ofNullable(byGroup.get(each.group()));
       var expected = document.map(d -> files.get(d.getUri().orElse(""))).orElse("");
       var snippets = docs.getOrDefault(each.type(), List.of());
-      // A metarule has no Rule: line, so it has no statement to show.
-      if (document.isPresent() && !RulesApplied.isFeatureRule(each) && snippets.isEmpty()) {
-        problems.add(
-            each.shown()
-                + ": the record of "
-                + each.name()
-                + " has no snippet: add {@snippet lang=\"properties\" file=\""
-                + expected
-                + "\" region=\""
-                + each.name()
-                + "\"} to its Javadoc");
+      var shown = each.shown();
+      if (document.isEmpty()) {
+        continue;
       }
-      for (var snippet : snippets) {
-        var file = snippet.file();
-        var region = snippet.region();
-        var shown = each.shown();
-        var mark = "# @start region=\"" + region + "\"";
-        var path = features.resolve(file);
-        if (!file.equals(expected)) {
-          problems.add(
-              shown
-                  + ": the snippet file "
-                  + file
-                  + " is not "
-                  + expected
-                  + ", the feature of "
-                  + each.name());
-        } else if (!Files.isRegularFile(path) || !Files.readString(path).contains(mark)) {
-          problems.add(shown + ": the region " + region + " is not in " + file);
-        } else if (!region.equals(each.name())) {
-          problems.add(
-              shown + ": the snippet region " + region + " is not the rule name " + each.name());
-        } else if (document.isPresent()
-            && !belowItsRule(document.orElseThrow(), rules.get(each.rule()), mark)) {
-          problems.add(
-              shown
-                  + ": the region mark "
-                  + region
-                  + " in "
-                  + file
-                  + " is not below the Rule line of "
-                  + region
-                  + " and above its first Example");
-        } else if (document.isPresent()
-            && !endsAboveTheExamples(document.orElseThrow(), rules.get(each.rule()), mark)) {
-          problems.add(
-              shown
-                  + ": the region "
-                  + region
-                  + " in "
-                  + file
-                  + " does not have exactly one "
-                  + END
-                  + " below its mark and above the first Example of "
-                  + region);
+      if (RulesApplied.isMetarule(each)) {
+        // A metarule has no Rule: line, so it has no statement to show.
+        if (!snippets.isEmpty()) {
+          problems.add(shown + " is a metarule: a metarule has no snippet");
         }
+        continue;
       }
+      if (snippets.size() != 1) {
+        problems.add(
+            snippets.isEmpty()
+                ? shown
+                    + ": the record of "
+                    + each.name()
+                    + " has no snippet: add {@snippet lang=\""
+                    + LANG
+                    + "\" file=\""
+                    + expected
+                    + "\" region=\""
+                    + each.name()
+                    + "\"} to its Javadoc"
+                : shown
+                    + ": the record of "
+                    + each.name()
+                    + " has "
+                    + snippets.size()
+                    + " snippets: a rule record has one");
+        continue;
+      }
+      check(snippets.getFirst(), each, document.orElseThrow(), expected, rules)
+          .ifPresent(problems::add);
     }
     return problems;
   }
 
+  /** Returns the first fault of the one snippet of a rule record, or empty if it has none. */
+  private static Optional<String> check(
+      Snippet snippet,
+      RulesApplied.Applied each,
+      GherkinDocument document,
+      String expected,
+      Map<String, RulesWiki.Text> rules) {
+    var shown = each.shown();
+    var lang = snippet.lang();
+    var file = snippet.file();
+    var region = snippet.region();
+    if (lang == null || file == null || region == null) {
+      var missing = lang == null ? "lang" : file == null ? "file" : "region";
+      return Optional.of(shown + " has a snippet with no " + missing + " attribute");
+    }
+    if (!lang.equals(LANG)) {
+      return Optional.of(shown + ": the snippet lang " + lang + " is not " + LANG);
+    }
+    if (!file.equals(expected)) {
+      return Optional.of(
+          shown
+              + ": the snippet file "
+              + file
+              + " is not "
+              + expected
+              + ", the feature of "
+              + each.name());
+    }
+    var mark = "# @start region=\"" + region + "\"";
+    if (lines(document, mark).findAny().isEmpty()) {
+      return Optional.of(shown + ": the region " + region + " is not in " + file);
+    }
+    if (!region.equals(each.name())) {
+      return Optional.of(
+          shown + ": the snippet region " + region + " is not the rule name " + each.name());
+    }
+    var text = rules.get(each.rule());
+    if (!belowItsRule(text, document, mark)) {
+      return Optional.of(
+          shown
+              + ": the region mark "
+              + region
+              + " in "
+              + file
+              + " is not below the Rule line of "
+              + region
+              + " and above its first Example");
+    }
+    if (!endsAboveTheExamples(text, document, mark)) {
+      return Optional.of(
+          shown
+              + ": the region "
+              + region
+              + " in "
+              + file
+              + " does not have exactly one "
+              + END
+              + " below its mark and above the first Example of "
+              + region);
+    }
+    return Optional.empty();
+  }
+
   /** Returns whether a mark is between the title of its rule and the first example of that rule. */
   private static boolean belowItsRule(
-      GherkinDocument document, RulesWiki.@Nullable Text text, String mark) {
+      RulesWiki.@Nullable Text text, GherkinDocument document, String mark) {
     if (text == null) {
       return false;
     }
@@ -227,7 +270,7 @@ public final class RuleDocs {
    * the first example of that rule.
    */
   private static boolean endsAboveTheExamples(
-      GherkinDocument document, RulesWiki.@Nullable Text text, String mark) {
+      RulesWiki.@Nullable Text text, GherkinDocument document, String mark) {
     if (text == null) {
       return false;
     }

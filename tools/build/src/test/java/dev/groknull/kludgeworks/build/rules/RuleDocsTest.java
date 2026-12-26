@@ -20,7 +20,7 @@ class RuleDocsTest {
             RuleDocs.read(root.resolve("src"), List.of(applied("the-first-rule", "TheFirstRule"))))
         .containsEntry(
             DocFixtures.RULES + "TheFirstRule",
-            List.of(new RuleDocs.Snippet("fixture/ages.feature", "the-first-rule")));
+            List.of(new RuleDocs.Snippet("properties", "fixture/ages.feature", "the-first-rule")));
   }
 
   @Test
@@ -94,6 +94,42 @@ class RuleDocsTest {
   @Test
   void findsNothingInAMetaruleWithNoSnippet() throws IOException {
     assertThat(snippets("sizes", "Sizes")).isEmpty();
+  }
+
+  @Test
+  void findsAMetaruleWithASnippet() throws IOException {
+    assertThat(snippets("ages", "Ages"))
+        .containsExactly("Rules.Ages is a metarule: a metarule has no snippet");
+  }
+
+  @Test
+  void findsASnippetLangThatIsNotProperties() throws IOException {
+    assertThat(snippets("a-lang", "ALang"))
+        .containsExactly("Rules.ALang: the snippet lang java is not properties");
+  }
+
+  @Test
+  void findsASnippetWithNoFile() throws IOException {
+    assertThat(snippets("a-no-file", "ANoFile"))
+        .containsExactly("Rules.ANoFile has a snippet with no file attribute");
+  }
+
+  @Test
+  void findsASnippetWithNoRegion() throws IOException {
+    assertThat(snippets("a-no-region", "ANoRegion"))
+        .containsExactly("Rules.ANoRegion has a snippet with no region attribute");
+  }
+
+  @Test
+  void findsARecordWithTwoSnippets() throws IOException {
+    assertThat(snippets("a-two", "ATwo"))
+        .containsExactly("Rules.ATwo: the record of a-two has 2 snippets: a rule record has one");
+  }
+
+  @Test
+  void findsARegionMarkThatIsNotACommentLine() throws IOException {
+    assertThat(snippets("a-hidden", "AHidden"))
+        .containsExactly("Rules.AHidden: the region a-hidden is not in fixture/sizes.feature");
   }
 
   private List<String> snippets(String name, String record) throws IOException {

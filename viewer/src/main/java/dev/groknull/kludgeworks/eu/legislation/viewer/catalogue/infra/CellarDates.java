@@ -367,8 +367,8 @@ final class CellarDates {
   }
 
   /**
-   * The first code of Cellar's comment tells what the Member States do by the day (the authority
-   * table {@code fd_361}). The answer is whether the day is a date of the directive.
+   * The code is the first code of Cellar's comment, from the authority table {@code fd_361}. The
+   * answer is whether the day is a date of the directive.
    *
    * {@snippet
    *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-day-the-member-states-apply-a-directive"

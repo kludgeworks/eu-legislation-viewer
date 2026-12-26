@@ -18,9 +18,8 @@ public final class TheVersionsOfAnAct {
   private TheVersionsOfAnAct() {}
 
   /**
-   * Each language version of an act is authentic by itself, so the text in one language is not the
-   * text in another language. {@link Version#languages} gives the languages of a version. The
-   * answer is the versions in the language, in the same order, or none if no version is in it.
+   * {@link Version#languages} gives the languages of a version. The answer is the versions in the
+   * language, in the same order, or none if no version is in it.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="no-other-language-replaces-it"

@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * The facts are the occurrences that can be one occurrence, moved, in one of four ways. The answer
  * is the pairs that they make.
  *
- * <p>Alike words have a likeness of {@link Likeness#MINIMUM} or more.
+ * <p>The words of two occurrences are alike from a likeness of {@link Likeness#MINIMUM}.
  *
  * <p>The four ways exclude each other, so the order of the cases changes no result. {@link Pairing}
  * decides which way it asks first. A level merged into the one before is the rule {@link

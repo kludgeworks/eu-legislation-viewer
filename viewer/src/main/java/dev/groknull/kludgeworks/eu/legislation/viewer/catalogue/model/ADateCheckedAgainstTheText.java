@@ -11,8 +11,9 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What is a date with a publication anchor, checked against the enacted text. The answer is empty
- * if the clause does not contradict Cellar's stored day: the date stays.
+ * Checks a date with a publication anchor against the enacted text. The answer is empty, and the
+ * date stays, in these cases: the date has no day, its anchor is not publication, the day of
+ * publication is not known, or the clause gives Cellar's stored day.
  *
  * {@snippet
  *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-date-checked-against-the-text"

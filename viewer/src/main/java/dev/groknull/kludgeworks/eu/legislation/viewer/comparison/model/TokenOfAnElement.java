@@ -39,7 +39,7 @@ final class TokenOfAnElement {
   }
 
   /**
-   * The comparison reads an image as one token, its file.
+   * The one piece of an image is one token.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="image-is-one-piece"

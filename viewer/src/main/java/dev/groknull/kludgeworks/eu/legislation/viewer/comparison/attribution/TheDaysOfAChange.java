@@ -49,8 +49,8 @@ final class TheDaysOfAChange {
   }
 
   /**
-   * A day of Cellar that is not after the earlier text is stale, because the earlier text does not
-   * have the change. So the change does not apply from that day.
+   * From is the version of the earlier text. The earlier text does not have the change, so the
+   * change does not apply from a stale day.
    *
    * <p>The answer is the days of Cellar for the change that are not stale.
    *

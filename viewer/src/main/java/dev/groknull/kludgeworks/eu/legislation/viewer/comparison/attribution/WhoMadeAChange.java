@@ -84,9 +84,9 @@ public record WhoMadeAChange(
   }
 
   /**
-   * The occurrence that the acts replaced can be the occurrence itself or an occurrence around it.
-   * If one of the acts replaced the occurrence after a different one, only its own tag would be
-   * there.
+   * The occurrence that the tags name can be the occurrence itself or an occurrence around it. If
+   * one act replaced the occurrence after a different act, the text would have only the tag of the
+   * later act.
    *
    * <p>The answer is, for each act of a tag, the acts that changed the occurrence with it, itself
    * included. An act that changed it alone has only itself.
@@ -230,8 +230,7 @@ public record WhoMadeAChange(
   }
 
   /**
-   * The facts are the acts that made the difference. The answer is whether the difference is a
-   * correction.
+   * The answer is whether the difference is a correction.
    *
    * {@snippet
    *  lang="properties" file="comparison/who-made-a-change.feature" region="corrigendum-corrects"}
@@ -403,11 +402,10 @@ public record WhoMadeAChange(
 
   /**
    * The law has the occurrence up to the first text that includes one of Cellar's deletions or
-   * repeals of it, or of an occurrence around it. Only a deleted occurrence has such a removal: the
-   * later text has a live one. A consolidated text can still print the occurrence after that. An
-   * act that a later text first includes changed the occurrence around it, or what took its place,
-   * not the occurrence. If nothing takes the occurrence out, each act can have changed it. This
-   * applies to an act that a tag names and to an act that Cellar names.
+   * repeals of it, or of an occurrence around it. Such a removal counts only if the difference of
+   * the occurrence is a deletion: else the later text has the occurrence live. A consolidated text
+   * can still print the occurrence after that. If nothing takes the occurrence out, each act can
+   * have changed it. This applies to an act that a tag names and to an act that Cellar names.
    *
    * <p>The limit for a live provision with the number of a kept deletion applies only to an act
    * that Cellar names: Cellar names a change at a number, which can be that of the kept provision.
@@ -473,10 +471,9 @@ public record WhoMadeAChange(
   /**
    * An occurrence that the two texts have, whose own words changed, has a line of its own.
    *
-   * <p>When its cells and rows name the acts, the acts of the difference are the acts of the steps
-   * of its cells and rows, in one step for each text, in the order that the text lists them. A step
-   * has the modification of its first act. If no cell or row names an act, the first text with the
-   * change is the first text of its first cell or row that has one.
+   * <p>In a step, the acts are in the order that the text lists them. A step has the modification
+   * of its first act. If no cell or row names an act, the first text with the change is the first
+   * text of its first cell or row that has one.
    *
    * <p>The answer is who made the difference, and its first text. It is empty if the difference has
    * a line of its own.

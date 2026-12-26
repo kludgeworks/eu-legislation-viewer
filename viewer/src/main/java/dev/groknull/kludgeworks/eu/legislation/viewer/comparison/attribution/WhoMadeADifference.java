@@ -43,9 +43,6 @@ final class WhoMadeADifference {
   /**
    * The acts that the tags and Cellar's amendments name for a difference.
    *
-   * {@snippet
-   *  lang="properties" file="comparison/who-made-a-change.feature" region="tags-else-cellar"}
-   *
    * @param byTags the acts that the tags name, each with its modification, in order
    * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
    * @param textOf the first text that has each act, for each act that a text between the two texts
@@ -64,9 +61,11 @@ final class WhoMadeADifference {
   }
 
   /**
-   * For each text, the tags decide which acts the sidenote names. Cellar names the acts of a text
-   * only if no tag names an act of that text. The answer is the acts of the tags, then those that
-   * only Cellar names. It is empty if no tag and no amendment names an act.
+   * The answer is the acts of the tags, then those that only Cellar names. It is empty if no tag
+   * and no amendment names an act.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="tags-else-cellar"}
    */
   record TagsElseCellar(ActsNamed named) implements Rule<Optional<Named>> {
 

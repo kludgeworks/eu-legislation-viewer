@@ -101,7 +101,7 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * Which are the first and the last day from which it can apply.
+   * The first and the last day from which an act, or a change of it, can apply.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-first-and-the-last-day"

@@ -100,8 +100,7 @@ public final class TheHistoryOfAProvision {
    * The place of a change is its place by the rules of places ({@link PlacesOfAText#places}). The
    * text tags a deleted provision with the act that deleted it. If the text does not have the place
    * of a change that gives the day of the deletion, the provision of the text that holds that place
-   * counts. For example, Cellar names a deletion of 2025/920 at the text of appendix 3-B of the
-   * annex of 2015/1998, from 21 May 2025.
+   * counts.
    *
    * <p>The answer is empty for a provision that is not a deleted provision that the text keeps.
    *
@@ -166,11 +165,9 @@ public final class TheHistoryOfAProvision {
   }
 
   /**
-   * The acts that changed one provision of the text: the acts with a change at it, at a part of it
-   * that the text does not number, or at an occurrence that holds it, and the acts that the text
-   * tags it with. The place of a change is its place by the rules of places ({@link
-   * PlacesOfAText#places}): a change whose place is a deleted provision that the text keeps is not
-   * a change of a live provision with the same number.
+   * The acts that changed one provision of the text. The place of a change is its place by the
+   * rules of places ({@link PlacesOfAText#places}): a change whose place is a deleted provision
+   * that the text keeps is not a change of a live provision with the same number.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-history-of-a-provision"

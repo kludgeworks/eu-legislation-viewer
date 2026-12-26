@@ -11,9 +11,8 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Which days give the state of a change in the history of a provision. The first case that is true
- * gives the answer: the days that Cellar gives for places. With no day, the change has the state of
- * its act as a whole. The facts are one entry of the history of a provision ({@link
+ * The days that give the state of a change in the history of a provision. The first case that is
+ * true gives the answer. The facts are one entry of the history of a provision ({@link
  * ProvisionHistory}).
  *
  * {@snippet

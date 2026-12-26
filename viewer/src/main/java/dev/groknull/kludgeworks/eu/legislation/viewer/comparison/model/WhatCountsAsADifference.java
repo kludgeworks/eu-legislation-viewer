@@ -278,9 +278,8 @@ final class WhatCountsAsADifference {
   /**
    * A block reads with each apostrophe and quotation mark in its plain form, and without its form
    * blanks. For example, "“group”" and "\"group\"" are the same. A token that has a letter or a
-   * digit reads with its apostrophes in their plain form. A quotation mark alone keeps its form,
-   * because the plain form of an opening quotation mark and of a closing one is the same: they
-   * would then pair one with the other.
+   * digit reads with its apostrophes in their plain form. A different token keeps its form, because
+   * the plain form of an opening quotation mark and of a closing one is the same.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="form-of-apostrophes-and-quotes"
@@ -322,9 +321,8 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * As a token, a run of spaces is one space. The spaces of a block do not count: "DOB: 30 March
-   * 1977" and "DOB:30 March 1977" are the same. A change of spaces only reads as empty, so it is no
-   * edit.
+   * A token of spaces reads as one space. A block reads without its spaces: "DOB: 30 March 1977"
+   * and "DOB:30 March 1977" are the same. A change that has only spaces reads as empty.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="spaces-are-no-change"

@@ -75,7 +75,7 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The answer is in no order.
+   * The amending acts of an act, in no order.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-amending-acts-of-an-act"
@@ -286,8 +286,8 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * Only if the first text of the amending act does not have the place are the occurrences of the
-   * change those of the text before it.
+   * The answer is the eIds of the place in the first text of the amending act. If that text does
+   * not have the place, the answer is the eIds of the place in the text before it.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-occurrences-of-a-change"
@@ -327,8 +327,6 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The answer is empty if one of the days is before the first version of the act.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-amending-acts-between-two-days"
    * }

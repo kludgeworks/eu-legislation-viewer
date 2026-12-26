@@ -104,8 +104,9 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * The kept deletion and the live occurrence have the same eId. A kept deletion is not an
-   * occurrence of the text, so the earlier occurrence pairs with no occurrence of the later text.
+   * A kept deletion and the live occurrence with its number have the same eId. A kept deletion is
+   * not an occurrence of the later text, so the earlier occurrence with that eId pairs with no
+   * occurrence of the later text.
    *
    * <p>The answer is the eIds of the occurrences of the earlier text that pair with a kept
    * deletion.
@@ -186,7 +187,9 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * This rule is not for an occurrence that an act newly renumbered, nor for an earlier sibling
+   * Place means the same eId: the earlier sibling with the eId of the later one.
+   *
+   * <p>This rule is not for an occurrence that an act newly renumbered, nor for an earlier sibling
    * that pairs already. {@link Pairing} also leaves out an earlier sibling that pairs with a kept
    * deletion ({@link KeptDeletionPairsFirst}).
    *
@@ -273,7 +276,7 @@ final class HowTwoTextsPair {
    * The comparison reads a table, and what is in it, piece by piece. So the words deleted from a
    * cell stay in that cell.
    *
-   * <p>The answer is whether the comparison reads the two piece by piece.
+   * <p>The answer is whether the comparison reads the two elements piece by piece.
    *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="table-row-by-row"}

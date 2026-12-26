@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * How a page cites an act. The answer is the citation, in the first form that applies.
+ * How a page cites an act. The answer is the citation. {@link Citations} asks it.
  *
  * {@snippet
  *  lang="properties" file="catalogue/search.feature" region="a-page-cites-an-act-by-its-number"}

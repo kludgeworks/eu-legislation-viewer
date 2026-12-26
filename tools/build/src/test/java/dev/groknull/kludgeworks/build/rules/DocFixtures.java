@@ -10,7 +10,7 @@ import java.util.Map;
  * Rule records with snippets, and their features, for {@link RuleDocsTest}. The test writes them to
  * a folder: {@code src/} has the source of the records, {@code rules/} has the module folder {@code
  * fixture/} with the features. Each record except {@code TheFirstRule} and the metarule {@code
- * Sizes} has one fault.
+ * Sizes} has one fault. The metarule {@code Ages} has a snippet, which is its fault.
  */
 final class DocFixtures {
   static final String RULES = "fixture.Rules$";
@@ -80,6 +80,50 @@ final class DocFixtures {
         record ACode(int code) {}
 
         record Sizes(int size) {}
+
+        /**
+         * A metarule has no snippet.
+         *
+         * {@snippet lang="properties" file="fixture/ages.feature" region="the-first-rule"}
+         */
+        record Ages(int age) {}
+
+        /**
+         * The javadoc tool reads region marks only with the lang properties.
+         *
+         * {@snippet lang="java" file="fixture/sizes.feature" region="a-lang"}
+         */
+        record ALang(int lang) {}
+
+        /**
+         * The snippet has no file.
+         *
+         * {@snippet lang="properties" region="a-no-file"}
+         */
+        record ANoFile(int file) {}
+
+        /**
+         * The snippet has no region.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature"}
+         */
+        record ANoRegion(int region) {}
+
+        /**
+         * The record has two snippets.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-two"}
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-two"}
+         */
+        record ATwo(int two) {}
+
+        /**
+         * The region mark is in the statement, not in a comment line.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-hidden"}
+         */
+        record AHidden(int hidden) {}
       }
       """;
 
@@ -157,6 +201,45 @@ final class DocFixtures {
           # @end
 
           Example: Seven
+            Then it is told
+
+        Rule: a-lang · A lang
+          # @start region="a-lang"
+          A lang is not a size.
+          # @end
+
+          Example: Eight
+            Then it is told
+
+        Rule: a-no-file · A file
+          # @start region="a-no-file"
+          A file is not a size.
+          # @end
+
+          Example: Nine
+            Then it is told
+
+        Rule: a-no-region · A region
+          # @start region="a-no-region"
+          A region is not a size.
+          # @end
+
+          Example: Ten
+            Then it is told
+
+        Rule: a-two · Two
+          # @start region="a-two"
+          Two is a size.
+          # @end
+
+          Example: Eleven
+            Then it is told
+
+        Rule: a-hidden · A hidden mark
+          The mark # @start region="a-hidden" is text.
+          # @end
+
+          Example: Twelve
             Then it is told
       """;
 

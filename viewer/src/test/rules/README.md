@@ -100,7 +100,8 @@ the branch.
 
 `RulesCheckTest` proves that each rule of a feature has one record, and that each record has a rule
 or is a metarule. It also proves that the record of each rule has a snippet of its own statement.
-With ArchUnit, it proves that a rule depends on no different rule. The exception is a metarule,
-which depends on the rules of its feature. It also proves that code outside a rule, or the
-metarule of its feature, makes each rule. It does not prove that the code that asks a rule makes
+
+With ArchUnit, `RulesCheckTest` proves that a rule depends on no different rule. The exception is a
+metarule, which depends on the rules of its feature. It also proves that code outside a rule, or
+the metarule of its feature, makes each rule. It does not prove that the code that asks a rule makes
 no decision about the law without a rule. A review of the code finds such a decision.
