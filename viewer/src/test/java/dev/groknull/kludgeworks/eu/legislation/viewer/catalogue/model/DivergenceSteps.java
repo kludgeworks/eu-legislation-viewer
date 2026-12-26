@@ -31,22 +31,13 @@ import org.jspecify.annotations.Nullable;
  */
 public class DivergenceSteps {
   private final TheAct the;
-  private final TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy;
-  private final TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence canDiffer;
   private final TheVersions versions;
   private final Citations citations;
   private @Nullable Divergence divergence;
 
-  DivergenceSteps(
-      TheAct the,
-      TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage madeBy,
-      TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence canDiffer,
-      TheVersions versions,
-      Citations citations) {
+  DivergenceSteps(TheAct the, TheVersions versions, Citations citations) {
     this.citations = citations;
     this.the = the;
-    this.madeBy = madeBy;
-    this.canDiffer = canDiffer;
     this.versions = versions;
   }
 
@@ -121,11 +112,12 @@ public class DivergenceSteps {
 
   @Then("{act} cannot make the text and the law different in {language}")
   public void cannotDiffer(ActIdentifier act, Language language) {
-    var versions = this.versions.versions(the.act(), language);
+    var itself = the.act();
+    var versions = this.versions.versions(itself, language);
     assertThat(
-            canDiffer.answer(
-                new TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence.Facts(
-                    the.act(), versions, language)))
+            new TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence(
+                    itself.id(), itself.amendments(), versions, language)
+                .answer())
         .as(citations.cited(act))
         .doesNotContain(act);
   }
@@ -219,20 +211,20 @@ public class DivergenceSteps {
 
   @Then("in {language}, no act made the text of {day}")
   public void madeByNone(Language language, LocalDate day) {
-    assertThat(
-            madeBy.answer(
-                new TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage.Facts(
-                    the.act(), version(day), language)))
-        .isEmpty();
+    assertThat(madeBy(language, day)).isEmpty();
   }
 
   @Then("in {language}, these acts made the text of {day}: {acts}")
   public void madeBy(Language language, LocalDate day, List<ActIdentifier> acts) {
-    assertThat(
-            madeBy.answer(
-                new TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage.Facts(
-                    the.act(), version(day), language)))
-        .containsExactlyElementsOf(acts);
+    assertThat(madeBy(language, day)).containsExactlyElementsOf(acts);
+  }
+
+  /** Returns the acts that made the text of the version of {@code day} in {@code language}. */
+  private List<ActIdentifier> madeBy(Language language, LocalDate day) {
+    var act = the.act();
+    return new TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage(
+            act.amendments(), act.publications(), version(day), language)
+        .answer();
   }
 
   @Then("on {day}, the text is not the law for {acts}")

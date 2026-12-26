@@ -12,7 +12,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVers
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.TheDayOfProvisionalApplication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.TheEarliestEntryIntoForce;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.TheTextOfADayIsAVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersionsOfAnAct.NoOtherLanguageReplacesIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersionsOfAnAct.TodayIsTheDayInBrussels;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhatAComparisonCovers.AComparisonIsOfTwoVersions;
@@ -43,12 +42,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class TheVersions {
-
-  private final TheTextOfADayIsAVersion ofADay;
-
-  TheVersions(TheTextOfADayIsAVersion ofADay) {
-    this.ofADay = ofADay;
-  }
 
   /**
    * Returns the original text of an act as a version, or empty if the act has none. It asks the
@@ -91,7 +84,7 @@ public class TheVersions {
    * languages. Returns none before the first version applies.
    */
   public List<Version> allApplicableOn(Timeline timeline, LocalDate day) {
-    return ofADay.answer(new TheTextOfADayIsAVersion.Facts(timeline.byDate(), day));
+    return new TheTextAndTheLawOnADay.TheTextOfADayIsAVersion(timeline.byDate(), day).answer();
   }
 
   /**
