@@ -3,19 +3,15 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestServices;
 import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /** The rule the-formex-of-a-different-document, on the numbers of real documents. */
 class TheTextOfAVersionTest {
-  private static final TheFormexOfADifferentDocument RULE =
-      IngestServices.get(TheFormexOfADifferentDocument.class);
-
   private static boolean theFormexOfADifferentDocument(
       String filedUnder, boolean consolidated, @Nullable LocalDate starts) {
-    return RULE.answer(new TheFormexOfADifferentDocument.Facts(filedUnder, consolidated, starts));
+    return new TheFormexOfADifferentDocument(filedUnder, consolidated, starts).answer();
   }
 
   @Test

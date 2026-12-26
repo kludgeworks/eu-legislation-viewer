@@ -1,114 +1,70 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Insertion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Opening;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.ReadOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import org.jmolecules.ddd.annotation.ValueObject;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
-import org.springframework.core.annotation.Order;
 
 /**
  * An occurrence is one difference if it is inserted, deleted or has changed words of its own. A
  * move alone is no difference. This includes the unchanged opening of a provision that moves into a
  * first paragraph. The answer is the kind of the difference that the occurrence is. If no case
  * applies, the occurrence is no difference.
+ *
+ * @param inTheEarlierText whether the earlier text has the occurrence
+ * @param inTheLaterText whether the later text has the occurrence
+ * @param ownWordsDiffer whether the own words of the occurrence differ between the two texts
+ * @param insertion the words and pairs of the children of an occurrence of only the later text
+ * @param opening the first paragraph of a provision of both texts, if any
  */
-@Kludgement(
-    group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-    name = "one-difference-for-each-occurrence",
-    form = RuleForm.FIRST_OR_NONE)
-interface OneDifferenceForEachOccurrence extends Rule<OneDifferenceForEachOccurrence.Facts, Kind> {
+record OneDifferenceForEachOccurrence(
+    boolean inTheEarlierText,
+    boolean inTheLaterText,
+    boolean ownWordsDiffer,
+    @Nullable Insertion insertion,
+    @Nullable Opening opening)
+    implements Rule<Optional<Kind>> {
 
-  /**
-   * What the rule reads of an occurrence.
-   *
-   * @param inTheEarlierText whether the earlier text has the occurrence
-   * @param inTheLaterText whether the later text has the occurrence
-   * @param ownWordsDiffer whether the own words of the occurrence differ between the two texts
-   * @param insertion the words and pairs of the children of an occurrence of only the later text
-   * @param opening the first paragraph of a provision of both texts, if any
-   */
-  @ValueObject
-  record Facts(
-      boolean inTheEarlierText,
-      boolean inTheLaterText,
-      boolean ownWordsDiffer,
-      @Nullable Insertion insertion,
-      @Nullable Opening opening) {}
-
-  /** An occurrence of only the earlier text is deleted. */
-  @Order(10)
-  final class OccurrenceOfOnlyTheEarlierText implements OneDifferenceForEachOccurrence {
-    @Override
-    public boolean supports(Facts facts) {
-      return !facts.inTheLaterText();
+  @Override
+  public Optional<Kind> answer() {
+    // An occurrence of only the earlier text is deleted.
+    if (!inTheLaterText) {
+      return Optional.of(Kind.DELETED);
     }
-
-    @Override
-    public Kind answer(Facts facts) {
-      return Kind.DELETED;
+    // An occurrence of only the later text is inserted, unless each occurrence in it pairs and it
+    // adds no words of its own: it only repeats the heading or the number of the level around it,
+    // or it is the opening that moves into a first paragraph.
+    if (!inTheEarlierText && addsWords(Objects.requireNonNull(insertion))) {
+      return Optional.of(Kind.INSERTED);
     }
+    // An occurrence of both texts is changed if its own words differ, and they are not only the
+    // opening that moves into its first paragraph.
+    if (inTheEarlierText && ownWordsDiffer && !openingMoved(opening)) {
+      return Optional.of(Kind.CHANGED);
+    }
+    return Optional.empty();
   }
 
-  /**
-   * An occurrence of only the later text is inserted, unless each occurrence in it pairs and it
-   * adds no words of its own: it only repeats the heading or the number of the level around it, or
-   * it is the opening that moves into a first paragraph.
-   */
-  @Order(20)
-  final class OccurrenceOfOnlyTheLaterText implements OneDifferenceForEachOccurrence {
-    @Override
-    public boolean supports(Facts facts) {
-      if (facts.inTheEarlierText() || !facts.inTheLaterText()) {
-        return false;
-      }
-      var insertion = Objects.requireNonNull(facts.insertion());
-      var onlyRepeatedLabels =
-          !insertion.hasFootnotes()
-              && insertion.blocks().stream()
-                  .allMatch(block ->
-                      ("heading".equals(block.kind()) || "num".equals(block.kind()))
-                          && insertion.surroundingBlocks().contains(block));
-      var onlyPairedChildren = insertion.childrenPair().stream().allMatch(Boolean::booleanValue);
-      return !(onlyPairedChildren && (onlyRepeatedLabels || openingMoved(facts.opening())));
-    }
-
-    @Override
-    public Kind answer(Facts facts) {
-      return Kind.INSERTED;
-    }
-  }
-
-  /**
-   * An occurrence of both texts is changed if its own words differ, and they are not only the
-   * opening that moves into its first paragraph.
-   */
-  @Order(30)
-  final class OccurrenceOfBothTexts implements OneDifferenceForEachOccurrence {
-    @Override
-    public boolean supports(Facts facts) {
-      return facts.inTheEarlierText()
-          && facts.inTheLaterText()
-          && facts.ownWordsDiffer()
-          && !openingMoved(facts.opening());
-    }
-
-    @Override
-    public Kind answer(Facts facts) {
-      return Kind.CHANGED;
-    }
+  /** Returns whether an occurrence of only the later text adds pairs or words of its own. */
+  private boolean addsWords(Insertion inserted) {
+    var onlyRepeatedLabels =
+        !inserted.hasFootnotes()
+            && inserted.blocks().stream()
+                .allMatch(block ->
+                    ("heading".equals(block.kind()) || "num".equals(block.kind()))
+                        && inserted.surroundingBlocks().contains(block));
+    var onlyPairedChildren = inserted.childrenPair().stream().allMatch(Boolean::booleanValue);
+    return !(onlyPairedChildren && (onlyRepeatedLabels || openingMoved(opening)));
   }
 
   /** Returns whether the opening of a provision moved, unchanged, into its first paragraph. */

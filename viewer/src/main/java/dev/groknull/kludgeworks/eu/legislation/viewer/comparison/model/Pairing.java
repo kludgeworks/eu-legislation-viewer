@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision.Around;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.ReadOccurrence;
@@ -461,13 +460,7 @@ final class Pairing {
   private boolean sameCitation(
       Occurrences before, Occurrences after, Occurrence was, Occurrence is, String num) {
     var definition = "definition".equals(is.element().attribute("kind"));
-    return rules
-        .sameCitation(new LocalNumberRefersToItsProvision.Facts(num, definition, null))
-        .or(() ->
-            rules.sameCitation(
-                new LocalNumberRefersToItsProvision.Facts(
-                    num, definition, around(before, after, was, is))))
-        .orElseThrow();
+    return rules.sameCitation(num, definition, () -> around(before, after, was, is));
   }
 
   /**

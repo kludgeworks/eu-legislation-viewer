@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.FormulaIsOnePiece;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.ImageIsOnePiece;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.KeptDeletionIsNotWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.Token;
@@ -13,7 +14,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCount
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.text.BreakIterator;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
@@ -25,37 +25,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 final class WordsOfAText {
-  private final List<TokenOfAnElement> tokens;
-  private final ImageIsOnePiece image;
-  private final KeptDeletionIsNotWords keptDeletion;
-  private final FullStopAfterANumberIsNoChange fullStop;
-  private final WhatAWordIs word;
-  private final WordsOfAFigure figure;
-
-  /**
-   * Keeps the rules. Spring sorts the rules of a point by their order.
-   *
-   * @param tokens the rules of which token an element gives
-   * @param image the rule image-is-one-piece
-   * @param keptDeletion the rule kept-deletion-is-not-words
-   * @param fullStop the rule full-stop-after-a-number-is-no-change
-   * @param word the rule what-a-word-is
-   * @param figure the rule words-of-a-figure
-   */
-  WordsOfAText(
-      List<TokenOfAnElement> tokens,
-      ImageIsOnePiece image,
-      KeptDeletionIsNotWords keptDeletion,
-      FullStopAfterANumberIsNoChange fullStop,
-      WhatAWordIs word,
-      WordsOfAFigure figure) {
-    this.tokens = List.copyOf(tokens);
-    this.image = image;
-    this.keptDeletion = keptDeletion;
-    this.fullStop = fullStop;
-    this.word = word;
-    this.figure = figure;
-  }
 
   /**
    * Returns what {@code read} says after each reading rule, in their order. Each rule reads what
@@ -72,32 +41,32 @@ final class WordsOfAText {
    * TokenOfAnElement} that applies to it. Null if no rule applies.
    */
   @Nullable Token token(Element element) {
-    for (var rule : tokens) {
-      if (rule.supports(element)) {
-        return rule.answer(element);
-      }
-    }
-    return null;
+    return new ImageIsOnePiece(element)
+        .answer()
+        .<Token>map(piece -> piece)
+        .or(() -> new FormulaIsOnePiece(element).answer())
+        .or(() -> new KeptDeletionIsNotWords(element).answer())
+        .orElse(null);
   }
 
   /** Returns whether {@code element} is a kept deletion, which the comparison does not read. */
   boolean keptDeletion(Element element) {
-    return keptDeletion.supports(element);
+    return new KeptDeletionIsNotWords(element).answer().isPresent();
   }
 
   /** Returns the one token that the image of {@code element} is, from its {@code src}. */
   String image(Element element) {
-    return image.answer(element).text();
+    return new ImageIsOnePiece(element).piece().text();
   }
 
   /** Returns {@code num}, what the num of an occurrence says, as the comparison reads it. */
   String num(String num) {
-    return fullStop.answer(num);
+    return new FullStopAfterANumberIsNoChange(num).answer();
   }
 
   /** Returns whether {@code token}, a token of a block, is a word. */
   boolean word(String token) {
-    return word.answer(token);
+    return new WhatAWordIs(token).answer();
   }
 
   /**
@@ -121,6 +90,6 @@ final class WordsOfAText {
 
   /** Returns how many words a figure has, with or without an image, and with the words given. */
   int wordsOfAFigure(boolean hasImage, int wordsOfItsCaptionAndDescription) {
-    return figure.answer(new WordsOfAFigure.Facts(hasImage, wordsOfItsCaptionAndDescription));
+    return new WordsOfAFigure(hasImage, wordsOfItsCaptionAndDescription).answer();
   }
 }

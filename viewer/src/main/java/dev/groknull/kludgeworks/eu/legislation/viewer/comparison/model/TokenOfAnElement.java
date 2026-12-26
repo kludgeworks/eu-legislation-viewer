@@ -1,23 +1,21 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
-import org.springframework.core.annotation.Order;
 
 /**
- * The rule point of which token an element of a block gives. The first rule that applies gives the
- * answer ({@link WordsOfAText}). If no rule applies, the walk of {@link Wording} reads the element
- * as it reads all other elements.
+ * The rules of which token an element of a block gives. {@link WordsOfAText} asks them in order,
+ * and the first rule that applies gives the answer. If no rule applies, the walk of {@link Wording}
+ * reads the element as it reads all other elements.
  */
-@Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, form = RuleForm.FIRST_OR_NONE)
-interface TokenOfAnElement extends Rule<Element, TokenOfAnElement.Token> {
+final class TokenOfAnElement {
+
+  private TokenOfAnElement() {}
 
   /** What the walk reads of an element. */
   sealed interface Token {
@@ -38,19 +36,22 @@ interface TokenOfAnElement extends Rule<Element, TokenOfAnElement.Token> {
   /**
    * An image is one piece. The comparison reads it as one token, its file, not by anything in it.
    * Thus a changed inline image shows whole as deleted, then whole as inserted.
+   *
+   * @param element an element of a block
    */
-  @Order(10)
-  @Kludgement(name = "image-is-one-piece")
-  final class ImageIsOnePiece implements TokenOfAnElement {
+  record ImageIsOnePiece(Element element) implements Rule<Optional<Token.Piece>> {
+
     @Override
-    public boolean supports(Element element) {
-      return element.name().equals("img");
+    public Optional<Token.Piece> answer() {
+      return element.name().equals("img") ? Optional.of(piece()) : Optional.empty();
     }
 
-    /** Returns the one token that the image is: {@code [image <src>]}. */
-    @Override
-    public Token.Piece answer(Element image) {
-      return new Token.Piece("[image " + image.attribute("src") + "]");
+    /**
+     * Returns the one token that the image is: {@code [image <src>]}. {@link WordsOfAText#image}
+     * also reads a figure with a file as this token.
+     */
+    Token.Piece piece() {
+      return new Token.Piece("[image " + element.attribute("src") + "]");
     }
   }
 
@@ -58,23 +59,21 @@ interface TokenOfAnElement extends Rule<Element, TokenOfAnElement.Token> {
    * A formula is one piece. The comparison reads it whole, as one token, not symbol by symbol: the
    * elements of its MathML alone do not read. Thus a changed formula shows whole as deleted, then
    * whole as inserted.
+   *
+   * @param element an element of a block
    */
-  @Order(20)
-  @Kludgement(name = "formula-is-one-piece")
-  final class FormulaIsOnePiece implements TokenOfAnElement {
+  record FormulaIsOnePiece(Element element) implements Rule<Optional<Token.Piece>> {
     private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
-
-    @Override
-    public boolean supports(Element element) {
-      return element.name().equals("math");
-    }
 
     /** Returns the one token that the formula is: the text of its MathML elements, joined. */
     @Override
-    public Token.Piece answer(Element math) {
+    public Optional<Token.Piece> answer() {
+      if (!element.name().equals("math")) {
+        return Optional.empty();
+      }
       var out = new StringBuilder();
-      text(math, out);
-      return new Token.Piece(SPACE.matcher(out).replaceAll(" ").strip());
+      text(element, out);
+      return Optional.of(new Token.Piece(SPACE.matcher(out).replaceAll(" ").strip()));
     }
 
     private static void text(Element element, StringBuilder out) {
@@ -86,20 +85,17 @@ interface TokenOfAnElement extends Rule<Element, TokenOfAnElement.Token> {
   /**
    * A kept deletion is not words of the law: the words that an act deleted, which a consolidated
    * text keeps with the mark of a deletion.
+   *
+   * @param element an element of a block
    */
-  @Order(30)
-  @Kludgement(name = "kept-deletion-is-not-words")
-  final class KeptDeletionIsNotWords implements TokenOfAnElement {
+  record KeptDeletionIsNotWords(Element element) implements Rule<Optional<Token.NotWords>> {
     private static final Set<String> KEPT_DELETIONS = Set.of("deleted");
 
     @Override
-    public boolean supports(Element element) {
-      return KEPT_DELETIONS.contains(element.name());
-    }
-
-    @Override
-    public Token.NotWords answer(Element element) {
-      return new Token.NotWords();
+    public Optional<Token.NotWords> answer() {
+      return KEPT_DELETIONS.contains(element.name())
+          ? Optional.of(new Token.NotWords())
+          : Optional.empty();
     }
   }
 }

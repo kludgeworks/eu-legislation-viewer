@@ -8,7 +8,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.MisfiledFormexException;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.TheFormexOfADifferentDocument;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -30,12 +29,7 @@ public class ConversionSteps {
 
   private final FormexExtracts cellar = new FormexExtracts();
   private final FormexConverter converter = new FormexConverter(SAXON);
-  private final TheFormexOfADifferentDocument differentDocument;
   private @Nullable String celex;
-
-  public ConversionSteps(TheFormexOfADifferentDocument differentDocument) {
-    this.differentDocument = differentDocument;
-  }
 
   @Given("Cellar files the English Formex of the consolidated text of {day} with the number {word}")
   public void consolidated(LocalDate day, String celex) {
@@ -64,7 +58,7 @@ public class ConversionSteps {
 
   @Then("the viewer refuses it as the Formex of a different document")
   public void refused() {
-    var conversion = new FormexConversion(cellar, converter, differentDocument);
+    var conversion = new FormexConversion(cellar, converter);
     var filedUnder = Objects.requireNonNull(celex, "No Formex: the example starts with Cellar");
     assertThatExceptionOfType(MisfiledFormexException.class)
         .isThrownBy(() -> conversion.convert(filedUnder, Language.ENG));

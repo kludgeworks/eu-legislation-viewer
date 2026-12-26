@@ -39,15 +39,10 @@ class FormexConversion implements Conversions {
 
   private final FormexSource source;
   private final FormexConverter converter;
-  private final TheFormexOfADifferentDocument differentDocument;
 
-  FormexConversion(
-      FormexSource source,
-      FormexConverter converter,
-      TheFormexOfADifferentDocument differentDocument) {
+  FormexConversion(FormexSource source, FormexConverter converter) {
     this.source = source;
     this.converter = converter;
-    this.differentDocument = differentDocument;
   }
 
   /**
@@ -83,8 +78,7 @@ class FormexConversion implements Conversions {
     var kind = Objects.requireNonNull(text.attribute("kind"), "legalText/@kind");
     var version = text.attribute("version");
     var starts = version == null ? null : LocalDate.parse(version);
-    if (differentDocument.answer(
-        new TheFormexOfADifferentDocument.Facts(celex, CONSOLIDATED.equals(kind), starts))) {
+    if (new TheFormexOfADifferentDocument(celex, CONSOLIDATED.equals(kind), starts).answer()) {
       throw new MisfiledFormexException(
           "Cellar files under "
               + celex
