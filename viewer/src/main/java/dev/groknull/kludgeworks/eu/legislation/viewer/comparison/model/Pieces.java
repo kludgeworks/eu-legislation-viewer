@@ -76,22 +76,19 @@ final class Pieces {
       var later = to.subList(target.getPosition(), target.getPosition() + target.size());
       var sourceOf = new BlocksPairWithWhatTheyWere(read(earlier), read(later)).answer();
       var positions = new ArrayList<>(Collections.nCopies(earlier.size(), -1));
-      for (var i = 0; i < sourceOf.length; i++) {
-        if (sourceOf[i] >= 0) {
-          positions.set(sourceOf[i], i);
-        }
-      }
-      var laterOf = List.copyOf(positions);
       var paired = new boolean[earlier.size()];
       for (var i = 0; i < later.size(); i++) {
         var at = target.getPosition() + i;
-        if (sourceOf[i] < 0) {
+        var was = sourceOf.get(i);
+        if (was.isEmpty()) {
           found.add(new Inserted(at, later.get(i)));
         } else {
-          paired[sourceOf[i]] = true;
-          found.add(new Changed(at, earlier.get(sourceOf[i]), later.get(i)));
+          positions.set(was.getAsInt(), i);
+          paired[was.getAsInt()] = true;
+          found.add(new Changed(at, earlier.get(was.getAsInt()), later.get(i)));
         }
       }
+      var laterOf = List.copyOf(positions);
       for (var i = 0; i < earlier.size(); i++) {
         if (!paired[i]) {
           var stands = rules.deletedTextStands(laterOf, i);
