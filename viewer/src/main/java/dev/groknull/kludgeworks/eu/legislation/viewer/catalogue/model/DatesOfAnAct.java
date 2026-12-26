@@ -15,12 +15,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.WhenChangesApply;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.DayOfProvisionalApplication;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.EarliestEntryIntoForce;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.FirstAndLastDay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.OneMoreDay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.OnlyAnActOnItsOwnEnds;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.ProvisionalInPart;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.TheDayOfProvisionalApplication;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.TheEarliestEntryIntoForce;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.TheFirstAndTheLastDay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheStateOnADay.AnActWithNoChangedPlaceIsOneChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -31,7 +31,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -42,49 +41,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class DatesOfAnAct {
 
-  private final DateForAPart dateForAPart;
-  private final PluginRegistry<WholeActAppliesFrom, WholeActAppliesFrom.Facts> wholeAct;
-  private final ADayTheActCanApplyFrom canApplyFrom;
-  private final PluginRegistry<DateFromTheAct, DateFromTheAct.Facts> dateFromTheAct;
-  private final PluginRegistry<HowAnAmendingActStands, HowAnAmendingActStands.Facts> stands;
-  private final OnlyAnActOnItsOwnEnds onItsOwn;
-  private final OneMoreDay oneMoreDay;
-  private final EarliestEntryIntoForce entryIntoForce;
-  private final PluginRegistry<FirstAndLastDay, FirstAndLastDay.Facts> firstAndLast;
-  private final DayOfProvisionalApplication provisional;
-  private final ProvisionalInPart provisionalInPart;
-  private final TheDatesTheOriginalTextShows originalText;
-  private final AnActWithNoChangedPlaceIsOneChange oneChange;
   private final Citations citations;
 
-  DatesOfAnAct(
-      DateForAPart dateForAPart,
-      List<WholeActAppliesFrom> wholeAct,
-      ADayTheActCanApplyFrom canApplyFrom,
-      List<DateFromTheAct> dateFromTheAct,
-      List<HowAnAmendingActStands> stands,
-      OnlyAnActOnItsOwnEnds onItsOwn,
-      OneMoreDay oneMoreDay,
-      EarliestEntryIntoForce entryIntoForce,
-      List<FirstAndLastDay> firstAndLast,
-      DayOfProvisionalApplication provisional,
-      ProvisionalInPart provisionalInPart,
-      TheDatesTheOriginalTextShows originalText,
-      AnActWithNoChangedPlaceIsOneChange oneChange,
-      Citations citations) {
-    this.dateForAPart = dateForAPart;
-    this.wholeAct = PluginRegistry.of(wholeAct);
-    this.canApplyFrom = canApplyFrom;
-    this.dateFromTheAct = PluginRegistry.of(dateFromTheAct);
-    this.stands = PluginRegistry.of(stands);
-    this.onItsOwn = onItsOwn;
-    this.oneMoreDay = oneMoreDay;
-    this.entryIntoForce = entryIntoForce;
-    this.firstAndLast = PluginRegistry.of(firstAndLast);
-    this.provisional = provisional;
-    this.provisionalInPart = provisionalInPart;
-    this.originalText = originalText;
-    this.oneChange = oneChange;
+  DatesOfAnAct(Citations citations) {
     this.citations = citations;
   }
 
@@ -100,10 +59,9 @@ public class DatesOfAnAct {
    */
   public DatedAct of(ActDates all, ActIdentifier id) {
     var dates = all.datesOf(id);
-    var forTheWholeAct = dateForAPart.answer(dates);
-    var wholeFacts = new WholeActAppliesFrom.Facts(forTheWholeAct, id.directive());
-    var appliesFrom = wholeAct.getRequiredPluginFor(wholeFacts).answer(wholeFacts);
-    var days = canApplyFrom.answer(new ADayTheActCanApplyFrom.Facts(dates, appliesFrom));
+    var forTheWholeAct = new DateForAPart(dates).answer();
+    var appliesFrom = new WholeActAppliesFrom(forTheWholeAct, id.directive()).answer();
+    var days = new ADayTheActCanApplyFrom(dates, appliesFrom).answer();
     return new DatedAct(id, dates, forTheWholeAct, appliesFrom, days);
   }
 
@@ -113,9 +71,8 @@ public class DatesOfAnAct {
    * place does not have one day.
    */
   public Optional<Applying> applying(DatedAct act, Set<LocalDate> placeDays) {
-    var facts =
-        new DateFromTheAct.Facts(act.dates(), act.appliesFrom(), act.canApplyFrom(), placeDays);
-    return dateFromTheAct.getPluginFor(facts).map(rule -> rule.answer(facts));
+    return new DateFromTheAct(act.dates(), act.appliesFrom(), act.canApplyFrom(), placeDays)
+        .answer();
   }
 
   /**
@@ -196,11 +153,11 @@ public class DatesOfAnAct {
    * ({@link TheDatesTheOriginalTextShows}). Empty if it tells nothing.
    */
   public Optional<TheDatesTheOriginalTextShows.Shown> originalTextShows(Act act, Version version) {
-    return originalText.answer(
-        new TheDatesTheOriginalTextShows.Facts(
+    return new TheDatesTheOriginalTextShows(
             version,
             act.dates().own(),
-            of(act, act.id()).appliesFrom().from().map(ActDate::date).orElse(null)));
+            of(act, act.id()).appliesFrom().from().map(ActDate::date).orElse(null))
+        .answer();
   }
 
   /**
@@ -208,7 +165,7 @@ public class DatesOfAnAct {
    * changes to the text in {@code language}, and how it stands. It asks the state of each change,
    * and which states count ({@link AnActWithNoChangedPlaceIsOneChange}). On the day before the
    * first start, and on each day that a state starts, it counts the states of the changes and asks
-   * the point {@link HowAnAmendingActStands}.
+   * the rule {@link TheStateOfAnAmendingAct}.
    *
    * @param changes the changes of {@code amending} to the text in {@code language}
    */
@@ -216,10 +173,10 @@ public class DatesOfAnAct {
       Act act, ActIdentifier amending, Language language, List<Amendment> changes) {
     var dated = of(act, amending);
     var timelines =
-        oneChange.answer(
-            new AnActWithNoChangedPlaceIsOneChange.Facts(
+        new AnActWithNoChangedPlaceIsOneChange(
                 state(dated, Set.of()),
-                changes.stream().map(change -> state(dated, ActDates.days(change))).toList()));
+                changes.stream().map(change -> state(dated, ActDates.days(change))).toList())
+            .answer();
     var starts = new TreeSet<LocalDate>();
     timelines.forEach(each -> starts.addAll(each.starts()));
     var first = starts.isEmpty() ? LocalDate.EPOCH : starts.first().minusDays(1);
@@ -239,9 +196,11 @@ public class DatesOfAnAct {
     var applies = count(ofChanges, State.APPLIES) + count(ofChanges, State.APPLIES_PROVISIONALLY);
     var notApplying = count(ofChanges, State.NOT_APPLYING);
     var notKnown = count(ofChanges, State.NOT_KNOWN);
-    var facts = new HowAnAmendingActStands.Facts(ofChanges, applies, notApplying, notKnown);
     return new Stands(
-        stands.getRequiredPluginFor(facts).answer(facts), applies, notApplying, notKnown);
+        new TheStateOfAnAmendingAct(ofChanges, applies, notApplying, notKnown).answer(),
+        applies,
+        notApplying,
+        notKnown);
   }
 
   private static int count(List<State> states, State state) {
@@ -253,7 +212,7 @@ public class DatesOfAnAct {
    * OneMoreDay}).
    */
   public boolean oneMoreDay(DatedAct act) {
-    return oneMoreDay.answer(act.dates());
+    return new OneMoreDay(act.dates()).answer();
   }
 
   /**
@@ -265,21 +224,22 @@ public class DatesOfAnAct {
    */
   private Periods<LegalState> states(
       DatedAct act, @Nullable Applying applying, @Nullable Act itself) {
-    var own = onItsOwn.answer(new OnlyAnActOnItsOwnEnds.Facts(itself, act.appliesFrom()));
+    var own =
+        new OnlyAnActOnItsOwnEnds(
+                itself != null,
+                act.appliesFrom(),
+                itself == null ? null : itself.endOfValidity(),
+                itself == null ? List.of() : itself.repealedBy())
+            .answer();
     var more = oneMoreDay(act);
-    var entry = entryIntoForce.answer(act.dates()).orElse(null);
-    var daysFacts = new FirstAndLastDay.Facts(act.dates(), applying, own.inFull(), more);
-    var can = firstAndLast.getRequiredPluginFor(daysFacts).answer(daysFacts);
+    var entry = new TheEarliestEntryIntoForce(act.dates()).answer().orElse(null);
+    var can = new TheFirstAndTheLastDay(act.dates(), applying, own.inFull(), more).answer();
     var provisionalFrom =
-        provisional
-            .answer(
-                new DayOfProvisionalApplication.Facts(
-                    act.dates(), act.forTheWholeAct(), applying, own.itself()))
+        new TheDayOfProvisionalApplication(
+                act.dates(), act.forTheWholeAct(), applying, own.itself())
+            .answer()
             .orElse(null);
-    var inPart =
-        provisionalInPart
-            .answer(new ProvisionalInPart.Facts(act.dates(), applying, own.itself()))
-            .orElse(null);
+    var inPart = new ProvisionalInPart(act.dates(), applying, own.itself()).answer().orElse(null);
     var days =
         new TheStateOnADay.Days(
             entry,

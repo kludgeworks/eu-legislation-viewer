@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedSet;
-import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,33 +33,23 @@ public final class WhatAComparisonCovers {
   /**
    * A comparison is between the first days of two versions, the earlier first. The answer is the
    * two versions, or empty if a day is not the first day of a version, or if From is after To.
+   *
+   * @param from the earlier day
+   * @param to the later day
+   * @param startsOnFrom the version that starts on {@code from}, or null if none does
+   * @param startsOnTo the version that starts on {@code to}, or null if none does
    */
-  @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "a-comparison-is-of-two-versions")
-  static final class AComparisonIsOfTwoVersions
-      implements Rule<AComparisonIsOfTwoVersions.Facts, Optional<TwoVersions>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param from the earlier day
-     * @param to the later day
-     * @param startsOnFrom the version that starts on {@code from}, or null if none does
-     * @param startsOnTo the version that starts on {@code to}, or null if none does
-     */
-    @ValueObject
-    record Facts(
-        LocalDate from,
-        LocalDate to,
-        @Nullable Version startsOnFrom,
-        @Nullable Version startsOnTo) {}
+  record AComparisonIsOfTwoVersions(
+      LocalDate from, LocalDate to, @Nullable Version startsOnFrom, @Nullable Version startsOnTo)
+      implements Rule<Optional<TwoVersions>> {
 
     @Override
-    public Optional<TwoVersions> answer(AComparisonIsOfTwoVersions.Facts facts) {
-      var from = facts.startsOnFrom();
-      var to = facts.startsOnTo();
-      return facts.from().isAfter(facts.to()) || from == null || to == null
+    public Optional<TwoVersions> answer() {
+      var earlier = startsOnFrom;
+      var later = startsOnTo;
+      return from.isAfter(to) || earlier == null || later == null
           ? Optional.empty()
-          : Optional.of(new TwoVersions(from, to));
+          : Optional.of(new TwoVersions(earlier, later));
     }
   }
 
@@ -70,32 +57,22 @@ public final class WhatAComparisonCovers {
    * In one language, at most one version starts on a day. The original text and a consolidation can
    * start on the same day in different languages. The version of a day is the one in the reader's
    * language. If none is in that language, it is the first of them.
+   *
+   * @param ofTheDay the versions that start on one day. There is one at least.
+   * @param language the language of the reader
    */
-  @Kludgement(
-      group = RuleGroup.WHAT_A_COMPARISON_COVERS,
-      name = "one-version-a-day-in-each-language")
-  static final class OneVersionADayInEachLanguage
-      implements Rule<OneVersionADayInEachLanguage.Facts, Version> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param ofTheDay the versions that start on one day. There is one at least.
-     * @param language the language of the reader
-     */
-    @ValueObject
-    record Facts(List<Version> ofTheDay, Language language) {
-      Facts {
-        ofTheDay = List.copyOf(ofTheDay);
-      }
+  record OneVersionADayInEachLanguage(List<Version> ofTheDay, Language language)
+      implements Rule<Version> {
+    OneVersionADayInEachLanguage {
+      ofTheDay = List.copyOf(ofTheDay);
     }
 
     @Override
-    public Version answer(OneVersionADayInEachLanguage.Facts facts) {
-      return facts.ofTheDay().stream()
-          .filter(version -> version.languages().contains(facts.language()))
+    public Version answer() {
+      return ofTheDay.stream()
+          .filter(version -> version.languages().contains(language))
           .findFirst()
-          .orElseGet(facts.ofTheDay()::getFirst);
+          .orElseGet(ofTheDay::getFirst);
     }
   }
 
@@ -109,33 +86,25 @@ public final class WhatAComparisonCovers {
    *
    * <p>For example, the version of 767/2008 of 29 December 2017 tags 17 occurrences with 2017/2226,
    * but Cellar lists 2017/2226 only from the version of 11 June 2019.
+   *
+   * @param versions the versions, in order
+   * @param texts the tags of the texts that are built, by version
    */
-  @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-a-version-includes")
-  static final class TheActsAVersionIncludes
-      implements Rule<TheActsAVersionIncludes.Facts, Map<Version, List<ActIdentifier>>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param versions the versions, in order
-     * @param texts the tags of the texts that are built, by version
-     */
-    @ValueObject
-    record Facts(List<Version> versions, Map<Version, TextTags> texts) {
-      Facts {
-        versions = List.copyOf(versions);
-        texts = Map.copyOf(texts);
-      }
+  record TheActsAVersionIncludes(List<Version> versions, Map<Version, TextTags> texts)
+      implements Rule<Map<Version, List<ActIdentifier>>> {
+    TheActsAVersionIncludes {
+      versions = List.copyOf(versions);
+      texts = Map.copyOf(texts);
     }
 
     @Override
-    public Map<Version, List<ActIdentifier>> answer(TheActsAVersionIncludes.Facts facts) {
+    public Map<Version, List<ActIdentifier>> answer() {
       var included = new HashSet<ActIdentifier>();
       var each = new HashMap<Version, List<ActIdentifier>>();
-      for (var version : facts.versions()) {
+      for (var version : versions) {
         included.addAll(version.integrates());
         var acts = new ArrayList<>(version.integrates());
-        var text = facts.texts().get(version);
+        var text = texts.get(version);
         if (text != null) {
           var first =
               text.named().stream()
@@ -155,33 +124,25 @@ public final class WhatAComparisonCovers {
    * The acts between two versions are the acts that the versions after From include, up to and with
    * To, in the order of the versions. Corrigenda are among them. The amending acts between two days
    * ({@link TheHistoryOfAnAct.TheAmendingActsBetweenTwoDays}) do not include the corrigenda.
+   *
+   * @param versions the versions, in order
+   * @param included what each version includes
+   * @param from the earlier version
+   * @param to the later version
    */
-  @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "the-acts-between-two-versions")
-  static final class TheActsBetweenTwoVersions
-      implements Rule<TheActsBetweenTwoVersions.Facts, SequencedSet<ActIdentifier>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param versions the versions, in order
-     * @param included what each version includes
-     * @param from the earlier version
-     * @param to the later version
-     */
-    @ValueObject
-    record Facts(List<Version> versions, Inclusions included, Version from, Version to) {
-      Facts {
-        versions = List.copyOf(versions);
-      }
+  record TheActsBetweenTwoVersions(
+      List<Version> versions, Inclusions included, Version from, Version to)
+      implements Rule<SequencedSet<ActIdentifier>> {
+    TheActsBetweenTwoVersions {
+      versions = List.copyOf(versions);
     }
 
     @Override
-    public SequencedSet<ActIdentifier> answer(TheActsBetweenTwoVersions.Facts facts) {
+    public SequencedSet<ActIdentifier> answer() {
       var between = new LinkedHashSet<ActIdentifier>();
-      for (var version : facts.versions()) {
-        if (version.date().isAfter(facts.from().date())
-            && !version.date().isAfter(facts.to().date())) {
-          between.addAll(facts.included().of(version));
+      for (var version : versions) {
+        if (version.date().isAfter(from.date()) && !version.date().isAfter(to.date())) {
+          between.addAll(included.of(version));
         }
       }
       return between;
@@ -191,29 +152,19 @@ public final class WhatAComparisonCovers {
   /**
    * A comparison can show the changes of one act only if that act is between its two versions. The
    * answer is the act, or empty if it is not between the versions.
+   *
+   * @param between the acts between the two versions
+   * @param celex the CELEX number of the act
    */
-  @Kludgement(group = RuleGroup.WHAT_A_COMPARISON_COVERS, name = "one-act-between-the-versions")
-  static final class OneActBetweenTheVersions
-      implements Rule<OneActBetweenTheVersions.Facts, Optional<ActIdentifier>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param between the acts between the two versions
-     * @param celex the CELEX number of the act
-     */
-    @ValueObject
-    record Facts(SequencedSet<ActIdentifier> between, String celex) {
-      Facts {
-        between = Collections.unmodifiableSequencedSet(new LinkedHashSet<>(between));
-      }
+  record OneActBetweenTheVersions(SequencedSet<ActIdentifier> between, String celex)
+      implements Rule<Optional<ActIdentifier>> {
+    OneActBetweenTheVersions {
+      between = Collections.unmodifiableSequencedSet(new LinkedHashSet<>(between));
     }
 
     @Override
-    public Optional<ActIdentifier> answer(OneActBetweenTheVersions.Facts facts) {
-      return facts.between().stream()
-          .filter(each -> each.celex().equals(facts.celex()))
-          .findFirst();
+    public Optional<ActIdentifier> answer() {
+      return between.stream().filter(each -> each.celex().equals(celex)).findFirst();
     }
   }
 }

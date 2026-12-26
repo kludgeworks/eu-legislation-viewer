@@ -10,8 +10,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The facts that the rules of the state on a day read ({@link TheStateOnADay.StateRule}): the days
- * that they compare a day with, and the facts that a state has.
+ * The facts that the rules of the state on a day read ({@link TheStateOnADay}): the days that they
+ * compare a day with, and the facts that a state has.
  *
  * @param days the days that the rules compare a day with
  * @param applying when the act, or the change, applies. Null if Cellar has no dates of the act, and

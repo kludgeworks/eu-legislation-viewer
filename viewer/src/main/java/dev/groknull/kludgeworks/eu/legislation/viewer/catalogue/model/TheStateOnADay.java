@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods;
@@ -346,31 +344,21 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
    * The states that give how an amending act stands are those of its changes. An act for which
    * Cellar lists no changed place counts as one change, with the states of the whole act. For
    * example, 2015/1366 on 917/2004.
+   *
+   * @param whole the states of the whole act
+   * @param changes the states of each change of the act, from the days that Cellar gives for its
+   *     place. Empty if Cellar lists no changed place.
    */
-  @Kludgement(
-      group = RuleGroup.THE_STATE_ON_A_DAY,
-      name = "an-act-with-no-changed-place-is-one-change")
-  static final class AnActWithNoChangedPlaceIsOneChange
-      implements dev.groknull.kludgeworks.eu.legislation.rules.Rule<
-          AnActWithNoChangedPlaceIsOneChange.Facts, List<Periods<LegalState>>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param whole the states of the whole act
-     * @param changes the states of each change of the act, from the days that Cellar gives for its
-     *     place. Empty if Cellar lists no changed place.
-     */
-    @ValueObject
-    record Facts(Periods<LegalState> whole, List<Periods<LegalState>> changes) {
-      Facts {
-        changes = List.copyOf(changes);
-      }
+  record AnActWithNoChangedPlaceIsOneChange(
+      Periods<LegalState> whole, List<Periods<LegalState>> changes)
+      implements Rule<List<Periods<LegalState>>> {
+    AnActWithNoChangedPlaceIsOneChange {
+      changes = List.copyOf(changes);
     }
 
     @Override
-    public List<Periods<LegalState>> answer(AnActWithNoChangedPlaceIsOneChange.Facts facts) {
-      return facts.changes().isEmpty() ? List.of(facts.whole()) : facts.changes();
+    public List<Periods<LegalState>> answer() {
+      return changes.isEmpty() ? List.of(whole) : changes;
     }
   }
 }
