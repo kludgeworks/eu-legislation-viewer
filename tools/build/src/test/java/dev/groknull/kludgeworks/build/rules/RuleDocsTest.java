@@ -58,6 +58,20 @@ class RuleDocsTest {
                 + " Rule line of a-height and above its first Example");
   }
 
+  @Test
+  void findsARecordOfARuleWithNoSnippet() throws IOException {
+    assertThat(snippets("a-length", "ALength"))
+        .containsExactly(
+            "Rules.ALength: the record of a-length has no snippet: add {@snippet"
+                + " lang=\"properties\" file=\"fixture/sizes.feature\" region=\"a-length\"} to"
+                + " its Javadoc");
+  }
+
+  @Test
+  void findsNothingInAMetaruleWithNoSnippet() throws IOException {
+    assertThat(snippets("sizes", "Sizes")).isEmpty();
+  }
+
   private List<String> snippets(String name, String record) throws IOException {
     DocFixtures.write(root);
     var applied = List.of(applied(name, record));

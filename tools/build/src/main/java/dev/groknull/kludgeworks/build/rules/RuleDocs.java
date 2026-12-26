@@ -93,7 +93,8 @@ public final class RuleDocs {
    * folder>/<feature>.feature} of the feature that has the rule. The file has the region. The
    * region is the name of the rule. The region mark is below the {@code Rule:} line of that name
    * and above its first example. So a rule has its snippet in the Javadoc of its record, and in no
-   * other place. Returns one line for each fault.
+   * other place. Each record of a rule of a feature has a snippet. A metarule has no snippet,
+   * because the feature has no {@code Rule:} of its name. Returns one line for each fault.
    *
    * @param features the snippet path: the folder of the module folders of the features
    * @param documents the features in {@code features}
@@ -116,18 +117,31 @@ public final class RuleDocs {
     var rules = RulesWiki.rules(documents);
     var problems = new ArrayList<String>();
     for (var each : RulesApplied.grouped(applied, documents)) {
+      var document = Optional.ofNullable(byGroup.get(each.group()));
+      var expected = document.map(d -> files.get(d.getUri().orElse(""))).orElse("");
       var matcher = SNIPPET.matcher(docs.getOrDefault(each.type(), ""));
+      // A metarule has no Rule: line, so it has no statement to show.
+      if (document.isPresent() && !RulesApplied.isFeatureRule(each) && !matcher.find()) {
+        problems.add(
+            each.shown()
+                + ": the record of "
+                + each.name()
+                + " has no snippet: add {@snippet lang=\"properties\" file=\""
+                + expected
+                + "\" region=\""
+                + each.name()
+                + "\"} to its Javadoc");
+      }
+      matcher.reset();
       while (matcher.find()) {
-        var attributes = new HashMap<String, String>();
-        var found = ATTRIBUTE.matcher(matcher.group(1));
-        while (found.find()) {
-          attributes.put(found.group(1), found.group(2));
-        }
+        var attributes =
+            ATTRIBUTE
+                .matcher(matcher.group(1))
+                .results()
+                .collect(Collectors.toMap(m -> m.group(1), m -> m.group(2), (a, b) -> b));
         var file = attributes.getOrDefault("file", "");
         var region = attributes.getOrDefault("region", "");
         var shown = each.shown();
-        var document = Optional.ofNullable(byGroup.get(each.group()));
-        var expected = document.map(d -> files.get(d.getUri().orElse(""))).orElse("");
         var mark = "# @start region=\"" + region + "\"";
         var path = features.resolve(file);
         if (!file.equals(expected)) {

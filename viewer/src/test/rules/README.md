@@ -41,7 +41,7 @@ other conventions.
 A rule is a record. Its components are the facts, and its one method `answer()` gives the answer.
 The record implements the contract `Rule<A>` of the module `viewer.rules`. It has no annotation of
 the project, no Spring stereotype and no order. No rule is a bean. A person who writes a rule must
-know these five things:
+know these six things:
 
 1. Write the `Rule:` in the feature. The name of the rule in PascalCase is the name of the record.
    A final `Rule` is optional, for a name that a type in scope has.
@@ -54,12 +54,37 @@ know these five things:
 5. Code outside a rule (a domain service or an adapter) makes the rule with `new` and asks
    `answer()`: `new TheRule(facts).answer()`. A rule that is a list of cases in order of priority
    is one `answer()`, with the cases as returns in that order. The last return has no condition.
+6. The Javadoc of the record shows the statement with a snippet. Put the region marks around the
+   statement in the feature, below the `Rule:` line and above the first example:
+
+   ```gherkin
+   Rule: a-year-of-two-digits · A year of two digits is before 2000
+     # @start region="a-year-of-two-digits"
+     A number in a citation can be the year of the act:
+     # @end
+   ```
+
+   Then put `{@snippet lang="properties" file="catalogue/search.feature"
+   region="a-year-of-two-digits"}` in the Javadoc of the record, above the block tags. The file is
+   the feature from the folder `viewer/src/test/rules`. The region is the name of the rule. The
+   Javadoc does not say the statement again. It can give facts that the statement does not have:
+   the answer, a reason, a note on the code.
 
 Only a method outside a rule makes a rule. The exception is a metarule: a record with the name of
 its feature, for example `TheStateOnADay` for `the-state-on-a-day.feature`. It makes the rules of
 its feature that a service asks together, in their order, and gives one answer. Only the metarule
 of a feature can make the rules of that feature. A metarule adds no statement: the feature has no
 `Rule:` with its name.
+
+When a rule gets a new name, do these four steps:
+
+1. Rename the record. The rename in the IDE changes its uses.
+2. Change the name in the `Rule:` line of the feature.
+3. Change the region of the snippet in the Javadoc of the record.
+4. Change the region in the mark `# @start region="..."` in the feature.
+
+If you do not do step 2, 3 or 4, `RulesCheckTest` fails and names the place. A metarule has no
+snippet: for a new name of a metarule, rename the record and the feature file.
 
 A domain service is a Spring `@Service`, and the scan of the application finds it. A test gets it
 from a rule book: the nested class `Rules` of the helper of its module, for example
@@ -71,8 +96,8 @@ A branch that no example reaches is a coverage gap. An example on a real act clo
 the branch.
 
 `RulesCheckTest` proves that each rule of a feature has one record, and that each record has a rule
-or is a metarule. With ArchUnit, it proves that a rule depends on no different rule. The exception
-is a metarule, which depends on the rules of its feature. It also proves that code outside a rule,
-or the metarule of its feature, makes each rule. It does not
-prove that the code that asks a rule makes no decision about the law without a rule. A review of
-the code finds such a decision.
+or is a metarule. It also proves that the record of each rule has a snippet of its own statement.
+With ArchUnit, it proves that a rule depends on no different rule. The exception is a metarule,
+which depends on the rules of its feature. It also proves that code outside a rule, or the
+metarule of its feature, makes each rule. It does not prove that the code that asks a rule makes
+no decision about the law without a rule. A review of the code finds such a decision.

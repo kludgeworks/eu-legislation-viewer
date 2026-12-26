@@ -9,7 +9,8 @@ import java.util.Map;
 /**
  * Rule records with snippets, and their features, for {@link RuleDocsTest}. The test writes them to
  * a folder: {@code src/} has the source of the records, {@code rules/} has the module folder {@code
- * fixture/} with the features. Each record except {@code TheFirstRule} has one fault.
+ * fixture/} with the features. Each record except {@code TheFirstRule} and the metarule {@code
+ * Sizes} has one fault.
  */
 final class DocFixtures {
   static final String RULES = "fixture.Rules$";
@@ -53,6 +54,11 @@ final class DocFixtures {
          * {@snippet lang="properties" file="fixture/sizes.feature" region="a-height"}
          */
         record AHeight(int height) {}
+
+        /** The record has no snippet. */
+        record ALength(int length) {}
+
+        record Sizes(int size) {}
       }
       """;
 
@@ -99,6 +105,14 @@ final class DocFixtures {
           A height is a length.
 
           Example: Three
+            Then it is told
+
+        Rule: a-length · A length
+          # @start region="a-length"
+          A length is a size.
+          # @end
+
+          Example: Four
             Then it is told
       """;
 
