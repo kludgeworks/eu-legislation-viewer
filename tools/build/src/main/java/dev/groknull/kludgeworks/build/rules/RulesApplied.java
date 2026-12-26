@@ -6,7 +6,6 @@ import io.cucumber.messages.types.Rule;
 import io.cucumber.messages.types.Tag;
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Modifier;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -84,11 +83,11 @@ public final class RulesApplied {
   public record Names(String prefix, String rule) {}
 
   /**
-   * A record that applies a rule. A file of an earlier release can have more fields, such as the
-   * point of a class: the reader ignores them.
+   * A record that applies a rule. A file of an earlier release can have more fields: the reader
+   * ignores them.
    *
-   * @param group the rule's group, the name of its feature as an enum names it: {@code
-   *     WHO_MADE_A_CHANGE}. Empty until {@link #grouped} finds the feature.
+   * @param group the rule's group, from the name of its feature file: {@code WHO_MADE_A_CHANGE}.
+   *     Empty until {@link #grouped} finds the feature.
    * @param name the rule's name in its group: {@code tags-else-cellar}
    * @param type the binary name of the record, for example {@code
    *     ...attribution.WhoMadeAChange$CorrigendumCorrects}
@@ -113,10 +112,14 @@ public final class RulesApplied {
   }
 
   /**
-   * What a scan found: the rule records, and the classes that it could not read. A class that it
-   * could not read can hide a rule, so a check that finds such a class fails.
+   * What a scan found: the rule records, the classes that it could not read, and the types that
+   * implement the contract but are not records. A class that it could not read can hide a rule, so
+   * a check that finds such a class fails.
+   *
+   * @param notRecords the types that implement the contract and are not records, as {@link #simple}
+   *     names them
    */
-  public record Scan(List<Applied> applied, List<String> unread) {}
+  public record Scan(List<Applied> applied, List<String> unread, List<String> notRecords) {}
 
   /** Returns a binary name without its package, as {@code Outer.Inner}. */
   static String simple(String binaryName) {
@@ -144,19 +147,25 @@ public final class RulesApplied {
   static Scan scan(ClassLoader loader, Names names) {
     var applied = new ArrayList<Applied>();
     var unread = new ArrayList<String>();
+    var notRecords = new ArrayList<String>();
     var rule = load(names.rule(), loader);
     for (var name : classes(names.prefix())) {
       try {
         var type = Class.forName(name, false, loader);
-        if (rule != null && isRuleClass(type, rule)) {
+        if (rule == null || !rule.isAssignableFrom(type) || type.isInterface()) {
+          continue;
+        }
+        if (type.isRecord()) {
           applied.add(new Applied("", ruleName(type), name));
+        } else {
+          notRecords.add(simple(name));
         }
       } catch (ClassNotFoundException | LinkageError e) {
         unread.add(name + ": " + e);
       }
     }
     applied.sort(Comparator.comparing(Applied::name).thenComparing(Applied::shown));
-    return new Scan(List.copyOf(applied), List.copyOf(unread));
+    return new Scan(List.copyOf(applied), List.copyOf(unread), List.copyOf(notRecords));
   }
 
   private static @Nullable Class<?> load(String name, ClassLoader loader) {
@@ -212,12 +221,6 @@ public final class RulesApplied {
     return name.toUpperCase(Locale.ROOT).replace('-', '_');
   }
 
-  private static boolean isRuleClass(Class<?> type, Class<?> rule) {
-    return rule.isAssignableFrom(type)
-        && !type.isInterface()
-        && !Modifier.isAbstract(type.getModifiers());
-  }
-
   /**
    * Checks the rule records against the rules of {@code documents}, in both directions. Each rule
    * has one record that applies it, unless all its examples are known bugs: the domain does not
@@ -227,6 +230,7 @@ public final class RulesApplied {
   public static List<String> check(List<GherkinDocument> documents, Scan scan) {
     var errors = new ArrayList<String>();
     scan.unread().forEach(each -> errors.add("could not read " + each));
+    scan.notRecords().forEach(each -> errors.add(each + " implements Rule: a rule is a record"));
     var rules = RulesWiki.rules(documents);
     var names = new TreeMap<String, List<String>>();
     rules
@@ -313,6 +317,15 @@ public final class RulesApplied {
     } catch (JacksonException e) {
       throw new IOException("Cannot write " + file, e);
     }
+  }
+
+  /**
+   * Saves the rule records for the wiki ({@link #write}), each with the group of the feature in
+   * {@code documents} that has its name ({@link #grouped}).
+   */
+  public static void save(Path file, List<Applied> applied, List<GherkinDocument> documents)
+      throws IOException {
+    write(file, grouped(applied, documents));
   }
 
   /** Reads the rule records that {@link #write} saved. A file that is not there has none. */

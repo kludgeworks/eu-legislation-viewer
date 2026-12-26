@@ -49,6 +49,18 @@ final class RecordFixtures {
     }
   }
 
+  /** A class that implements the contract and is not a record. */
+  static final class NotARecord {
+    private NotARecord() {}
+
+    static final class TagsElseCellar implements Rule<String> {
+      @Override
+      public String answer() {
+        return "tags";
+      }
+    }
+  }
+
   /** A record whose name no feature has. */
   static final class Unnamed {
     private Unnamed() {}

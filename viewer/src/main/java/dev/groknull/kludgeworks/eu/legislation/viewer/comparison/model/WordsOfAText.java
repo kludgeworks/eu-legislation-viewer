@@ -56,7 +56,7 @@ final class WordsOfAText {
 
   /** Returns the one token that the image of {@code element} is, from its {@code src}. */
   String image(Element element) {
-    return new ImageIsOnePiece(element).piece().text();
+    return Token.Piece.image(element.attribute("src")).text();
   }
 
   /** Returns {@code num}, what the num of an occurrence says, as the comparison reads it. */

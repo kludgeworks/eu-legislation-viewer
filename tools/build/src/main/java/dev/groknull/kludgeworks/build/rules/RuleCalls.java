@@ -67,10 +67,10 @@ public final class RuleCalls {
   /**
    * A call from a rule method that reaches another rule method.
    *
-   * @param caller the mark of the method that calls
+   * @param caller the rule of the method that calls
    * @param callerMethod the method that calls, as {@code Class.method}
    * @param direct whether the called method is a rule method itself
-   * @param reached the mark of the rule method that the call reaches
+   * @param reached the rule of the rule method that the call reaches
    * @param reachedMethod the rule method that the call reaches
    * @param path the methods from the caller to the reached method, both included
    */

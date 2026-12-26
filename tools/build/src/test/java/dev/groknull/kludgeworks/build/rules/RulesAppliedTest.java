@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build.rules;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.cucumber.gherkin.GherkinParser;
@@ -48,6 +47,7 @@ class RulesAppliedTest {
                 applied("amendments-around-and-in-an-occurrence", ATTRIBUTION),
                 applied("tags-else-cellar", ATTRIBUTION + "$Tags"),
                 applied("no-such-rule", ATTRIBUTION + "$Step")),
+            List.of(),
             List.of());
 
     assertThat(RulesApplied.check(documents, scan))
@@ -69,12 +69,41 @@ class RulesAppliedTest {
 
     RulesApplied.write(file, applied);
 
-    assertThat(file).content(UTF_8).doesNotContain("revision");
     assertThat(RulesApplied.read(file)).containsExactlyElementsOf(applied);
     assertThat(applied.get(1).shown()).isEqualTo("Attribution.Step");
     assertThat(applied.get(1).rule()).isEqualTo("THE_CHANGES_OF_ONE_ACT/one-act-is-one-step");
     assertThat(applied.get(1).source())
         .isEqualTo("dev/groknull/kludgeworks/eu/legislation/viewer/comparison/Attribution.java");
+  }
+
+  @Test
+  void savesEachRecordWithTheGroupOfItsFeature() throws IOException {
+    var file = Files.createTempFile("rules-applied", ".json");
+    var documents =
+        documents(
+            """
+            Feature: Who made a change
+              Rule: tags-else-cellar · The tags, else Cellar, name the acts
+                Example: One
+                  Then it is told
+            """);
+
+    RulesApplied.save(file, values("Named"), documents);
+
+    assertThat(RulesApplied.read(file))
+        .filteredOn(each -> each.name().equals("tags-else-cellar"))
+        .extracting(RulesApplied.Applied::group)
+        .containsExactly(WHO);
+  }
+
+  @Test
+  void findsATypeThatImplementsTheContractAndIsNotARecord() {
+    var scan = recordScan("NotARecord");
+
+    assertThat(scan.applied()).isEmpty();
+    assertThat(RulesApplied.check(List.of(), scan))
+        .containsExactly(
+            "RecordFixtures.NotARecord.TagsElseCellar implements Rule: a rule is a record");
   }
 
   @Test
@@ -175,7 +204,8 @@ class RulesAppliedTest {
             """,
             "who-deleted-an-occurrence.feature"));
 
-    assertThat(RulesApplied.check(documents, new RulesApplied.Scan(List.of(), List.of())))
+    assertThat(
+            RulesApplied.check(documents, new RulesApplied.Scan(List.of(), List.of(), List.of())))
         .contains(
             "the features Who made a change, Who deleted an occurrence each have a rule"
                 + " tags-else-cellar: give each rule a name that no other feature has");

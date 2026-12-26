@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The rules of which token an element of a block gives. {@link WordsOfAText} asks them in order,
@@ -26,7 +27,16 @@ final class TokenOfAnElement {
      * @param text the token
      */
     @ValueObject
-    record Piece(String text) implements Token {}
+    record Piece(String text) implements Token {
+
+      /**
+       * Returns the one token that an image is: {@code [image <src>]}. {@link WordsOfAText#image}
+       * also reads a figure with a file as this token.
+       */
+      static Piece image(@Nullable String src) {
+        return new Piece("[image " + src + "]");
+      }
+    }
 
     /** The element is not words. The walk keeps it as it is and does not read what is in it. */
     @ValueObject
@@ -43,15 +53,9 @@ final class TokenOfAnElement {
 
     @Override
     public Optional<Token.Piece> answer() {
-      return element.name().equals("img") ? Optional.of(piece()) : Optional.empty();
-    }
-
-    /**
-     * Returns the one token that the image is: {@code [image <src>]}. {@link WordsOfAText#image}
-     * also reads a figure with a file as this token.
-     */
-    Token.Piece piece() {
-      return new Token.Piece("[image " + element.attribute("src") + "]");
+      return element.name().equals("img")
+          ? Optional.of(Token.Piece.image(element.attribute("src")))
+          : Optional.empty();
     }
   }
 

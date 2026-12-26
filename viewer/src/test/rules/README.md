@@ -60,9 +60,9 @@ its feature that a service asks together, in their order, and gives one answer. 
 of a feature can make the rules of that feature. A metarule adds no statement: the feature has no
 `Rule:` with its name.
 
-Each module has one rule book: a `@Configuration` that makes a bean of each domain service of the
-module. Cucumber steps get the service by injection, and a unit test gets it from the helper of its
-module, for example `CatalogueServices`. A branch that no example reaches is a coverage gap. An
+Each module with a domain service has one rule book: a `@Configuration` that makes a bean of each
+domain service of the module. Cucumber steps get the service by injection, and a unit test gets it from
+the helper of its module, for example `CatalogueServices`. A branch that no example reaches is a coverage gap. An
 example on a real act closes it, else delete the branch.
 
 `RulesCheckTest` proves that each rule of a feature has one record, and that each record has a rule

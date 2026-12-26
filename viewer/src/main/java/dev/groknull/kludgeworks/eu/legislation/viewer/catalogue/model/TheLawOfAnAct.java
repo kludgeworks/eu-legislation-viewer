@@ -35,7 +35,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -241,8 +240,6 @@ public class TheLawOfAnAct {
   /**
    * Returns the version date of {@code change} ({@link TheVersionDateOfAChange}). The place of the
    * change in the text of each version that is built is found first ({@link PlacesOfAText#place}).
-   * Then the texts of the versions tell, in the order of the versions, which versions newly tag the
-   * place and which first tags an occurrence around it.
    */
   private Optional<VersionDate> versionDate(BuiltTexts texts, Amendment change) {
     var placed = new HashMap<Version, Location.Found>();
@@ -251,72 +248,14 @@ public class TheLawOfAnAct {
             .place(change, texts.occurrencesOf(version, text), text)
             .ifPresent(found -> placed.put(version, found)));
     var amending = change.act();
-    Version around = null;
-    var newly = new ArrayList<Version>();
-    Set<String> before = Set.of();
-    var notBuilt = false;
-    for (var version : texts.versions) {
-      var text = texts.texts.get(version);
-      if (text == null) {
-        if (newly.isEmpty()) {
-          notBuilt = true;
-          break;
-        }
-        continue;
-      }
-      var found =
-          Optional.ofNullable(placed.get(version)).map(Location.Found::eIds).orElseGet(List::of);
-      if (found.isEmpty()) {
-        continue;
-      }
-      var of = Set.copyOf(found);
-      var holders = holders(found);
-      var now = new HashSet<String>();
-      for (var tag : text.placesOf(amending)) {
-        if (inOneOf(tag, of)) {
-          now.add(tag);
-        } else if (around == null && holders.contains(tag)) {
-          around = version;
-        }
-      }
-      if (!before.containsAll(now)) {
-        newly.add(version);
-      }
-      before = now;
-    }
     return new TheVersionDateOfAChange(
-            notBuilt,
+            amending,
+            texts.versions,
+            texts.texts,
+            placed,
             change.from(),
-            newly,
-            around,
             () -> texts.versions.stream().anyMatch(each -> texts.includes(each, amending)))
         .answer();
-  }
-
-  /** Returns whether {@code eId} is one of {@code occurrences}, or an occurrence in one of them. */
-  private static boolean inOneOf(String eId, Set<String> occurrences) {
-    if (occurrences.contains(eId)) {
-      return true;
-    }
-    for (var slash = eId.lastIndexOf('/'); slash > 0; slash = eId.lastIndexOf('/', slash - 1)) {
-      if (occurrences.contains(eId.substring(0, slash))) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /** Returns the eIds of the occurrences that hold one of {@code occurrences}. */
-  private static Set<String> holders(List<String> occurrences) {
-    var holders = new HashSet<String>();
-    for (var occurrence : occurrences) {
-      for (var slash = occurrence.indexOf('/');
-          slash > 0;
-          slash = occurrence.indexOf('/', slash + 1)) {
-        holders.add(occurrence.substring(0, slash));
-      }
-    }
-    return holders;
   }
 
   /** The texts of one act in one language. It keeps the occurrences of each text ready. */

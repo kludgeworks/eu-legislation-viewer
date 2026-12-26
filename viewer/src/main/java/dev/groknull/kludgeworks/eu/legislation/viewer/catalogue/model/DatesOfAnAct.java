@@ -34,8 +34,8 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 /**
- * Asks the rule points about the dates of one act: from when it applies, and its state on each day.
- * It finds the facts that the rules read and gives them to the points. It decides nothing about the
+ * Asks the rules about the dates of one act: from when it applies, and its state on each day. It
+ * finds the facts that the rules read and gives them to the rules. It decides nothing about the
  * law.
  */
 @Service

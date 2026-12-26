@@ -185,7 +185,7 @@ class RulesWikiTest {
   }
 
   @Test
-  void readsTheMarksThatTheRunSavedForThePage() throws Exception {
+  void readsTheRulesThatTheRunSavedForThePage() throws Exception {
     var document =
         RulesWikiTest.document(
             """

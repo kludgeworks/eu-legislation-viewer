@@ -509,7 +509,7 @@ public final class RulesWiki {
   }
 
   /**
-   * Writes the classes that apply a rule, each linked to its source. A rule whose examples are all
+   * Writes the records that apply a rule, each linked to its source. A rule whose examples are all
    * known bugs says that no class applies it yet.
    */
   private static void appliedBy(
