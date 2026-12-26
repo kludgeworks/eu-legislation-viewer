@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 /**
  * The days that can give the date of the change that an act made at an occurrence: the days of a
  * part ({@link TheDaysOfAPart}), else the days of Cellar that are not stale ({@link
- * AStaleDayOfCellar}). {@link WhenItApplies} asks them in that order.
+ * AStaleDayOfCellar}). The metarule {@link WhenAChangeApplies} asks them in that order.
  */
 final class TheDaysOfAChange {
 
