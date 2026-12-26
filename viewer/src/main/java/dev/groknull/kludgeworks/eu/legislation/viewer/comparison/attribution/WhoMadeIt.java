@@ -40,6 +40,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Who
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.OneStepForEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.OnlyActsBetweenTheTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.TheActsBeforeTheFirstText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeADifference.NoActNamed;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeADifference.TagsElseCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhoDeletedAnOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.time.LocalDate;
@@ -82,9 +84,7 @@ public class WhoMadeIt {
   private final ModificationWithoutAnAct noActNamed;
   private final ActsChangedTogether together;
   private final OneStepForEachText oneStepForEachText;
-  private final CorrigendumCorrects corrigendumCorrects;
   private final FirstTextWithTheChange firstTextWithTheChange;
-  private final PluginRegistry<WhoMadeADifference, WhoMadeADifference.Facts> named;
   private final PluginRegistry<TaggedActWasLast, TaggedActWasLast.Facts> taggedActWasLast;
   private final PluginRegistry<ModificationOfEachStep, ModificationOfEachStep.Facts>
       modificationOfEachStep;
@@ -105,9 +105,7 @@ public class WhoMadeIt {
       ModificationWithoutAnAct noActNamed,
       ActsChangedTogether together,
       OneStepForEachText oneStepForEachText,
-      CorrigendumCorrects corrigendumCorrects,
       FirstTextWithTheChange firstTextWithTheChange,
-      List<WhoMadeADifference> named,
       List<TaggedActWasLast> taggedActWasLast,
       List<ModificationOfEachStep> modificationOfEachStep,
       CellsAndRowsNameTheActs cellsAndRows,
@@ -125,9 +123,7 @@ public class WhoMadeIt {
     this.noActNamed = noActNamed;
     this.together = together;
     this.oneStepForEachText = oneStepForEachText;
-    this.corrigendumCorrects = corrigendumCorrects;
     this.firstTextWithTheChange = firstTextWithTheChange;
-    this.named = PluginRegistry.of(named);
     this.taggedActWasLast = PluginRegistry.of(taggedActWasLast);
     this.modificationOfEachStep = PluginRegistry.of(modificationOfEachStep);
     this.cellsAndRows = cellsAndRows;
@@ -254,11 +250,9 @@ public class WhoMadeIt {
    */
   public List<ActIdentifier> oneOf(
       Inclusions included, Version from, Version to, SequencedSet<ActIdentifier> between) {
-    return named(
-            new WhoMadeADifference.Facts(
-                Map.of(), Map.of(), Map.of(), List.copyOf(between), Map.of(), included),
-            from,
-            to)
+    return new NoActNamed(
+            List.copyOf(between), firstIncluding(between, included, from, to), included)
+        .answer()
         .candidates();
   }
 
@@ -295,7 +289,7 @@ public class WhoMadeIt {
 
   /** Returns {@code attribution}, with whether the difference is a correction. */
   public Attribution withCorrection(Attribution attribution) {
-    return attribution.corrected(corrigendumCorrects.answer(attribution.acts()));
+    return attribution.corrected(new CorrigendumCorrects(attribution.acts()).answer());
   }
 
   /**
@@ -538,30 +532,14 @@ public class WhoMadeIt {
         firstText.remove(each);
       }
     }
-    var facts =
-        new WhoMadeADifference.Facts(
-            byTags, byCellar, firstText, List.copyOf(between), Map.of(), included);
-    return new Found(named(facts, from, to), byTags, parts, between);
-  }
-
-  /**
-   * Asks the rule of who-made-a-difference that applies to {@code facts}. It finds the first text
-   * that includes each act only for a rule that reads it.
-   */
-  private WhoMadeADifference.Named named(WhoMadeADifference.Facts facts, Version from, Version to) {
-    var rule = named.getRequiredPluginFor(facts);
-    if (!rule.readsFirstIncluding()) {
-      return rule.answer(facts);
-    }
-    var between = Set.copyOf(facts.between());
-    return rule.answer(
-        new WhoMadeADifference.Facts(
-            facts.byTags(),
-            facts.byCellar(),
-            facts.textOf(),
-            facts.between(),
-            firstIncluding(between, facts.included(), from, to),
-            facts.included()));
+    var named =
+        new TagsElseCellar(byTags, byCellar, firstText)
+            .answer()
+            .orElseGet(() ->
+                new NoActNamed(
+                        List.copyOf(between), firstIncluding(between, included, from, to), included)
+                    .answer());
+    return new Found(named, byTags, parts, between);
   }
 
   /**

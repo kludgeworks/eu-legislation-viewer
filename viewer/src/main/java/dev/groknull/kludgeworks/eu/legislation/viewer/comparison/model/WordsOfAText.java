@@ -4,9 +4,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.ImageIsOnePiece;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.KeptDeletionIsNotWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.TokenOfAnElement.Token;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FormOfApostrophesAndQuotes;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.FullStopAfterANumberIsNoChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.Read;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.ReadingRule;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.SpacesAreNoChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.WhatAWordIs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.WordsOfAFigure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
@@ -19,12 +20,11 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 /**
- * What the comparison reads in a block, a token or an element: the rules of {@link ReadingRule} in
- * turn, the rules of {@link TokenOfAnElement}, and the rules about numbers and words.
+ * What the comparison reads in a block, a token or an element: the reading rules in turn, the rules
+ * of {@link TokenOfAnElement}, and the rules about numbers and words.
  */
 @Service
 final class WordsOfAText {
-  private final List<ReadingRule> rules;
   private final List<TokenOfAnElement> tokens;
   private final ImageIsOnePiece image;
   private final KeptDeletionIsNotWords keptDeletion;
@@ -35,7 +35,6 @@ final class WordsOfAText {
   /**
    * Keeps the rules. Spring sorts the rules of a point by their order.
    *
-   * @param rules the reading rules
    * @param tokens the rules of which token an element gives
    * @param image the rule image-is-one-piece
    * @param keptDeletion the rule kept-deletion-is-not-words
@@ -44,14 +43,12 @@ final class WordsOfAText {
    * @param figure the rule words-of-a-figure
    */
   WordsOfAText(
-      List<ReadingRule> rules,
       List<TokenOfAnElement> tokens,
       ImageIsOnePiece image,
       KeptDeletionIsNotWords keptDeletion,
       FullStopAfterANumberIsNoChange fullStop,
       WhatAWordIs word,
       WordsOfAFigure figure) {
-    this.rules = List.copyOf(rules);
     this.tokens = List.copyOf(tokens);
     this.image = image;
     this.keptDeletion = keptDeletion;
@@ -62,16 +59,12 @@ final class WordsOfAText {
 
   /**
    * Returns what {@code read} says after each reading rule, in their order. Each rule reads what
-   * the rule before it gives. A rule that does not apply to that reading leaves it as it is.
+   * the rule before it gives. The order is important for a block: an ellipsis is a form blank only
+   * while the spaces around it are there.
    */
   String read(Read read) {
-    var reading = read;
-    for (var rule : rules) {
-      if (rule.supports(reading)) {
-        reading = reading.with(rule.answer(reading));
-      }
-    }
-    return reading.text();
+    var plain = read.with(new FormOfApostrophesAndQuotes(read).answer());
+    return new SpacesAreNoChange(plain).answer();
   }
 
   /**

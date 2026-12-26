@@ -180,6 +180,47 @@ class RuleCallsTest {
     assertThat(scan.indirect()).isEqualTo(1);
   }
 
+  @Test
+  void findsARecordThatNoMethodOutsideARuleMakes() {
+    assertThat(RuleCalls.check(recordScan("Unmade")))
+        .containsExactly(
+            "RecordFixtures.Unmade.Lonely is a rule, but no method outside a rule makes it: a"
+                + " service makes it with new and asks answer()");
+  }
+
+  @Test
+  void findsARuleMethodThatMakesADifferentRule() {
+    assertThat(recordScan("Makes").calls())
+        .extracting(RuleCalls.Call::describe)
+        .containsExactly(
+            "/caller (RecordFixtures.Makes.Caller.answer) reaches /called"
+                + " (RecordFixtures.Makes.Called.<init>), direct:"
+                + " RecordFixtures.Makes.Caller.answer -> RecordFixtures.Makes.Called.<init>",
+            "/caller (RecordFixtures.Makes.Caller.answer) reaches /called"
+                + " (RecordFixtures.Makes.Called.answer), direct:"
+                + " RecordFixtures.Makes.Caller.answer -> RecordFixtures.Makes.Called.answer");
+  }
+
+  @Test
+  void findsAPrivateMethodOfARecordThatCallsADifferentRule() {
+    assertThat(recordScan("Private").calls())
+        .extracting(RuleCalls.Call::describe)
+        .contains(
+            "/caller (RecordFixtures.Private.Caller.helper) reaches /helped"
+                + " (RecordFixtures.Private.Helped.answer), direct:"
+                + " RecordFixtures.Private.Caller.helper -> RecordFixtures.Private.Helped.answer",
+            "/caller (RecordFixtures.Private.Caller.answer) reaches /helped"
+                + " (RecordFixtures.Private.Helped.<init>), indirect:"
+                + " RecordFixtures.Private.Caller.answer -> RecordFixtures.Private.Caller.helper ->"
+                + " RecordFixtures.Private.Helped.<init>");
+  }
+
+  private static RuleCalls.Scan recordScan(String fixture) {
+    var scan = RuleCalls.scan(RuleCallsTest.class.getClassLoader(), RecordFixtures.names(fixture));
+    assertThat(scan.unread()).isEmpty();
+    return scan;
+  }
+
   private static RuleCalls.Scan scan(String fixture) {
     var scan = RuleCalls.scan(RuleCallsTest.class.getClassLoader(), CallFixtures.names(fixture));
     assertThat(scan.unread()).isEmpty();

@@ -8,7 +8,6 @@ import com.github.difflib.text.DiffRowGenerator;
 import com.github.difflib.text.deltamerge.InlineDeltaMergeInfo;
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
 import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
@@ -23,13 +22,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
-import org.springframework.core.annotation.Order;
 
 /**
  * The feature "What counts as a difference, and how its edits show": its rules about what the
- * comparison reads. The rules that read a block or a token are the rule point {@link ReadingRule}.
- * {@link WordsOfAText} asks them, the rules of {@link TokenOfAnElement} and the rules here about
- * words and numbers. {@link EditsOfAnOccurrence} asks the rules of {@link
+ * comparison reads. {@link FormOfApostrophesAndQuotes} and then {@link SpacesAreNoChange} read a
+ * block or a token. {@link WordsOfAText} asks them, the rules of {@link TokenOfAnElement} and the
+ * rules here about words and numbers. {@link EditsOfAnOccurrence} asks the rules of {@link
  * OneDifferenceForEachOccurrence} and {@link WhatTheEditsShow}, and the rules here about what a
  * difference is and how it shows. A rule reads facts and gives one new fact. It does not call
  * another rule.
@@ -88,14 +86,6 @@ final class WhatCountsAsADifference {
     @ValueObject
     record Change(String text) implements Read {}
   }
-
-  /**
-   * The rule point of how the comparison reads a block or a token. Each rule reads what the rule
-   * before it gives ({@link WordsOfAText}). The order is important for a block: an ellipsis is a
-   * form blank only while the spaces around it are there.
-   */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, form = RuleForm.IN_TURN)
-  interface ReadingRule extends Rule<Read, String> {}
 
   @ValueObject
   record WordsOfBlock(String kind, String words) {}
@@ -358,11 +348,10 @@ final class WhatCountsAsADifference {
    *       a closing one is the same, and they would then pair one with the other.
    * </ul>
    */
-  @Order(10)
-  @Kludgement(name = "form-of-apostrophes-and-quotes")
-  static final class FormOfApostrophesAndQuotes implements ReadingRule {
+  record FormOfApostrophesAndQuotes(Read read)
+      implements dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule<String> {
     @Override
-    public String answer(Read read) {
+    public String answer() {
       return switch (read) {
         case Read.Block block -> BLANK.matcher(plain(block.text())).replaceAll("");
         case Read.Token token ->
@@ -400,11 +389,10 @@ final class WhatCountsAsADifference {
    * spaces of a block do not count: "DOB: 30 March 1977" and "DOB:30 March 1977" are the same. A
    * change of spaces only reads as empty, so it is no edit.
    */
-  @Order(20)
-  @Kludgement(name = "spaces-are-no-change")
-  static final class SpacesAreNoChange implements ReadingRule {
+  record SpacesAreNoChange(Read read)
+      implements dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule<String> {
     @Override
-    public String answer(Read read) {
+    public String answer() {
       return switch (read) {
         case Read.Block block -> SPACE.matcher(block.text()).replaceAll("");
         case Read.Token token -> SPACE.matcher(token.text()).matches() ? " " : token.text();

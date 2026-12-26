@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build.rules;
 
+import io.cucumber.messages.types.GherkinDocument;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.classfile.ClassFile;
@@ -13,6 +14,7 @@ import java.lang.constant.DirectMethodHandleDesc;
 import java.lang.reflect.AccessFlag;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -23,6 +25,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
@@ -127,17 +130,31 @@ public final class RuleCalls {
   }
 
   /**
+   * A rule that is a value and that no method outside a rule makes.
+   *
+   * @param rule the rule
+   * @param makers the rules whose methods make it
+   */
+  public record Unmade(RulesApplied.Applied rule, List<RulesApplied.Applied> makers) {
+    public Unmade {
+      makers = List.copyOf(makers);
+    }
+  }
+
+  /**
    * What a scan found: the findings, and the classes that it could not read.
    *
    * @param calls the findings of rules that reach a different rule
    * @param asks the findings of rules that ask a rule point
    * @param unread the classes that it could not read, which can hide a finding
+   * @param unmade the rules that are values and that no method outside a rule makes
    */
-  public record Scan(List<Call> calls, List<Ask> asks, List<String> unread) {
+  public record Scan(List<Call> calls, List<Ask> asks, List<String> unread, List<Unmade> unmade) {
     public Scan {
       calls = List.copyOf(calls);
       asks = List.copyOf(asks);
       unread = List.copyOf(unread);
+      unmade = List.copyOf(unmade);
     }
 
     /** Returns how many findings are direct. */
@@ -203,10 +220,42 @@ public final class RuleCalls {
    * Returns the errors of a scan: one for each finding and for each class that it could not read.
    */
   public static List<String> check(Scan scan) {
+    return check(scan, List.of());
+  }
+
+  /**
+   * Returns the errors of a scan. The rule of a feature ({@link RulesApplied#isFeatureRule}) can
+   * make and ask the rules of its own feature, as the features of {@code documents} tell them.
+   */
+  public static List<String> check(Scan scan, List<GherkinDocument> documents) {
+    var all = new ArrayList<RulesApplied.Applied>();
+    scan.calls().forEach(each -> all.addAll(List.of(each.caller(), each.reached())));
+    scan.unmade()
+        .forEach(each -> {
+          all.add(each.rule());
+          all.addAll(each.makers());
+        });
+    var grouped = new HashMap<String, RulesApplied.Applied>();
+    RulesApplied.grouped(all, documents).forEach(each -> grouped.put(each.type(), each));
+    BiPredicate<RulesApplied.Applied, RulesApplied.Applied> ownFeature =
+        (caller, reached) -> {
+          var one = grouped.getOrDefault(caller.type(), caller);
+          var other = grouped.getOrDefault(reached.type(), reached);
+          return RulesApplied.isFeatureRule(one) && one.group().equals(other.group());
+        };
     var errors = new ArrayList<String>();
     scan.unread().forEach(each -> errors.add("could not read " + each));
-    scan.calls().forEach(each -> errors.add(each.describe()));
+    scan.calls().stream()
+        .filter(each -> !ownFeature.test(each.caller(), each.reached()))
+        .forEach(each -> errors.add(each.describe()));
     scan.asks().forEach(each -> errors.add(each.describe()));
+    scan.unmade().stream()
+        .filter(each -> each.makers().stream().noneMatch(one -> ownFeature.test(one, each.rule())))
+        .forEach(each ->
+            errors.add(
+                each.rule().shown()
+                    + " is a rule, but no method outside a rule makes it: a service makes it with"
+                    + " new and asks answer()"));
     return errors;
   }
 
@@ -298,9 +347,12 @@ public final class RuleCalls {
         declared.put(each.signature(), each);
         // A bridge method of a generic rule point only calls the rule method. It is not a rule.
         var rule = classes.get(name);
+        // Each method that a rule record declares is a method of the rule.
         if (rule != null
             && !method.flags().has(AccessFlag.BRIDGE)
-            && (each.name().equals("supports") || each.name().equals("answer"))) {
+            && (RulesApplied.VALUE.equals(rule.form())
+                || each.name().equals("supports")
+                || each.name().equals("answer"))) {
           marked.put(each, rule);
         }
         var calls = new ArrayList<Site>();
@@ -444,7 +496,29 @@ public final class RuleCalls {
                   shown));
         }
       }
-      return new Scan(calls, asked, unread);
+      var unmade = new ArrayList<Unmade>();
+      classes.forEach((type, rule) -> {
+        // A method makes the rule with its constructor: a rule has no static factory.
+        Predicate<Site> makes = site -> site.owner().equals(type) && site.name().equals("<init>");
+        if (!RulesApplied.VALUE.equals(rule.form())
+            || sites.entrySet().stream()
+                .filter(each -> !marked.containsKey(each.getKey()))
+                .anyMatch(each -> each.getValue().stream().anyMatch(makes))) {
+          return;
+        }
+        var makers =
+            sites.entrySet().stream()
+                .filter(each ->
+                    marked.containsKey(each.getKey())
+                        && !each.getKey().owner().equals(type)
+                        && each.getValue().stream().anyMatch(makes))
+                .map(each -> marked.get(each.getKey()))
+                .distinct()
+                .toList();
+        unmade.add(new Unmade(rule, makers));
+      });
+      unmade.sort(Comparator.comparing(each -> each.rule().shown()));
+      return new Scan(calls, asked, unread, unmade);
     }
 
     /**

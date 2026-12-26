@@ -132,7 +132,7 @@ public final class RulesWiki {
         applied.addAll(RulesApplied.read(folder.resolve(RulesApplied.FILE)));
       }
     }
-    var byRule = RulesApplied.byRule(applied);
+    var byRule = RulesApplied.byRule(RulesApplied.grouped(applied, run.documents()));
     var errors = check(run.documents());
     if (!errors.isEmpty()) {
       errors.forEach(error -> System.err.println("error: " + error));

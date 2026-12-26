@@ -32,17 +32,14 @@ import org.springframework.stereotype.Service;
 public class Citations {
 
   private final PluginRegistry<TheNumberAsWritten, TheNumberAsWritten.Facts> written;
-  private final PluginRegistry<AYearOfTwoDigits, String> years;
   private final ACitationGoesToOneAct goesToOneAct;
   private final PluginRegistry<APageCitesAnActByItsNumber, APageCitesAnActByItsNumber.Facts> cites;
 
   Citations(
       List<TheNumberAsWritten> written,
-      List<AYearOfTwoDigits> years,
       ACitationGoesToOneAct goesToOneAct,
       List<APageCitesAnActByItsNumber> cites) {
     this.written = PluginRegistry.of(written);
-    this.years = PluginRegistry.of(years);
     this.goesToOneAct = goesToOneAct;
     this.cites = PluginRegistry.of(cites);
   }
@@ -179,7 +176,7 @@ public class Citations {
    * @return the year. Empty if the number can be no year.
    */
   public OptionalInt year(String typed) {
-    return years.getRequiredPluginFor(typed).answer(typed);
+    return new AYearOfTwoDigits(typed).answer();
   }
 
   /**

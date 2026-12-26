@@ -19,6 +19,7 @@ import com.tngtech.archunit.core.importer.Location;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import com.tngtech.archunit.lang.conditions.ArchConditions;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
@@ -282,10 +283,11 @@ class CodingRulesTest {
   }
 
   /**
-   * A record in a package with {@code @DomainRing} has {@code @ValueObject}, and its constructor
-   * copies each of its collections. These records do not: a domain event, an entity or an
-   * aggregate, a record with a field that holds an entity, an aggregate or a service, and a record
-   * with a field of mutable state.
+   * A record in a package with {@code @DomainRing} has {@code @ValueObject}, or it implements the
+   * jMolecules type {@code ValueObject} (as each rule does), and its constructor copies each of its
+   * collections. These records do not: a domain event, an entity or an aggregate, a record with a
+   * field that holds an entity, an aggregate or a service, and a record with a field of mutable
+   * state.
    */
   @Test
   void domainRecordsAreValueObjects() {
@@ -297,8 +299,9 @@ class CodingRulesTest {
         .and(DescribedPredicate.not(ARE_ENTITIES))
         .and(DescribedPredicate.not(HOLD_AN_ENTITY_OR_A_SERVICE))
         .and(DescribedPredicate.not(HOLD_MUTABLE_STATE))
-        .should()
-        .beAnnotatedWith(ValueObject.class)
+        .should(
+            ArchConditions.<JavaClass>beAnnotatedWith(ValueObject.class)
+                .or(ArchConditions.beAssignableTo(org.jmolecules.ddd.types.ValueObject.class)))
         .andShould(COPY_THEIR_COLLECTIONS)
         .because("an immutable record of the domain is a value object")
         .check(classes);

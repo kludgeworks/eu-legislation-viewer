@@ -28,6 +28,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import org.jspecify.annotations.Nullable;
@@ -61,6 +62,12 @@ public final class RulesApplied {
   /** The mark on a rule class or a rule point. */
   static final String MARK = "dev.groknull.kludgeworks.eu.legislation.rules.Kludgement";
 
+  /** The contract of a rule that is a value: a record whose components are its facts. */
+  static final String VALUE_RULE = "dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule";
+
+  /** The form of a rule that is a value. It is its own point, and it has no order. */
+  static final String VALUE = "VALUE";
+
   /** The JSON file, next to a run's messages, that gives the classes that apply each rule. */
   public static final String FILE = "rules-applied.json";
 
@@ -74,7 +81,8 @@ public final class RulesApplied {
           MARK,
           "dev.groknull.kludgeworks.eu.legislation.rules.Rule",
           "org.springframework.core.annotation.Order",
-          "org.springframework.plugin.core.PluginRegistry");
+          "org.springframework.plugin.core.PluginRegistry",
+          VALUE_RULE);
 
   private static final JsonMapper MAPPER =
       JsonMapper.builder()
@@ -94,8 +102,15 @@ public final class RulesApplied {
    * @param rule the contract that each rule class implements
    * @param order the annotation that gives the place of a class in its point
    * @param registry the registry of rule points, which a rule does not ask
+   * @param valueRule the contract that each rule that is a value implements
    */
-  public record Names(String prefix, String mark, String rule, String order, String registry) {}
+  public record Names(
+      String prefix, String mark, String rule, String order, String registry, String valueRule) {
+    /** Makes the names of a scan whose rules that are values have the viewer's contract. */
+    public Names(String prefix, String mark, String rule, String order, String registry) {
+      this(prefix, mark, rule, order, registry, VALUE_RULE);
+    }
+  }
 
   /**
    * A class that applies a rule. A file of an earlier release can also have a method, with no point
@@ -174,6 +189,7 @@ public final class RulesApplied {
     var problems = new ArrayList<String>();
     var defaults = new HashSet<String>();
     var rule = load(names.rule(), loader);
+    var valueRule = load(names.valueRule(), loader);
     for (var name : classes(names.prefix())) {
       try {
         var type = Class.forName(name, false, loader);
@@ -183,6 +199,9 @@ public final class RulesApplied {
               simple(name)
                   + " has @Kludgement, but it is not a Rule: a stated decision is outside a rule"
                   + " class: move it into a class that implements Rule");
+        }
+        if (valueRule != null && isRuleClass(type, valueRule)) {
+          applied.add(new Applied("", valueName(type), name, name, null, VALUE));
         }
         if (rule != null && isRuleClass(type, rule)) {
           applied.add(ruleClass(type, rule, names, problems));
@@ -206,6 +225,47 @@ public final class RulesApplied {
     } catch (ClassNotFoundException | LinkageError e) {
       return null;
     }
+  }
+
+  /**
+   * Returns the name of a rule that is a value: its type in kebab case, without "Rule" at the end.
+   */
+  static String valueName(Class<?> type) {
+    var simple = type.getSimpleName().replaceFirst("(?<=.)Rule$", "");
+    return simple.replaceAll("(?<=.)(?=\\p{Lu})", "-").toLowerCase(Locale.ROOT);
+  }
+
+  /**
+   * Returns {@code applied}, with the group of each rule that is a value: the feature that has a
+   * rule of its name. A rule of no feature or of two features keeps no group.
+   */
+  public static List<Applied> grouped(List<Applied> applied, List<GherkinDocument> documents) {
+    var byName = new LinkedHashMap<String, Set<String>>();
+    RulesWiki.rules(documents)
+        .values()
+        .forEach(
+            each -> byName.computeIfAbsent(each.id(), id -> new TreeSet<>()).add(each.group()));
+    var features = documents.stream().map(RulesApplied::group).collect(Collectors.toSet());
+    return applied.stream()
+        .map(each -> {
+          var groups = byName.getOrDefault(each.name(), Set.of());
+          // A rule with the name of its feature is the rule of the whole feature.
+          var feature = each.name().toUpperCase(Locale.ROOT).replace('-', '_');
+          if (groups.isEmpty() && features.contains(feature)) {
+            groups = Set.of(feature);
+          }
+          return VALUE.equals(each.form()) && each.group().isEmpty() && groups.size() == 1
+              ? new Applied(
+                  groups.iterator().next(), each.name(), each.type(), each.point(), null, VALUE)
+              : each;
+        })
+        .toList();
+  }
+
+  /** Returns whether a rule that is a value has the name of its feature: the feature's rule. */
+  public static boolean isFeatureRule(Applied applied) {
+    return VALUE.equals(applied.form())
+        && applied.group().equals(applied.name().toUpperCase(Locale.ROOT).replace('-', '_'));
   }
 
   private static boolean isRuleClass(Class<?> type, Class<?> rule) {
@@ -460,9 +520,33 @@ public final class RulesApplied {
     scan.unread().forEach(each -> errors.add("could not read " + each));
     errors.addAll(scan.problems());
     var rules = RulesWiki.rules(documents);
+    var names = new TreeMap<String, List<String>>();
+    rules
+        .values()
+        .forEach(
+            each -> names.computeIfAbsent(each.id(), id -> new ArrayList<>()).add(each.feature()));
+    names.forEach((name, features) -> {
+      if (features.size() > 1) {
+        errors.add(
+            "the features "
+                + String.join(", ", features)
+                + " each have a rule "
+                + name
+                + ": give each rule a name that no other feature has");
+      }
+    });
+    var applied = grouped(scan.applied(), documents);
+    applied.stream()
+        .filter(each -> VALUE.equals(each.form()) && each.group().isEmpty())
+        .forEach(each ->
+            errors.add(
+                each.shown()
+                    + " is the rule "
+                    + each.name()
+                    + ", but no feature has a rule of that name: rename the record"));
     var marked = new LinkedHashMap<String, List<Applied>>();
-    scan.applied()
-        .forEach(each -> marked.computeIfAbsent(each.rule(), rule -> new ArrayList<>()).add(each));
+    applied.forEach(
+        each -> marked.computeIfAbsent(each.rule(), rule -> new ArrayList<>()).add(each));
     for (var each : rules.entrySet()) {
       var text = each.getValue();
       var marks = marked.get(each.getKey());
@@ -494,7 +578,8 @@ public final class RulesApplied {
     for (var each : marked.entrySet()) {
       // A class with no group or no name is a problem of the scan already.
       var blank =
-          each.getValue().stream().anyMatch(one -> one.group().isEmpty() || one.name().isEmpty());
+          each.getValue().stream()
+              .anyMatch(one -> one.group().isEmpty() || one.name().isEmpty() || isFeatureRule(one));
       if (!blank && !rules.containsKey(each.getKey())) {
         errors.add(
             "@Kludgement names "

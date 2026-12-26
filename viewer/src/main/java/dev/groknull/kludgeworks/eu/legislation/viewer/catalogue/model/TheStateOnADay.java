@@ -2,31 +2,47 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
 import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
 import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
-import org.springframework.core.annotation.Order;
 
 /**
- * The feature "The state on a day". Each state has one rule, a class of the rule point {@link
- * StateRule}, which gives the days of that state. A rule reads facts and gives one new fact. On a
- * day, one rule is true and the others are not: {@link DatesOfAnAct} asks the rules and checks it.
- * A {@link LegalState} has the state and the facts that give it: a page puts them into words, and
- * does not look them up again.
+ * The feature "The state on a day". Each state has one rule, a record that gives the days of that
+ * state, or none. The answer is the periods of the states that the rules give, by their first day.
+ * On a day, one rule is true and the others are not: {@link DatesOfAnAct} checks it. A {@link
+ * LegalState} has the state and the facts that give it: a page puts them into words, and does not
+ * look them up again.
+ *
+ * @param facts the facts that each state reads
  */
-public final class TheStateOnADay {
+public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<LegalState>>> {
 
-  private TheStateOnADay() {}
+  @Override
+  public List<Period<LegalState>> answer() {
+    return Stream.of(
+            new NotYetInForce(facts).answer(),
+            new AppliesProvisionallyRule(facts).answer(),
+            new NoLongerInForceRule(facts).answer(),
+            new AppliesRule(facts).answer(),
+            new DoesNotApplyYet(facts).answer(),
+            new AppliesInPart(facts).answer(),
+            new NotKnownRule(facts).answer())
+        .flatMap(Optional::stream)
+        .sorted(
+            Comparator.comparing(Period::from, Comparator.nullsFirst(Comparator.naturalOrder())))
+        .toList();
+  }
 
   /**
    * The days that the rules compare a day with, for an act on its own or for one change.
@@ -83,6 +99,11 @@ public final class TheStateOnADay {
   @ValueObject
   public record Span(@Nullable LocalDate from, @Nullable LocalDate until) {
 
+    /** Returns the period of these days, in which {@code state} is true. */
+    Period<LegalState> period(LegalState state) {
+      return new Period<>(from, until, state);
+    }
+
     /** Returns the days from {@code from} to the day before {@code until}, or empty if none. */
     static Optional<Span> of(@Nullable LocalDate from, @Nullable LocalDate until) {
       return from != null && until != null && !from.isBefore(until)
@@ -108,15 +129,6 @@ public final class TheStateOnADay {
   }
 
   /**
-   * The rule point "which state is true on which days". Each state has one rule, which gives the
-   * days of that state. On a day, one rule is true and the others are not: {@link DatesOfAnAct}
-   * asks each rule that gives a period, and checks that the periods are in sequence. Each rule
-   * finds its days in a private method: a rule cannot read the days of a different rule.
-   */
-  @Kludgement(group = RuleGroup.THE_STATE_ON_A_DAY, form = RuleForm.EACH)
-  interface StateRule extends Rule<StateFacts, Period<LegalState>> {}
-
-  /**
    * Before the entry into force of the act, the act is not in force. A change of the act is not in
    * force also. For example, 2016/679 on 1 May 2016. If the act applies provisionally before its
    * entry into force, this state ends on the day of the provisional application. For example,
@@ -125,10 +137,8 @@ public final class TheStateOnADay {
    * applies provisionally. The period is empty if Cellar gives neither the entry into force nor a
    * day of provisional application.
    */
-  @Kludgement(name = "not-yet-in-force")
-  @Order(10)
-  static final class NotYetInForce implements StateRule {
-    private Optional<Span> span(StateFacts facts) {
+  record NotYetInForce(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
+    private Optional<Span> span() {
       var days = facts.days();
       var start =
           Span.earlier(
@@ -137,16 +147,11 @@ public final class TheStateOnADay {
     }
 
     @Override
-    public boolean supports(StateFacts facts) {
-      return span(facts).isPresent();
-    }
-
-    @Override
-    public Period<LegalState> answer(StateFacts facts) {
+    public Optional<Period<LegalState>> answer() {
       var days = facts.days();
-      return period(
-          span(facts).orElseThrow(),
-          new LegalState.NotInForce(days.entryIntoForce(), days.provisional()));
+      return span()
+          .map(span ->
+              span.period(new LegalState.NotInForce(days.entryIntoForce(), days.provisional())));
     }
   }
 
@@ -158,10 +163,8 @@ public final class TheStateOnADay {
    * the change of 22005A0210(01) at Article 17(4) of Annex III to 22002A1230(01), from 16 December
    * 2004. The period is empty if the act does not apply provisionally before its entry into force.
    */
-  @Kludgement(name = "applies-provisionally")
-  @Order(20)
-  static final class AppliesProvisionallyRule implements StateRule {
-    private Optional<Span> span(StateFacts facts) {
+  record AppliesProvisionallyRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
+    private Optional<Span> span() {
       var days = facts.days();
       return days.provisional() == null
           ? Optional.empty()
@@ -169,16 +172,12 @@ public final class TheStateOnADay {
     }
 
     @Override
-    public boolean supports(StateFacts facts) {
-      return span(facts).isPresent();
-    }
-
-    @Override
-    public Period<LegalState> answer(StateFacts facts) {
-      return period(
-          span(facts).orElseThrow(),
-          new LegalState.AppliesProvisionally(
-              Objects.requireNonNull(facts.provisional()), facts.days().entryIntoForce()));
+    public Optional<Period<LegalState>> answer() {
+      return span()
+          .map(span ->
+              span.period(
+                  new LegalState.AppliesProvisionally(
+                      Objects.requireNonNull(facts.provisional()), facts.days().entryIntoForce())));
     }
   }
 
@@ -187,10 +186,8 @@ public final class TheStateOnADay {
    * expired. Only an act on its own has this state. For example, 185/2010 from 15 November 2015.
    * The period is empty if the act has no end of validity.
    */
-  @Kludgement(name = "no-longer-in-force")
-  @Order(30)
-  static final class NoLongerInForceRule implements StateRule {
-    private Optional<Span> span(StateFacts facts) {
+  record NoLongerInForceRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
+    private Optional<Span> span() {
       var days = facts.days();
       return days.endOfValidity() == null
           ? Optional.empty()
@@ -198,16 +195,12 @@ public final class TheStateOnADay {
     }
 
     @Override
-    public boolean supports(StateFacts facts) {
-      return span(facts).isPresent();
-    }
-
-    @Override
-    public Period<LegalState> answer(StateFacts facts) {
-      return period(
-          span(facts).orElseThrow(),
-          new LegalState.NoLongerInForce(
-              Objects.requireNonNull(facts.days().endOfValidity()), facts.repealedBy()));
+    public Optional<Period<LegalState>> answer() {
+      return span()
+          .map(span ->
+              span.period(
+                  new LegalState.NoLongerInForce(
+                      Objects.requireNonNull(facts.days().endOfValidity()), facts.repealedBy())));
     }
   }
 
@@ -217,10 +210,8 @@ public final class TheStateOnADay {
    * not give, there is no last day. For example, 2016/679 from 25 May 2018. The period is empty if
    * there is no last day.
    */
-  @Kludgement(name = "applies")
-  @Order(40)
-  static final class AppliesRule implements StateRule {
-    private Optional<Span> span(StateFacts facts) {
+  record AppliesRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
+    private Optional<Span> span() {
       var days = facts.days();
       return days.inForce()
           .filter(_ -> days.last() != null)
@@ -228,15 +219,10 @@ public final class TheStateOnADay {
     }
 
     @Override
-    public boolean supports(StateFacts facts) {
-      return span(facts).isPresent();
-    }
-
-    @Override
-    public Period<LegalState> answer(StateFacts facts) {
-      return period(
-          span(facts).orElseThrow(),
-          new LegalState.Applies(Objects.requireNonNull(facts.applying())));
+    public Optional<Period<LegalState>> answer() {
+      return span()
+          .map(span ->
+              span.period(new LegalState.Applies(Objects.requireNonNull(facts.applying()))));
     }
   }
 
@@ -245,10 +231,8 @@ public final class TheStateOnADay {
    * its own, no date for a part is on or before the day. For example, 2016/679 from 24 May 2016 to
    * 24 May 2018. The period is empty if the data gives no day from which it can apply.
    */
-  @Kludgement(name = "does-not-apply-yet")
-  @Order(50)
-  static final class DoesNotApplyYet implements StateRule {
-    private Optional<Span> span(StateFacts facts) {
+  record DoesNotApplyYet(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
+    private Optional<Span> span() {
       var days = facts.days();
       return days.inForce()
           .filter(_ -> days.first() != null)
@@ -259,15 +243,10 @@ public final class TheStateOnADay {
     }
 
     @Override
-    public boolean supports(StateFacts facts) {
-      return span(facts).isPresent();
-    }
-
-    @Override
-    public Period<LegalState> answer(StateFacts facts) {
-      return period(
-          span(facts).orElseThrow(),
-          new LegalState.NotApplying(Objects.requireNonNull(facts.applying())));
+    public Optional<Period<LegalState>> answer() {
+      return span()
+          .map(span ->
+              span.period(new LegalState.NotApplying(Objects.requireNonNull(facts.applying()))));
     }
   }
 
@@ -277,10 +256,8 @@ public final class TheStateOnADay {
    * the whole act, a date for a part does not give this state. For example, 2018/1862 from 27
    * December 2018 to 6 March 2023. The period is empty if no part applies before the whole act.
    */
-  @Kludgement(name = "applies-in-part")
-  @Order(60)
-  static final class AppliesInPart implements StateRule {
-    private Optional<Span> span(StateFacts facts) {
+  record AppliesInPart(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
+    private Optional<Span> span() {
       var days = facts.days();
       return days.inForce()
           .filter(_ -> days.part() != null && days.last() != null)
@@ -291,16 +268,13 @@ public final class TheStateOnADay {
     }
 
     @Override
-    public boolean supports(StateFacts facts) {
-      return span(facts).isPresent();
-    }
-
-    @Override
-    public Period<LegalState> answer(StateFacts facts) {
-      return period(
-          span(facts).orElseThrow(),
-          new LegalState.InPart(
-              Objects.requireNonNull(facts.applying()), Objects.requireNonNull(facts.inFull())));
+    public Optional<Period<LegalState>> answer() {
+      return span()
+          .map(span ->
+              span.period(
+                  new LegalState.InPart(
+                      Objects.requireNonNull(facts.applying()),
+                      Objects.requireNonNull(facts.inFull()))));
     }
   }
 
@@ -323,10 +297,8 @@ public final class TheStateOnADay {
    * 22005A0210(01) at Part A of Annex VII to 22002A1230(01), from 1 May 2004 to 31 October 2005.
    * The period is empty if the data tells the state on each day.
    */
-  @Kludgement(name = "not-known")
-  @Order(70)
-  static final class NotKnownRule implements StateRule {
-    private Optional<Span> span(StateFacts facts) {
+  record NotKnownRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
+    private Optional<Span> span() {
       var days = facts.days();
       var inForce =
           days.inForce()
@@ -347,21 +319,15 @@ public final class TheStateOnADay {
     }
 
     @Override
-    public boolean supports(StateFacts facts) {
-      return span(facts).isPresent();
+    public Optional<Period<LegalState>> answer() {
+      return span().map(span -> span.period(new LegalState.NotKnown(why(), facts.applying())));
     }
 
-    @Override
-    public Period<LegalState> answer(StateFacts facts) {
-      var why =
-          facts.days().provisionalInPart() == null
-              ? why(facts)
-              : LegalState.Why.PROVISIONAL_IN_PART;
-      return period(span(facts).orElseThrow(), new LegalState.NotKnown(why, facts.applying()));
-    }
-
-    /** Returns why the data does not tell the state, if it is not a provisional application. */
-    private static LegalState.Why why(StateFacts facts) {
+    /** Returns why the data does not tell the state. */
+    private LegalState.Why why() {
+      if (facts.days().provisionalInPart() != null) {
+        return LegalState.Why.PROVISIONAL_IN_PART;
+      }
       return switch (facts.applying()) {
         case null -> LegalState.Why.NO_DATES;
         case Applying.SetBy _ -> LegalState.Why.A_CLAUSE_SETS_THE_DAY;
@@ -385,7 +351,8 @@ public final class TheStateOnADay {
       group = RuleGroup.THE_STATE_ON_A_DAY,
       name = "an-act-with-no-changed-place-is-one-change")
   static final class AnActWithNoChangedPlaceIsOneChange
-      implements Rule<AnActWithNoChangedPlaceIsOneChange.Facts, List<Periods<LegalState>>> {
+      implements dev.groknull.kludgeworks.eu.legislation.rules.Rule<
+          AnActWithNoChangedPlaceIsOneChange.Facts, List<Periods<LegalState>>> {
 
     /**
      * The facts that the rule reads.
@@ -405,9 +372,5 @@ public final class TheStateOnADay {
     public List<Periods<LegalState>> answer(AnActWithNoChangedPlaceIsOneChange.Facts facts) {
       return facts.changes().isEmpty() ? List.of(facts.whole()) : facts.changes();
     }
-  }
-
-  private static Period<LegalState> period(Span span, LegalState state) {
-    return new Period<>(span.from(), span.until(), state);
   }
 }

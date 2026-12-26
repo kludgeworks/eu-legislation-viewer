@@ -43,10 +43,10 @@ class RulesCheckTest {
   }
 
   @Test
-  void eachRuleMethodReachesNoOtherRuleMethod() {
+  void eachRuleMethodReachesNoOtherRuleMethod() throws Exception {
     var scan = RuleCalls.report(RulesCheckTest.class.getClassLoader());
 
-    assertThat(RuleCalls.check(scan)).isEmpty();
+    assertThat(RuleCalls.check(scan, RulesWiki.features(folder()))).isEmpty();
   }
 
   private static Path folder() throws IOException {

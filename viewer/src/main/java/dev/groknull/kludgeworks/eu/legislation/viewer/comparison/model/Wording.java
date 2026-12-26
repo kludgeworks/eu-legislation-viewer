@@ -122,8 +122,8 @@ public final class Wording {
   }
 
   /**
-   * Returns what {@code tokens} say, as the comparison compares them: each token as the rules of
-   * {@link WhatCountsAsADifference.ReadingRule} read a token.
+   * Returns what {@code tokens} say, as the comparison compares them: each token as the reading
+   * rules read a token.
    */
   List<String> said(List<String> tokens) {
     return tokens.stream().map(token -> words.read(new Read.Token(token))).toList();

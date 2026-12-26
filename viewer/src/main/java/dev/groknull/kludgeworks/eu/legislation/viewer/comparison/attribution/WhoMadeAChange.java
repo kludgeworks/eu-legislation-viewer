@@ -254,11 +254,17 @@ public final class WhoMadeAChange {
    * amending act made, alone or together with a corrigendum, is not a correction. Nor is a
    * difference that no known act made. The facts are the acts that made the difference. The answer
    * is whether the difference is a correction.
+   *
+   * @param acts the acts that made the difference
    */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "corrigendum-corrects")
-  static final class CorrigendumCorrects implements Rule<List<ActIdentifier>, Boolean> {
+  record CorrigendumCorrects(List<ActIdentifier> acts)
+      implements dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule<Boolean> {
+    CorrigendumCorrects {
+      acts = List.copyOf(acts);
+    }
+
     @Override
-    public Boolean answer(List<ActIdentifier> acts) {
+    public Boolean answer() {
       return !acts.isEmpty() && acts.stream().allMatch(ActIdentifier::corrigendum);
     }
   }

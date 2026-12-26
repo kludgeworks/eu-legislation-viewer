@@ -35,7 +35,6 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Component;
 import org.springframework.util.function.SingletonSupplier;
 
@@ -95,8 +94,6 @@ final class CellarDates {
   private final WhatSetsADate whatSetsADate;
   private final ALaterActAmendedOrSetTheDate laterAct;
   private final ADayTheMemberStatesApplyADirective dayOfTheDirective;
-  private final PluginRegistry<ADateCheckedAgainstTheText, ADateCheckedAgainstTheText.Facts>
-      checkedAgainstTheText;
   private final ACorrectedDateMovesItsAmendments correctedDate;
 
   CellarDates(
@@ -105,14 +102,12 @@ final class CellarDates {
       WhatSetsADate whatSetsADate,
       ALaterActAmendedOrSetTheDate laterAct,
       ADayTheMemberStatesApplyADirective dayOfTheDirective,
-      List<ADateCheckedAgainstTheText> checkedAgainstTheText,
       ACorrectedDateMovesItsAmendments correctedDate) {
     this.typeOfADate = typeOfADate;
     this.placeholderIsNoDay = placeholderIsNoDay;
     this.whatSetsADate = whatSetsADate;
     this.laterAct = laterAct;
     this.dayOfTheDirective = dayOfTheDirective;
-    this.checkedAgainstTheText = PluginRegistry.of(checkedAgainstTheText);
     this.correctedDate = correctedDate;
   }
 
@@ -264,21 +259,21 @@ final class CellarDates {
       ActDate actDate,
       @Nullable LocalDate published,
       EnactedDateLookup enactedLookup) {
-    var facts =
-        new ADateCheckedAgainstTheText.Facts(
-            actDate,
-            published,
-            SingletonSupplier.of(() ->
-                EnactedDates.classifyArticles(
-                    enactedLookup.read(act),
-                    actDate.kind(),
-                    actDate.clause().provisions(),
-                    actDate.forPart())));
-    var rule = checkedAgainstTheText.getRequiredPluginFor(facts);
-    var resolved = rule.answer(facts);
-    if (rule instanceof ADateCheckedAgainstTheText.TheDateStays) {
-      return resolved;
+    var answer =
+        new ADateCheckedAgainstTheText(
+                actDate,
+                published,
+                SingletonSupplier.of(() ->
+                    EnactedDates.classifyArticles(
+                        enactedLookup.read(act),
+                        actDate.kind(),
+                        actDate.clause().provisions(),
+                        actDate.forPart())))
+            .answer();
+    if (answer.isEmpty()) {
+      return actDate;
     }
+    var resolved = answer.orElseThrow();
     int days = actDate.clause().days() == null ? 0 : actDate.clause().days();
     if (resolved.source() == ActDate.Source.NOT_CONFIRMED) {
       LOG.info(

@@ -32,7 +32,6 @@ public class ApplyingSteps {
   private final TheAct the;
   private final DatesOfAnAct dates;
   private final ACorrectedDateMovesItsAmendments correctedDate;
-  private final List<ADateCheckedAgainstTheText> checkedAgainstTheText;
   private final Citations citations;
   private @Nullable ActIdentifier changed;
   private Set<LocalDate> placeDays = Set.of();
@@ -46,13 +45,11 @@ public class ApplyingSteps {
       TheAct the,
       DatesOfAnAct dates,
       ACorrectedDateMovesItsAmendments correctedDate,
-      List<ADateCheckedAgainstTheText> checkedAgainstTheText,
       Citations citations) {
     this.citations = citations;
     this.the = the;
     this.dates = dates;
     this.correctedDate = correctedDate;
-    this.checkedAgainstTheText = List.copyOf(checkedAgainstTheText);
   }
 
   @Then("{act} applies from {day}")
@@ -432,18 +429,12 @@ public class ApplyingSteps {
   }
 
   /**
-   * Returns the date of the scenario, checked against {@code enacted}: the answer of the first case
-   * that is true, in their order.
+   * Returns the date of the scenario, checked against {@code enacted}. The date stays if the rule
+   * gives no answer.
    */
   private ActDate checked(EnactedDate enacted) {
-    var facts =
-        new ADateCheckedAgainstTheText.Facts(
-            Objects.requireNonNull(rawDate), publishedDay, () -> enacted);
-    return checkedAgainstTheText.stream()
-        .filter(each -> each.supports(facts))
-        .findFirst()
-        .orElseThrow()
-        .answer(facts);
+    var date = Objects.requireNonNull(rawDate);
+    return new ADateCheckedAgainstTheText(date, publishedDay, () -> enacted).answer().orElse(date);
   }
 
   @Then("the resolved date is {day} from {word}")

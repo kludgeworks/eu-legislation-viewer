@@ -1,66 +1,27 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.ValueObject;
-import org.springframework.core.annotation.Order;
 
 /**
- * Which acts the sidenote of a difference names: the acts that the tags or Cellar name, else the
- * acts of which one made it. The first rule that applies gives the answer.
+ * Which acts the sidenote of a difference names: the acts that the tags or Cellar name ({@link
+ * TagsElseCellar}), else the acts of which one made it ({@link NoActNamed}).
  */
-@Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE)
-interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADifference.Named> {
+final class WhoMadeADifference {
 
-  /**
-   * The facts that the rules read.
-   *
-   * @param byTags the acts that the tags name, each with its modification, in order
-   * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
-   * @param textOf the first text that has each act, for each act that a text between the two texts
-   *     has
-   * @param between the acts between the two texts, in the order of the texts
-   * @param firstIncluding for each act between the two texts, the first text after the earlier
-   *     text, up to the later text, that includes it. Empty if the rule does not read it ({@link
-   *     #readsFirstIncluding})
-   * @param included the acts that each text includes
-   */
-  @ValueObject
-  record Facts(
-      Map<ActIdentifier, Modification> byTags,
-      Map<ActIdentifier, Modification> byCellar,
-      Map<ActIdentifier, Version> textOf,
-      List<ActIdentifier> between,
-      Map<ActIdentifier, Version> firstIncluding,
-      Inclusions included) {
-    public Facts {
-      byTags = Collections.unmodifiableMap(new LinkedHashMap<>(byTags));
-      byCellar = Collections.unmodifiableMap(new LinkedHashMap<>(byCellar));
-      textOf = Map.copyOf(textOf);
-      between = List.copyOf(between);
-      firstIncluding = Map.copyOf(firstIncluding);
-    }
-  }
-
-  /**
-   * Returns whether this rule reads the first text that includes each act. The finding of those
-   * texts is costly, so the facts have them only for a rule that reads them.
-   */
-  default boolean readsFirstIncluding() {
-    return false;
-  }
+  private WhoMadeADifference() {}
 
   /**
    * The acts that the sidenote names.
@@ -81,33 +42,39 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
   /**
    * For each text, the tags decide which acts the sidenote names. Cellar names the acts of a text
    * only if no tag names an act of that text. The answer is the acts of the tags, then those that
-   * only Cellar names.
+   * only Cellar names. It is empty if no tag and no amendment names an act.
+   *
+   * @param byTags the acts that the tags name, each with its modification, in order
+   * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
+   * @param textOf the first text that has each act, for each act that a text between the two texts
+   *     has
    */
-  @Order(10)
-  @Kludgement(name = "tags-else-cellar")
-  final class TagsElseCellar implements WhoMadeADifference {
-    @Override
-    public boolean supports(Facts facts) {
-      return !facts.byTags().isEmpty() || !facts.byCellar().isEmpty();
+  record TagsElseCellar(
+      Map<ActIdentifier, Modification> byTags,
+      Map<ActIdentifier, Modification> byCellar,
+      Map<ActIdentifier, Version> textOf)
+      implements Rule<Optional<Named>> {
+    TagsElseCellar {
+      byTags = Collections.unmodifiableMap(new LinkedHashMap<>(byTags));
+      byCellar = Collections.unmodifiableMap(new LinkedHashMap<>(byCellar));
+      textOf = Map.copyOf(textOf);
     }
 
     @Override
-    public Named answer(Facts facts) {
+    public Optional<Named> answer() {
+      if (byTags.isEmpty() && byCellar.isEmpty()) {
+        return Optional.empty();
+      }
       var tagged = new LinkedHashSet<Version>();
-      facts.byTags().keySet().stream()
-          .map(facts.textOf()::get)
-          .filter(Objects::nonNull)
-          .forEach(tagged::add);
-      var named = new LinkedHashMap<>(facts.byTags());
-      facts
-          .byCellar()
-          .forEach((act, modification) -> {
-            var text = facts.textOf().get(act);
-            if (!named.containsKey(act) && (text == null || !tagged.contains(text))) {
-              named.put(act, modification);
-            }
-          });
-      return new Named(named, List.of());
+      byTags.keySet().stream().map(textOf::get).filter(Objects::nonNull).forEach(tagged::add);
+      var named = new LinkedHashMap<>(byTags);
+      byCellar.forEach((act, modification) -> {
+        var text = textOf.get(act);
+        if (!named.containsKey(act) && (text == null || !tagged.contains(text))) {
+          named.put(act, modification);
+        }
+      });
+      return Optional.of(new Named(named, List.of()));
     }
   }
 
@@ -118,30 +85,30 @@ interface WhoMadeADifference extends Rule<WhoMadeADifference.Facts, WhoMadeADiff
    * them. The answer has them in the order of the text that first includes them. It has none if the
    * conditions are not true: the sidenote then names no act, and names the first text that has the
    * change ({@link WhoMadeAChange.FirstTextWithTheChange}).
+   *
+   * @param between the acts between the two texts, in the order of the texts
+   * @param firstIncluding for each act between the two texts, the first text after the earlier
+   *     text, up to the later text, that includes it
+   * @param included the acts that each text includes
    */
-  @Order(20)
-  @Kludgement(name = "no-act-named")
-  final class NoActNamed implements WhoMadeADifference {
-    @Override
-    public boolean readsFirstIncluding() {
-      return true;
+  record NoActNamed(
+      List<ActIdentifier> between, Map<ActIdentifier, Version> firstIncluding, Inclusions included)
+      implements Rule<Named> {
+    NoActNamed {
+      between = List.copyOf(between);
+      firstIncluding = Map.copyOf(firstIncluding);
     }
 
     @Override
-    public Named answer(Facts facts) {
-      var candidates = facts.between().stream().filter(each -> !each.corrigendum()).toList();
+    public Named answer() {
+      var candidates = between.stream().filter(each -> !each.corrigendum()).toList();
       var texts =
-          candidates.stream()
-              .map(facts.firstIncluding()::get)
-              .filter(Objects::nonNull)
-              .distinct()
-              .toList();
+          candidates.stream().map(firstIncluding::get).filter(Objects::nonNull).distinct().toList();
       if (candidates.size() < 2 || texts.size() != 1) {
         return new Named(Map.of(), List.of());
       }
       return new Named(
-          Map.of(),
-          facts.included().of(texts.getFirst()).stream().filter(candidates::contains).toList());
+          Map.of(), included.of(texts.getFirst()).stream().filter(candidates::contains).toList());
     }
   }
 }

@@ -11,7 +11,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LegalState;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Periods.Period;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Stands;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.State;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -23,10 +22,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfA
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.OnlyAnActOnItsOwnEnds;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.ProvisionalInPart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheStateOnADay.AnActWithNoChangedPlaceIsOneChange;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheStateOnADay.StateRule;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
@@ -49,7 +46,6 @@ public class DatesOfAnAct {
   private final PluginRegistry<WholeActAppliesFrom, WholeActAppliesFrom.Facts> wholeAct;
   private final ADayTheActCanApplyFrom canApplyFrom;
   private final PluginRegistry<DateFromTheAct, DateFromTheAct.Facts> dateFromTheAct;
-  private final PluginRegistry<StateRule, StateFacts> states;
   private final PluginRegistry<HowAnAmendingActStands, HowAnAmendingActStands.Facts> stands;
   private final OnlyAnActOnItsOwnEnds onItsOwn;
   private final OneMoreDay oneMoreDay;
@@ -66,7 +62,6 @@ public class DatesOfAnAct {
       List<WholeActAppliesFrom> wholeAct,
       ADayTheActCanApplyFrom canApplyFrom,
       List<DateFromTheAct> dateFromTheAct,
-      List<StateRule> states,
       List<HowAnAmendingActStands> stands,
       OnlyAnActOnItsOwnEnds onItsOwn,
       OneMoreDay oneMoreDay,
@@ -81,7 +76,6 @@ public class DatesOfAnAct {
     this.wholeAct = PluginRegistry.of(wholeAct);
     this.canApplyFrom = canApplyFrom;
     this.dateFromTheAct = PluginRegistry.of(dateFromTheAct);
-    this.states = PluginRegistry.of(states);
     this.stands = PluginRegistry.of(stands);
     this.onItsOwn = onItsOwn;
     this.oneMoreDay = oneMoreDay;
@@ -296,13 +290,7 @@ public class DatesOfAnAct {
             provisionalFrom == null ? null : provisionalFrom.date(),
             inPart);
     var facts = new StateFacts(days, applying, own.inFull(), provisionalFrom, own.repealedBy());
-    var periods =
-        states.getPluginsFor(facts).stream()
-            .map(rule -> rule.answer(facts))
-            .sorted(
-                Comparator.comparing(
-                    Period::from, Comparator.nullsFirst(Comparator.naturalOrder())))
-            .toList();
+    var periods = new TheStateOnADay(facts).answer();
     for (int i = 0; i < periods.size(); i++) {
       var from = i == 0 ? null : periods.get(i - 1).until();
       var end = i == periods.size() - 1 && periods.get(i).until() != null;
