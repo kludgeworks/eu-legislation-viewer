@@ -22,9 +22,6 @@ public final class Neighbours {
   /**
    * The act that was last is the act of the tags that the texts include last, up to the later text.
    *
-   * <p>The answer is the tag of the act that last changed the neighbour, or that it is as in the
-   * original act.
-   *
    * {@snippet
    *  lang="properties" file="comparison/neighbours.feature" region="last-change-of-a-neighbour"}
    *

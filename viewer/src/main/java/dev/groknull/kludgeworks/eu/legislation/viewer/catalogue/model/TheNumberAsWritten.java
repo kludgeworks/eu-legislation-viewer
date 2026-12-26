@@ -8,8 +8,6 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * The answer is the number of an act as the Official Journal writes it. {@link Citations} asks it.
- *
  * {@snippet lang="properties" file="catalogue/search.feature" region="the-number-as-written"}
  *
  * @param numbered the year, the type and the number of the act, from its CELEX number

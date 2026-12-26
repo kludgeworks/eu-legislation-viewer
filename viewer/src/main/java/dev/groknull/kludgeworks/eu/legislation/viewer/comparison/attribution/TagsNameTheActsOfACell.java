@@ -10,9 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cellar records an amendment for an occurrence, not for a cell. The answer is who made the cell or
- * the row, and the text where its change first appears if nothing names an act. The first rule that
- * applies gives the answer.
+ * Cellar records an amendment for an occurrence, not for a cell.
  *
  * {@snippet
  *  lang="properties" file="comparison/who-made-a-change.feature" region="tags-name-the-acts-of-a-cell"

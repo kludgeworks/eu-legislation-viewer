@@ -21,26 +21,8 @@ import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
 
 /**
- * Checks the business rules as the wiki's writer does, on each build: each rule has a name and at
- * least one example, each example is in a rule, and no two rules of a feature have one name. It
- * also checks the tie between the rules and the code, both ways. A rule is a record of the viewer
- * that implements the contract {@code Rule}: its components are the facts, and {@code answer()}
- * gives the answer. The name of the record in kebab case, without a final "Rule", is the name of
- * its rule.
- *
- * <ul>
- *   <li>Each rule of a feature has one record, unless its examples are all known bugs.
- *   <li>Each record has the name of a rule of one feature, or the name of a feature (a metarule).
- *   <li>A rule name is in one feature only.
- *   <li>A rule depends on no different rule. The exception: the metarule of a feature depends on
- *       the rules of its feature ({@link RuleDependencies}).
- *   <li>Code that is not a rule, or the metarule of its feature, makes each rule.
- *   <li>Each rule record has one snippet in its Javadoc, and it shows the statement of its own rule
- *       ({@link RuleDocs}).
- * </ul>
- *
- * <p>It does not find a decision about the law that the code that asks a rule makes without a rule:
- * a review finds that.
+ * Checks the business rules and their tie to the rule records on each build. The checks are in
+ * viewer/src/test/rules/README.md.
  */
 @NullMarked
 class RulesCheckTest {
@@ -189,6 +171,8 @@ class RulesCheckTest {
     var docs = RuleDocs.read(Path.of(sources), scan.applied());
 
     assertThat(RuleDocs.snippets(folder(), RulesWiki.features(folder()), scan.applied(), docs))
+        .isEmpty();
+    assertThat(RuleDocs.comments(folder(), RulesWiki.features(folder()), scan.applied(), docs))
         .isEmpty();
   }
 

@@ -21,8 +21,6 @@ public final class TheTextAComparisonShows {
   private TheTextAComparisonShows() {}
 
   /**
-   * The answer is the version whose text the comparison shows.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-a-comparison-shows.feature" region="the-text-for-a-day"
    * }
@@ -52,9 +50,6 @@ public final class TheTextAComparisonShows {
   }
 
   /**
-   * The answer is the act of a change of the occurrence that does not apply yet. It is empty if the
-   * occurrence has no such change.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-a-comparison-shows.feature" region="changes-that-do-not-apply-yet"
    * }

@@ -10,8 +10,6 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * The answer is the acts that the citation names. {@link Citations} asks it.
- *
  * {@snippet lang="properties" file="catalogue/search.feature" region="a-citation-goes-to-one-act"}
  *
  * @param candidates the acts whose year and number are the two numbers of the citation

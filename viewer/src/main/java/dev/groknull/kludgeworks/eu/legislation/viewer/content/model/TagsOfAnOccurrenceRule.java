@@ -17,12 +17,8 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The tags of a text, by the part of the text that each tag is on, and the tags of each occurrence.
- * A tag on a table and on a different part counts one time, as the tag on that part. The tags of a
- * kept deletion are in {@link Tagging#deletedOccurrences}. An act that put an occurrence in its
- * form whole has a tag on the whole occurrence ({@link Tag.On#WHOLE}).
- *
- * <p>The answer is the {@link Tagging} of the text.
+ * A tag on a table and on a different part counts one time, as the tag on that part. An act that
+ * put an occurrence in its form whole has a tag on the whole occurrence ({@link Tag.On#WHOLE}).
  *
  * {@snippet
  *  lang="properties" file="content/the-tags-of-a-text.feature" region="tags-of-an-occurrence"}

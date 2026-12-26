@@ -20,12 +20,8 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The metarule of the feature "When a change applies". The answer is the days that can give the
- * date of the change that an act made at an occurrence: the answer of {@link
- * TheDaysOfAChange.TheDaysOfAPart}, else of {@link TheDaysOfAChange.AStaleDayOfCellar}. This file
- * also has the rules of the feature that are alone at their question. {@link WhenItApplies} asks
- * the rules. The date itself comes from the dates of the act: the catalogue's rule
- * date-from-the-act.
+ * The metarule of the feature "When a change applies". The date itself comes from the dates of the
+ * act: the catalogue's rule date-from-the-act.
  */
 public record WhenAChangeApplies(
     ActIdentifier amending,
@@ -50,9 +46,6 @@ public record WhenAChangeApplies(
   }
 
   /**
-   * The answer is when the change applies, with the clause and the acts that moved the date. It is
-   * empty if a clause sets the day and Cellar names no such clause.
-   *
    * {@snippet
    *  lang="properties" file="comparison/when-a-change-applies.feature" region="the-clause-of-the-date"
    * }

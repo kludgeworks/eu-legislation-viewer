@@ -6,12 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
-/**
- * Rule records with snippets, and their features, for {@link RuleDocsTest}. The test writes them to
- * a folder: {@code src/} has the source of the records, {@code rules/} has the module folder {@code
- * fixture/} with the features. Each record except {@code TheFirstRule} and the metarule {@code
- * Sizes} has one fault. The metarule {@code Ages} has a snippet, which is its fault.
- */
+/** Rule records and their features for {@link RuleDocsTest}: each record but two has one fault. */
 final class DocFixtures {
   static final String RULES = "fixture.Rules$";
 
@@ -124,6 +119,38 @@ final class DocFixtures {
          * {@snippet lang="properties" file="fixture/sizes.feature" region="a-hidden"}
          */
         record AHidden(int hidden) {}
+
+        /**
+         * A copy is a size.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-copy"}
+         */
+        record ACopy(int copy) {}
+
+        /**
+         * The first sentence is a reason. The second is a reason. The third is too many.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-long"}
+         */
+        record ALong(int length) {}
+
+        /**
+         * The param says only its name.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-param"}
+         *
+         * @param param the param
+         */
+        record AParam(int param) {}
+
+        /**
+         * The line comment says the statement again.
+         *
+         * {@snippet lang="properties" file="fixture/sizes.feature" region="a-comment"}
+         */
+        record AComment(int comment) {
+          // A comment is a size.
+        }
       }
       """;
 
@@ -241,6 +268,26 @@ final class DocFixtures {
 
           Example: Twelve
             Then it is told
+
+        Rule: a-copy · A copy
+          # @start region="a-copy"
+          A copy is a size.
+          # @end
+
+        Rule: a-long · A long Javadoc
+          # @start region="a-long"
+          A long Javadoc is a fault.
+          # @end
+
+        Rule: a-param · A param
+          # @start region="a-param"
+          A param is not a size.
+          # @end
+
+        Rule: a-comment · A comment
+          # @start region="a-comment"
+          A comment is a size.
+          # @end
       """;
 
   private DocFixtures() {}

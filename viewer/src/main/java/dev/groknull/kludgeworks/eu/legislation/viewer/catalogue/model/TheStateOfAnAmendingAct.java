@@ -6,8 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
 
 /**
- * How does an amending act stand on a day. The first case that is true gives the answer.
- *
  * {@snippet
  *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-state-of-an-amending-act"
  * }

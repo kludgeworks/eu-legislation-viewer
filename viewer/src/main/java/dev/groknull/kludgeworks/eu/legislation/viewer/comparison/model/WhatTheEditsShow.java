@@ -4,9 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 
 /**
- * What the edits of a text show. The facts say which of the two texts have the text. The answer is
- * what its edits show.
- *
  * {@snippet
  *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="what-the-edits-show"
  * }

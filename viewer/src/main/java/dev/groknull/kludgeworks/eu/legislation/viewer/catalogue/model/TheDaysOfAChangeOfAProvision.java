@@ -11,10 +11,6 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The days that give the state of a change in the history of a provision. The first case that is
- * true gives the answer. The facts are one entry of the history of a provision ({@link
- * ProvisionHistory}).
- *
  * {@snippet
  *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-days-of-a-change-of-a-provision"
  * }

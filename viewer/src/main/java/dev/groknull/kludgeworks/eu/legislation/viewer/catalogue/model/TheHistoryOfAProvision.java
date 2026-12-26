@@ -53,8 +53,7 @@ public final class TheHistoryOfAProvision {
   }
 
   /**
-   * Cellar names the title by the code {@code TIT} alone ({@link Location#isTheTitle}). The answer
-   * is empty for a provision that is not the title.
+   * Cellar names the title by the code {@code TIT} alone ({@link Location#isTheTitle}).
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-history-of-the-title"
@@ -97,12 +96,8 @@ public final class TheHistoryOfAProvision {
   }
 
   /**
-   * The place of a change is its place by the rules of places ({@link PlacesOfAText#places}). The
-   * text tags a deleted provision with the act that deleted it. If the text does not have the place
-   * of a change that gives the day of the deletion, the provision of the text that holds that place
-   * counts.
-   *
-   * <p>The answer is empty for a provision that is not a deleted provision that the text keeps.
+   * If the text does not have the place of a change that gives the day of the deletion, the
+   * provision of the text that holds that place counts.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-history-of-a-deleted-provision"
@@ -165,9 +160,8 @@ public final class TheHistoryOfAProvision {
   }
 
   /**
-   * The acts that changed one provision of the text. The place of a change is its place by the
-   * rules of places ({@link PlacesOfAText#places}): a change whose place is a deleted provision
-   * that the text keeps is not a change of a live provision with the same number.
+   * A change whose place is a deleted provision that the text keeps is not a change of a live
+   * provision with the same number.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-history-of-a-provision"

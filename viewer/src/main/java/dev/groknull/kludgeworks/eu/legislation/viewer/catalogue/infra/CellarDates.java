@@ -310,8 +310,8 @@ final class CellarDates {
   record DateType(Kind kind, boolean forPart, boolean provisional) {}
 
   /**
-   * Reads the type of a date. The known types are {@code EV}, {@code MA}, {@code APPLICATION} (the
-   * same label as {@code MA} in {@code fd_335}) and {@code PE}. For any other type, it gives none.
+   * The known types are {@code EV}, {@code MA}, {@code APPLICATION} (the same label as {@code MA}
+   * in {@code fd_335}) and {@code PE}.
    *
    * {@snippet
    *  lang="properties" file="catalogue/when-an-act-applies.feature" region="the-type-of-a-date"}
@@ -367,8 +367,7 @@ final class CellarDates {
   }
 
   /**
-   * The code is the first code of Cellar's comment, from the authority table {@code fd_361}. The
-   * answer is whether the day is a date of the directive.
+   * The code is the first code of Cellar's comment, from the authority table {@code fd_361}.
    *
    * {@snippet
    *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-day-the-member-states-apply-a-directive"
@@ -391,8 +390,7 @@ final class CellarDates {
   }
 
   /**
-   * Reads the day, in one of the two forms in which Cellar writes it ({@link #DAY}). It gives none
-   * for a placeholder, and for a value that is not a day ({@link #isADay}).
+   * Cellar writes the day in one of two forms ({@link #DAY}).
    *
    * {@snippet
    *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-placeholder-is-no-day"
@@ -457,7 +455,7 @@ final class CellarDates {
   }
 
   /**
-   * Reads the clause in Cellar's comment. Examples:
+   * Examples of the clause in Cellar's comment:
    *
    * <ul>
    *   <li>{@code DATPUB +20 V ART 2}
@@ -466,8 +464,6 @@ final class CellarDates {
    *   <li>{@code V ART 2.2(f) ET 2.2(g)}
    *   <li>{@code V ANN III}
    * </ul>
-   *
-   * <p>It skips {@code V} and {@code VOIR}, which mean "see", and a repeat of the type.
    *
    * {@snippet
    *  lang="properties" file="catalogue/when-an-act-applies.feature" region="what-sets-a-date"}

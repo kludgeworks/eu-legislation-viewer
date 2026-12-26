@@ -18,8 +18,7 @@ final class Tags {
 
   /**
    * If the tables of the occurrence differ, the tags in its tables are not tags of the occurrence.
-   * The tags of an occurrence around it name that occurrence. The answer is the tags of the
-   * occurrence, each one time.
+   * The tags of an occurrence around it name that occurrence.
    *
    * {@snippet
    *  lang="properties" file="comparison/who-made-a-change.feature" region="the-line-of-an-occurrence"

@@ -12,14 +12,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The facts are the occurrences that can be one occurrence, moved, in one of four ways. The answer
- * is the pairs that they make.
- *
- * <p>The words of two occurrences are alike from a likeness of {@link Likeness#MINIMUM}.
- *
- * <p>The four ways exclude each other, so the order of the cases changes no result. {@link Pairing}
- * decides which way it asks first. A level merged into the one before is the rule {@link
- * LevelMergedIntoTheOneBefore}. The other three ways are the cases of this rule.
+ * The four ways exclude each other, so the order of the cases changes no result. A level merged
+ * into the one before is the rule {@link LevelMergedIntoTheOneBefore}.
  *
  * {@snippet
  *  lang="properties" file="comparison/how-two-texts-pair.feature" region="moved-occurrence"}
@@ -197,9 +191,6 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * The answer is empty if the occurrences are not those of an occurrence that can merge into the
-   * one before.
-   *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="level-merged-into-the-one-before"
    * }
@@ -218,9 +209,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * A local number refers to the provision that contains it. The numbered occurrences around the
-   * two count outwards, up to two of them that pair or to a number that is not local. The answer is
-   * whether the two numbers cite the same provision.
+   * The numbered occurrences around the two count outwards, up to two of them that pair or to a
+   * number that is not local.
    *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="local-number-refers-to-its-provision"
@@ -284,9 +274,6 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * The answer is what an occurrence pairs by at a different place: its num, else the last part of
-   * its eId.
-   *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="unnumbered-occurrence-moves-by-its-eid"
    * }

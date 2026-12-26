@@ -13,9 +13,6 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The answer is the text of the step of the act, or empty if no text between the two texts has it.
- * The first rule that applies gives the answer.
- *
  * {@snippet
  *  lang="properties" file="comparison/who-made-a-change.feature" region="tagged-act-was-last"}
  *

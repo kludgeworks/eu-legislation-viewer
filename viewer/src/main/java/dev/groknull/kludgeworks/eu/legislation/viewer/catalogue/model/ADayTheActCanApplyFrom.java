@@ -12,8 +12,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The answer is the days that a provision of the act can apply from.
- *
  * {@snippet
  *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-day-the-act-can-apply-from"
  * }

@@ -13,8 +13,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * From when does a change of an act apply. No case is true if Cellar has no dates of the act and
- * the place does not have one day: the answer is then empty.
+ * No case is true if Cellar has no dates of the act and the place does not have one day.
  *
  * {@snippet
  *  lang="properties" file="catalogue/when-an-act-applies.feature" region="date-from-the-act"}

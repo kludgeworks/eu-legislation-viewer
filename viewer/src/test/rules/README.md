@@ -69,9 +69,12 @@ know these six things:
    tags. The file is the feature from the folder `viewer/src/test/rules`. The region is the name of
    the rule. The region has one `# @end`, above the first example.
 
-   The Javadoc does not say the statement again. It can give facts that the statement does not
-   have: the answer, a reason, a note on the code. Its text comes before the snippet, so each
-   sentence names what it refers to in its own words.
+   Above the snippet, the Javadoc gives only a reason or a fact that the statement and the code do
+   not show. It has two sentences or fewer, and does not say the answer, the callers or the cases
+   again.
+   A `@param` gives only what its name and its type do not say. `RulesCheckTest` finds a sentence
+   or a line comment that copies the statement, a third sentence, and a `@param` that only says its
+   name.
 
 Only a method outside a rule makes a rule. The exception is a metarule: a record with the name of
 its feature, for example `TheStateOnADay` for `the-state-on-a-day.feature`. It makes the rules of

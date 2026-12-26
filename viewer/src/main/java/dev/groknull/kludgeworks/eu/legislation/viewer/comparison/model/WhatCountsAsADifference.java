@@ -116,9 +116,6 @@ final class WhatCountsAsADifference {
   record TwoElements(Element was, Element is) {}
 
   /**
-   * The answer is whether the changed occurrence shows whole, as one difference with the
-   * occurrences in it.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="same-acts-one-difference"
    * }
@@ -155,8 +152,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The answer is the text without a preamble, if only the other text has one.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="preamble-of-one-text"
    * }
@@ -173,15 +168,9 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The Myers diff in linear space of java-diff-utils aligns the tokens:
-   *
-   * <ul>
-   *   <li>Its middle snakes keep an inserted phrase whole. The greedy diff splits it at a word that
-   *       it repeats. For example, "in ... and in combination".
-   *   <li>Its whitespace merger joins changes that only a run of spaces separates.
-   * </ul>
-   *
-   * The answer is the runs of tokens that differ, in order.
+   * The Myers diff in linear space of java-diff-utils keeps an inserted phrase whole, where the
+   * greedy diff splits it at a word that it repeats. Its whitespace merger joins changes that only
+   * a run of spaces separates.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="replaced-phrase"
@@ -206,10 +195,9 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * Deleted text stands where it was: after the later text that pairs with the last paired text
-   * before it, or first if there is none. The text is the occurrences in one occurrence, or the
-   * blocks of one stretch that differs. The answer is the position of the later one that it stands
-   * before, or the count of the later ones if it stands last.
+   * The text is the occurrences in one occurrence, or the blocks of one stretch that differs. The
+   * position is that of the later one that it stands before, or the count of the later ones if it
+   * stands last.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="deleted-text-is-where-it-was"
@@ -236,8 +224,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The answer is whether the footnotes of the occurrence differ.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="footnotes-belong-to-their-occurrence"
    * }
@@ -259,8 +245,7 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The Publications Office sets the full stop after a number, and no act changes it. The answer is
-   * the num as the comparison reads it.
+   * The Publications Office sets the full stop after a number, and no act changes it.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="full-stop-after-a-number-is-no-change"
@@ -276,10 +261,8 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A block reads with each apostrophe and quotation mark in its plain form, and without its form
-   * blanks. For example, "“group”" and "\"group\"" are the same. A token that has a letter or a
-   * digit reads with its apostrophes in their plain form. A different token keeps its form, because
-   * the plain form of an opening quotation mark and of a closing one is the same.
+   * A token with no letter and no digit keeps its form, because the plain form of an opening
+   * quotation mark and of a closing one is the same.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="form-of-apostrophes-and-quotes"
@@ -321,9 +304,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A token of spaces reads as one space. A block reads without its spaces: "DOB: 30 March 1977"
-   * and "DOB:30 March 1977" are the same. A change that has only spaces reads as empty.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="spaces-are-no-change"
    * }
@@ -340,8 +320,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A word has a letter or a digit. The answer is whether the token is a word.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="what-a-word-is"
    * }
@@ -356,8 +334,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The answer is how many words the figure has.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="words-of-a-figure"
    * }
@@ -371,8 +347,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The facts are what the two cells of a changed cell say, as the comparison reads a block.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="a-cell-gets-or-loses-its-value"
    * }
@@ -401,9 +375,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The answer is {@link FigureComparison#BEFORE_AND_AFTER} or {@link FigureComparison#BY_PIECES}
-   * when both elements are figures, or {@link FigureComparison#NOT_FIGURES} otherwise.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="image-shows-before-and-after"
    * }
@@ -426,9 +397,6 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The answer is whether both elements have the same name, neither is a figure, and at least one
-   * holds a figure at any depth.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="block-with-a-figure-compares-by-its-pieces"
    * }

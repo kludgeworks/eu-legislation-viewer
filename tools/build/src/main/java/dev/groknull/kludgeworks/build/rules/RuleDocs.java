@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build.rules;
 
+import static java.util.function.Predicate.not;
+
 import com.sun.source.doctree.AttributeTree;
+import com.sun.source.doctree.DocCommentTree;
+import com.sun.source.doctree.ParamTree;
 import com.sun.source.doctree.SnippetTree;
 import com.sun.source.tree.ClassTree;
+import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.util.DocTreeScanner;
 import com.sun.source.util.DocTrees;
 import com.sun.source.util.JavacTask;
+import com.sun.source.util.SourcePositions;
 import com.sun.source.util.TreePathScanner;
 import io.cucumber.messages.types.Comment;
 import io.cucumber.messages.types.GherkinDocument;
@@ -15,56 +21,82 @@ import io.cucumber.messages.types.Scenario;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
+import java.util.stream.Stream;
 import javax.tools.ToolProvider;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Reads the Javadoc of the rule records from their sources, with the parser of the JDK, and checks
- * each {@code {@snippet}} in it. Class files have no Javadoc.
- *
- * <p>A snippet shows the statement of a rule from its feature: {@code {@snippet lang="properties"
- * file="catalogue/search.feature" region="a-year-of-two-digits"}}. The feature marks the region
- * with the comments {@code # @start region="..."} and {@code # @end}. The {@code javadoc} tool
- * reads these marks only with {@code lang="properties"}.
+ * Reads the Javadoc of the rule records from their sources, and checks it against the features. The
+ * {@code javadoc} tool reads the region marks of a snippet only with {@code lang="properties"}.
  */
 public final class RuleDocs {
   private static final String END = "# @end";
   private static final String LANG = "properties";
+  private static final Pattern LINE_COMMENT = Pattern.compile("^\\s*//(.*)$");
+  private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?])\\s+");
+
+  /** The words that a {@code @param} can add to its name and still say only its name. */
+  private static final Set<String> FILLERS =
+      Stream.of(
+              "the", "a", "an", "of", "it", "its", "this", "that", "to", "in", "on", "for", "and",
+              "or", "is", "are", "by", "with", "act")
+          .map(RuleDocs::stem)
+          .collect(Collectors.toUnmodifiableSet());
 
   private RuleDocs() {}
 
   /**
    * One {@code {@snippet}} of a Javadoc. A component is null when the snippet has no attribute of
    * that name.
-   *
-   * @param lang the value of its attribute {@code lang}
-   * @param file the value of its attribute {@code file}
-   * @param region the value of its attribute {@code region}
    */
   public record Snippet(@Nullable String lang, @Nullable String file, @Nullable String region) {}
 
   /**
-   * Returns the snippets in the Javadoc of each class in the sources of {@code applied}, by binary
-   * name. It reads the tree of the Javadoc, so a snippet in {@code {@code}} or in an HTML comment
-   * is text and does not count. {@code root} is the root of the sources.
+   * The Javadoc of a class, and its runs of line comments outside its nested classes.
+   *
+   * @param above the sentences above the first snippet, or of the whole text if it has none
    */
-  public static Map<String, List<Snippet>> read(Path root, Collection<RulesApplied.Applied> applied)
+  public record Doc(
+      List<Snippet> snippets,
+      List<String> above,
+      Map<String, String> params,
+      List<String> comments) {
+    public Doc {
+      snippets = List.copyOf(snippets);
+      above = List.copyOf(above);
+      params = Collections.unmodifiableMap(new LinkedHashMap<>(params));
+      comments = List.copyOf(comments);
+    }
+  }
+
+  /**
+   * Returns the Javadoc of each class in the sources of {@code applied}, by binary name. A snippet
+   * in {@code {@code}} or in an HTML comment is text and does not count. {@code root} is the root
+   * of the sources.
+   */
+  public static Map<String, Doc> read(Path root, Collection<RulesApplied.Applied> applied)
       throws IOException {
     var paths =
         applied.stream().map(RulesApplied.Applied::source).distinct().map(root::resolve).toList();
-    var docs = new LinkedHashMap<String, List<Snippet>>();
+    var docs = new LinkedHashMap<String, Doc>();
     var compiler = Objects.requireNonNull(ToolProvider.getSystemJavaCompiler(), "no javac");
     try (var files = compiler.getStandardFileManager(null, Locale.ROOT, StandardCharsets.UTF_8)) {
       var task =
@@ -77,22 +109,16 @@ public final class RuleDocs {
                   null,
                   files.getJavaFileObjectsFromPaths(paths));
       var trees = DocTrees.instance(task);
+      var positions = trees.getSourcePositions();
       for (var unit : task.parse()) {
+        var source = unit.getSourceFile().getCharContent(true).toString();
         new TreePathScanner<Void, String>() {
           @Override
           public Void visitClass(ClassTree tree, String outer) {
             var name = outer + tree.getSimpleName();
             var doc = trees.getDocCommentTree(getCurrentPath());
             if (doc != null) {
-              var snippets = new ArrayList<Snippet>();
-              new DocTreeScanner<Void, Void>() {
-                @Override
-                public Void visitSnippet(SnippetTree snippet, Void unused) {
-                  snippets.add(snippet(snippet));
-                  return super.visitSnippet(snippet, unused);
-                }
-              }.scan(doc, null);
-              docs.put(name, List.copyOf(snippets));
+              docs.put(name, doc(doc, lineComments(source, unit, tree, positions)));
             }
             return super.visitClass(tree, name + "$");
           }
@@ -102,7 +128,71 @@ public final class RuleDocs {
     return docs;
   }
 
-  /** Returns the attributes {@code lang}, {@code file} and {@code region} of a snippet. */
+  private static Doc doc(DocCommentTree doc, List<String> comments) {
+    var snippets = new ArrayList<Snippet>();
+    new DocTreeScanner<Void, Void>() {
+      @Override
+      public Void visitSnippet(SnippetTree snippet, Void unused) {
+        snippets.add(snippet(snippet));
+        return super.visitSnippet(snippet, unused);
+      }
+    }.scan(doc, null);
+    var above = new StringBuilder();
+    for (var each : doc.getFullBody()) {
+      if (each instanceof SnippetTree) {
+        break;
+      }
+      above.append(each);
+    }
+    var params = new LinkedHashMap<String, String>();
+    for (var tag : doc.getBlockTags()) {
+      if (tag instanceof ParamTree param) {
+        params.put(
+            param.getName().toString(),
+            param.getDescription().stream().map(Object::toString).collect(Collectors.joining()));
+      }
+    }
+    return new Doc(snippets, sentences(above.toString()), params, comments);
+  }
+
+  private record Span(long start, long end) {
+    boolean has(long position) {
+      return position >= start && position < end;
+    }
+  }
+
+  private static List<String> lineComments(
+      String source, CompilationUnitTree unit, ClassTree tree, SourcePositions positions) {
+    var nested =
+        tree.getMembers().stream()
+            .filter(ClassTree.class::isInstance)
+            .map(member ->
+                new Span(
+                    positions.getStartPosition(unit, member),
+                    positions.getEndPosition(unit, member)))
+            .toList();
+    var start = (int) positions.getStartPosition(unit, tree);
+    var end = (int) positions.getEndPosition(unit, tree);
+    var runs = new ArrayList<String>();
+    var run = new StringBuilder();
+    var at = start;
+    for (var line : source.substring(start, end).split("\n", -1)) {
+      var offset = at;
+      at += line.length() + 1;
+      var matcher = LINE_COMMENT.matcher(line);
+      if (matcher.matches() && nested.stream().noneMatch(span -> span.has(offset))) {
+        run.append(' ').append(matcher.group(1).strip());
+      } else if (!run.isEmpty()) {
+        runs.add(run.toString().strip());
+        run.setLength(0);
+      }
+    }
+    if (!run.isEmpty()) {
+      runs.add(run.toString().strip());
+    }
+    return runs;
+  }
+
   private static Snippet snippet(SnippetTree tree) {
     var values = new HashMap<String, String>();
     for (var each : tree.getAttributes()) {
@@ -120,25 +210,16 @@ public final class RuleDocs {
   }
 
   /**
-   * Checks each {@code {@snippet}} in the Javadoc of a rule record. Each record of a rule of a
-   * feature has one snippet, with the attributes {@code lang}, {@code file} and {@code region}. The
-   * lang is {@code properties}. The file is {@code <module folder>/<feature>.feature} of the
-   * feature that has the rule. A comment line of the file is the region mark. The region is the
-   * name of the rule. The region mark is below the {@code Rule:} line of that name and above its
-   * first example, and one {@code # @end} is between the mark and that example. The tool reads only
-   * the Javadoc of rule records. A metarule has no snippet, because the feature has no {@code
-   * Rule:} of its name. Returns one line for each fault.
+   * Returns one line for each fault in the snippets of the rule records. README.md, convention 6,
+   * gives the form.
    *
-   * @param features the snippet path: the folder of the module folders of the features
-   * @param documents the features in {@code features}
-   * @param applied the rule records, with the rule or the feature that each applies
-   * @param docs the Javadoc of the records, from {@link #read}
+   * @param features the folder of the module folders of the features
    */
   public static List<String> snippets(
       Path features,
       List<GherkinDocument> documents,
       List<RulesApplied.Applied> applied,
-      Map<String, List<Snippet>> docs) {
+      Map<String, Doc> docs) {
     var files = new HashMap<String, String>();
     var byGroup = new HashMap<String, GherkinDocument>();
     for (var document : documents) {
@@ -152,7 +233,8 @@ public final class RuleDocs {
     for (var each : RulesApplied.grouped(applied, documents)) {
       var document = Optional.ofNullable(byGroup.get(each.group()));
       var expected = document.map(d -> files.get(d.getUri().orElse(""))).orElse("");
-      var snippets = docs.getOrDefault(each.type(), List.of());
+      var doc = docs.get(each.type());
+      var snippets = doc == null ? List.<Snippet>of() : doc.snippets();
       var shown = each.shown();
       if (document.isEmpty()) {
         continue;
@@ -189,6 +271,98 @@ public final class RuleDocs {
           .ifPresent(problems::add);
     }
     return problems;
+  }
+
+  /** Returns one line for each fault in the comments of the rule records: see {@link #snippets}. */
+  public static List<String> comments(
+      Path features,
+      List<GherkinDocument> documents,
+      List<RulesApplied.Applied> applied,
+      Map<String, Doc> docs)
+      throws IOException {
+    var problems = new ArrayList<String>();
+    for (var each : RulesApplied.grouped(applied, documents)) {
+      var doc = docs.get(each.type());
+      if (doc == null || RulesApplied.isMetarule(each)) {
+        continue;
+      }
+      var shown = each.shown();
+      var statement = doc.snippets().size() == 1 ? region(features, doc.snippets().getFirst()) : "";
+      if (doc.above().size() > 2) {
+        var count = doc.above().size();
+        problems.add(shown + ": the Javadoc has " + count + " sentences above the snippet");
+      }
+      for (var sentence : doc.above()) {
+        if (says(statement, sentence)) {
+          problems.add(shown + ": the Javadoc says the statement again: " + sentence);
+        }
+      }
+      for (var param : doc.params().entrySet()) {
+        if (onlyItsName(param.getKey(), param.getValue())) {
+          problems.add(shown + ": @param " + param.getKey() + " says only its name");
+        }
+      }
+      for (var comment : doc.comments()) {
+        for (var sentence : sentences(comment)) {
+          if (says(statement, sentence)) {
+            problems.add(shown + ": a line comment says the statement again: " + sentence);
+          }
+        }
+      }
+    }
+    return problems;
+  }
+
+  private static String region(Path features, Snippet snippet) throws IOException {
+    var file = snippet.file();
+    if (file == null || !Files.isRegularFile(features.resolve(file))) {
+      return "";
+    }
+    var lines = Files.readAllLines(features.resolve(file)).stream().map(String::strip).toList();
+    var at = lines.indexOf("# @start region=\"" + snippet.region() + "\"");
+    var end = lines.subList(at + 1, lines.size()).indexOf(END);
+    return at < 0
+        ? ""
+        : String.join(" ", lines.subList(at + 1, end < 0 ? lines.size() : at + 1 + end));
+  }
+
+  private static List<String> sentences(String text) {
+    return Arrays.stream(SENTENCE_END.split(text.replaceAll("\\s+", " ").strip()))
+        .map(String::strip)
+        .filter(sentence -> sentence.chars().anyMatch(Character::isLetter))
+        .toList();
+  }
+
+  private static boolean says(String statement, String sentence) {
+    var words = normal(sentence);
+    return words.split(" ", -1).length >= 4
+        && (" " + normal(statement) + " ").contains(" " + words + " ");
+  }
+
+  private static boolean onlyItsName(String name, String text) {
+    var own = words(String.join(" ", name.split("(?=\\p{Lu})", -1)));
+    var said = words(text);
+    said.removeAll(FILLERS);
+    return own.containsAll(said);
+  }
+
+  private static Set<String> words(String text) {
+    return Arrays.stream(normal(text).split(" ", -1))
+        .filter(not(String::isEmpty))
+        .map(RuleDocs::stem)
+        .collect(Collectors.toCollection(HashSet::new));
+  }
+
+  private static String stem(String word) {
+    return word.length() > 2 && word.endsWith("s") ? word.substring(0, word.length() - 1) : word;
+  }
+
+  private static String normal(String text) {
+    return text.replaceAll("\\{@\\w+\\s*([^}]*)}", "$1")
+        .replaceAll("<[^>]+>", " ")
+        .toLowerCase(Locale.ROOT)
+        .replaceAll("[^\\p{L}\\p{N}]+", " ")
+        .strip();
   }
 
   /** Returns the first fault of the one snippet of a rule record, or empty if it has none. */

@@ -18,8 +18,9 @@ class RuleDocsTest {
 
     assertThat(
             RuleDocs.read(root.resolve("src"), List.of(applied("the-first-rule", "TheFirstRule"))))
-        .containsEntry(
-            DocFixtures.RULES + "TheFirstRule",
+        .extractingByKey(DocFixtures.RULES + "TheFirstRule")
+        .extracting(RuleDocs.Doc::snippets)
+        .isEqualTo(
             List.of(new RuleDocs.Snippet("properties", "fixture/ages.feature", "the-first-rule")));
   }
 
@@ -130,6 +131,47 @@ class RuleDocsTest {
   void findsARegionMarkThatIsNotACommentLine() throws IOException {
     assertThat(snippets("a-hidden", "AHidden"))
         .containsExactly("Rules.AHidden: the region a-hidden is not in fixture/sizes.feature");
+  }
+
+  @Test
+  void findsNoCommentFaultInACorrectRecord() throws IOException {
+    assertThat(comments("the-first-rule", "TheFirstRule")).isEmpty();
+  }
+
+  @Test
+  void findsAJavadocSentenceThatSaysTheStatementAgain() throws IOException {
+    assertThat(comments("a-copy", "ACopy"))
+        .containsExactly("Rules.ACopy: the Javadoc says the statement again: A copy is a size.");
+  }
+
+  @Test
+  void findsMoreThanTwoSentencesAboveTheSnippet() throws IOException {
+    assertThat(comments("a-long", "ALong"))
+        .containsExactly("Rules.ALong: the Javadoc has 3 sentences above the snippet");
+  }
+
+  @Test
+  void findsAParamThatSaysOnlyItsName() throws IOException {
+    assertThat(comments("a-param", "AParam"))
+        .containsExactly("Rules.AParam: @param param says only its name");
+  }
+
+  @Test
+  void findsALineCommentThatSaysTheStatementAgain() throws IOException {
+    assertThat(comments("a-comment", "AComment"))
+        .containsExactly(
+            "Rules.AComment: a line comment says the statement again: A comment is a size.");
+  }
+
+  private List<String> comments(String name, String record) throws IOException {
+    DocFixtures.write(root);
+    var applied = List.of(applied(name, record));
+    var features = root.resolve("rules");
+    return RuleDocs.comments(
+        features,
+        RulesWiki.features(features),
+        applied,
+        RuleDocs.read(root.resolve("src"), applied));
   }
 
   private List<String> snippets(String name, String record) throws IOException {

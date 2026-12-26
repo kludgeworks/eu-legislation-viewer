@@ -19,8 +19,6 @@ final class WhatThePageShows {
   private WhatThePageShows() {}
 
   /**
-   * The answer is the act that made every difference, or empty.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-the-page-shows.feature" region="act-that-made-each-difference"
    * }

@@ -32,9 +32,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The sidenote of a difference. It shows beside the difference and says who made the difference.
  *
- * <p>The answer is the domain's ({@link MadeBy}): the acts that made the difference, in their
- * steps, the acts of which one made it, the text where it first appears, or nothing. This class
- * puts the answer into words, with from when each act's change applies ({@link Applicability}).
+ * <p>The domain gives who made it ({@link MadeBy}). This class puts that into words, with from when
+ * each act's change applies ({@link Applicability}).
  *
  * @param made who made the difference. For example, "Inserted by 2019/103, then replaced by
  *     2021/255", or "The data does not say which act amended this. It was 2019/103 or 2019/1583."

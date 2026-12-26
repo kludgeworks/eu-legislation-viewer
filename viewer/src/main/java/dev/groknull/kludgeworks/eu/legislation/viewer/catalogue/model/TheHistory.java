@@ -83,16 +83,7 @@ public class TheHistory {
 
   /**
    * Works out what the rules tell of {@code act}, by its changes to the text in {@code language}.
-   * It asks the rules in order, each one time for each act and each change:
-   *
-   * <ol>
-   *   <li>What the dates of the act, and of each amending act, tell ({@link DatesOfAnAct}).
-   *   <li>The states of the act itself.
-   *   <li>The amending acts, in order, each with its changes.
-   *   <li>The states of each change, and from them how its amending act stands.
-   *   <li>The corrigenda.
-   *   <li>The days of change.
-   * </ol>
+   * Each rule runs one time for each act and each change.
    */
   public ActOverTime of(Act act, Language language) {
     var state = dates.state(dates.of(act, act.id()), act);

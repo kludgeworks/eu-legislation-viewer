@@ -4,8 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 
 /**
- * The answer is how the view places the occurrence. The first case that applies gives the answer.
- *
  * {@snippet
  *  lang="properties" file="comparison/what-the-page-shows.feature" region="each-occurrence-one-time"
  * }

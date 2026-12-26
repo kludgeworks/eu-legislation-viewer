@@ -23,8 +23,6 @@ final class TheDaysOfAChange {
   private TheDaysOfAChange() {}
 
   /**
-   * The answer is empty if the sidenote does not name the act for a part.
-   *
    * {@snippet
    *  lang="properties" file="comparison/when-a-change-applies.feature" region="the-days-of-a-part"}
    */
@@ -49,10 +47,7 @@ final class TheDaysOfAChange {
   }
 
   /**
-   * From is the version of the earlier text. The earlier text does not have the change, so the
-   * change does not apply from a stale day.
-   *
-   * <p>The answer is the days of Cellar for the change that are not stale.
+   * The earlier text does not have the change, so the change does not apply from a stale day.
    *
    * {@snippet
    *  lang="properties" file="comparison/when-a-change-applies.feature" region="a-stale-day-of-cellar"

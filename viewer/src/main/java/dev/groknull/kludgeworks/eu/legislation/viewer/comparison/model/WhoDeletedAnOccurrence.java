@@ -10,8 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The earlier text tags a deleted occurrence with the acts that made it, not with the act that
- * deleted it. The answer is the tags that tell which act deleted it. The first rule that applies
- * gives the answer.
+ * deleted it.
  *
  * {@snippet
  *  lang="properties" file="comparison/who-made-a-change.feature" region="who-deleted-an-occurrence"

@@ -12,9 +12,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * The day from which a whole act applies.
- *
- * <p>Cellar gives the day from which the Member States apply a directive only as a deadline for
+ * Cellar gives the day from which the Member States apply a directive only as a deadline for
  * transposition, and that deadline is not always the day from which they apply it. If they apply a
  * directive from more than one day, Cellar does not tell which day is for the whole directive.
  *

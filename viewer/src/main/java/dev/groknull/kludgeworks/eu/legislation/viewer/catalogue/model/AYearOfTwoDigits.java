@@ -5,8 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.OptionalInt;
 
 /**
- * Which year a number in a citation can be. The answer is the year that the number can be, or empty
- * if it can be no year. The Official Journal wrote the years until 1998 with two digits.
+ * The Official Journal wrote the years until 1998 with two digits.
  *
  * {@snippet lang="properties" file="catalogue/search.feature" region="a-year-of-two-digits"}
  *

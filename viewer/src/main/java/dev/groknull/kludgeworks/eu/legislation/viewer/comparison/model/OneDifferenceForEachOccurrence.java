@@ -16,8 +16,7 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The answer is the kind of the difference that the occurrence is. If no case applies, the
- * occurrence is no difference.
+ * If no case applies, the occurrence is no difference.
  *
  * {@snippet
  *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="one-difference-for-each-occurrence"

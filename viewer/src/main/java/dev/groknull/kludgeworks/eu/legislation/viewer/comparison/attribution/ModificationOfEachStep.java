@@ -9,8 +9,6 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The first rule that applies to the step gives its modification.
- *
  * {@snippet
  *  lang="properties" file="comparison/who-made-a-change.feature" region="modification-of-each-step"
  * }

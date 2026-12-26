@@ -14,11 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The metarule of the feature "Places". The answer is the occurrences of a text that a place is:
- * the answer of {@link WhereAPlaceIs.APlaceIsTheOccurrencesItNames}, else of {@link
- * WhereAPlaceIs.APlaceTheTextDoesNotHave}, the nearest occurrence that holds the place. The rules
- * of which occurrences of a text a place is are in {@link WhereAPlaceIs}. The rule of how a page
- * names a place is here.
+ * The metarule of the feature "Places".
  *
  * @param walk how far the place goes in the text ({@link WhereAPlaceIs.Walk#of})
  * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the act

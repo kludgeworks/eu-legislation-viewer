@@ -6,8 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
 
 /**
- * The answer is the dates that are for the whole act.
- *
  * {@snippet lang="properties" file="catalogue/when-an-act-applies.feature" region="date-for-a-part"
  * }
  */

@@ -16,9 +16,6 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The original text of an act is its first version. The first case that is true gives the answer:
- * the original text as a version, or empty if the act has none.
- *
  * {@snippet
  *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="the-original-text-of-an-act"
  * }

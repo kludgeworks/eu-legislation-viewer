@@ -6,9 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
 
 /**
- * The tags of a cell or a row of a table that the later text has. The answer is the tags of the
- * cell or the row. The first rule that applies gives the answer.
- *
  * {@snippet
  *  lang="properties" file="comparison/who-made-a-change.feature" region="tags-of-a-cell-and-a-row"}
  *

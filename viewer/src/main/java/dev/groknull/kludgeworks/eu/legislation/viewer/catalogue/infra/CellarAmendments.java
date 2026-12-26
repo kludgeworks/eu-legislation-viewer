@@ -44,9 +44,8 @@ final class CellarAmendments {
   private static final Pattern CODE = Pattern.compile("\\{([^|}]*)\\|[^}]*}");
 
   /**
-   * The answer is the {@link Role} of the type. {@link Role#wording()} tells if a role changes the
-   * words. Cellar's type {@code TXT} is {@link Role#AMENDMENT}, and so is an amendment with no type
-   * at a location with {@code DEVIENT}. Each other type that is not a role is {@link Role#OTHER}.
+   * Cellar's type {@code TXT} is {@link Role#AMENDMENT}, and so is an amendment with no type at a
+   * location with {@code DEVIENT}.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="an-unknown-type-changes-no-words"

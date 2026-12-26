@@ -18,9 +18,6 @@ public final class TheVersionsOfAnAct {
   private TheVersionsOfAnAct() {}
 
   /**
-   * {@link Version#languages} gives the languages of a version. The answer is the versions in the
-   * language, in the same order, or none if no version is in it.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="no-other-language-replaces-it"
    * }

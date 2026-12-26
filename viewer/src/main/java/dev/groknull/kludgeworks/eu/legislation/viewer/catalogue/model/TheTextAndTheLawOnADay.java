@@ -68,8 +68,8 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The answer is the versions of the day: one version, or the original text and a consolidation
-   * that start on the same day in different languages.
+   * The versions of the day are one version, or the original text and a consolidation that start on
+   * the same day in different languages.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-text-of-a-day-is-a-version"
@@ -93,8 +93,7 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The answer is the date of the act that falls on the place date, if the place date counts. A
-   * date of application is taken before an entry into force on the same day.
+   * A date of application is taken before an entry into force on the same day.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="a-place-date-the-act-can-apply-from"
@@ -242,9 +241,6 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The answer is empty if the act has no version, if it applies in full from the first day of its
-   * deferred application, or if Cellar does not give the day from which it applies in full.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="deferred-application-of-the-act"
    * }
@@ -302,9 +298,6 @@ public final class TheTextAndTheLawOnADay {
   /**
    * If no version includes the act, the act is a pending amendment from the day from which the
    * whole act applies.
-   *
-   * <p>{@link TheLawOfAnAct} asks this rule and {@link UndatedPendingAmendment}. Each answer
-   * counts.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="an-act-compared-as-a-whole"
@@ -366,7 +359,7 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The answer is the acts, in the order of the Publications Office.
+   * The acts are in the order of the Publications Office.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-acts-that-made-a-text-in-the-language"
@@ -420,7 +413,7 @@ public final class TheTextAndTheLawOnADay {
   }
 
   /**
-   * The answer is the acts, first those that the versions include, in their order.
+   * The acts that the versions include come first, in their order.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-acts-that-can-make-a-divergence"

@@ -19,8 +19,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The answer is the version date, which has no version if no version includes the amending act, or
- * empty if the texts that are built do not tell it.
+ * The version date has no version if no version includes the amending act, and is empty if the
+ * built texts do not tell it.
  *
  * {@snippet
  *  lang="properties" file="catalogue/the-text-and-the-law-on-a-day.feature" region="the-version-date-of-a-change"

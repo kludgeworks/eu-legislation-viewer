@@ -16,10 +16,7 @@ import java.util.Map;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The steps of the rules about the modification of a step. They reach the domain only: {@link
- * WhoMadeIt} asks the rules.
- */
+/** The steps of the rules about the modification of a step. They reach the domain only. */
 public class ModificationSteps {
   /** An amending act. */
   private static final ActIdentifier ACT = new ActIdentifier("32019R0103");

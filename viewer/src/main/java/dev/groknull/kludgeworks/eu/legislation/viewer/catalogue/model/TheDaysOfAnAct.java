@@ -101,8 +101,6 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * The first and the last day from which an act, or a change of it, can apply.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-first-and-the-last-day"
    * }
@@ -156,8 +154,6 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * The answer is the date of provisional application, or none.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="the-day-of-provisional-application"
    * }
@@ -194,8 +190,6 @@ public final class TheDaysOfAnAct {
   }
 
   /**
-   * The answer is the first day from which the act applies provisionally, or none.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="provisional-in-part"}
    *

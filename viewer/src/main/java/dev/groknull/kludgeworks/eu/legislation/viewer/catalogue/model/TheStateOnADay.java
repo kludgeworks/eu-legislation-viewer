@@ -16,11 +16,9 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The metarule of the feature "The state on a day". Each state has one rule, a record that gives
- * the days of that state, or none. The answer is the periods of the states that the rules give, by
- * their first day. On a day, one rule is true and the others are not: {@link DatesOfAnAct} checks
- * it. A {@link LegalState} has the state and the facts that give it: a page puts them into words,
- * and does not look them up again.
+ * The metarule of the feature "The state on a day". On a day, one rule is true and the others are
+ * not: {@link DatesOfAnAct} checks it. A {@link LegalState} has the state and the facts that give
+ * it: a page puts them into words, and does not look them up again.
  */
 public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<LegalState>>> {
 
@@ -125,11 +123,10 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * If the act applies provisionally before its entry into force, the period in which it is not yet
-   * in force ends on the day of the provisional application. For a change, the period ends on the
-   * day from which the change applies provisionally, or, if the data does not tell that day, on the
-   * first day from which the act applies provisionally. The period is empty if Cellar gives neither
-   * the entry into force nor a day of provisional application.
+   * For a change, the period ends on the day from which the change applies provisionally, or, if
+   * the data does not tell that day, on the first day from which the act applies provisionally. The
+   * period is empty if Cellar gives neither the entry into force nor a day of provisional
+   * application.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="not-yet-in-force"}
@@ -277,9 +274,7 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * For example, the state of the change of 22005A0210(01) at Part A of Annex VII to 22002A1230(01)
-   * is not known from 1 May 2004 to 31 October 2005: the data does not tell if the change applies
-   * provisionally. The period is empty if the data tells the state on each day.
+   * The period is empty if the data tells the state on each day.
    *
    * {@snippet lang="properties" file="catalogue/the-state-on-a-day.feature" region="not-known"}
    */

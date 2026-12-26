@@ -39,8 +39,6 @@ final class TokenOfAnElement {
   }
 
   /**
-   * The one piece of an image is one token.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="image-is-one-piece"
    * }
@@ -56,8 +54,8 @@ final class TokenOfAnElement {
   }
 
   /**
-   * The comparison reads a formula as one token: the elements of its MathML alone do not read. So a
-   * changed formula shows whole as deleted, then whole as inserted.
+   * The elements of its MathML alone do not read, so a changed formula shows whole as deleted, then
+   * whole as inserted.
    *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="formula-is-one-piece"
@@ -84,9 +82,6 @@ final class TokenOfAnElement {
   }
 
   /**
-   * A kept deletion is not words of the law: the words that an act deleted, which a consolidated
-   * text keeps with the mark of a deletion.
-   *
    * {@snippet
    *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="kept-deletion-is-not-words"
    * }

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+extends: existence
+message: "'%s': the comment says again what the code, the type or the feature shows. Give only a reason."
+level: error
+scope: comment
+ignorecase: false
+tokens:
+  - 'The answer is (?:the|whether|empty|how|what|which|who)\b'
+  - 'asks (?:this rule|this record|the rules|them in)\b'
+  - 'This (?:file|record|class) also has\b'

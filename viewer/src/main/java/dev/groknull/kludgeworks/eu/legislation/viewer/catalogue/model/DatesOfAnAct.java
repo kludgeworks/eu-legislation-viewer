@@ -52,11 +52,7 @@ public class DatesOfAnAct {
     return of(of.dates(), id);
   }
 
-  /**
-   * Returns what the dates of {@code id} tell. {@code all} are the dates that an act has. It asks
-   * the rules in order: the dates for the whole act, from which day the whole act applies, and the
-   * days that a provision can apply from.
-   */
+  /** Returns what the dates of {@code id} tell. {@code all} are the dates that an act has. */
   public DatedAct of(ActDates all, ActIdentifier id) {
     var dates = all.datesOf(id);
     var forTheWholeAct = new DateForAPart(dates).answer();
@@ -67,8 +63,7 @@ public class DatesOfAnAct {
 
   /**
    * Returns when the act applies at a place for which Cellar gives {@code placeDays}. They are
-   * empty for the act as a whole. The answer is empty if Cellar has no dates of the act, and the
-   * place does not have one day.
+   * empty for the act as a whole.
    */
   public Optional<Applying> applying(DatedAct act, Set<LocalDate> placeDays) {
     return new DateFromTheAct(act.dates(), act.appliesFrom(), act.canApplyFrom(), placeDays)
@@ -162,10 +157,8 @@ public class DatesOfAnAct {
 
   /**
    * Returns {@code amending}, an act that amends {@code act}, for each day: when it applies, its
-   * changes to the text in {@code language}, and how it stands. It asks the state of each change,
-   * and which states count ({@link AnActWithNoChangedPlaceIsOneChange}). On the day before the
-   * first start, and on each day that a state starts, it counts the states of the changes and asks
-   * the rule {@link TheStateOfAnAmendingAct}.
+   * changes to the text in {@code language}, and how it stands. The state of the act is worked out
+   * on the day before the first start, and on each day that a state of a change starts.
    *
    * @param changes the changes of {@code amending} to the text in {@code language}
    */

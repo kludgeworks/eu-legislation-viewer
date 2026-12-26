@@ -108,9 +108,6 @@ final class HowTwoTextsPair {
    * not an occurrence of the later text, so the earlier occurrence with that eId pairs with no
    * occurrence of the later text.
    *
-   * <p>The answer is the eIds of the occurrences of the earlier text that pair with a kept
-   * deletion.
-   *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="kept-deletion-pairs-first"
    * }
@@ -132,11 +129,9 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * The earlier occurrence that a renumbered occurrence pairs with has another eId, and says the
-   * same or is alike from {@link Likeness#MINIMUM}, without its num and its headings. Renumbering
-   * keeps the order of the occurrences, so the pairs of renumbered occurrences are in order, with
-   * the greatest likeness in all. {@link PairsOfTwoTexts} asks it first: an earlier sibling that
-   * pairs with a renumbered occurrence does not also pair by its place.
+   * Renumbering keeps the order of the occurrences, so the pairs of renumbered occurrences are in
+   * order, with the greatest likeness in all. The rule comes first: an earlier sibling that pairs
+   * with a renumbered occurrence does not also pair by its place.
    *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="renumbered-occurrence"}
@@ -187,13 +182,8 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * Place means the same eId: the earlier sibling with the eId of the later one.
-   *
-   * <p>This rule is not for an occurrence that an act newly renumbered, nor for an earlier sibling
-   * that pairs already. {@link Pairing} also leaves out an earlier sibling that pairs with a kept
-   * deletion ({@link KeptDeletionPairsFirst}).
-   *
-   * <p>The answer is only the pairs that it adds.
+   * Place means the same eId. {@link Pairing} also leaves out an earlier sibling that pairs with a
+   * kept deletion ({@link KeptDeletionPairsFirst}).
    *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="siblings-pair-by-place"
@@ -246,9 +236,6 @@ final class HowTwoTextsPair {
    * differs. Of the ways to pair the blocks that are alike, the one with the greatest likeness in
    * all wins.
    *
-   * <p>The answer is, for each block of the later text, the position of the block of the earlier
-   * text that it pairs with, or -1 if it pairs with none.
-   *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="blocks-pair-with-what-they-were"
    * }
@@ -273,10 +260,8 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * The comparison reads a table, and what is in it, piece by piece. So the words deleted from a
+   * The comparison reads a table, and what is in it, piece by piece, so the words deleted from a
    * cell stay in that cell.
-   *
-   * <p>The answer is whether the comparison reads the two elements piece by piece.
    *
    * {@snippet
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="table-row-by-row"}

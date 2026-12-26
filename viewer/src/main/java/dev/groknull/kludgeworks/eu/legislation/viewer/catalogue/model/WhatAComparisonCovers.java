@@ -30,9 +30,6 @@ public final class WhatAComparisonCovers {
   private WhatAComparisonCovers() {}
 
   /**
-   * The answer is the two versions, or empty if a day is not the first day of a version, or if From
-   * is after To.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="a-comparison-is-of-two-versions"
    * }
@@ -80,9 +77,7 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * {@link TextTags#named} gives where the text tags an act. The answer is the acts that each
-   * version includes, by version: Cellar's list, in its order, then the acts that its text tags
-   * first.
+   * Each version has Cellar's list, in its order, then the acts that its text tags first.
    *
    * {@snippet
    *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="the-acts-a-version-includes"
@@ -145,8 +140,6 @@ public final class WhatAComparisonCovers {
   }
 
   /**
-   * The answer is the act, or empty if it is not between the versions.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/what-a-comparison-covers.feature" region="one-act-between-the-versions"
    * }

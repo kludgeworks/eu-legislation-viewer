@@ -34,9 +34,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The metarule of the feature "The history of an act". The answer is the history of one provision
- * of a text: the answer of the first rule of {@link TheHistoryOfAProvision} that applies, in the
- * order title, deleted provision, provision.
+ * The metarule of the feature "The history of an act".
  *
  * @param act the act itself. It is not in its own history.
  * @param amendments Cellar's amendments of the act. Only the rule of the title reads them.
@@ -75,7 +73,7 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The amending acts of an act, in no order.
+   * The amending acts are in no order.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-amending-acts-of-an-act"
@@ -114,8 +112,7 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * An act for which Cellar gives no day of publication is last. The facts are how each act was
-   * published; the answer is the order of the amending acts.
+   * An act for which Cellar gives no day of publication is last.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-order-of-the-amending-acts"
@@ -209,7 +206,7 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The corrigenda of an act that change its text in the language, in the order of their numbers.
+   * The corrigenda are in the order of their numbers.
    *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-corrigenda-of-an-act"
@@ -254,9 +251,6 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The first text of an amending act is the first text that includes it. Empty if no text includes
-   * the act.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-first-text-of-an-amending-act"
    * }
@@ -286,9 +280,6 @@ public record TheHistoryOfAnAct(
   }
 
   /**
-   * The answer is the eIds of the place in the first text of the amending act. If that text does
-   * not have the place, the answer is the eIds of the place in the text before it.
-   *
    * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-occurrences-of-a-change"
    * }
