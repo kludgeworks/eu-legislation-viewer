@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer;
+package dev.groknull.kludgeworks.eu.legislation.viewer.testing;
 
 import dev.groknull.kludgeworks.build.flyway.PendingMigrations;
 import dev.groknull.kludgeworks.build.flyway.RenamedMigrations;

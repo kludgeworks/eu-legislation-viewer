@@ -29,6 +29,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.jar.JarFile;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jmolecules.architecture.onion.simplified.DomainRing;
 import org.jmolecules.ddd.annotation.Repository;
@@ -55,7 +56,11 @@ import org.junit.jupiter.api.Test;
  *       entity or a service, or holds mutable state.
  *   <li>A test uses another module only through its root package, or through a class of the other
  *       module's tests. It uses only modules that the code of its own module uses, directly or
- *       through others.
+ *       through others. It uses no test class of the root package: those test the whole
+ *       application. A folder of the tests that is no module of the application, such as {@code
+ *       testing}, is for all tests and uses no module. ArchUnit reads only compiled Java here, so
+ *       these rules do not see Kotlin tests, constants that the compiler copies, and class names in
+ *       strings.
  * </ul>
  */
 @AutoBazelRepository
@@ -171,6 +176,11 @@ class CodingRulesTest {
 
   @Test
   void noTestUsesAModuleThatItsModuleDoesNotUse() throws IOException {
+    var modules =
+        classes.stream()
+            .map(CodingRulesTest::moduleOf)
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
     var used = new HashMap<String, Set<String>>();
     classes()
         .should(
@@ -184,7 +194,9 @@ class CodingRulesTest {
                 var allowed = used.computeIfAbsent(own, CodingRulesTest::modulesUsedBy);
                 for (var dependency : test.getDirectDependenciesFromSelf()) {
                   var other = moduleOf(dependency.getTargetClass());
-                  if (other != null && !allowed.contains(other)) {
+                  if (other != null
+                      && !allowed.contains(other)
+                      && !isSharedFolder(own, other, modules)) {
                     events.add(
                         SimpleConditionEvent.violated(dependency, dependency.getDescription()));
                   }
@@ -193,6 +205,38 @@ class CodingRulesTest {
             })
         .because("the tests of two modules that use each other are a circle")
         .check(testClasses());
+  }
+
+  @Test
+  void noTestOfAModuleUsesATestOfTheRootPackage() throws IOException {
+    var tests = testClasses();
+    classes()
+        .should(
+            new ArchCondition<JavaClass>("use no test class of the root package") {
+              @Override
+              public void check(JavaClass test, ConditionEvents events) {
+                if (moduleOf(test) == null) {
+                  return;
+                }
+                for (var dependency : test.getDirectDependenciesFromSelf()) {
+                  var used = dependency.getTargetClass().getBaseComponentType();
+                  if (moduleOf(used) == null && tests.contain(used.getName())) {
+                    events.add(
+                        SimpleConditionEvent.violated(dependency, dependency.getDescription()));
+                  }
+                }
+              }
+            })
+        .because("the root package tests the whole application, so it uses every module")
+        .check(tests);
+  }
+
+  /**
+   * Returns whether {@code other} is a folder for all tests that a test of {@code own} may use. A
+   * folder that is not one of {@code modules} is for all tests, but does not use another one.
+   */
+  private static boolean isSharedFolder(String own, String other, Set<String> modules) {
+    return modules.contains(own) && !modules.contains(other);
   }
 
   /**

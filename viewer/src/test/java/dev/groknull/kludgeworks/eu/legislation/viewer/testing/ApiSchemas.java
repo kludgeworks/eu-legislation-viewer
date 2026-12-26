@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer;
+package dev.groknull.kludgeworks.eu.legislation.viewer.testing;
 
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaLocation;
@@ -8,7 +8,6 @@ import com.networknt.schema.SpecificationVersion;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.io.ClassPathResource;
 import tools.jackson.databind.JsonNode;
@@ -26,7 +25,6 @@ import tools.jackson.databind.node.ObjectNode;
  * <p>The schemas are read from the classpath, {@code static/api/schemas}, by their {@code $id}. No
  * schema is fetched from the network.
  */
-@NullMarked
 public final class ApiSchemas {
   /** The address of the schemas of version 1: the {@code $id} of each starts with it. */
   public static final String V1 = "https://eu-law.groknull.dev/api/schemas/v1/";
