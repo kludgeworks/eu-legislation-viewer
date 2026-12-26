@@ -17,11 +17,12 @@ final class Tags {
   private Tags() {}
 
   /**
-   * The line of an occurrence names only the acts that changed its own words. An act that changed
-   * only a cell or a row of its tables is on the line of that cell or row. So if the tables of the
-   * occurrence differ, the tags in its tables are not tags of the occurrence. The tags of an
-   * occurrence around it name that occurrence. The answer is the tags of the occurrence, each one
-   * time.
+   * If the tables of the occurrence differ, the tags in its tables are not tags of the occurrence.
+   * The tags of an occurrence around it name that occurrence.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="the-line-of-an-occurrence"
+   * }
    *
    * @param outsideTables whether the tags in its tables are not its own
    */

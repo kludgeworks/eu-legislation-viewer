@@ -83,16 +83,7 @@ public class TheHistory {
 
   /**
    * Works out what the rules tell of {@code act}, by its changes to the text in {@code language}.
-   * It asks the rules in order, each one time for each act and each change:
-   *
-   * <ol>
-   *   <li>What the dates of the act, and of each amending act, tell ({@link DatesOfAnAct}).
-   *   <li>The states of the act itself.
-   *   <li>The amending acts, in order, each with its changes.
-   *   <li>The states of each change, and from them how its amending act stands.
-   *   <li>The corrigenda.
-   *   <li>The days of change.
-   * </ol>
+   * Each rule runs one time for each act and each change.
    */
   public ActOverTime of(Act act, Language language) {
     var state = dates.state(dates.of(act, act.id()), act);
@@ -276,7 +267,7 @@ public class TheHistory {
 
   /**
    * Returns Cellar's amendments of the provisions of {@code act} that count for two texts, placed
-   * at the occurrences of the texts. The point {@link CellarsAmendmentsThatCount} tells which
+   * at the occurrences of the texts. The rule {@link CellarsAmendmentsThatCount} tells which
    * amendments count, and at which occurrences each is. The place of each amendment in each text is
    * its place by the rules of places ({@link PlacesOfAText#place}). Where that place is a deleted
    * provision that a text keeps, and not the live provision with the same eId, the amendment is not

@@ -11,6 +11,7 @@ Feature: Search
   # 14 December 1998. From 2015, the acts have one numbering, also the acts of 2015 that are of
   # 2014.
   Rule: the-number-as-written · How the Official Journal writes the number of an act
+    # @start region="the-number-as-written"
     The Official Journal writes an act's number with the year and the number. The form changes
     with the type of act and the year of its number.
     - An act of 2015 or later: the year of four digits, then the number.
@@ -20,6 +21,7 @@ Feature: Search
     - A directive or a decision until 1998: the year of two digits, then the number.
     - A decision until 2014 can have "Decision No" before its number in the title. This decision
       uses the form for a regulation of the same year.
+    # @end
 
     Example: An act from 2015
       Then the Official Journal writes the numbers of these acts:
@@ -64,6 +66,7 @@ Feature: Search
         | 31996D1692 | Decision No 1692/96/EC of the European Parliament and of the Council         | No 1692/96   |
 
   Rule: a-citation-goes-to-one-act · The search goes to the first act that the citation names
+    # @start region="a-citation-goes-to-one-act"
     A citation names acts with its year and number. The year or the number can come first.
     If the reader types a type or subtype, only acts of that type or subtype qualify.
     The types are Regulation, Directive and Decision. The subtypes are Implementing and Delegated.
@@ -75,6 +78,7 @@ Feature: Search
     before an act with "No".
 
     Each group has the order of its CELEX numbers. The search goes to the first act.
+    # @end
 
     Example: The year and the number in the other order
       Given these acts have the year and the number of the citation:
@@ -201,10 +205,12 @@ Feature: Search
       Then the citation names no act
 
   Rule: a-year-of-two-digits · A year of two digits is before 2000
+    # @start region="a-year-of-two-digits"
     A number in a citation can be the year of the act:
     - A number of four digits is the year.
     - A number of two digits is a year from 1900 to 1999.
     - A number of one digit or of three digits is no year.
+    # @end
 
     Example: A regulation from 1998
       When the reader types "2531/98"
@@ -230,6 +236,7 @@ Feature: Search
   # Reason: from 2015, EU acts share one numbering, so the number alone names one act. Before 2015,
   # a regulation and a directive can have the same number, so the citation adds the kind of act.
   Rule: a-page-cites-an-act-by-its-number · A page cites an act by its number
+    # @start region="a-page-cites-an-act-by-its-number"
     A page cites an act in the first of these forms that applies:
     - A corrigendum: "Corrigendum", its number, "to", and the citation of the act that it corrects.
     - A regulation before 2015, if its English title gives "Regulation", the words in brackets,
@@ -239,6 +246,7 @@ Feature: Search
     - All other acts: the number, else the CELEX number.
 
     The number of an act is its number as the Official Journal writes it, without "No".
+    # @end
 
     Example: A corrigendum
       Then a page cites these acts:

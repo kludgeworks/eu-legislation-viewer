@@ -4,6 +4,7 @@ Feature: What counts as a difference, and how its edits show
   that an act inserted and the words that it deleted: the edits.
 
   Rule: one-difference-for-each-occurrence · One difference for each occurrence
+    # @start region="one-difference-for-each-occurrence"
     A difference is an occurrence that the comparison shows as inserted or deleted, or one with
     changes in its own words. Its own words are these:
     - its number
@@ -20,6 +21,7 @@ Feature: What counts as a difference, and how its edits show
     A new occurrence is no difference only if it adds no words of its own and each occurrence in
     it pairs.
     The heading or number of the level around it can appear again.
+    # @end
 
     Example: Old points and their introduction move into the first paragraph
       Given the comparison of the texts of 767/2008 of 11 June 2019 and of 3 August 2021
@@ -65,9 +67,11 @@ Feature: What counts as a difference, and how its edits show
       Then it shows the occurrences in it whole, and none of them is a difference of its own
 
   Rule: same-acts-one-difference · The changes of the same acts are one difference
+    # @start region="same-acts-one-difference"
     A changed occurrence and the changed or deleted occurrences in it are one difference, shown
     whole, if the same acts made all of them. If not, the occurrence shows only its own content,
     and the occurrences in it that are different are differences of their own.
+    # @end
 
     Example: The same act changed a point and its points
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 31 December 2021
@@ -81,17 +85,21 @@ Feature: What counts as a difference, and how its edits show
 
   # Reason: the Publications Office sets the full stop after a number.
   Rule: full-stop-after-a-number-is-no-change · A full stop after a number is no change
+    # @start region="full-stop-after-a-number-is-no-change"
     "11.3" and "11.3." are the same number. If the only change of an occurrence is the full stop
     after its number, the occurrence is not different.
+    # @end
 
     Example: A point that has no full stop after its number in the later text
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
       Then point 11.3 is not different
 
   Rule: spaces-are-no-change · Spaces are no change
+    # @start region="spaces-are-no-change"
     A run of spaces, non-breaking spaces too, counts as one space. An occurrence that has only a
     change of its spaces is not different. In a changed occurrence, a change of spaces only is not
     an edit.
+    # @end
 
     Example: A point that has only a change of its spaces
       Given the texts of Decision 2022/2319 of 16 December 2024 and of 26 March 2025
@@ -103,6 +111,7 @@ Feature: What counts as a difference, and how its edits show
       Then it does not edit "hydrogen-carbon-oxygen ratio: fixed values"
 
   Rule: form-of-apostrophes-and-quotes · The form of apostrophes, quotation marks and form blanks is no change
+    # @start region="form-of-apostrophes-and-quotes"
     The Publications Office chooses the form of an apostrophe or a quotation mark when it sets a
     text. No act changes it. So "institution's" and "institution’s" are the same, and an occurrence
     that has only a change of this form is not different. In a changed occurrence, a word that has
@@ -115,6 +124,7 @@ Feature: What counts as a difference, and how its edits show
     A form blank is the same type of thing: an ellipsis that is alone as a word, where a form has
     space for an answer. "Make (trade name of manufacturer): …" and "Make (trade name of
     manufacturer):" are the same.
+    # @end
 
     Example: A point that has only a change of the form of its quotation marks
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -146,8 +156,10 @@ Feature: What counts as a difference, and how its edits show
   # Reason: the words that a consolidated text keeps with the mark of a deletion are not words of
   # the law.
   Rule: kept-deletion-is-not-words · A kept deletion is not words of the law
+    # @start region="kept-deletion-is-not-words"
     The comparison shows a word that an act deleted as deleted, also if the consolidated text keeps
     the word with the mark of a deletion.
+    # @end
 
     Example: A word deleted, which the later text keeps as a kept deletion
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -155,9 +167,11 @@ Feature: What counts as a difference, and how its edits show
       Then it deletes "or"
 
   Rule: footnotes-belong-to-their-occurrence · Footnotes belong to their occurrence
+    # @start region="footnotes-belong-to-their-occurrence"
     The comparison compares a footnote with the occurrence that refers to it, through the reference
     and not by its number. So an occurrence is not different if its footnote has a different number
     and the same words. A footnote that is different shows below its occurrence, with its edits.
+    # @end
 
     Example: An occurrence that refers to an inserted footnote
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
@@ -175,9 +189,11 @@ Feature: What counts as a difference, and how its edits show
       Then no indent of a footnote is a difference of its own
 
   Rule: preamble-of-one-text · The comparison does not compare a preamble that only one text has
+    # @start region="preamble-of-one-text"
     The Publications Office publishes some consolidated texts without the preamble, though no act
     deleted it. So if only one text has a preamble, the comparison does not compare its citations
     and recitals. A preamble without citations and recitals is no preamble.
+    # @end
 
     Example: A consolidated text without the preamble
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 16 February 2020
@@ -197,7 +213,9 @@ Feature: What counts as a difference, and how its edits show
       Then the later text has no preamble
 
   Rule: what-a-word-is · A word has a letter or a digit
+    # @start region="what-a-word-is"
     Spaces and punctuation alone are not words. A difference counts only its words.
+    # @end
 
     Example: The words of an inserted paragraph
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
@@ -205,9 +223,11 @@ Feature: What counts as a difference, and how its edits show
       Then it inserts 84 words
 
   Rule: what-the-edits-show · What the edits show
+    # @start region="what-the-edits-show"
     A changed occurrence shows the words of the later text, and the words of the earlier text
     deleted where they were. An inserted occurrence shows all its words inserted. A deleted
     occurrence shows all its words deleted, as the earlier text has them.
+    # @end
 
     Example: Words deleted in a point
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
@@ -230,9 +250,11 @@ Feature: What counts as a difference, and how its edits show
       Then it deletes all its words
 
   Rule: replaced-phrase · A replaced phrase
+    # @start region="replaced-phrase"
     A replaced phrase reads as one deletion and one insertion, not as a deletion and an insertion
     for each word. An inserted phrase stays whole, though a word of it is also in the words around
     it.
+    # @end
 
     Example: A phrase replaced in a point
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
@@ -246,8 +268,10 @@ Feature: What counts as a difference, and how its edits show
       Then it inserts "Republic of Serbia, in regard to Belgrade Nikola Tesla Airport"
 
   Rule: formula-is-one-piece · A formula is one piece
+    # @start region="formula-is-one-piece"
     The comparison compares a formula whole, not symbol by symbol: its symbols alone do not read.
     An inserted formula shows inserted whole.
+    # @end
 
     Example: A formula inserted in an article
       Given the texts of Decision 2005/7 as adopted and of 15 October 2013
@@ -255,8 +279,10 @@ Feature: What counts as a difference, and how its edits show
       Then it inserts a formula whole
 
   Rule: image-is-one-piece · An image is one piece
+    # @start region="image-is-one-piece"
     The comparison reads an image as one piece. The piece is the file of the image. Thus a changed
     inline image shows whole as deleted, then whole as inserted.
+    # @end
 
     Example: An inline image with a different image file shows whole as deleted
       Given an article with inline image "old.tif"
@@ -280,9 +306,11 @@ Feature: What counts as a difference, and how its edits show
       And it deletes and inserts nothing else
 
   Rule: image-shows-before-and-after · A changed image shows as deleted and inserted
+    # @start region="image-shows-before-and-after"
     The comparison reads the file of a figure as one piece. When the image file changes, the old
     image shows as deleted and the new image shows as inserted, not edits in one image. When only
     the caption of a figure changes, the figure stays and its caption shows edits.
+    # @end
 
     Example: A figure in an article has a different image file
       Given an article with figure "old.tif" and caption "Diagram"
@@ -300,8 +328,10 @@ Feature: What counts as a difference, and how its edits show
       And it inserts "2"
 
   Rule: block-with-a-figure-compares-by-its-pieces · A block that holds a figure compares by its pieces
+    # @start region="block-with-a-figure-compares-by-its-pieces"
     The comparison reads a block that holds a figure piece by piece. The figure stays in its
     place. The words around the figure show their edits word by word.
+    # @end
 
     Example: A figure in a quotation with only a changed caption edits its caption
       Given an article with a quotation of figure "same.tif" and caption "Diagram 1"
@@ -336,7 +366,9 @@ Feature: What counts as a difference, and how its edits show
       And it does not edit "First sentence."
 
   Rule: words-of-a-figure · The words of a figure
+    # @start region="words-of-a-figure"
     An image counts as one word, and each word of its caption and its description counts as a word.
+    # @end
 
     Example: A figure with a caption and a description counts its image and their words
       Given an article with paragraph "Intro."
@@ -345,8 +377,10 @@ Feature: What counts as a difference, and how its edits show
       Then it inserts 6 words
 
   Rule: deleted-text-is-where-it-was · Deleted text is where it was
+    # @start region="deleted-text-is-where-it-was"
     A deleted block or occurrence shows where it was in the earlier text, before the insertion in
     its place. Each view of the comparison shows it there.
+    # @end
 
     Example: A deleted paragraph before the points inserted in its place
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
@@ -376,8 +410,10 @@ Feature: What counts as a difference, and how its edits show
   # The decisions of the viewer
 
   Rule: a-cell-gets-or-loses-its-value · A cell that gets or loses its value
+    # @start region="a-cell-gets-or-loses-its-value"
     A changed cell that is empty in one text and has words in the other gets or loses its value. A
     different change of a cell is a change of its words.
+    # @end
 
     Example: An empty cell that has words in the later text
       Given the comparison of the texts of 692/2008 of 31 July 2008 and of 19 June 2011

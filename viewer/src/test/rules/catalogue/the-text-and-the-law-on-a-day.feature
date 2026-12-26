@@ -12,9 +12,11 @@ Feature: The text and the law on a day
   the viewer makes no text of a version without a sample.
 
   Rule: the-text-of-a-day-is-a-version · The text of a day is a version, unchanged
+    # @start region="the-text-of-a-day-is-a-version"
     For a day, the reader gets the newest version that starts on or before it. This also applies
     after a later act repeals the act: the reader gets its last version. Before the first version of
     the act, the reader gets no version.
+    # @end
 
     Example: A day between two versions, and a day before the act
       Given the act 2015/1998 as Cellar has it
@@ -27,12 +29,14 @@ Feature: The text and the law on a day
       Then on 1 January 2020, the reader gets the version of 1 February 2016
 
   Rule: the-version-date-of-a-change · The place date and the version date of a change
+    # @start region="the-version-date-of-a-change"
     The place date is the day that Cellar gives for the changed place. The version date is the first
     day of the first version with a text that newly tags the place with the amending act. An
     occurrence tags the place if it is the occurrence of the place, or an occurrence in it. A
     deleted provision that the text keeps at the place also tags the place with the act that deleted
     it. If no version tags the place so, the first version that tags an occurrence around it gives
     the version date.
+    # @end
 
     Example: A place that the text tags before Cellar's day
       Given the act 767/2008 as Cellar has it
@@ -65,10 +69,12 @@ Feature: The text and the law on a day
       And the version date of the change of 2021/1134 at article 5a paragraph 3 is 3 August 2021
 
   Rule: a-place-date-the-act-can-apply-from · A place date counts only if the act can apply from it
+    # @start region="a-place-date-the-act-can-apply-from"
     A place date counts if the act can apply from it: it is one of the dates of the act. A place
     date does not count in these conditions:
     - It is only the entry into force of the act, and the whole act applies from a different day.
     - It is not a date of the act.
+    # @end
 
     Example: A place date that is a date of the act
       Given the act 2015/1998 as Cellar has it
@@ -90,8 +96,10 @@ Feature: The text and the law on a day
       And a provision of 2019/1583 cannot apply from 31 December 2020
 
   Rule: the-text-agrees-with-the-law · When the text agrees with the law
+    # @start region="the-text-agrees-with-the-law"
     The text agrees with the law at a place if the place date counts and is the version date. The
     version date stays if the place date does not count.
+    # @end
 
     Example: A place date that is the version date
       Given the act 767/2008 as Cellar has it
@@ -117,9 +125,11 @@ Feature: The text and the law on a day
       And its divergence is at 14 places
 
   Rule: pending-amendment · A pending amendment
+    # @start region="pending-amendment"
     A place date before the version date makes a pending amendment. From the place date to the day
     before the version date, the text and the law are different. The same applies to a provision
     that the act adds, also if the version before the version date does not have it.
+    # @end
 
     Example: An act that applies before the first version that includes it
       Given the act 2015/1998 as Cellar has it
@@ -142,8 +152,10 @@ Feature: The text and the law on a day
       And its divergence is at annex point 4.1.3.4
 
   Rule: prospective-amendment · A prospective amendment
+    # @start region="prospective-amendment"
     A place date after the version date makes a prospective amendment. From the version date to the
     day before the place date, the text and the law are different.
+    # @end
 
     Example: A version that includes 14 places of an act years before they apply
       Given the act 767/2008 as Cellar has it
@@ -156,6 +168,7 @@ Feature: The text and the law on a day
       And on 12 October 2025, 2017/2226 does not make the text and the law different
 
   Rule: deferred-application-of-the-act · The act itself is in force and does not apply yet
+    # @start region="deferred-application-of-the-act"
     The deferred application of an act is a state of the act, not a divergence. In this period,
     the whole text of the act does not apply yet:
     - It starts on the entry into force of the act, or on its first version if that day is later.
@@ -163,6 +176,7 @@ Feature: The text and the law on a day
 
     Before its entry into force, the act is not yet in force (not-yet-in-force), so it has no
     deferred application.
+    # @end
 
     Example: An act in force two years before it applies
       Given the act 2016/679 as Cellar has it
@@ -173,10 +187,12 @@ Feature: The text and the law on a day
       And on 25 May 2018, the act has no deferred application
 
   Rule: an-act-compared-as-a-whole · An act compared as a whole
+    # @start region="an-act-compared-as-a-whole"
     The viewer can compare an act as a whole. It does this if no provision of the act gives an
     answer. It compares the day from which the whole act applies with the first version that
     includes the act. A provision gives no answer if the viewer made no text of a version before the
     answer. Without the texts, no provision gives an answer.
+    # @end
 
     Example: An act with provisions that give no answer, because the viewer did not make a text
       Given the act 2015/1998 as Cellar has it
@@ -191,6 +207,7 @@ Feature: The text and the law on a day
       And its divergence is at no place
 
   Rule: undated-pending-amendment · An undated pending amendment
+    # @start region="undated-pending-amendment"
     An act is an undated pending amendment from its entry into force if these conditions are
     correct:
     - The act is in force.
@@ -200,6 +217,7 @@ Feature: The text and the law on a day
     The text of each day from the entry into force can be without the act. The viewer can tell this
     only after it makes the text of each version. Before that, it cannot tell that no version
     includes the act. If a version includes the act, the version date stays.
+    # @end
 
     Example: An act for which a clause sets the day of application
       Given the act 2018/1862 as Cellar has it
@@ -224,6 +242,7 @@ Feature: The text and the law on a day
       And 2019/413 makes no divergence
 
   Rule: the-acts-that-made-a-text-in-the-language · The acts that made a text, in the language
+    # @start region="the-acts-that-made-a-text-in-the-language"
     The acts that made the text of a version in a language are the acts and corrigenda with these
     two properties:
     - The Publications Office lists them for the version.
@@ -231,6 +250,7 @@ Feature: The text and the law on a day
 
     An act changes the text in a language unless each of its amendments is for other languages
     only. A corrigendum counts only if the Publications Office publishes it in that language.
+    # @end
 
     Example: An act that changes only the German text
       Given the act 2015/1998 as Cellar has it
@@ -244,12 +264,14 @@ Feature: The text and the law on a day
       And in German, these acts made the text of 29 February 2016: Corrigendum 2 to 2015/1998, Corrigendum 4 to 2015/1998, 2015/2426
 
   Rule: where-the-text-of-a-day-is-not-the-law · The acts for which the text of a day is not the law
+    # @start region="where-the-text-of-a-day-is-not-the-law"
     The text of a day is not the law for these acts:
     - the act itself, while it is in force and does not apply in full (its deferred application)
     - a prospective amendment of the day: the text has its changes before they apply
     - a pending amendment of the day, dated or undated: the text does not show its changes
 
     No other rule tells this.
+    # @end
 
     Example: The act itself, an undated pending amendment and a prospective amendment
       Given the act 2018/1862 as Cellar has it
@@ -269,12 +291,14 @@ Feature: The text and the law on a day
   # The decisions of the viewer
 
   Rule: the-acts-that-can-make-a-divergence · The acts that can make the text and the law different
+    # @start region="the-acts-that-can-make-a-divergence"
     An amending act can make the text and the law different in a language in these conditions:
     - A version includes it, or Cellar lists an amendment of the act by it.
     - Cellar lists no amendment by it, or one of its amendments is for that language.
 
     The act itself cannot make the text and the law different, also if Cellar lists an amendment
     of the act by the act.
+    # @end
 
     Example: An act that a version includes, with no amendment in Cellar
       Given the act 185/2010 as Cellar has it
@@ -299,9 +323,11 @@ Feature: The text and the law on a day
       But Decision 2020/348 cannot make the text and the law different in English
 
   Rule: places-with-the-same-answer-are-one-divergence · Places with the same answer are one divergence
+    # @start region="places-with-the-same-answer-are-one-divergence"
     The places of an amending act with the same type of divergence, from the same day until the same
     day, are one divergence. Its places are in the order of the text of the first version that
     includes the act.
+    # @end
 
     Example: The places of an act with the same answer are one divergence
       Given the act 767/2008 as Cellar has it
@@ -316,8 +342,10 @@ Feature: The text and the law on a day
       And the first two places of its divergence are article 10 paragraph 1 point (da) and article 10 paragraph 1 point (l)
 
   Rule: the-deferred-application-of-a-day · The deferred application of the act on a day
+    # @start region="the-deferred-application-of-a-day"
     On a day of the deferred application of the act, the act has a deferred application. It is in
     part if the act applies in part on that day.
+    # @end
 
     Example: An act that does not apply in part before it applies in full
       Given the act 2016/679 as Cellar has it

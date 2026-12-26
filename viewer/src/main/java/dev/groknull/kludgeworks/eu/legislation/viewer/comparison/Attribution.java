@@ -12,9 +12,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * Who made a difference: the acts that made it, in their steps, or the acts of which one made it
  * where it is not known which. The sidenote of the difference says it in words.
  *
- * <p>{@code WhoMadeIt.of} finds the acts and puts them in steps: it asks the rules of {@code
- * WhoMadeAChange}. The acts come from two sources: the tags on the occurrence in the later text,
- * and Cellar's amendments of the occurrence.
+ * <p>The acts come from two sources: the tags on the occurrence in the later text, and Cellar's
+ * amendments of the occurrence.
  *
  * @param acts the acts that made the difference, in the order that the texts include them. The
  *     difference counts in the changes of each of these acts. Empty where no act is known.

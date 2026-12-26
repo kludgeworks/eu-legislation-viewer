@@ -18,13 +18,9 @@ public final class TheVersionsOfAnAct {
   private TheVersionsOfAnAct() {}
 
   /**
-   * No other language takes the place of a missing language. Each language version of an act is
-   * authentic by itself, so the text in one language is not the text in another language. A version
-   * is in a language only if Cellar has the Formex of the version in that language ({@link
-   * Version#languages}). A version without the language is passed over: the reader goes from the
-   * version before it to the version after it. For example, the consolidations of 185/2010 before 1
-   * March 2015 have no Croatian. The answer is the versions in the language, in the same order, or
-   * none if no version is in it.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="no-other-language-replaces-it"
+   * }
    *
    * @param versions the versions of an act, in the order of their dates
    */
@@ -41,8 +37,9 @@ public final class TheVersionsOfAnAct {
   }
 
   /**
-   * Today is the day in Brussels: the EU adopts its acts there, and the Official Journal dates them
-   * there. So near midnight, today can be another day for the reader.
+   * {@snippet
+   *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="today-is-the-day-in-brussels"
+   * }
    */
   record TodayIsTheDayInBrussels(Instant now) implements Rule<LocalDate> {
     private static final ZoneId BRUSSELS = ZoneId.of("Europe/Brussels");

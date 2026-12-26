@@ -23,9 +23,8 @@ final class TheDaysOfAChange {
   private TheDaysOfAChange() {}
 
   /**
-   * The sidenote can name an act for a part of it that starts to apply between the two texts. Then
-   * only the dates of the act after the earlier day, up to and on the later day, can give the date
-   * of the change. The answer is empty if the sidenote does not name the act for a part.
+   * {@snippet
+   *  lang="properties" file="comparison/when-a-change-applies.feature" region="the-days-of-a-part"}
    */
   record TheDaysOfAPart(boolean forAPart, List<ActDate> datesOfTheAct, Version from, Version to)
       implements Rule<Optional<Set<LocalDate>>> {
@@ -48,11 +47,11 @@ final class TheDaysOfAChange {
   }
 
   /**
-   * Cellar can give a day for the change at the occurrence. That day can give the date only if it
-   * is after the earlier text. A day that is not after it is stale: the earlier text does not have
-   * the change, so the change does not apply from that day.
+   * The earlier text does not have the change, so the change does not apply from a stale day.
    *
-   * <p>The answer is the days of Cellar for the change that are not stale.
+   * {@snippet
+   *  lang="properties" file="comparison/when-a-change-applies.feature" region="a-stale-day-of-cellar"
+   * }
    */
   record AStaleDayOfCellar(ActIdentifier amending, List<Amendment> amendments, Version from)
       implements Rule<Set<LocalDate>> {

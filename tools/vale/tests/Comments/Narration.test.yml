@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: MIT
+
+- name: java, narration
+  about: A comment that says the answer again, names the caller or lists the file is reported.
+  rule: ../../styles/Comments/Narration.yml
+  format: java
+  input: |
+    /** The answer is whether the difference is a correction. */
+    // The service asks this rule first.
+    /** The metarule. This file also has the other rules. */
+    class A {}
+  want: |
+    1:5:Comments.Narration:'The answer is whether': the comment says again what the code, the type or the feature shows. Give only a reason.
+    2:16:Comments.Narration:'asks this rule': the comment says again what the code, the type or the feature shows. Give only a reason.
+    3:19:Comments.Narration:'This file also has': the comment says again what the code, the type or the feature shows. Give only a reason.
+
+- name: java, a reason or an answer of HTTP
+  rule: ../../styles/Comments/Narration.yml
+  format: java
+  input: |
+    // A version can lag the law by weeks, so an older amendment still counts.
+    /** The answer is 404 if no language has the code. */
+    class A {}
+  want: ''

@@ -7,6 +7,7 @@ import com.google.devtools.build.runfiles.Runfiles;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
+import dev.groknull.kludgeworks.build.rules.RuleDocs;
 import dev.groknull.kludgeworks.build.rules.RulesApplied;
 import dev.groknull.kludgeworks.build.rules.RulesWiki;
 import java.io.IOException;
@@ -161,6 +162,18 @@ class RulesCheckTest {
 
   private static List<String> violations(ArchRule rule, JavaClasses classes) {
     return rule.evaluate(classes).getFailureReport().getDetails();
+  }
+
+  @Test
+  void eachSnippetShowsTheStatementOfItsRule() throws Exception {
+    var scan = RulesApplied.scan(RulesCheckTest.class.getClassLoader());
+    var sources = Runfiles.preload().unmapped().rlocation("_main/viewer/src/main/java");
+    var docs = RuleDocs.read(Path.of(sources), scan.applied());
+
+    assertThat(RuleDocs.snippets(folder(), RulesWiki.features(folder()), scan.applied(), docs))
+        .isEmpty();
+    assertThat(RuleDocs.comments(folder(), RulesWiki.features(folder()), scan.applied(), docs))
+        .isEmpty();
   }
 
   private static Path folder() throws IOException {

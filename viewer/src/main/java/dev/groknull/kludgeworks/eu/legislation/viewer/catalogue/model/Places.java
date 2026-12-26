@@ -14,11 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The metarule of the feature "Places". The answer is the occurrences of a text that a place is:
- * the answer of {@link WhereAPlaceIs.APlaceIsTheOccurrencesItNames}, else of {@link
- * WhereAPlaceIs.APlaceTheTextDoesNotHave}, the nearest occurrence that holds the place. The rules
- * of which occurrences of a text a place is are in {@link WhereAPlaceIs}. The rule of how a page
- * names a place is here.
+ * The metarule of the feature "Places".
  *
  * @param walk how far the place goes in the text ({@link WhereAPlaceIs.Walk#of})
  * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the act
@@ -44,9 +40,11 @@ public record Places(
   }
 
   /**
-   * A page names a place as EUR-Lex names it: each code in its words in Cellar's table of
-   * subdivisions, from the outermost in, and each other word as Cellar writes it. A code without
-   * words in {@code labels} keeps its code.
+   * A code without words in {@code labels} keeps its code.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/places.feature" region="a-page-names-a-place-as-eur-lex-does"
+   * }
    *
    * @param location the location as Cellar writes it, with the URIs of its codes. For example,
    *     {@code {AN|…/fd_370/AN} {PO|…/fd_370/PO} 1.3.1.1 {PTA|…/fd_370/PTA} (g)}.

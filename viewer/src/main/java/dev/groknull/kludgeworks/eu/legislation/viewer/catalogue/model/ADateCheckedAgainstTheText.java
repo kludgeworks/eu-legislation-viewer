@@ -11,10 +11,9 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What is a date with a publication anchor, checked against the enacted text. When Cellar's stored
- * day disagrees with the day of publication in the Official Journal plus the days of Cellar's
- * comment, only the enacted text settles it. The answer is empty if the clause does not contradict
- * Cellar's stored day: the date stays.
+ * {@snippet
+ *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-date-checked-against-the-text"
+ * }
  *
  * @param date the date as Cellar gives it
  * @param published the day of publication in the Official Journal, if known

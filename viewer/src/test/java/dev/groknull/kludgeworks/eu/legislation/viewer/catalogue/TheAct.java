@@ -83,12 +83,12 @@ public class TheAct {
     return dates.of(act(), id);
   }
 
-  /** The domain service that asks the rules of the history of an act. */
+  /** The domain service of the rules of the history of an act. */
   public TheHistory history() {
     return history;
   }
 
-  /** The domain service that asks the rules of the text and the law on a day. */
+  /** The domain service of the rules of the text and the law on a day. */
   public TheLawOfAnAct law() {
     return law;
   }
@@ -100,7 +100,7 @@ public class TheAct {
     return law.of(act(), Language.ENG, texts);
   }
 
-  /** The domain service that asks the rules of places. */
+  /** The domain service of the rules of places. */
   public PlacesOfAText places() {
     return places;
   }

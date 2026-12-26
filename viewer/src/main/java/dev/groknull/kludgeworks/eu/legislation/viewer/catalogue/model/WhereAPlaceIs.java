@@ -181,20 +181,11 @@ public final class WhereAPlaceIs {
   }
 
   /**
-   * A place is the occurrence of the text that it names. A part of an occurrence that the text does
-   * not number, such as a subparagraph or a sentence, is in the occurrence that holds it. A range
-   * of points is each occurrence from the first point to the last.
+   * A kept deletion and a live provision with the same number have one eId.
    *
-   * <p>A text can keep a deleted provision and have a live provision with the same number. The two
-   * have one eId. A live provision is a provision that is not a kept deletion and is not in one.
-   * The place of the deletion or the repeal by the act that deleted the kept provision is the kept
-   * provision. The place of each other change at that number is the live provision, also a change
-   * of the same act. For example, the text of 752/1993 of 1 July 2004 keeps Article 10, deleted by
-   * 1526/1998, and has the Article 10 that 1526/1998 inserted. The place of the deletion is the
-   * kept Article 10, and the place of the insertion is the live one.
-   *
-   * <p>A place that finds no occurrence, or that finds more than one occurrence where it names one,
-   * finds none.
+   * {@snippet
+   *  lang="properties" file="catalogue/places.feature" region="a-place-is-the-occurrences-it-names"
+   * }
    *
    * @param walk how far the place goes in the text ({@link Walk#of})
    * @param role what the change did there. For example, a deletion.
@@ -225,16 +216,11 @@ public final class WhereAPlaceIs {
   }
 
   /**
-   * A place that the text does not have is in the occurrence that holds it. For example, a point
-   * 4.1.3.4 is in point 4.1.3.
+   * The occurrence that holds the place is the nearest one: the point that holds a point, else the
+   * occurrence of the codes before it.
    *
-   * <p>An act can insert an occurrence after the occurrence of the same number, with a letter after
-   * the number. Such an occurrence is at the occurrence of the number alone. For example, an
-   * Article 18a is at Article 18.
-   *
-   * <p>If the text has no such occurrence, the place is in no occurrence. The occurrence that holds
-   * the place is the nearest one: the point that holds a point, else the occurrence of the codes
-   * before it.
+   * {@snippet
+   *  lang="properties" file="catalogue/places.feature" region="a-place-the-text-does-not-have"}
    *
    * @param walk how far the place goes in the text ({@link Walk#of})
    */

@@ -44,13 +44,12 @@ final class CellarAmendments {
   private static final Pattern CODE = Pattern.compile("\\{([^|}]*)\\|[^}]*}");
 
   /**
-   * The type of an amendment tells whether it changes the words of the text. A replacement, an
-   * addition, a deletion, a repeal and an amendment change the words. An extension, a suspension
-   * and a deferral do not ({@link Role#wording()}). Cellar's type {@code TXT} changes the words: it
-   * is an amendment. For example, 173/2012 amends the annex of 185/2010 with the type {@code TXT}.
-   * An amendment with no type at a location that Cellar writes with {@code DEVIENT} changes the
-   * words: it is an amendment. For example, 1526/98 makes Article 2 of 752/93 Article 1(3). Any
-   * other type changes no words: it is {@link Role#OTHER}.
+   * Cellar's type {@code TXT} is {@link Role#AMENDMENT}, and so is an amendment with no type at a
+   * location with {@code DEVIENT}.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="an-unknown-type-changes-no-words"
+   * }
    *
    * @param code the type as Cellar writes it, for example {@code R} or {@code TXT}. Empty if Cellar
    *     gives no type.

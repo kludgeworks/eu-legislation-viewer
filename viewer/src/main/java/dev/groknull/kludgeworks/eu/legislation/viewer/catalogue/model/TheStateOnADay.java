@@ -16,11 +16,9 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The metarule of the feature "The state on a day". Each state has one rule, a record that gives
- * the days of that state, or none. The answer is the periods of the states that the rules give, by
- * their first day. On a day, one rule is true and the others are not: {@link DatesOfAnAct} checks
- * it. A {@link LegalState} has the state and the facts that give it: a page puts them into words,
- * and does not look them up again.
+ * The metarule of the feature "The state on a day". On a day, one rule is true and the others are
+ * not: {@link DatesOfAnAct} checks it. A {@link LegalState} has the state and the facts that give
+ * it: a page puts them into words, and does not look them up again.
  */
 public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<LegalState>>> {
 
@@ -125,13 +123,13 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * Before the entry into force of the act, the act is not in force. A change of the act is not in
-   * force also. For example, 2016/679 on 1 May 2016. If the act applies provisionally before its
-   * entry into force, this state ends on the day of the provisional application. For example,
-   * 22026A00184 on 1 April 2026. For a change, it ends on the day from which the change applies
-   * provisionally, or, if the data does not tell that day, on the first day from which the act
-   * applies provisionally. The period is empty if Cellar gives neither the entry into force nor a
-   * day of provisional application.
+   * For a change, the period ends on the day from which the change applies provisionally, or, if
+   * the data does not tell that day, on the first day from which the act applies provisionally. The
+   * period is empty if Cellar gives neither the entry into force nor a day of provisional
+   * application.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="not-yet-in-force"}
    */
   record NotYetInForce(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
@@ -152,12 +150,10 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * From the day from which the whole act applies provisionally until its entry into force, the act
-   * applies provisionally. It is not in force. If Cellar does not give the entry into force, the
-   * state has no end. For example, 22026A00184 from 1 May 2026. A change applies provisionally from
-   * the day that Cellar gives for it, if the act applies provisionally from that day. For example,
-   * the change of 22005A0210(01) at Article 17(4) of Annex III to 22002A1230(01), from 16 December
-   * 2004. The period is empty if the act does not apply provisionally before its entry into force.
+   * The period is empty if the act does not apply provisionally before its entry into force.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="applies-provisionally"}
    */
   record AppliesProvisionallyRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
@@ -178,9 +174,10 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * After its end of validity, an act is no longer in force: a later act repealed it, or it
-   * expired. Only an act on its own has this state. For example, 185/2010 from 15 November 2015.
    * The period is empty if the act has no end of validity.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="no-longer-in-force"}
    */
   record NoLongerInForceRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
@@ -201,10 +198,10 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * The act is in force, and the day is on or after the last day from which it can apply. If it can
-   * apply from one day, that day is the last day. If a clause sets one more day that Cellar does
-   * not give, there is no last day. For example, 2016/679 from 25 May 2018. The period is empty if
-   * there is no last day.
+   * If a clause sets one more day that Cellar does not give, there is no last day. The period is
+   * empty if there is no last day.
+   *
+   * {@snippet lang="properties" file="catalogue/the-state-on-a-day.feature" region="applies"}
    */
   record AppliesRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
@@ -223,9 +220,10 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * The act is in force, and the day is before the first day from which it can apply. For an act on
-   * its own, no date for a part is on or before the day. For example, 2016/679 from 24 May 2016 to
-   * 24 May 2018. The period is empty if the data gives no day from which it can apply.
+   * The period is empty if the data gives no day from which it can apply.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="does-not-apply-yet"}
    */
   record DoesNotApplyYet(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
@@ -247,10 +245,11 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * The act is in force. A date for a part is on or before the day, and the day is before the day
-   * for the whole act. Only an act on its own has this state. If the data does not tell the day for
-   * the whole act, a date for a part does not give this state. For example, 2018/1862 from 27
-   * December 2018 to 6 March 2023. The period is empty if no part applies before the whole act.
+   * If the data does not tell the day for the whole act, a date for a part does not give this
+   * state. The period is empty if no part applies before the whole act.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="applies-in-part"}
    */
   record AppliesInPart(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
@@ -275,23 +274,9 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * The act is in force, and the data does not tell if it applies. The viewer does not know the
-   * state, and says so. It does not give a state that it must guess. This is true in each of these
-   * cases:
-   *
-   * <ul>
-   *   <li>The data gives no day from which it can apply. For example, a clause sets the day by an
-   *       event.
-   *   <li>The day is on or after the first day from which it can apply, and before the last.
-   *   <li>A clause sets one more day that Cellar does not give, and the day is on or after the
-   *       first day.
-   * </ul>
-   *
-   * <p>A change of an act that applies provisionally in part has this state also if the data does
-   * not tell if the change applies provisionally. The state starts on the first day from which the
-   * act applies provisionally, before the act is in force. For example, the change of
-   * 22005A0210(01) at Part A of Annex VII to 22002A1230(01), from 1 May 2004 to 31 October 2005.
    * The period is empty if the data tells the state on each day.
+   *
+   * {@snippet lang="properties" file="catalogue/the-state-on-a-day.feature" region="not-known"}
    */
   record NotKnownRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
@@ -338,9 +323,11 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   }
 
   /**
-   * The states that give how an amending act stands are those of its changes. An act for which
-   * Cellar lists no changed place counts as one change, with the states of the whole act. For
-   * example, 2015/1366 on 917/2004.
+   * The states that give how an amending act stands are those of its changes.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-state-on-a-day.feature" region="an-act-with-no-changed-place-is-one-change"
+   * }
    *
    * @param changes the states of each change of the act, from the days that Cellar gives for its
    *     place. Empty if Cellar lists no changed place.

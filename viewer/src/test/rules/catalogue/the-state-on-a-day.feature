@@ -30,8 +30,10 @@ Feature: The state on a day
   versions.
 
   Rule: not-yet-in-force · Not yet in force before the entry into force
+    # @start region="not-yet-in-force"
     Before the entry into force of the act, the act is not yet in force if it does not apply
     provisionally. This also applies to a change of the act.
+    # @end
 
     Example: An act before its entry into force
       Given the act 2016/679 as Cellar has it
@@ -61,9 +63,11 @@ Feature: The state on a day
       And on 1 November 2005, the change of 22005A0210(01) at annex VII part A applies
 
   Rule: no-longer-in-force · After the end of validity
+    # @start region="no-longer-in-force"
     Cellar gives an end of validity for an act that a later act repealed, or that expired. After
     that day, the act is no longer in force. Only an act on its own has this state. The page names
     the act that repealed it, if Cellar names one.
+    # @end
 
     Example: An act that a later act repealed
       Given the act 185/2010 as Cellar has it
@@ -72,8 +76,10 @@ Feature: The state on a day
       And 2015/1998 repealed 185/2010
 
   Rule: applies · On or after the last day from which it can apply
+    # @start region="applies"
     The act is in force, and the day is on or after the last day from which it can apply. If it can
     apply from one day, that day is the last day.
+    # @end
 
     Example: An act from its date of application
       Given the act 2016/679 as Cellar has it
@@ -100,6 +106,7 @@ Feature: The state on a day
       Then on 17 January 2025, the change of Directive 2022/2556 at article 85 paragraph 2 applies
 
   Rule: applies-provisionally · From the day of provisional application until the entry into force
+    # @start region="applies-provisionally"
     An act can apply provisionally before it enters into force. For example, an international
     agreement can apply provisionally from a day that a notice in the Official Journal gives.
     From that day until the entry into force, the act applies provisionally. It is not yet in
@@ -108,6 +115,7 @@ Feature: The state on a day
     An act can apply provisionally in part: from more than one day, or with a date for a part. A
     change applies provisionally from the day that Cellar gives for it, if the act applies
     provisionally from that day. The date can be for the whole act or for a part.
+    # @end
 
     Example: An agreement for which Cellar does not give the entry into force
       Given the act 22026A00184 as Cellar has it
@@ -135,8 +143,10 @@ Feature: The state on a day
       And on 1 March 2016, the change of 22015A0508(01) at protocol 1 annex IV applies
 
   Rule: does-not-apply-yet · In force, before the first day from which it can apply
+    # @start region="does-not-apply-yet"
     The act is in force, and the day is before the first day from which it can apply. For an act on
     its own, no date for a part is on or before the day.
+    # @end
 
     Example: An act before its date of application
       Given the act 2016/679 as Cellar has it
@@ -160,8 +170,10 @@ Feature: The state on a day
       And on 1 January 2020, the change of Directive 2019/878 at article 10 is in force and does not apply yet
 
   Rule: applies-in-part · A part applies before the whole act
+    # @start region="applies-in-part"
     The act is in force. A date for a part is on or before the day, and the day is before the day
     for the whole act. Only an act on its own has this state.
+    # @end
 
     Example: An act with parts that apply before the whole act
       Given the act 2018/1862 as Cellar has it
@@ -170,6 +182,7 @@ Feature: The state on a day
       And on 1 August 2022, 2018/1862 applies in part
 
   Rule: not-known · The viewer does not know the state
+    # @start region="not-known"
     The act is in force, and the data does not tell if it applies. The viewer does not know the
     state, and says so. This applies in each of these cases:
     - The data gives no day from which it can apply. For example, a clause sets the day by an
@@ -183,6 +196,7 @@ Feature: The state on a day
     act applies provisionally, before the act is in force.
 
     The viewer does not give a state that it must guess.
+    # @end
 
     Example: An act with a part that applies, and no day for the whole act
       Given the act 767/2008 as Cellar has it
@@ -217,6 +231,7 @@ Feature: The state on a day
       And on 19 February 2025, a change of 22014A0611(01) for which Cellar gives no day applies
 
   Rule: the-state-of-an-amending-act · The state of an amending act on a day
+    # @start region="the-state-of-an-amending-act"
     The state of an amending act comes from the states of its changes. Before its entry into force,
     it is not yet in force. It applies if each change applies. It does not apply yet if each change
     does not apply yet. It applies in part if a change applies and a change does not apply yet. In
@@ -224,6 +239,7 @@ Feature: The state on a day
 
     A change that applies provisionally is a change that applies. The act applies provisionally if
     each change that applies applies provisionally.
+    # @end
 
     Example: An act before its entry into force
       Given the act 2018/1862 as Cellar has it
@@ -263,8 +279,10 @@ Feature: The state on a day
   # The decisions of the viewer
 
   Rule: an-act-with-no-changed-place-is-one-change · An act with no changed place is one change
+    # @start region="an-act-with-no-changed-place-is-one-change"
     An act for which Cellar lists no changed place counts as one change, with the state of the
     whole act.
+    # @end
 
     Example: An act that applies provisionally, for which Cellar lists no changed place
       Given the act 22026A00184 as Cellar has it
@@ -281,8 +299,10 @@ Feature: The state on a day
       And as a whole it applies
 
   Rule: only-an-act-on-its-own-ends · Only an act on its own has an end and a day for the whole act
+    # @start region="only-an-act-on-its-own-ends"
     Only an act on its own has an end of validity, the acts that repealed it, and a day for the
     whole act. One change that an amending act makes has none of them.
+    # @end
 
     Example: A change after the end of validity of the act
       Given the act 185/2010 as Cellar has it
@@ -297,8 +317,10 @@ Feature: The state on a day
 
   # Cellar has a placeholder for a day that a clause sets by an event, or leaves to a later act.
   Rule: one-more-day · A date with no day is one more day
+    # @start region="one-more-day"
     A date of the act that has no day is one more day from which a part of the act can apply.
     Cellar does not give that day. An entry into force with no day is not such a day.
+    # @end
 
     Example: A date of application with no day
       Given the act 767/2008 as Cellar has it
@@ -311,8 +333,10 @@ Feature: The state on a day
       But no clause of 22026A00184 sets one more day that Cellar does not give
 
   Rule: the-earliest-entry-into-force · The entry into force is the earliest that has a day
+    # @start region="the-earliest-entry-into-force"
     The entry into force of an act is the earliest of its dates of entry into force that has a
     day. If none of them has a day, Cellar does not give the entry into force.
+    # @end
 
     Example: An act with two dates of entry into force
       Given the act 767/2008 as Cellar has it
@@ -326,6 +350,7 @@ Feature: The state on a day
       And on 1 June 2026, 22026A00184 applies provisionally
 
   Rule: the-first-and-the-last-day · The first and the last day from which it can apply
+    # @start region="the-first-and-the-last-day"
     An act on its own can have a day for the whole act. Then that day is the first and the last day
     from which it can apply. A part applies from its first date for a part before that day. In other
     cases, the first case that applies gives the days:
@@ -334,6 +359,7 @@ Feature: The state on a day
     2. It applies from more than one day. The first of them is the first day. The last of them is
        the last day, if no clause sets one more day that Cellar does not give.
     3. It has no first and no last day.
+    # @end
 
     Example: An act on its own with a day for the whole act
       Given the act 2018/1862 as Cellar has it
@@ -374,11 +400,13 @@ Feature: The state on a day
       And on 1 January 2009, a change of 1335/2008 for which Cellar gives no day has a state that is not known
 
   Rule: the-day-of-provisional-application · The day from which it applies provisionally
+    # @start region="the-day-of-provisional-application"
     An act on its own applies provisionally from the first of its dates of provisional application
     for the whole act. A date of provisional application for a part does not give that day.
 
     A change applies provisionally from the day that Cellar gives for it, if a date of provisional
     application of the act is on that day. That date can be for the whole act or for a part.
+    # @end
 
     Example: An act on its own with a date of provisional application for the whole act
       Given the act 22026A00184 as Cellar has it
@@ -412,9 +440,11 @@ Feature: The state on a day
       And on 1 June 2004, the change of 22005A0210(01) at annex VII part A is not yet in force
 
   Rule: provisional-in-part · The data does not tell if a change applies provisionally
+    # @start region="provisional-in-part"
     Cellar can give no one day for a change of an act that has a date of provisional application.
     Then the data does not tell if the change applies provisionally. The first date of provisional
     application of the act is the first day from which the act applies provisionally.
+    # @end
 
     Example: A change with no day, of an act with dates of provisional application
       Given the act 22014A0611(01) as Cellar has it

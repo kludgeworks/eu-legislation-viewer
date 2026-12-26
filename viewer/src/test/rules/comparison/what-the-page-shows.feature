@@ -4,8 +4,10 @@ Feature: What the summary and the legend of a comparison say
   made them all. The legend names the edits that the page shows.
 
   Rule: act-that-made-each-difference · The act that made each difference
+    # @start region="act-that-made-each-difference"
     If one known act made each difference, the summary names it. If a difference has no known act,
     or more than one act made the differences, the summary names no act.
+    # @end
 
     Example: One act made each difference
       Given the page shows these differences
@@ -35,10 +37,12 @@ Feature: What the summary and the legend of a comparison say
       Then the summary names no act
 
   Rule: legend-names-the-edits-shown · The legend names only the edits that the page shows
+    # @start region="legend-names-the-edits-shown"
     The legend names inserted words, deleted words and the words of a correction, each only if the
     page shows some. An inserted occurrence shows all its words inserted, and a deleted occurrence
     shows all its words deleted. The inserted and deleted words of a correction count only as the
     words of a correction.
+    # @end
 
     Example: Only inserted words
       Given the page shows these differences
@@ -83,11 +87,13 @@ Feature: What the summary and the legend of a comparison say
         | no             | yes           | yes          |
 
   Rule: each-occurrence-one-time · Each occurrence of the later text one time
+    # @start region="each-occurrence-one-time"
     The Differences view places each occurrence of the later text one time, in the order of the
     text. It places the occurrence in one of these ways:
     - as a difference
     - as the opening of an occurrence that holds differences
     - in the occurrences that are the same in the two texts, which a fold holds
+    # @end
 
     Example: The text of 22 March 2026 against the text of 1 January 2026
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026

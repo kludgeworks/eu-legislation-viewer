@@ -10,10 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The tags of a cell or a row name the acts that made its change. Cellar gives no act as the act
- * that made the change of a cell or a row: Cellar records an amendment for an occurrence, not for a
- * cell. The answer is who made the cell or the row, and the text where its change first appears if
- * nothing names an act. The first rule that applies gives the answer.
+ * Cellar records an amendment for an occurrence, not for a cell.
+ *
+ * {@snippet
+ *  lang="properties" file="comparison/who-made-a-change.feature" region="tags-name-the-acts-of-a-cell"
+ * }
  *
  * @param ofEachStep what the tags of the cell or the row name in each step, by the version of the
  *     later text of the step, oldest first. These name no act from Cellar.

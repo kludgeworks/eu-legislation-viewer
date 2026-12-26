@@ -20,13 +20,10 @@ public final class Neighbours {
   private Neighbours() {}
 
   /**
-   * Beside a neighbour, the Synopsis says what last made it as it is. That is the act that its tags
-   * name and that the texts include last, up to the later text. A corrigendum corrects and does not
-   * change the act, so it does not count. If no text up to the later text includes such an act, the
-   * neighbour is as in the original act.
+   * The act that was last is the act of the tags that the texts include last, up to the later text.
    *
-   * <p>The answer is the tag of the act that last changed the neighbour, or that it is as in the
-   * original act.
+   * {@snippet
+   *  lang="properties" file="comparison/neighbours.feature" region="last-change-of-a-neighbour"}
    *
    * @param firstIncluded for each act of the tags, the day of the first text up to the later text
    *     that includes it. An act that no such text includes has no day.

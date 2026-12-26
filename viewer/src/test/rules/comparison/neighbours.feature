@@ -4,10 +4,12 @@ Feature: The neighbours of a difference
   neighbours. Each neighbour says which act last made it as it is.
 
   Rule: last-change-of-a-neighbour · What last made a neighbour as it is
+    # @start region="last-change-of-a-neighbour"
     Next to a neighbour, the Synopsis says what last made it as it is. That is the act that its tags
     name and that was last (tagged-act-was-last). A corrigendum corrects and does not change the act
     (corrigendum-corrects), so it does not count. If the tags name no such act, the neighbour is as
     in the original act. Its date comes from the dates of that act, or of the original act.
+    # @end
 
     Example: The act that the texts include last, of the acts of the tags
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 31 December 2021

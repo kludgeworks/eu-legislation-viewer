@@ -64,8 +64,8 @@ public class TheLawOfAnAct {
   }
 
   /**
-   * Returns the text and the law of {@code act} over time, in {@code language}. It asks the rules
-   * one time. A day is then a lookup, {@link #on}.
+   * Returns the text and the law of {@code act} over time, in {@code language}. The rules run one
+   * time, and a day is then a lookup ({@link #on}).
    *
    * @param texts the tags of the texts in {@code language} that are built, by version. They tell
    *     which version first includes each provision.

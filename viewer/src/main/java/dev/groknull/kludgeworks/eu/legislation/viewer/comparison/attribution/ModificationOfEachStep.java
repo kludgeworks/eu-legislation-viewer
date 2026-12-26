@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A sidenote names each act with what the act did to the occurrence in its step. A step with more
- * than one act has the modification of its first act. The first rule that applies to the step gives
- * its modification.
+ * {@snippet
+ *  lang="properties" file="comparison/who-made-a-change.feature" region="modification-of-each-step"
+ * }
  *
  * @param acts the acts of the step, in the order of the step
  * @param made the modification that the tag of each act, or Cellar, gives

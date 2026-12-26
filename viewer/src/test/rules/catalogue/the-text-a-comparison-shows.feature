@@ -6,6 +6,7 @@ Feature: The text a comparison shows
   sample.
 
   Rule: the-text-for-a-day · The text that a comparison shows for a day
+    # @start region="the-text-for-a-day"
     The comparison shows the text of the version that applies on the day. There is one exception:
     an amending act applies on the day, and that version does not include it. Then the comparison
     shows the text of the first version that includes the act. If two or more such acts apply on
@@ -13,6 +14,7 @@ Feature: The text a comparison shows
 
     An act that no version includes does not change which text the comparison shows. A day before
     the first version has no text.
+    # @end
 
     Example: An act that applies before the first version that includes it
       Given the act 2015/1998 as Cellar has it
@@ -46,6 +48,7 @@ Feature: The text a comparison shows
       Then for 1 January 2015, a comparison shows no text
 
   Rule: changes-that-do-not-apply-yet · Changes in a text that do not yet apply on the day
+    # @start region="changes-that-do-not-apply-yet"
     A comparison can show a text with a change that does not yet apply on the day. That change
     comes from a prospective amendment of the day. An occurrence has such a change if a
     prospective amendment of the day changes one of these occurrences:
@@ -61,6 +64,7 @@ Feature: The text a comparison shows
 
     A difference of a comparison says that its occurrence has such a change. It names the act of
     the change and the day.
+    # @end
 
     Example: A text that includes the changes of an act years before they apply
       Given the act 2018/1862 as Cellar has it

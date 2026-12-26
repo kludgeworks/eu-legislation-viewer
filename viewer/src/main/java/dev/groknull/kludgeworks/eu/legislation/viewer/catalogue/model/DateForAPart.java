@@ -6,10 +6,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
 
 /**
- * A date for a part is an exception for that part only: it is not a date of the whole act. For
- * example, 2021/255 enters into force on 11 March 2021, and only four of its points apply from
- * later dates. So it applies from 11 March 2021. The answer is the dates that are for the whole
- * act.
+ * {@snippet lang="properties" file="catalogue/when-an-act-applies.feature" region="date-for-a-part"
+ * }
  */
 public record DateForAPart(List<ActDate> dates) implements Rule<List<ActDate>> {
 

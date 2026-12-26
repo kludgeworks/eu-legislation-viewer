@@ -20,12 +20,8 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The metarule of the feature "When a change applies". The answer is the days that can give the
- * date of the change that an act made at an occurrence: the answer of {@link
- * TheDaysOfAChange.TheDaysOfAPart}, else of {@link TheDaysOfAChange.AStaleDayOfCellar}. This file
- * also has the rules of the feature that are alone at their question. {@link WhenItApplies} asks
- * the rules. The date itself comes from the dates of the act: the catalogue's rule
- * date-from-the-act.
+ * The metarule of the feature "When a change applies". The date itself comes from the dates of the
+ * act: the catalogue's rule date-from-the-act.
  */
 public record WhenAChangeApplies(
     ActIdentifier amending,
@@ -50,12 +46,9 @@ public record WhenAChangeApplies(
   }
 
   /**
-   * The sidenote names the clause of the act that sets the date. The acts that amended that clause
-   * moved the date, and the sidenote names them. If Cellar does not know the day and names no
-   * clause, the sidenote says nothing of when the change applies.
-   *
-   * <p>The answer is when the change applies, with the clause and the acts that moved the date. It
-   * is empty if a clause sets the day and Cellar names no such clause.
+   * {@snippet
+   *  lang="properties" file="comparison/when-a-change-applies.feature" region="the-clause-of-the-date"
+   * }
    */
   record TheClauseOfTheDate(ActIdentifier amending, Applying applying)
       implements Rule<Optional<Applicability>> {
@@ -84,9 +77,9 @@ public record WhenAChangeApplies(
   }
 
   /**
-   * A corrigendum corrects its act from the start. The start is the earliest day from which the act
-   * applies, or the entry into force if the act has no day of application. The sidenote also names
-   * the first text between the two days that has the corrigendum.
+   * {@snippet
+   *  lang="properties" file="comparison/when-a-change-applies.feature" region="corrigendum-corrects-from-the-start"
+   * }
    *
    * @param firstIn the day of the first text between the two days that has the corrigendum. Null if
    *     none has it.

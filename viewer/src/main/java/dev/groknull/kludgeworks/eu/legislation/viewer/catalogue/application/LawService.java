@@ -36,7 +36,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Gives the text and the law of an act over time, and keeps what it worked out. It decides nothing
- * about the law: {@link TheLawOfAnAct} asks the rules.
+ * about the law.
  */
 @Service
 public class LawService implements Laws {

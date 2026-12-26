@@ -18,9 +18,6 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>The version that applies on a date is the last one that starts on or before that date. Interim
  * versions are included once their date has passed. After a repeal, the last version applies.
- *
- * <p>{@code TheVersions} asks the rules about the versions: the version of a day, the versions in a
- * language and the two versions of a comparison.
  */
 @ValueObject
 public final class Timeline {

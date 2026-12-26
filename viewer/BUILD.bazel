@@ -411,7 +411,8 @@ java_junit5_test(
     name = "RulesCheckTest",
     size = "small",
     srcs = glob(["src/test/rules/*.java"]),
-    data = [":features"],
+    # The sources give the Javadoc of the rule records, which class files do not have.
+    data = [":features"] + glob(["src/main/java/**/*.java"]),
     test_class = "rules.RulesCheckTest",
     runtime_deps = [
         ":viewer",

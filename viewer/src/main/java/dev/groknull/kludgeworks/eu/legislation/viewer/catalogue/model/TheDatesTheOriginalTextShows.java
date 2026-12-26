@@ -13,13 +13,9 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The original text tells from which day the act applies, if the act does not apply in full from
- * the first day of the text. That day is the earliest date of the act on or after the first day,
- * and an entry into force is not such a date. The act applies in part from that day if each of its
- * other dates on that day is for a part. The text also tells the day from which the whole act
- * applies, if that day is later, also after the end of the text. For example, the original text of
- * 2018/1862 starts on 27 December 2018: the act applies in part from that day, and in full from 7
- * March 2023. A consolidation tells none of this.
+ * {@snippet
+ *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="the-dates-the-original-text-shows"
+ * }
  *
  * @param wholeAct the day from which the whole act applies, or null if the dates do not give it
  */

@@ -6,9 +6,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
 
 /**
- * The tags of a cell or a row of a table that the later text has. A cell or a row without tags gets
- * those of the nearest part around it that has some. The answer is the tags of the cell or the row.
- * The first rule that applies gives the answer.
+ * {@snippet
+ *  lang="properties" file="comparison/who-made-a-change.feature" region="tags-of-a-cell-and-a-row"}
  *
  * @param cell the tags in the cell. Empty for a row.
  * @param cells for a row: the tags in each of its cells, in order. Empty for a cell.

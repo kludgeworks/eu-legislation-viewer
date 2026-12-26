@@ -15,9 +15,7 @@ import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The metarule of the feature "The changes of one act". The answer is the changes at the place of a
- * change: the answer of {@link TheChangesAtAPlace.DifferencesAtAPlace}, else of {@link
- * TheChangesAtAPlace.ChapterTheAnnexKeepsFlat}.
+ * The metarule of the feature "The changes of one act".
  *
  * @param differences the differences of the comparison, in order
  * @param only the act that the comparison is limited to, or null
@@ -48,8 +46,9 @@ record TheChangesOfOneAct(
   }
 
   /**
-   * The later text of an amending act is the last text with a difference that the act made since
-   * the text before. If no such text follows the first text, the first text is the later text.
+   * {@snippet
+   *  lang="properties" file="comparison/the-changes-of-one-act.feature" region="the-later-text-of-an-amending-act"
+   * }
    *
    * @param withChanges the texts after the first text with a difference that the act made since the
    *     text before, in date order
@@ -67,9 +66,9 @@ record TheChangesOfOneAct(
   }
 
   /**
-   * A comparison that is limited to the changes of one act does not say that a change does not
-   * apply yet. The answer is the day on which the comparison finds the changes that do not apply
-   * yet, or empty.
+   * {@snippet
+   *  lang="properties" file="comparison/the-changes-of-one-act.feature" region="one-act-has-no-day-of-the-law"
+   * }
    *
    * @param only the act that the comparison is limited to, or null
    * @param later the later day of the law that the address of the comparison gives

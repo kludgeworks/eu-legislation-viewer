@@ -12,10 +12,12 @@ Feature: The history of an act
   The first text of an amending act is the first text that includes it.
 
   Rule: the-amending-acts-of-an-act · The amending acts of an act
+    # @start region="the-amending-acts-of-an-act"
     They are the acts that its versions in the language integrate, and the acts that Cellar
     annotates amendments of. If no version is in the language, all its versions count. An act can
     be in no version at this time. The act itself and the corrigenda do not count: a corrigendum is
     not an amending act. An act that corrects only other languages does not count.
+    # @end
 
     Example: The amending acts of an act in English
       Given the act 2015/1998 as Cellar has it
@@ -55,9 +57,11 @@ Feature: The history of an act
       But 519/2013 is an amending act of the act in Irish
 
   Rule: the-order-of-the-amending-acts · The order of the amending acts
+    # @start region="the-order-of-the-amending-acts"
     The amending acts are in the order of their publication in the Official Journal, as the
     consolidated text lists them. The oldest is first. Two acts of one day are in the order of their
     CELEX numbers. The day from which an act applies does not change its position.
+    # @end
 
     Example: An act that applies later than an act with a later day of publication
       Given the act 2015/1998 as Cellar has it
@@ -73,10 +77,12 @@ Feature: The history of an act
       And 2025/1088 is before 2025/1091 in the amending acts of the act in English
 
   Rule: the-changes-of-an-amending-act · The changes of an amending act, in the order of the text
+    # @start region="the-changes-of-an-amending-act"
     The changes of an amending act are its amendments that change the words in the language. They
     are in the order of the latest text that the viewer makes: a change has the position of its
     place in that text. A place that the text does not have has the position of the occurrence that
     holds it. While the viewer makes no text, the changes are in the order of the data.
+    # @end
 
     Example: The changes in the order of the text
       Given the act 2015/1998 as Cellar has it
@@ -112,11 +118,13 @@ Feature: The history of an act
         | annex point 6.5.1   |
 
   Rule: the-corrigenda-of-an-act · The corrigenda of an act
+    # @start region="the-corrigenda-of-an-act"
     A corrigendum belongs to the act that it corrects: the act itself, or an amending act. A
     corrigendum is in only the languages that it corrects. So a corrigendum does not count if its
     publication has no title in the language. A corrigendum counts only if the versions in the
     language integrate it, or if Cellar annotates amendments of it. If no version is in the
     language, all its versions count.
+    # @end
 
     Example: A corrigendum of the act itself
       Given the act 767/2008 as Cellar has it
@@ -139,9 +147,11 @@ Feature: The history of an act
       And the corrigenda of 20/2010 in Irish are Corrigendum 1 to 20/2010
 
   Rule: the-first-text-of-an-amending-act · The first text of an amending act, and the text before it
+    # @start region="the-first-text-of-an-amending-act"
     The earlier text of an amending act is the text before its first text.
     The earlier text can be the act as adopted.
     If no text includes the amending act, it has no first text and no earlier text.
+    # @end
 
     Example: One text first includes two acts
       Given the act 2015/1998 as Cellar has it
@@ -183,9 +193,11 @@ Feature: The history of an act
       And 656/2004 has no earlier text
 
   Rule: the-occurrences-of-a-change · The occurrences of a change
+    # @start region="the-occurrences-of-a-change"
     The occurrences of a change are those of the first text of its amending act, if that text has
     the place itself. If that text and the text before it do not have the place itself, they are the
     occurrences that the place is in.
+    # @end
 
     Example: The first text of the act has the place
       Given the act 2018/1862 as Cellar has it
@@ -199,9 +211,11 @@ Feature: The history of an act
       And the occurrences of the change of 810/2009 at article 9.4 are article 9 point 4 of the first text of 810/2009
 
   Rule: the-other-acts-of-its-version · A change that one of two acts made
+    # @start region="the-other-acts-of-its-version"
     The text tags most changes with the act that made them. If the first version with an act
     integrates other acts also, a change with no tag can be of each of them. The other acts are
     the acts of that version, without the corrigenda and without the act itself.
+    # @end
 
     Example: Two acts of one version
       Given the act 2015/1998 as Cellar has it
@@ -220,6 +234,7 @@ Feature: The history of an act
   # Reason: an act that replaced or inserted an occurrence whole gave the wording of all that is in
   # that occurrence.
   Rule: the-history-of-a-provision · The acts that changed one provision
+    # @start region="the-history-of-a-provision"
     A change at the occurrence of the provision is a change of the provision. So is a change at a
     part of it that the text does not number, and a change at an occurrence that holds the
     provision. A change at an occurrence in the provision is not in its history: that occurrence
@@ -228,6 +243,7 @@ Feature: The history of an act
 
     The history names only acts that the text includes. The history names each act one time.
     The newest act is first.
+    # @end
 
     Example: The changes of a provision and of the occurrence that holds it
       Given the act 767/2008 as Cellar has it
@@ -294,12 +310,14 @@ Feature: The history of an act
       And in the text of 1 August 2022, 2022/1190 did not change article 48
 
   Rule: the-history-of-a-deleted-provision · The history of a deleted provision that the text keeps
+    # @start region="the-history-of-a-deleted-provision"
     A deleted provision that the text keeps has a history of its own: each change that has the
     deleted provision as its place. If the text has no live provision with its number, each change
     at that number is in its history. Its history also has the act that its tag names, also if
     Cellar annotates no change of that act at it. Then the change of that act at the provision that
     holds it gives the day of the deletion. The history names only acts that the text includes.
     The newest act is first.
+    # @end
 
     Example: A deleted provision and a live provision with the same number
       Given the act 2015/1998 as Cellar has it
@@ -344,9 +362,11 @@ Feature: The history of an act
       And the deletion applies from 5 April 2010, the day of the change of 810/2009 at article 4.1
 
   Rule: the-history-of-the-title · The history of the title of an act
+    # @start region="the-history-of-the-title"
     The title of the act has a history. It is each change that Cellar annotates at the title
     of the act, and each act that the text tags in the title. The history names only acts that
     the text includes.
+    # @end
 
     Example: The title of the act
       Given the act Directive 2013/36 as Cellar has it
@@ -362,6 +382,7 @@ Feature: The history of an act
       And in the text of 29 December 2017, the title of the act has no history
 
   Rule: the-amending-acts-between-two-days · The amending acts between two days
+    # @start region="the-amending-acts-between-two-days"
     The amending acts between two days are the acts that some versions include
     (the-acts-a-version-includes). These versions start after the version of the earlier day. The
     last of them is the version of the later day. An earlier version can include an act. A later
@@ -372,6 +393,7 @@ Feature: The history of an act
     before the first version of the act, there are none: the act has no text on that day. For one
     provision, they are those of them that are in the history of the provision. A comparison of two
     whole texts covers the same acts.
+    # @end
 
     Example: Two acts between two days
       Given the act 2015/1998 as Cellar has it
@@ -421,6 +443,7 @@ Feature: The history of an act
       Then of the amending acts between 29 December 2017 and 12 June 2026, those that changed article 6 paragraph 2 in the text of 12 October 2025 are 2019/817, 2021/1134, 2021/1152
 
   Rule: the-days-of-change · The days on which an amending act changes the act
+    # @start region="the-days-of-change"
     The days on which an amending act changes the act:
     - An act that applies from one day changes the act on that day.
     - An act that applies from more than one day changes the act on each day from which a part of
@@ -429,6 +452,7 @@ Feature: The history of an act
     - An act in force changes the act on the day of its entry into force if Cellar does not tell
       from when it applies.
     - An act that applies from a day that Cellar does not know changes the act on no day.
+    # @end
 
     Example: The days of change of an act
       Given the act 2015/1998 as Cellar has it
@@ -451,6 +475,7 @@ Feature: The history of an act
       Then Directive 2015/2366 changes the act on 12 January 2016
 
   Rule: cellars-amendments-that-count · Which of Cellar's amendments count
+    # @start region="cellars-amendments-that-count"
     A sidenote reads only some of Cellar's amendments. An amendment counts if the two conditions are
     correct:
     - An act between the two texts made the amendment.
@@ -463,6 +488,7 @@ Feature: The history of an act
     - a deletion or a repeal: on the earlier text, else on the later text, which keeps the deleted
       occurrence
     - an addition or a replacement: on the later text
+    # @end
 
     Background:
       Given the act 2015/1998 as Cellar has it
@@ -495,9 +521,11 @@ Feature: The history of an act
   # The decisions of the viewer
 
   Rule: the-parts-of-an-amending-act · The parts of an amending act
+    # @start region="the-parts-of-an-amending-act"
     The parts of an amending act are its changes, grouped by the day from which they apply. The
     parts are in the order of their days. The changes for which the data gives no one day are one
     part, and it is last.
+    # @end
 
     Example: An act that applies from more than one day
       Given the act 2015/1998 as Cellar has it
@@ -521,6 +549,7 @@ Feature: The history of an act
         | no one day    | 126     |
 
   Rule: the-days-of-a-change-of-a-provision · The days that give the state of a change of a provision
+    # @start region="the-days-of-a-change-of-a-provision"
     The state of a change in the history of a provision comes from these days:
     - A change that Cellar annotates: the days that Cellar gives for its place.
     - A deletion that Cellar does not annotate at the deleted provision: the days that Cellar gives
@@ -529,6 +558,7 @@ Feature: The history of an act
       have. The provision of the text that holds that place must hold the deleted provision.
     - An act that the text tags the provision with, with no change there: no day. It has the state
       of the act as a whole.
+    # @end
 
     Example: A change that Cellar annotates
       Given the act 767/2008 as Cellar has it
@@ -563,12 +593,14 @@ Feature: The history of an act
 
   # Reason: the viewer cannot tell what an amendment of an unknown type did to the text.
   Rule: an-unknown-type-changes-no-words · An amendment of an unknown type changes no words
+    # @start region="an-unknown-type-changes-no-words"
     Cellar's type of an amendment tells if the amendment changes the words of the text:
     - A replacement, an addition, a deletion, a repeal or an amendment changes the words.
     - An extension, a suspension or a deferral changes no words.
     - The type "TXT" changes the words.
     - An amendment with no type at a location with "DEVIENT" changes the words.
     - Each other type changes no words.
+    # @end
 
     # Cellar types this amendment as "M".
     Example: An amendment of the annex with the type of an amendment

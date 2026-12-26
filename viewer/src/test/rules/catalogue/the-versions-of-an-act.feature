@@ -5,6 +5,7 @@ Feature: The versions of an act
   version starts. The feature "The text of a version" tells which text a version has.
 
   Rule: the-original-text-of-an-act · The original text of an act
+    # @start region="the-original-text-of-an-act"
     The original text starts on the entry into force of the act.
 
     If the whole act applies provisionally before it enters into force, the original text starts
@@ -18,6 +19,7 @@ Feature: The versions of an act
     The dates of the act can give no day for its entry into force. Then the original text starts
     on the earliest day that Cellar lists as the entry into force of the work. If Cellar lists no
     such day, the original text starts on the date of document.
+    # @end
 
     Example: An act with a first consolidation that comes after its entry into force
       Given the act 2015/1998 as Cellar has it
@@ -51,10 +53,12 @@ Feature: The versions of an act
   # Reason: each language version of an act is authentic by itself. So the text in one language is
   # not the text in another language.
   Rule: no-other-language-replaces-it · No other language replaces a missing language
+    # @start region="no-other-language-replaces-it"
     A version is in a language only if Cellar has the Formex of the version in that language. If
     Cellar has no Formex of a version in the language of the reader, the viewer has no text of that
     version in that language. The viewer does not show the text in a different language. In that
     language, the reader goes from the version before it to the version after it.
+    # @end
 
     Example: An act without Irish
       Given the act 2015/1998 as Cellar has it
@@ -66,8 +70,10 @@ Feature: The versions of an act
       And the next version is the consolidation of 1 March 2015
 
   Rule: today-is-the-day-in-brussels · Today is the day in Brussels
+    # @start region="today-is-the-day-in-brussels"
     For the viewer, today is the date in Brussels: the EU adopts its acts there, and the Official
     Journal dates them there. So near midnight, today can be a different day for the reader.
+    # @end
 
     Example: A short time after midnight in Brussels, in winter
       When the clock shows 23:30 UTC on 31 December 2025
@@ -81,6 +87,7 @@ Feature: The versions of an act
 
   # A part that applies on the first day of the text applies in that text. So that day counts.
   Rule: the-dates-the-original-text-shows · The days from which the act applies, in its original text
+    # @start region="the-dates-the-original-text-shows"
     The original text tells from which day the act applies, if the act does not apply in full from
     the first day of the text:
     - The day is the earliest date of the act on or after the first day of the text. An entry into
@@ -90,6 +97,7 @@ Feature: The versions of an act
       applies if that day is after the end of the original text.
 
     A consolidation tells none of this.
+    # @end
 
     Example: An act that applies in part from the first day of its original text
       Given the act 2018/1862 as Cellar has it

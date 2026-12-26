@@ -17,24 +17,11 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The tags of a text, by the part of the text that each tag is on, and the tags of each occurrence.
- * The own tags of an occurrence are the tags on it and on its parts that have no number: its words,
- * its paragraphs without a number, its tables, and the words that an act deleted in it. A deleted
- * provision that the text keeps is not a part of the occurrence that holds it: its tags are the
- * tags of the act that deleted it ({@link Tagging#deletedOccurrences}).
+ * A tag on a table and on a different part counts one time, as the tag on that part. An act that
+ * put an occurrence in its form whole has a tag on the whole occurrence ({@link Tag.On#WHOLE}).
  *
- * <p>The tags of an occurrence are its own tags, each act and modification one time, in order. A
- * tag on a table and on a different part counts one time, as the tag on that part. An occurrence
- * without own tags gets the tags on the nearest occurrence whose element holds it and that an act
- * put in its form whole ({@link Tag.On#WHOLE}): the act replaced or inserted that occurrence with
- * all that is in it. For example, the text of 2015/1998 of 22 March 2026 tags point 1.2.2.3 with
- * 2026/449, which replaced it. Its point (a) has no own tags, so it takes that tag from point
- * 1.2.2.3. The tags outside the tables of an occurrence are found in the same way, without the tags
- * in its tables. For example, the text of 692/2008 of 4 February 2015 tags only the table of Annex
- * III, point 3.8, indent 5, so outside its table the indent takes the tag of 630/2012 from point
- * 3.8.
- *
- * <p>The answer is the {@link Tagging} of the text.
+ * {@snippet
+ *  lang="properties" file="content/the-tags-of-a-text.feature" region="tags-of-an-occurrence"}
  *
  * @param text the element of a text, {@code legalText}
  */

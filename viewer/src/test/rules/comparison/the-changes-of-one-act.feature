@@ -4,10 +4,12 @@ Feature: The changes of one act
   them.
 
   Rule: chapter-the-annex-keeps-flat · The changes of an act in a chapter that the annex keeps flat
+    # @start region="chapter-the-annex-keeps-flat"
     Cellar can give a chapter of an annex as the place of a change, while the text keeps the chapter
     flat. Its points and its attachments are then next to it, not in it, and the chapter has no
     difference of its own. The changes of the act there are the differences that the act made in the
     points and the attachments that the chapter holds.
+    # @end
 
     Example: An act changed an attachment of a chapter
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
@@ -21,9 +23,11 @@ Feature: The changes of one act
       Then its changes are 1 difference in Attachment 3-B
 
   Rule: differences-at-a-place · The differences at the place of a change
+    # @start region="differences-at-a-place"
     The differences at a place are the differences of its occurrences and of the occurrences in
     them. If there are none, it is the one difference of the nearest occurrence that holds one of
     the occurrences.
+    # @end
 
     Example: A chapter that an act inserted whole
       Given the comparison of the texts of 2018/1862 of 3 August 2021 and of 1 August 2022
@@ -46,9 +50,11 @@ Feature: The changes of one act
       Then they are the difference at chapter IIIa
 
   Rule: the-later-text-of-an-amending-act · The later text of an amending act
+    # @start region="the-later-text-of-an-amending-act"
     The later text of an amending act is the last text with a difference that the amending act made
     since the text before.
     If no such text follows the first text, the first text is the later text.
+    # @end
 
     Example: An act with changes from two days
       Given the comparison history of 2015/1998
@@ -84,7 +90,9 @@ Feature: The changes of one act
   # A comparison of the changes of one act is of the two texts of its changes, not of the law on a
   # day.
   Rule: one-act-has-no-day-of-the-law · A comparison of the changes of one act has no day of the law
+    # @start region="one-act-has-no-day-of-the-law"
     A comparison of only the changes of one act does not say that a change does not apply yet.
+    # @end
 
     Example: A change of the act does not apply on the day of its later text
       Given the comparison of the texts of 2018/1862 of 3 August 2021 and of 1 August 2022

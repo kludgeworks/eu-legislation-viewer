@@ -310,12 +310,11 @@ final class CellarDates {
   record DateType(Kind kind, boolean forPart, boolean provisional) {}
 
   /**
-   * Reads the type of a date. The known types are {@code EV}, {@code MA}, {@code APPLICATION} (the
-   * same label as {@code MA} in {@code fd_335}) and {@code PE}. After the type, {@code /PART} means
-   * that the date is for a part of the act. {@code /PROV} means that the act applies provisionally
-   * from it (the authority table {@code fd_335}: "Partial application", "Provisional application").
-   * The comment can start with the second code: for example, the type {@code MA/PART} and the
-   * comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type, it gives none.
+   * The known types are {@code EV}, {@code MA}, {@code APPLICATION} (the same label as {@code MA}
+   * in {@code fd_335}) and {@code PE}.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/when-an-act-applies.feature" region="the-type-of-a-date"}
    */
   record TheTypeOfADate(String type, String text) implements Rule<Optional<DateType>> {
 
@@ -368,12 +367,11 @@ final class CellarDates {
   }
 
   /**
-   * Of the days of transposition of a directive, only a day from which the Member States apply
-   * their measures is a date of the directive. The first code of Cellar's comment tells what they
-   * do by the day (the authority table {@code fd_361}): {@code APPLICATION}, they apply their
-   * measures from it. For example, they apply 2019/2034 from 26 March 2020 and 26 June 2021. A day
-   * by which they adopt their measures ({@code ADOPTION}) is not a date of the directive, and nor
-   * is a day without one of these codes. The answer is whether the day is a date of the directive.
+   * The code is the first code of Cellar's comment, from the authority table {@code fd_361}.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-day-the-member-states-apply-a-directive"
+   * }
    */
   record ADayTheMemberStatesApplyADirective(String text) implements Rule<Boolean> {
 
@@ -392,8 +390,11 @@ final class CellarDates {
   }
 
   /**
-   * Reads the day, in one of the two forms in which Cellar writes it ({@link #DAY}). It gives none
-   * for a placeholder, and for a value that is not a day ({@link #isADay}).
+   * Cellar writes the day in one of two forms ({@link #DAY}).
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/when-an-act-applies.feature" region="a-placeholder-is-no-day"
+   * }
    *
    * @param value the day as Cellar writes it
    */
@@ -454,7 +455,7 @@ final class CellarDates {
   }
 
   /**
-   * Reads the clause in Cellar's comment. Examples:
+   * Examples of the clause in Cellar's comment:
    *
    * <ul>
    *   <li>{@code DATPUB +20 V ART 2}
@@ -464,9 +465,8 @@ final class CellarDates {
    *   <li>{@code V ANN III}
    * </ul>
    *
-   * <p>{@code ET} followed by a CELEX number names a later act. {@code ET} followed by a number
-   * adds a provision. It skips {@code V} and {@code VOIR}, which mean "see", and a repeat of the
-   * type.
+   * {@snippet
+   *  lang="properties" file="catalogue/when-an-act-applies.feature" region="what-sets-a-date"}
    */
   record WhatSetsADate(String text) implements Rule<ReadClause> {
     private static final Pattern PLUS_DAYS = Pattern.compile("\\+(\\d+)");

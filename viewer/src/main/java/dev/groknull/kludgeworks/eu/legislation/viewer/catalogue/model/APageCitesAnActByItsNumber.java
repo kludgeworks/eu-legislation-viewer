@@ -10,7 +10,8 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * How a page cites an act. The answer is the citation, in the first form that applies.
+ * {@snippet
+ *  lang="properties" file="catalogue/search.feature" region="a-page-cites-an-act-by-its-number"}
  *
  * @param number its number without "No": as written, else the year and the number of its CELEX
  *     number. Null if its CELEX number gives no number.

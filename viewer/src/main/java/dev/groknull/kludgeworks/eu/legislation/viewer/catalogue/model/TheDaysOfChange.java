@@ -8,8 +8,8 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * On which days does an amending act change the act. Each case is one kind of {@link Applying}. The
- * first case that is true gives the answer.
+ * {@snippet
+ *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-days-of-change"}
  *
  * @param applying when the amending act applies, as its dates tell. Null if Cellar has no dates of
  *     it.

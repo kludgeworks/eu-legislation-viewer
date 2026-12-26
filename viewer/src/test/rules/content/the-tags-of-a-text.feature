@@ -4,6 +4,7 @@ Feature: The tags of a text
   replaced, inserted, deleted or renumbered. The content module reads the tags of each text.
 
   Rule: tags-of-an-occurrence · The tags of an occurrence
+    # @start region="tags-of-an-occurrence"
     An occurrence's tags are its own, each one time and in order. An occurrence without tags gets
     the tags of an occurrence that holds it in the structure of the text. This is the nearest such
     occurrence that an act put in its form whole. That act replaced or inserted the occurrence with
@@ -15,6 +16,7 @@ Feature: The tags of a text
     parts are its words, its paragraphs without a number, its tables, and the words that an act
     deleted in it. A deleted provision that the text keeps is not a part of the occurrence that
     holds it. The tag of the kept deletion names the act that deleted it.
+    # @end
 
     Example: A point has a tag of its own
       Given the consolidated version of 2015/1998 of 1 October 2026
