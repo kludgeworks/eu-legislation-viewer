@@ -31,7 +31,6 @@ import org.jspecify.annotations.Nullable;
 public class ApplyingSteps {
   private final TheAct the;
   private final DatesOfAnAct dates;
-  private final ACorrectedDateMovesItsAmendments correctedDate;
   private final Citations citations;
   private @Nullable ActIdentifier changed;
   private Set<LocalDate> placeDays = Set.of();
@@ -41,15 +40,10 @@ public class ApplyingSteps {
   private @Nullable LocalDate amendmentsDay;
   private List<LocalDate> checkedDays = List.of();
 
-  public ApplyingSteps(
-      TheAct the,
-      DatesOfAnAct dates,
-      ACorrectedDateMovesItsAmendments correctedDate,
-      Citations citations) {
+  public ApplyingSteps(TheAct the, DatesOfAnAct dates, Citations citations) {
     this.citations = citations;
     this.the = the;
     this.dates = dates;
-    this.correctedDate = correctedDate;
   }
 
   @Then("{act} applies from {day}")
@@ -389,10 +383,10 @@ public class ApplyingSteps {
   @Then("the amendments apply from {day}")
   public void amendmentsApplyFrom(LocalDate day) {
     assertThat(
-            correctedDate.answer(
-                new ACorrectedDateMovesItsAmendments.Facts(
+            new ACorrectedDateMovesItsAmendments(
                     Objects.requireNonNull(amendmentsDay, "no day of the amendments given"),
-                    Set.copyOf(checkedDays))))
+                    Set.copyOf(checkedDays))
+                .answer())
         .isEqualTo(day);
   }
 

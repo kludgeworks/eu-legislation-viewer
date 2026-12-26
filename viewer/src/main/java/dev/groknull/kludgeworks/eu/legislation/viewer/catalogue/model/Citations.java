@@ -19,7 +19,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -30,19 +29,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class Citations {
-
-  private final PluginRegistry<TheNumberAsWritten, TheNumberAsWritten.Facts> written;
-  private final ACitationGoesToOneAct goesToOneAct;
-  private final PluginRegistry<APageCitesAnActByItsNumber, APageCitesAnActByItsNumber.Facts> cites;
-
-  Citations(
-      List<TheNumberAsWritten> written,
-      ACitationGoesToOneAct goesToOneAct,
-      List<APageCitesAnActByItsNumber> cites) {
-    this.written = PluginRegistry.of(written);
-    this.goesToOneAct = goesToOneAct;
-    this.cites = PluginRegistry.of(cites);
-  }
 
   /**
    * Returns how the Official Journal writes the number of {@code act} ({@link TheNumberAsWritten}).
@@ -55,10 +41,7 @@ public class Citations {
   public Optional<WrittenNumber> written(ActIdentifier act, String title) {
     return act.numbered()
         .filter(numbered -> "RLD".indexOf(numbered.type()) >= 0)
-        .map(numbered -> {
-          var facts = new TheNumberAsWritten.Facts(numbered, title);
-          return written.getRequiredPluginFor(facts).answer(facts);
-        });
+        .map(numbered -> new TheNumberAsWritten(numbered, title).answer());
   }
 
   /**
@@ -121,10 +104,9 @@ public class Citations {
   }
 
   private String cite(ActIdentifier act, @Nullable String number, String title) {
-    var facts =
-        new APageCitesAnActByItsNumber.Facts(
-            act, number, title, act.corrected().map(this::cited).orElse(null));
-    return cites.getRequiredPluginFor(facts).answer(facts);
+    return new APageCitesAnActByItsNumber(
+            act, number, title, act.corrected().map(this::cited).orElse(null))
+        .answer();
   }
 
   /**
@@ -199,7 +181,7 @@ public class Citations {
    * @param candidates the acts whose year and number are the two numbers of the citation
    */
   public List<ActIdentifier> named(Citation citation, List<Citation.Candidate> candidates) {
-    return goesToOneAct.answer(new ACitationGoesToOneAct.Facts(citation, candidates));
+    return new ACitationGoesToOneAct(citation, candidates).answer();
   }
 
   /** A year and a natural number that an act can have. */

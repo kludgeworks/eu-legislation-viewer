@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -82,30 +80,21 @@ public final class WhenAnActApplies {
    * Cellar dates from the day of that date apply from the corrected day. If the dates of the act on
    * that day get different corrected days, the amendments keep Cellar's day: nothing tells which
    * day is theirs. The answer is the day from which the amendments apply.
+   *
+   * @param cellarDay the day from which Cellar dates the amendments
+   * @param checkedDays the days, after the check, of the act's dates that Cellar has on {@code
+   *     cellarDay}
    */
-  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-corrected-date-moves-its-amendments")
-  public static final class ACorrectedDateMovesItsAmendments
-      implements Rule<ACorrectedDateMovesItsAmendments.Facts, LocalDate> {
+  public record ACorrectedDateMovesItsAmendments(LocalDate cellarDay, Set<LocalDate> checkedDays)
+      implements Rule<LocalDate> {
 
-    /**
-     * The facts that the rule reads.
-     *
-     * @param cellarDay the day from which Cellar dates the amendments
-     * @param checkedDays the days, after the check, of the act's dates that Cellar has on {@code
-     *     cellarDay}
-     */
-    @ValueObject
-    public record Facts(LocalDate cellarDay, Set<LocalDate> checkedDays) {
-      public Facts {
-        checkedDays = Set.copyOf(checkedDays);
-      }
+    public ACorrectedDateMovesItsAmendments {
+      checkedDays = Set.copyOf(checkedDays);
     }
 
     @Override
-    public LocalDate answer(ACorrectedDateMovesItsAmendments.Facts facts) {
-      return facts.checkedDays().size() == 1
-          ? facts.checkedDays().iterator().next()
-          : facts.cellarDay();
+    public LocalDate answer() {
+      return checkedDays.size() == 1 ? checkedDays.iterator().next() : cellarDay;
     }
   }
 
@@ -114,30 +103,23 @@ public final class WhenAnActApplies {
    * the act of the date. For example, 2020/910 replaces "31 December 2020" in Article 2 of
    * 2019/103. Else it set a day that the clause left to it: Decision 2023/201 sets the day from
    * which 2018/1862 applies. Cellar's comment is the same for the two.
+   *
+   * @param named the later acts that Cellar's comment on the date names, in its order
+   * @param amending the acts that amend the act of the date
    */
-  @Kludgement(group = RuleGroup.WHEN_AN_ACT_APPLIES, name = "a-later-act-amended-or-set-the-date")
-  public static final class ALaterActAmendedOrSetTheDate
-      implements Rule<ALaterActAmendedOrSetTheDate.Facts, LaterActs> {
+  public record ALaterActAmendedOrSetTheDate(List<ActIdentifier> named, Set<ActIdentifier> amending)
+      implements Rule<LaterActs> {
 
-    /**
-     * The facts that the rule reads.
-     *
-     * @param named the later acts that Cellar's comment on the date names, in its order
-     * @param amending the acts that amend the act of the date
-     */
-    @ValueObject
-    public record Facts(List<ActIdentifier> named, Set<ActIdentifier> amending) {
-      public Facts {
-        named = List.copyOf(named);
-        amending = Set.copyOf(amending);
-      }
+    public ALaterActAmendedOrSetTheDate {
+      named = List.copyOf(named);
+      amending = Set.copyOf(amending);
     }
 
     @Override
-    public LaterActs answer(ALaterActAmendedOrSetTheDate.Facts facts) {
+    public LaterActs answer() {
       return new LaterActs(
-          facts.named().stream().filter(facts.amending()::contains).toList(),
-          facts.named().stream().filter(each -> !facts.amending().contains(each)).toList());
+          named.stream().filter(amending::contains).toList(),
+          named.stream().filter(each -> !amending.contains(each)).toList());
     }
   }
 

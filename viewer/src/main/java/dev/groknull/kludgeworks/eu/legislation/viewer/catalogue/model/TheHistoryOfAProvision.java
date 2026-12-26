@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
@@ -12,86 +9,78 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import org.jmolecules.ddd.annotation.ValueObject;
-import org.springframework.core.annotation.Order;
 
 /**
- * The rule point "which acts changed one provision of a text". Each type of {@link ProvisionId} has
- * its rule: the title of the act, a deleted provision that the text keeps, or a provision of the
- * text. The first rule that applies gives the answer.
+ * Which acts changed one provision of a text. Each type of {@link ProvisionId} has its rule: the
+ * title of the act ({@link TheHistoryOfTheTitle}), a deleted provision that the text keeps ({@link
+ * TheHistoryOfADeletedProvision}), or a provision of the text ({@link TheHistoryOfAProvisionRule}).
+ * The first rule that applies gives the answer. Each rule reads these facts, or some of them:
+ *
+ * <ul>
+ *   <li>{@code act}: the act itself. It is not in its own history.
+ *   <li>{@code language}: the language of the text
+ *   <li>{@code provision}: the provision of the text
+ *   <li>{@code text}: the tags of the text
+ *   <li>{@code places}: the place of each change in the text ({@link PlacesOfAText#places})
+ *   <li>{@code amendments}: Cellar's amendments of the act
+ *   <li>{@code included}: the acts that the text includes
+ *   <li>{@code order}: the order of the amending acts, the oldest first
+ * </ul>
  */
-@Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT)
-public interface TheHistoryOfAProvision
-    extends Rule<TheHistoryOfAProvision.Facts, ProvisionHistory> {
+public final class TheHistoryOfAProvision {
 
-  /**
-   * The facts that the rules read.
-   *
-   * @param act the act itself. It is not in its own history.
-   * @param language the language of the text
-   * @param provision the provision of the text
-   * @param text the tags of the text
-   * @param places the place of each change in the text ({@link PlacesOfAText#places})
-   * @param amendments Cellar's amendments of the act
-   * @param included the acts that the text includes
-   * @param order the order of the amending acts, the oldest first
-   */
-  @ValueObject
-  record Facts(
-      ActIdentifier act,
-      Language language,
-      ProvisionId provision,
-      TextTags text,
-      Supplier<List<PlacedChange>> places,
-      List<Amendment> amendments,
-      Set<ActIdentifier> included,
-      Comparator<ActIdentifier> order) {
-    public Facts {
-      amendments = List.copyOf(amendments);
-      included = Set.copyOf(included);
-    }
-  }
+  private TheHistoryOfAProvision() {}
 
   /**
    * The title of the act has a history: the changes that Cellar names at the title, and the acts
    * that the text tags in the title. Cellar names the title by the code {@code TIT} alone ({@link
    * Location#isTheTitle}). For example, 2019/2034 replaced the title of Directive 2013/36, from 25
-   * December 2019. The history names only acts that the text includes.
+   * December 2019. The history names only acts that the text includes. The answer is empty for a
+   * provision that is not the title.
    */
-  @Order(10)
-  @Kludgement(name = "the-history-of-the-title")
-  final class TheHistoryOfTheTitle implements TheHistoryOfAProvision {
-    @Override
-    public boolean supports(Facts facts) {
-      return facts.provision() instanceof ProvisionId.Title;
+  record TheHistoryOfTheTitle(
+      ActIdentifier act,
+      Language language,
+      ProvisionId provision,
+      TextTags text,
+      List<Amendment> amendments,
+      Set<ActIdentifier> included,
+      Comparator<ActIdentifier> order)
+      implements Rule<Optional<ProvisionHistory>> {
+
+    TheHistoryOfTheTitle {
+      amendments = List.copyOf(amendments);
+      included = Set.copyOf(included);
     }
 
     @Override
-    public ProvisionHistory answer(Facts facts) {
-      var newestFirst = facts.order().reversed();
+    public Optional<ProvisionHistory> answer() {
+      if (!(provision instanceof ProvisionId.Title)) {
+        return Optional.empty();
+      }
+      var newestFirst = order.reversed();
       var changes =
-          facts.amendments().stream()
+          amendments.stream()
               .filter(amendment ->
-                  facts.included().contains(amendment.act())
-                      && amendment.changes(facts.language())
+                  included.contains(amendment.act())
+                      && amendment.changes(language)
                       && amendment.location().isTheTitle())
               .sorted(Comparator.comparing(Amendment::act, newestFirst))
               .toList();
-      var tagging = tagging(facts.act(), facts.text().title(), changes, newestFirst);
-      return new ProvisionHistory(
-          facts.provision(),
-          historyActs(changes, tagging, newestFirst),
-          changes,
-          tagging,
-          List.of());
+      var tagging = tagging(act, text.title(), changes, newestFirst);
+      return Optional.of(
+          new ProvisionHistory(
+              provision, historyActs(changes, tagging, newestFirst), changes, tagging, List.of()));
     }
   }
 
@@ -111,26 +100,36 @@ public interface TheHistoryOfAProvision
    * text does not have a place of such a change, the provision of the text that holds that place
    * counts. For example, Cellar names a deletion of 2025/920 at the text of appendix 3-B of the
    * annex of 2015/1998, from 21 May 2025.
+   *
+   * <p>The answer is empty for a provision that is not a deleted provision that the text keeps.
    */
-  @Order(20)
-  @Kludgement(name = "the-history-of-a-deleted-provision")
-  final class TheHistoryOfADeletedProvision implements TheHistoryOfAProvision {
-    @Override
-    public boolean supports(Facts facts) {
-      return facts.provision() instanceof ProvisionId.Deleted;
+  record TheHistoryOfADeletedProvision(
+      ActIdentifier act,
+      Language language,
+      ProvisionId provision,
+      TextTags text,
+      Supplier<List<PlacedChange>> places,
+      Set<ActIdentifier> included,
+      Comparator<ActIdentifier> order)
+      implements Rule<Optional<ProvisionHistory>> {
+
+    TheHistoryOfADeletedProvision {
+      included = Set.copyOf(included);
     }
 
     @Override
-    public ProvisionHistory answer(Facts facts) {
-      var newestFirst = facts.order().reversed();
-      var eId = ((ProvisionId.Deleted) facts.provision()).eId();
-      var language = facts.language();
-      var places = facts.places().get();
-      var live = facts.text().live(eId);
+    public Optional<ProvisionHistory> answer() {
+      if (!(provision instanceof ProvisionId.Deleted deleted)) {
+        return Optional.empty();
+      }
+      var newestFirst = order.reversed();
+      var eId = deleted.eId();
+      var placed = places.get();
+      var live = text.live(eId);
       var changes =
-          places.stream()
-              .filter(each ->
-                  facts.included().contains(each.change().act()) && each.change().changes(language))
+          placed.stream()
+              .filter(
+                  each -> included.contains(each.change().act()) && each.change().changes(language))
               .filter(each ->
                   each.place().eIds().contains(eId)
                       && (!live || each.place().keptDeletions().contains(eId)))
@@ -139,23 +138,24 @@ public interface TheHistoryOfAProvision
               .toList();
       var named = changes.stream().map(Amendment::act).collect(Collectors.toUnmodifiableSet());
       var deletions =
-          facts.text().deletedOccurrences().entrySet().stream()
+          text.deletedOccurrences().entrySet().stream()
               .filter(each -> each.getValue().contains(eId))
               .map(Map.Entry::getKey)
-              .filter(each -> !each.equals(facts.act()) && !named.contains(each))
+              .filter(each -> !each.equals(act) && !named.contains(each))
               .sorted(newestFirst)
               .map(deleting ->
-                  new ProvisionHistory.Deletion(deleting, around(places, deleting, eId, language)))
+                  new ProvisionHistory.Deletion(deleting, around(placed, deleting, eId, language)))
               .toList();
-      return new ProvisionHistory(
-          facts.provision(),
-          historyActs(
+      return Optional.of(
+          new ProvisionHistory(
+              provision,
+              historyActs(
+                  changes,
+                  deletions.stream().map(ProvisionHistory.Deletion::act).toList(),
+                  newestFirst),
               changes,
-              deletions.stream().map(ProvisionHistory.Deletion::act).toList(),
-              newestFirst),
-          changes,
-          List.of(),
-          deletions);
+              List.of(),
+              deletions));
     }
   }
 
@@ -167,18 +167,28 @@ public interface TheHistoryOfAProvision
    * a change of a live provision with the same number. The history names only acts that the text
    * includes. Each act counts once. The newest act is first.
    */
-  @Order(30)
-  @Kludgement(name = "the-history-of-a-provision")
-  final class TheHistoryOfAProvisionRule implements TheHistoryOfAProvision {
+  record TheHistoryOfAProvisionRule(
+      ActIdentifier act,
+      Language language,
+      ProvisionId provision,
+      TextTags text,
+      Supplier<List<PlacedChange>> places,
+      Set<ActIdentifier> included,
+      Comparator<ActIdentifier> order)
+      implements Rule<ProvisionHistory> {
+
+    TheHistoryOfAProvisionRule {
+      included = Set.copyOf(included);
+    }
+
     @Override
-    public ProvisionHistory answer(Facts facts) {
-      var newestFirst = facts.order().reversed();
-      var occurrence = ((ProvisionId.Occurrence) facts.provision()).eId();
+    public ProvisionHistory answer() {
+      var newestFirst = order.reversed();
+      var occurrence = ((ProvisionId.Occurrence) provision).eId();
       var changes =
-          facts.places().get().stream()
-              .filter(each ->
-                  facts.included().contains(each.change().act())
-                      && each.change().changes(facts.language()))
+          places.get().stream()
+              .filter(
+                  each -> included.contains(each.change().act()) && each.change().changes(language))
               .filter(each -> {
                 var live = each.place().live();
                 return live.contains(occurrence)
@@ -188,13 +198,9 @@ public interface TheHistoryOfAProvision
               .map(PlacedChange::change)
               .sorted(Comparator.comparing(Amendment::act, newestFirst))
               .toList();
-      var tagging = tagging(facts.act(), facts.text().tagsOf(occurrence), changes, newestFirst);
+      var tagging = tagging(act, text.tagsOf(occurrence), changes, newestFirst);
       return new ProvisionHistory(
-          facts.provision(),
-          historyActs(changes, tagging, newestFirst),
-          changes,
-          tagging,
-          List.of());
+          provision, historyActs(changes, tagging, newestFirst), changes, tagging, List.of());
     }
   }
 

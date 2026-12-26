@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citation;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
-import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * A citation names acts of the type and subtype that the reader typed, if any. The acts have the
@@ -18,31 +15,23 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * each group, acts whose "No" agrees with the citation come first, then CELEX order. The answer is
  * the acts that the citation names. The search goes to the first act if there is one. {@link
  * Citations} asks it.
+ *
+ * @param citation the citation that the reader typed
+ * @param candidates the acts whose year and number are the two numbers of the citation
  */
-@Kludgement(group = RuleGroup.SEARCH, name = "a-citation-goes-to-one-act")
-public final class ACitationGoesToOneAct
-    implements Rule<ACitationGoesToOneAct.Facts, List<ActIdentifier>> {
+public record ACitationGoesToOneAct(Citation citation, List<Citation.Candidate> candidates)
+    implements Rule<List<ActIdentifier>> {
 
   /** The spaces between the words of a title. A title of Cellar can have a no-break space. */
   private static final Pattern SPACES = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
 
-  /**
-   * The facts of the rule.
-   *
-   * @param citation the citation that the reader typed
-   * @param candidates the acts whose year and number are the two numbers of the citation
-   */
-  @ValueObject
-  public record Facts(Citation citation, List<Citation.Candidate> candidates) {
-    public Facts {
-      candidates = List.copyOf(candidates);
-    }
+  public ACitationGoesToOneAct {
+    candidates = List.copyOf(candidates);
   }
 
   @Override
-  public List<ActIdentifier> answer(Facts facts) {
-    var citation = facts.citation();
-    return facts.candidates().stream()
+  public List<ActIdentifier> answer() {
+    return candidates.stream()
         .filter(each ->
             citation.kind().isEmpty() || each.act().celex().substring(5, 6).equals(citation.kind()))
         .filter(each ->

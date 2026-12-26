@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
@@ -11,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Places.APageNamesAPlaceAsEurLexDoes;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -45,19 +43,6 @@ final class CellarAmendments {
    */
   private static final Pattern CODE = Pattern.compile("\\{([^|}]*)\\|[^}]*}");
 
-  private final CellarDates.APlaceholderIsNoDay placeholderIsNoDay;
-  private final APageNamesAPlaceAsEurLexDoes names;
-  private final AnUnknownTypeChangesNoWords types;
-
-  CellarAmendments(
-      CellarDates.APlaceholderIsNoDay placeholderIsNoDay,
-      APageNamesAPlaceAsEurLexDoes names,
-      AnUnknownTypeChangesNoWords types) {
-    this.placeholderIsNoDay = placeholderIsNoDay;
-    this.names = names;
-    this.types = types;
-  }
-
   /**
    * The type of an amendment tells whether it changes the words of the text. A replacement, an
    * addition, a deletion, a repeal and an amendment change the words. An extension, a suspension
@@ -66,29 +51,21 @@ final class CellarAmendments {
    * An amendment with no type at a location that Cellar writes with {@code DEVIENT} changes the
    * words: it is an amendment. For example, 1526/98 makes Article 2 of 752/93 Article 1(3). Any
    * other type changes no words: it is {@link Role#OTHER}.
+   *
+   * @param code the type as Cellar writes it, for example {@code R} or {@code TXT}. Empty if Cellar
+   *     gives no type.
+   * @param location the location as Cellar writes it
    */
-  @Kludgement(group = RuleGroup.THE_HISTORY_OF_AN_ACT, name = "an-unknown-type-changes-no-words")
-  static final class AnUnknownTypeChangesNoWords
-      implements Rule<AnUnknownTypeChangesNoWords.Facts, Role> {
+  record AnUnknownTypeChangesNoWords(String code, String location) implements Rule<Role> {
 
     /** The word with which Cellar writes a renumbering in a location. */
     private static final String RENUMBERED = "DEVIENT";
 
-    /**
-     * The facts that the rule reads.
-     *
-     * @param code the type as Cellar writes it, for example {@code R} or {@code TXT}. Empty if
-     *     Cellar gives no type.
-     * @param location the location as Cellar writes it
-     */
-    record Facts(String code, String location) {}
-
     @Override
-    public Role answer(Facts facts) {
-      return Role.of(facts.code())
+    public Role answer() {
+      return Role.of(code)
           .orElseGet(() ->
-              "TXT".equals(facts.code())
-                      || facts.code().isEmpty() && facts.location().contains(RENUMBERED)
+              "TXT".equals(code) || code.isEmpty() && location.contains(RENUMBERED)
                   ? Role.AMENDMENT
                   : Role.OTHER);
     }
@@ -108,7 +85,7 @@ final class CellarAmendments {
         continue;
       }
       var code = row.find("role").map(CellarAmendments::code).orElse("");
-      var role = types.answer(new AnUnknownTypeChangesNoWords.Facts(code, row.get("location")));
+      var role = new AnUnknownTypeChangesNoWords(code, row.get("location")).answer();
       if (role == Role.OTHER) {
         unknown.add(code);
       }
@@ -120,12 +97,16 @@ final class CellarAmendments {
           new Amendment(
               new ActIdentifier(subject),
               Location.parse(row.get("location")),
-              names.answer(
-                  new APageNamesAPlaceAsEurLexDoes.Facts(
-                      row.get("location"), labels(row.find("labels").orElse("")))),
+              new APageNamesAPlaceAsEurLexDoes(
+                      row.get("location"), labels(row.find("labels").orElse("")))
+                  .answer(),
               role,
-              row.find("from").flatMap(placeholderIsNoDay::answer).orElse(null),
-              row.find("until").flatMap(placeholderIsNoDay::answer).orElse(null),
+              row.find("from")
+                  .flatMap(value -> new CellarDates.APlaceholderIsNoDay(value).answer())
+                  .orElse(null),
+              row.find("until")
+                  .flatMap(value -> new CellarDates.APlaceholderIsNoDay(value).answer())
+                  .orElse(null),
               languages(row.find("languages").orElse(""))));
     }
     if (!unknown.isEmpty()) {
