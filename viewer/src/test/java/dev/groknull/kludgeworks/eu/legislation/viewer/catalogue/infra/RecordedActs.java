@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -43,6 +44,23 @@ public final class RecordedActs {
             setting(id),
             RecordedActs::enacted)
         .orElseThrow();
+  }
+
+  /** Returns {@code act} with the versions of {@code timeline} in place of its own. */
+  public static Act withTimeline(Act act, Timeline timeline) {
+    return new Act(
+        act.id(),
+        act.eli(),
+        act.type(),
+        act.titles(),
+        act.dateOfDocument(),
+        act.inForce(),
+        act.endOfValidity(),
+        act.repealedBy(),
+        timeline,
+        act.dates(),
+        act.amendments(),
+        act.publications());
   }
 
   private static List<EnactedDates.Article> enacted(ActIdentifier act) {

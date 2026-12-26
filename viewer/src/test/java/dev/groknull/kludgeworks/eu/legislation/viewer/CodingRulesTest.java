@@ -33,7 +33,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests how the application's code writes absence. Each rule is a test of its own:
+ * Tests how the application's code writes absence, how its tests are named, what a record of the
+ * domain ring is, and which modules a test uses. Each rule is a test of its own:
  *
  * <ul>
  *   <li>A lookup that can find nothing returns an {@link Optional}.
@@ -47,6 +48,8 @@ import org.junit.jupiter.api.Test;
  *   <li>A class with test methods ends in {@code Test} or {@code IT}. Other names run in no suite.
  *   <li>A record of the domain ring is a value object, unless it is an event, an entity, holds an
  *       entity or a service, or holds mutable state.
+ *   <li>A test uses another module only through its root package, or through a class of the other
+ *       module's tests.
  * </ul>
  */
 @AutoBazelRepository
@@ -137,6 +140,39 @@ class CodingRulesTest {
         .haveSimpleNameEndingWith("IT")
         .because("the BUILD file runs a test class by its name, and no other class")
         .check(testClasses());
+  }
+
+  @Test
+  void noTestUsesTheInsideOfAnotherModule() throws IOException {
+    var tests = testClasses();
+    classes()
+        .should(
+            new ArchCondition<JavaClass>("use only the root package of another module") {
+              @Override
+              public void check(JavaClass test, ConditionEvents events) {
+                for (var dependency : test.getDirectDependenciesFromSelf()) {
+                  var used = dependency.getTargetClass().getBaseComponentType();
+                  if (isInsideAnotherModule(test, used) && !tests.contain(used.getName())) {
+                    events.add(
+                        SimpleConditionEvent.violated(dependency, dependency.getDescription()));
+                  }
+                }
+              }
+            })
+        .because("a module offers its root package, and its tests offer helpers")
+        .check(tests);
+  }
+
+  /** Returns whether {@code used} is in a package below the root package of another module. */
+  private static boolean isInsideAnotherModule(JavaClass test, JavaClass used) {
+    var application = ViewerApplication.class.getPackageName() + ".";
+    if (!test.getPackageName().startsWith(application)
+        || !used.getPackageName().startsWith(application)) {
+      return false;
+    }
+    var own = test.getPackageName().substring(application.length()).split("\\.", 2);
+    var other = used.getPackageName().substring(application.length()).split("\\.", 2);
+    return other.length > 1 && !other[0].equals(own[0]);
   }
 
   /**

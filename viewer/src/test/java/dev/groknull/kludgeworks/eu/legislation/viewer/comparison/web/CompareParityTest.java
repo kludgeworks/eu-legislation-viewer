@@ -11,15 +11,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
@@ -66,18 +65,16 @@ import org.junit.jupiter.api.Test;
  * The rules of the domain find who made each.
  */
 class CompareParityTest {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
+  private static final Histories HISTORIES = CatalogueApis.histories();
   private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
   private static final TheChangesOfAnAct CHANGES = RuleBooks.comparison(TheChangesOfAnAct.class);
 
   private static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
-  private static final Citations RULES = RuleBooks.catalogue(Citations.class);
   private static final CitedActs CITATIONS =
-      RULES.of(AVSEC, Language.ENG, LISTED.through(AVSEC.timeline().latest()));
+      HISTORIES.cited(AVSEC, Language.ENG, LISTED.through(AVSEC.timeline().latest()));
   private static final Amended NONE =
-      HISTORY.amended(
+      HISTORIES.amended(
           AVSEC,
           AVSEC.timeline().versions().getFirst(),
           AVSEC.timeline().versions().getFirst(),
@@ -238,8 +235,8 @@ class CompareParityTest {
 
   @Test
   void theApiGivesTheAmendingActsBetweenTheTextsAndTheOneActThatMadeEveryDifference() {
-    var versions = VERSIONS.versions(AVSEC, Language.ENG);
-    var overTime = HISTORY.of(AVSEC, Language.ENG);
+    var versions = Asking.versions(AVSEC);
+    var overTime = HISTORIES.overTime(AVSEC, Language.ENG);
     var named = 0;
     for (var i = 1; i < versions.size(); i++) {
       var from = versions.get(i - 1);
@@ -250,7 +247,7 @@ class CompareParityTest {
               .map(Made::attributed)
               .filter(attributed -> !attributed.made().attribution().acts().isEmpty())
               .toList();
-      var between = HISTORY.comparedDays(overTime, from, to, null, to.date(), Map.of()).acts();
+      var between = HISTORIES.compared(overTime, from, to, null, to.date(), Map.of()).acts();
       var address =
           new ApiComparisonAddress(
               AVSEC.id(), from.date(), to.date(), Language.ENG, null, to.date().plusDays(1));
@@ -262,8 +259,8 @@ class CompareParityTest {
               CHANGES.ends(
                   AVSEC,
                   Language.ENG,
-                  HISTORY
-                      .versionsCompared(AVSEC, Language.ENG, from.date(), to.date(), null, Map.of())
+                  HISTORIES
+                      .versions(AVSEC, Language.ENG, from.date(), to.date(), null, Map.of())
                       .orElseThrow(),
                   new Preparation(
                       AVSEC.id(),
@@ -299,10 +296,10 @@ class CompareParityTest {
 
   @Test
   void theApiGivesPerCellTableAttributionsMatchingTheAttributedDifference() {
-    var versions = VERSIONS.versions(AVSEC, Language.ENG);
+    var versions = Asking.versions(AVSEC);
     var from = versions.getFirst();
     var to = versions.get(1);
-    var act = VERSIONS.between(LISTED, from, to).getFirst();
+    var act = Asking.between(LISTED, from, to).getFirst();
     var tableDiff =
         new Difference(
             "anx_I",
@@ -361,7 +358,7 @@ class CompareParityTest {
         .map(each ->
             new ActModel(
                 each.celex(),
-                RULES.cited(AVSEC, each),
+                CITATIONS.cite(each),
                 AVSEC
                     .publication(each)
                     .map(Publication::journal)
@@ -380,12 +377,12 @@ class CompareParityTest {
    * has a change that does not apply on the day after the later version starts.
    */
   private static List<Made> made() {
-    var versions = VERSIONS.versions(AVSEC, Language.ENG);
+    var versions = Asking.versions(AVSEC);
     var made = new ArrayList<Made>();
     for (var i = 1; i < versions.size(); i++) {
       var from = versions.get(i - 1);
       var to = versions.get(i);
-      var between = VERSIONS.between(LISTED, from, to);
+      var between = Asking.between(LISTED, from, to);
       var first = true;
       for (var act : between) {
         var attributed =
