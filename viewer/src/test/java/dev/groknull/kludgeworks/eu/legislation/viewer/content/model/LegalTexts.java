@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
 import com.google.devtools.build.runfiles.AutoBazelRepository;
 import com.google.devtools.build.runfiles.Runfiles;
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.ContentServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
@@ -99,7 +99,7 @@ public final class LegalTexts {
 
   /** Returns the tags of {@code text}, by the rules of the content module. */
   public static Tagging tagging(Element text) {
-    return RuleBooks.content(TheTagsOfAText.class).of(text);
+    return ContentServices.get(TheTagsOfAText.class).of(text);
   }
 
   /**

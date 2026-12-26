@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
@@ -377,13 +377,13 @@ final class BuiltTexts {
     var before = Comparing.occurrences(earlier);
     var after = Comparing.occurrences(later);
     return new Comparer(
-        RuleBooks.comparison(EditsOfAnOccurrence.class),
-        RuleBooks.comparison(Edits.class),
-        RuleBooks.comparison(TagsOfAnOccurrence.class),
-        RuleBooks.comparison(Wording.class),
+        ComparisonServices.get(EditsOfAnOccurrence.class),
+        ComparisonServices.get(Edits.class),
+        ComparisonServices.get(TagsOfAnOccurrence.class),
+        ComparisonServices.get(Wording.class),
         before,
         after,
-        RuleBooks.comparison(PairsOfTwoTexts.class).pairing(before, after));
+        ComparisonServices.get(PairsOfTwoTexts.class).pairing(before, after));
   }
 
   private static void add(List<ComparedOccurrence> occurrences, List<ComparedOccurrence> all) {

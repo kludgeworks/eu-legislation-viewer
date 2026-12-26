@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Gives a test of a page the citations of acts, as a controller asks {@link Citations}. */
 public final class Citing {
-  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
+  private static final Citations CITATIONS = CatalogueServices.get(Citations.class);
 
   private Citing() {}
 

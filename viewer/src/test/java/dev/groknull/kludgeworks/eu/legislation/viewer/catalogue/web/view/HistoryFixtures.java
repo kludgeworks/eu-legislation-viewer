@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * a reader sees. Today is 1 June 2026 for each of them.
  */
 final class HistoryFixtures {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
 
   private static final LocalDate TODAY = LocalDate.of(2026, 6, 1);
   private static final String EUR_LEX = "https://eur-lex.europa.eu/eli/reg/2018/1862/oj";

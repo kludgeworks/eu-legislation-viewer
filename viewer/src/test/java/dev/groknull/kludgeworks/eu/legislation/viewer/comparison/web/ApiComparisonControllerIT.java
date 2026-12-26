@@ -10,7 +10,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
@@ -27,6 +26,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Cata
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -92,24 +92,24 @@ import tools.jackson.databind.json.JsonMapper;
   ApiComparisonControllerIT.ComparisonRules.class
 })
 class ApiComparisonControllerIT {
-  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final WhoMadeIt WHO = ComparisonServices.get(WhoMadeIt.class);
 
   /** The rules of the comparison, from its rule books: the test slice has no rules. */
   @TestConfiguration(proxyBeanMethods = false)
   static class ComparisonRules {
     @Bean
     WhenItApplies whenItApplies() {
-      return RuleBooks.comparison(WhenItApplies.class);
+      return ComparisonServices.get(WhenItApplies.class);
     }
 
     @Bean
     TheChangesOfAnAct theChangesOfAnAct() {
-      return RuleBooks.comparison(TheChangesOfAnAct.class);
+      return ComparisonServices.get(TheChangesOfAnAct.class);
     }
 
     @Bean
     NeighboursOfAText neighboursOfAText() {
-      return RuleBooks.comparison(NeighboursOfAText.class);
+      return ComparisonServices.get(NeighboursOfAText.class);
     }
 
     @Bean

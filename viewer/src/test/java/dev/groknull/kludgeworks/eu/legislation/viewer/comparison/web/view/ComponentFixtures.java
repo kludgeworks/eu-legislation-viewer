@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -15,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * Today is 23 November 2026 for each fixture.
  */
 final class ComponentFixtures {
-  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+  private static final Differ DIFFER = ComparisonServices.get(Differ.class);
 
   private static final String MODULE = "comparison";
   private static final String SIDENOTE = "sidenote";
@@ -63,7 +63,7 @@ final class ComponentFixtures {
           null,
           null);
 
-  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final WhoMadeIt WHO = ComparisonServices.get(WhoMadeIt.class);
 
   private ComponentFixtures() {}
 

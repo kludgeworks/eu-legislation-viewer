@@ -10,7 +10,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
@@ -23,6 +22,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Cata
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -72,7 +72,7 @@ class AttributionServiceTest {
   /** The service, with no outline of a text, and no tags. */
   private final AttributionService service =
       new AttributionService(
-          comparisons, mock(), mock(), laws, histories, RuleBooks.comparison(WhoMadeIt.class));
+          comparisons, mock(), mock(), laws, histories, ComparisonServices.get(WhoMadeIt.class));
 
   @Test
   void namesTheActsOfEachDifferenceAndTheTextWhereAnUnnamedChangeFirstAppears() {

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
@@ -30,13 +30,13 @@ public class CataloguedTesting {
   /** The citations of acts, from the rule book of the catalogue: the test slice has no rules. */
   @Bean
   Citations citations() {
-    return RuleBooks.catalogue(Citations.class);
+    return CatalogueServices.get(Citations.class);
   }
 
   /** The dates of an act, from the rule book of the catalogue: the test slice has no rules. */
   @Bean
   DatesOfAnAct datesOfAnAct() {
-    return RuleBooks.catalogue(DatesOfAnAct.class);
+    return CatalogueServices.get(DatesOfAnAct.class);
   }
 
   /**
@@ -45,13 +45,13 @@ public class CataloguedTesting {
    */
   @Bean
   PlacesOfAText placesOfAText() {
-    return RuleBooks.catalogue(PlacesOfAText.class);
+    return CatalogueServices.get(PlacesOfAText.class);
   }
 
   /** The history of an act, from the rule book of the catalogue: the test slice has no rules. */
   @Bean
   TheHistory theHistory() {
-    return RuleBooks.catalogue(TheHistory.class);
+    return CatalogueServices.get(TheHistory.class);
   }
 
   /**
@@ -60,13 +60,13 @@ public class CataloguedTesting {
    */
   @Bean
   TheLawOfAnAct theLawOfAnAct() {
-    return RuleBooks.catalogue(TheLawOfAnAct.class);
+    return CatalogueServices.get(TheLawOfAnAct.class);
   }
 
   /** The versions of an act, from the rule book of the catalogue: the test slice has no rules. */
   @Bean
   TheVersions theVersions() {
-    return RuleBooks.catalogue(TheVersions.class);
+    return CatalogueServices.get(TheVersions.class);
   }
 
   /** The lookups, from the mocked acts. A test of a page that shows no act mocks none. */

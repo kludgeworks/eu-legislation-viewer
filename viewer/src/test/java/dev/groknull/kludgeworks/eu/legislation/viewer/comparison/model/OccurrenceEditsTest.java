@@ -11,7 +11,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.withFootnotes;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
@@ -28,8 +28,8 @@ import org.junit.jupiter.api.Test;
  * at the end of an annex, and the footnote and the reference to it that only one text has.
  */
 class OccurrenceEditsTest {
-  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
-  private static final Edits EDITS = RuleBooks.comparison(Edits.class);
+  private static final Differ DIFFER = ComparisonServices.get(Differ.class);
+  private static final Edits EDITS = ComparisonServices.get(Edits.class);
 
   @Test
   void findsNoDifferenceInANumThatOnlyGainedAFullStop() {

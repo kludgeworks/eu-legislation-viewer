@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
@@ -47,7 +46,7 @@ class AttributedTest {
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final CitedActs CITATIONS =
       CatalogueApis.histories().cited(AVSEC, Language.ENG, List.of());
-  private static final WhoMadeIt WHO = RuleBooks.comparison(WhoMadeIt.class);
+  private static final WhoMadeIt WHO = ComparisonServices.get(WhoMadeIt.class);
   private static final Laws LAW = CatalogueApis.laws();
   static final Inclusions LISTED = Inclusions.listed(AVSEC.timeline());
 

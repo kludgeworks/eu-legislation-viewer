@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.TheTagsOfAText;
 import java.util.HashMap;
@@ -24,7 +23,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /** Checks how {@link Tagging} reads the tags of the converter's samples. */
 class TaggingTest {
-  private static final TheTagsOfAText TAGGING = RuleBooks.content(TheTagsOfAText.class);
+  private static final TheTagsOfAText TAGGING = ContentServices.get(TheTagsOfAText.class);
 
   @Test
   void aKeptDeletionIsTheDeletedOccurrenceOnlyAndNotAPartOfTheOccurrenceAroundIt() {

@@ -3,9 +3,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.SampleTexts;
@@ -37,9 +37,9 @@ import org.junit.jupiter.params.provider.MethodSource;
  * answer has in {@code _embedded}.
  */
 class ReadParityTest {
-  private static final TheLawOfAnAct LAW = RuleBooks.catalogue(TheLawOfAnAct.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
-  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
+  private static final TheLawOfAnAct LAW = CatalogueServices.get(TheLawOfAnAct.class);
+  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
+  private static final Citations CITATIONS = CatalogueServices.get(Citations.class);
 
   /** A real act on a real day, with what the Read page reads for it in English. */
   record OnADay(Act act, LawOnADay law) {

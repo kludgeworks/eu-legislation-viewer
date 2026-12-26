@@ -4,10 +4,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
@@ -50,9 +50,9 @@ import tools.jackson.databind.json.JsonMapper;
  * boolean}: such a value is in each answer by chance.
  */
 class HistoryParityTest {
-  private static final TheHistory HISTORY = RuleBooks.catalogue(TheHistory.class);
-  private static final TheVersions VERSIONS = RuleBooks.catalogue(TheVersions.class);
-  private static final Citations CITATIONS = RuleBooks.catalogue(Citations.class);
+  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
+  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
+  private static final Citations CITATIONS = CatalogueServices.get(Citations.class);
 
   /**
    * The components that the answer does not give as they are, each with the reason.

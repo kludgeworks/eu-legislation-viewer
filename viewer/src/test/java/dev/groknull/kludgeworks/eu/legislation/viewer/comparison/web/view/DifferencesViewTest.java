@@ -3,10 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Comparing;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
  * as the converter writes them.
  */
 class DifferencesViewTest {
-  private static final Differ DIFFER = RuleBooks.comparison(Differ.class);
+  private static final Differ DIFFER = ComparisonServices.get(Differ.class);
 
   static final DifferencesView MARCH_TO_OCTOBER =
       ComponentFixtures.view(comparison("02015R1998-20260322", "02015R1998-20261001"));

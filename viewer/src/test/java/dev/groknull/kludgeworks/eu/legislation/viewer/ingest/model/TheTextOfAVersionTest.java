@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestServices;
 import java.time.LocalDate;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 /** The rule the-formex-of-a-different-document, on the numbers of real documents. */
 class TheTextOfAVersionTest {
   private static final TheFormexOfADifferentDocument RULE =
-      RuleBooks.ingest(TheFormexOfADifferentDocument.class);
+      IngestServices.get(TheFormexOfADifferentDocument.class);
 
   private static boolean theFormexOfADifferentDocument(
       String filedUnder, boolean consolidated, @Nullable LocalDate starts) {
