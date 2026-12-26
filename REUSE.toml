@@ -140,3 +140,23 @@ path = "tools/vale/styles/OpenSte/**"
 precedence = "override"
 SPDX-FileCopyrightText = "2026 openSTE.org"
 SPDX-License-Identifier = "MIT"
+
+# The JSON Schemas that kubeconform reads for deploy/k8s (mise run gen:k8s-schemas), as the pinned
+# sources give them: Kubernetes' own kinds, and the CRDs of CloudNativePG and VictoriaMetrics
+[[annotations]]
+path = "deploy/k8s/schemas/kubernetes/**"
+precedence = "override"
+SPDX-FileCopyrightText = "The Kubernetes Authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "deploy/k8s/schemas/crds/postgresql.cnpg.io/**"
+precedence = "override"
+SPDX-FileCopyrightText = "The CloudNativePG Contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "deploy/k8s/schemas/crds/operator.victoriametrics.com/**"
+precedence = "override"
+SPDX-FileCopyrightText = "VictoriaMetrics"
+SPDX-License-Identifier = "Apache-2.0"
