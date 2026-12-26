@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
-import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -25,26 +22,20 @@ final class Tags {
    * occurrence differ, the tags in its tables are not tags of the occurrence. The tags of an
    * occurrence around it name that occurrence. The answer is the tags of the occurrence, each one
    * time.
+   *
+   * @param occurrence the occurrence
+   * @param occurrences the occurrences of its text
+   * @param outsideTables whether the tags in its tables are not its own
    */
-  @Kludgement(group = RuleGroup.WHO_MADE_A_CHANGE, name = "the-line-of-an-occurrence")
-  static final class TheLineOfAnOccurrence
-      implements Rule<TheLineOfAnOccurrence.Facts, List<Difference.Tag>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param occurrence the occurrence
-     * @param occurrences the occurrences of its text
-     * @param outsideTables whether the tags in its tables are not its own
-     */
-    @ValueObject
-    record Facts(Occurrence occurrence, Occurrences occurrences, boolean outsideTables) {}
+  record TheLineOfAnOccurrence(
+      Occurrence occurrence, Occurrences occurrences, boolean outsideTables)
+      implements Rule<List<Difference.Tag>> {
 
     @Override
-    public List<Difference.Tag> answer(TheLineOfAnOccurrence.Facts facts) {
-      var eId = facts.occurrence().eId();
-      var tagging = facts.occurrences().tags();
-      var found = facts.outsideTables() ? tagging.tagsOutsideTables(eId) : tagging.tagsOf(eId);
+    public List<Difference.Tag> answer() {
+      var eId = occurrence.eId();
+      var tagging = occurrences.tags();
+      var found = outsideTables ? tagging.tagsOutsideTables(eId) : tagging.tagsOf(eId);
       return found.tags().stream().map(tag -> tag(tag, found.takenFrom())).distinct().toList();
     }
   }

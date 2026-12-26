@@ -1,22 +1,19 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Applies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.Corrects;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,23 +32,15 @@ public final class WhenAChangeApplies {
    *
    * <p>The answer is when the change applies, with the clause and the acts that moved the date. It
    * is empty if a clause sets the day and Cellar names no such clause.
+   *
+   * @param amending the act that made the change
+   * @param applying when the act applies, as its dates tell
    */
-  @Kludgement(group = RuleGroup.WHEN_A_CHANGE_APPLIES, name = "the-clause-of-the-date")
-  static final class TheClauseOfTheDate
-      implements Rule<TheClauseOfTheDate.Facts, Optional<Applicability>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param amending the act that made the change
-     * @param applying when the act applies, as its dates tell
-     */
-    @ValueObject
-    record Facts(ActIdentifier amending, Applying applying) {}
+  record TheClauseOfTheDate(ActIdentifier amending, Applying applying)
+      implements Rule<Optional<Applicability>> {
 
     @Override
-    public Optional<Applicability> answer(TheClauseOfTheDate.Facts facts) {
-      var applying = facts.applying();
+    public Optional<Applicability> answer() {
       var provisions = new LinkedHashSet<ActDate.Provision>();
       var amendedBy = new LinkedHashSet<ActIdentifier>();
       var setBy = new LinkedHashSet<ActIdentifier>();
@@ -65,7 +54,7 @@ public final class WhenAChangeApplies {
       }
       return Optional.of(
           new Applies(
-              facts.amending(),
+              amending,
               applying,
               List.copyOf(provisions),
               List.copyOf(amendedBy),
@@ -77,42 +66,32 @@ public final class WhenAChangeApplies {
    * A corrigendum corrects its act from the start. The start is the earliest day from which the act
    * applies, or the entry into force if the act has no day of application. The sidenote also names
    * the first text between the two days that has the corrigendum.
+   *
+   * @param corrigendum the corrigendum
+   * @param corrected the act that it corrects
+   * @param datesOfTheCorrectedAct the dates of that act
+   * @param firstIn the day of the first text between the two days that has the corrigendum. Null if
+   *     none has it.
    */
-  @Kludgement(group = RuleGroup.WHEN_A_CHANGE_APPLIES, name = "corrigendum-corrects-from-the-start")
-  static final class CorrigendumCorrectsFromTheStart
-      implements Rule<CorrigendumCorrectsFromTheStart.Facts, Corrects> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param corrigendum the corrigendum
-     * @param corrected the act that it corrects
-     * @param datesOfTheCorrectedAct the dates of that act
-     * @param firstIn the day of the first text between the two days that has the corrigendum. Null
-     *     if none has it.
-     */
-    @ValueObject
-    record Facts(
-        ActIdentifier corrigendum,
-        ActIdentifier corrected,
-        List<ActDate> datesOfTheCorrectedAct,
-        @Nullable LocalDate firstIn) {
-      Facts {
-        datesOfTheCorrectedAct = List.copyOf(datesOfTheCorrectedAct);
-      }
+  record CorrigendumCorrectsFromTheStart(
+      ActIdentifier corrigendum,
+      ActIdentifier corrected,
+      List<ActDate> datesOfTheCorrectedAct,
+      @Nullable LocalDate firstIn)
+      implements Rule<Corrects> {
+    CorrigendumCorrectsFromTheStart {
+      datesOfTheCorrectedAct = List.copyOf(datesOfTheCorrectedAct);
     }
 
     @Override
-    public Corrects answer(CorrigendumCorrectsFromTheStart.Facts facts) {
-      var dated =
-          facts.datesOfTheCorrectedAct().stream().filter(date -> date.date() != null).toList();
+    public Corrects answer() {
+      var dated = datesOfTheCorrectedAct.stream().filter(date -> date.date() != null).toList();
       var applying =
           dated.stream().filter(date -> date.kind() != ActDate.Kind.ENTRY_INTO_FORCE).toList();
       var start =
           (applying.isEmpty() ? dated : applying)
               .stream().map(ActDate::date).filter(Objects::nonNull).min(Comparator.naturalOrder());
-      return new Corrects(
-          facts.corrigendum(), facts.corrected(), start.orElse(null), facts.firstIn());
+      return new Corrects(corrigendum, corrected, start.orElse(null), firstIn);
     }
   }
 }
