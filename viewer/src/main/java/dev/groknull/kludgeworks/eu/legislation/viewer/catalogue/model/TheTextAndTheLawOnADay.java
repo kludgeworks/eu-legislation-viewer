@@ -34,9 +34,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "The text and the law on a day": its rules, in the order of the feature. The rule of
- * the version date of a change is the rule record {@link TheVersionDateOfAChange}. A rule reads
- * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} and {@link
- * TheVersions} ask the rules.
+ * the version date of a change is the rule record {@link TheVersionDateOfAChange}. {@link
+ * TheLawOfAnAct} and {@link TheVersions} ask the rules.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is
  * the day that Cellar gives for the place. The version date is the first day of the first version

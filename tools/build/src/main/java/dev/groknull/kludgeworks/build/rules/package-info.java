@@ -13,7 +13,8 @@
  *       and that only some paths read is a {@code Supplier}.
  *   <li>If the rule gives no answer for some facts, {@code answer()} returns {@code Optional}.
  *   <li>A rule does not make a different rule and does not call one. The service gives each fact.
- *   <li>A domain service asks the rule: {@code new TheRule(facts).answer()}.
+ *   <li>Code outside a rule (a domain service or an adapter) makes the rule with {@code new} and
+ *       asks {@code answer()}: {@code new TheRule(facts).answer()}.
  * </ol>
  *
  * <p>The exception to the fourth: a metarule, a record with the name of its feature, makes the

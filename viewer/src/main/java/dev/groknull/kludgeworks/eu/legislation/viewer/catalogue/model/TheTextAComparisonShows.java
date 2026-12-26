@@ -16,9 +16,8 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "The text a comparison shows": its rules, in the order of the feature. A rule reads
- * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} asks the
- * rules.
+ * The feature "The text a comparison shows": its rules, in the order of the feature. {@link
+ * TheLawOfAnAct} asks the rules.
  */
 public final class TheTextAComparisonShows {
 

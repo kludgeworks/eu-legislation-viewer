@@ -54,11 +54,11 @@ class TagsOfAnOccurrence {
     }
     var kept = after.tags().deletedOccurrences().get(occurrence.eId());
     return new WhoDeletedAnOccurrence(
-            kept == null ? null : kept.stream().map(tag -> Tags.tag(tag, null)).distinct().toList(),
-            around,
-            List.of(),
-            false,
-            List.of())
+            new WhoDeletedAnOccurrence.AnOccurrence(
+                kept == null
+                    ? null
+                    : kept.stream().map(tag -> Tags.tag(tag, null)).distinct().toList(),
+                around))
         .answer();
   }
 }

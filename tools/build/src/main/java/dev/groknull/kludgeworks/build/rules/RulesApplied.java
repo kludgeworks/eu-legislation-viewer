@@ -37,7 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
  * contract {@code Rule} of the viewer. Its name is the name of its type in kebab case, without a
  * final "Rule". Its group is the feature that has a rule of that name, and the name starts the
  * title of that rule ({@code Rule: tags-else-cellar · ...}). A record with the name of a feature is
- * the rule of that feature.
+ * the metarule of that feature.
  *
  * <p>This class finds the rule records on the classpath, checks them against the rules of the
  * features in both directions, and saves them for the wiki ({@value #FILE}, next to the run's
@@ -46,10 +46,6 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>The check proves that each rule of a feature has one record, and that each record has a rule.
  * It does not prove that the code that asks a rule makes no decision about the law that no rule
  * states. A review of the code finds such a decision.
- *
- * <p>A rule's method reaches no other rule's method, directly or through another type. It can only
- * take a function as a parameter. {@link RuleCalls} finds where a method breaks this, from the
- * class files. Each such place fails the check.
  */
 public final class RulesApplied {
   /** The contract of a rule: a record whose components are its facts. */
@@ -200,7 +196,7 @@ public final class RulesApplied {
             return each;
           }
           var groups = byName.getOrDefault(each.name(), Set.of());
-          // A rule with the name of its feature is the rule of the whole feature.
+          // A record with the name of its feature is the metarule of the feature.
           var feature = feature(each.name());
           if (groups.isEmpty() && features.contains(feature)) {
             groups = Set.of(feature);
@@ -212,8 +208,8 @@ public final class RulesApplied {
         .toList();
   }
 
-  /** Returns whether a record has the name of its feature: the feature's rule. */
-  public static boolean isFeatureRule(Applied applied) {
+  /** Returns whether a record has the name of its feature: the metarule of the feature. */
+  public static boolean isMetarule(Applied applied) {
     return applied.group().equals(feature(applied.name()));
   }
 

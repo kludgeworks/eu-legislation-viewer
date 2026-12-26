@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.SequencedMap;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -40,41 +41,52 @@ final class WhoMadeADifference {
   }
 
   /**
-   * For each text, the tags decide which acts the sidenote names. Cellar names the acts of a text
-   * only if no tag names an act of that text. The answer is the acts of the tags, then those that
-   * only Cellar names. It is empty if no tag and no amendment names an act.
+   * The acts that the tags and Cellar's amendments name for a difference.
    *
    * @param byTags the acts that the tags name, each with its modification, in order
    * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
    * @param textOf the first text that has each act, for each act that a text between the two texts
    *     has
    */
-  record TagsElseCellar(
-      Map<ActIdentifier, Modification> byTags,
-      Map<ActIdentifier, Modification> byCellar,
-      Map<ActIdentifier, Version> textOf)
-      implements Rule<Optional<Named>> {
-    TagsElseCellar {
-      byTags = Collections.unmodifiableMap(new LinkedHashMap<>(byTags));
-      byCellar = Collections.unmodifiableMap(new LinkedHashMap<>(byCellar));
+  @ValueObject
+  record ActsNamed(
+      SequencedMap<ActIdentifier, Modification> byTags,
+      SequencedMap<ActIdentifier, Modification> byCellar,
+      Map<ActIdentifier, Version> textOf) {
+    ActsNamed {
+      byTags = Collections.unmodifiableSequencedMap(new LinkedHashMap<>(byTags));
+      byCellar = Collections.unmodifiableSequencedMap(new LinkedHashMap<>(byCellar));
       textOf = Map.copyOf(textOf);
     }
+  }
+
+  /**
+   * For each text, the tags decide which acts the sidenote names. Cellar names the acts of a text
+   * only if no tag names an act of that text. The answer is the acts of the tags, then those that
+   * only Cellar names. It is empty if no tag and no amendment names an act.
+   *
+   * @param named the acts that the tags and Cellar's amendments name
+   */
+  record TagsElseCellar(ActsNamed named) implements Rule<Optional<Named>> {
 
     @Override
     public Optional<Named> answer() {
+      var byTags = named.byTags();
+      var byCellar = named.byCellar();
+      var textOf = named.textOf();
       if (byTags.isEmpty() && byCellar.isEmpty()) {
         return Optional.empty();
       }
       var tagged = new LinkedHashSet<Version>();
       byTags.keySet().stream().map(textOf::get).filter(Objects::nonNull).forEach(tagged::add);
-      var named = new LinkedHashMap<>(byTags);
+      var acts = new LinkedHashMap<>(byTags);
       byCellar.forEach((act, modification) -> {
         var text = textOf.get(act);
-        if (!named.containsKey(act) && (text == null || !tagged.contains(text))) {
-          named.put(act, modification);
+        if (!acts.containsKey(act) && (text == null || !tagged.contains(text))) {
+          acts.put(act, modification);
         }
       });
-      return Optional.of(new Named(named, List.of()));
+      return Optional.of(new Named(acts, List.of()));
     }
   }
 

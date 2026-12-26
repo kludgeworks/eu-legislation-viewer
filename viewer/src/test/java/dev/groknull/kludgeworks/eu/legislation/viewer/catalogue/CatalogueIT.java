@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -27,7 +27,7 @@ class CatalogueIT {
 
   @Test
   void findsTheRuleBookOfTheCatalogue() {
-    assertThat(context.getBeansOfType(CatalogueRuleBook.class)).hasSize(1);
+    assertThat(context.getBeansOfType(CatalogueConfiguration.class)).hasSize(1);
   }
 
   @Test

@@ -34,12 +34,11 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "The history of an act". The answer is the history of one provision of a text: the
- * answer of the first rule of {@link TheHistoryOfAProvision} that applies, in the order title,
- * deleted provision, provision. This file also has the rules of the feature that are alone at their
- * question, in the order of the feature. A rule reads facts and gives one new fact: the act as
- * Cellar has it, the texts that are built, or a fact that an earlier rule gave. {@link TheHistory}
- * asks the rules in order.
+ * The metarule of the feature "The history of an act". The answer is the history of one provision
+ * of a text: the answer of the first rule of {@link TheHistoryOfAProvision} that applies, in the
+ * order title, deleted provision, provision. This record puts these rules in order. This file also
+ * has the rules of the feature that are alone at their question, in the order of the feature.
+ * {@link TheHistory} asks this record and the rules that are alone at their question.
  *
  * @param act the act itself. It is not in its own history.
  * @param language the language of the text

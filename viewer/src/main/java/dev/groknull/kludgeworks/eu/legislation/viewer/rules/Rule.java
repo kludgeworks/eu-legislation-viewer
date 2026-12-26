@@ -6,7 +6,8 @@ import org.jmolecules.ddd.types.ValueObject;
 /**
  * A business rule as a value: a record whose components are its facts. Its name is the name of its
  * type in kebab case, without a final "Rule". Its group is the feature that has a rule of that
- * name. A service makes it with {@code new} and asks {@link #answer}. Each rule is a value object.
+ * name. Code outside a rule (a domain service or an adapter) makes the rule with {@code new} and
+ * asks {@link #answer}.
  *
  * @param <A> the answer of the rule
  */

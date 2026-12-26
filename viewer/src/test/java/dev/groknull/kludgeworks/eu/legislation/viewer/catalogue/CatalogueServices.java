@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueConfiguration;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Import;
 
@@ -21,6 +21,6 @@ public final class CatalogueServices {
   }
 
   /** The configuration of the rules of the catalogue, for a context of a different module. */
-  @Import(CatalogueRuleBook.class)
+  @Import(CatalogueConfiguration.class)
   public static final class Rules {}
 }

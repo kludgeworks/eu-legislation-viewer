@@ -11,10 +11,10 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The rules of the feature "The neighbours of a difference". A rule reads facts and gives one new
- * fact. It does not call another rule: {@link WhenItApplies} asks the rules. A neighbour is an
- * occurrence near a difference that is the same in both texts. It has its tags as each occurrence
- * does ({@link dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
+ * The rules of the feature "The neighbours of a difference". {@link WhenItApplies} asks the rules.
+ * A neighbour is an occurrence near a difference that is the same in both texts. It has its tags as
+ * each occurrence does ({@link
+ * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
  */
 public final class Neighbours {
 

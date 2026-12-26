@@ -30,13 +30,12 @@ import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Finds where a method of a rule reaches a method of another rule. The rule of the owner: a rule's
- * method reaches no other rule's method, directly or through any type. It can take a function as a
- * parameter and call it.
+ * Finds where a method of a rule reaches a method of another rule, directly or through any type. A
+ * component can be a function (for example a {@code Supplier}), and the rule can call it.
  *
  * <p>The methods of a rule are the methods that its record declares, not its bridges. A method
- * outside a rule makes each rule with {@code new}. Only the rule of a feature ({@link
- * RulesApplied#isFeatureRule}) can make the rules of its own feature.
+ * outside a rule makes each rule with {@code new}. Only the metarule of a feature ({@link
+ * RulesApplied#isMetarule}) can make and ask the rules of its own feature.
  *
  * <p>The scan reads the class files of the viewer ({@link RulesApplied#PACKAGE}) with {@code
  * java.lang.classfile}, and makes a graph of the calls:
@@ -55,7 +54,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>A finding is a call from a rule method to a method of a different rule (direct), or to a
  * method that is not of a rule and reaches one (indirect). An indirect finding gives one shortest
- * path, which stops at the first rule method. Each finding fails the check.
+ * path, which stops at the first rule method. Each finding fails the check, except a call from the
+ * metarule of a feature to a rule of its own feature.
  */
 public final class RuleCalls {
   private static final System.Logger LOG = System.getLogger(RuleCalls.class.getName());
@@ -175,7 +175,7 @@ public final class RuleCalls {
   }
 
   /**
-   * Returns the errors of a scan. The rule of a feature ({@link RulesApplied#isFeatureRule}) can
+   * Returns the errors of a scan. The metarule of a feature ({@link RulesApplied#isMetarule}) can
    * make and ask the rules of its own feature, as the features of {@code documents} tell them.
    */
   public static List<String> check(Scan scan, List<GherkinDocument> documents) {
@@ -192,7 +192,7 @@ public final class RuleCalls {
         (caller, reached) -> {
           var one = grouped.getOrDefault(caller.type(), caller);
           var other = grouped.getOrDefault(reached.type(), reached);
-          return RulesApplied.isFeatureRule(one) && one.group().equals(other.group());
+          return RulesApplied.isMetarule(one) && one.group().equals(other.group());
         };
     var errors = new ArrayList<String>();
     scan.unread().forEach(each -> errors.add("could not read " + each));

@@ -20,10 +20,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "How the occurrences of two texts pair": one record for each of its rules, with the
- * rules of {@link MovedOccurrence}. A rule reads facts and gives one new fact: the pairs that it
- * makes, or the occurrences that pair with a kept deletion. It does not call another rule. {@link
- * PairsOfTwoTexts} asks the rules about occurrences, and {@link Pairing} applies them in order.
- * {@link EditsOfAnOccurrence} asks the rule about tables, and {@link Pieces} the rule about blocks.
+ * rules of {@link MovedOccurrence}. {@link PairsOfTwoTexts} asks the rules about occurrences, and
+ * {@link Pairing} applies them in order. {@link EditsOfAnOccurrence} asks the rule about tables,
+ * and {@link Pieces} the rule about blocks.
  */
 final class HowTwoTextsPair {
   private static final Set<String> TITLES = Set.of("num", "heading", "subheading");

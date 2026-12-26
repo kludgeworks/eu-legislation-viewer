@@ -47,12 +47,13 @@ know these five things:
    A final `Rule` is optional, for a name that a type in scope has.
 2. The components are the facts, and `answer()` gives the answer. A fact that is costly and that
    only some paths read is a `Supplier`. A record copies a `Collection` or a `Map` component in its
-   compact constructor.
+   compact constructor. A rule with a function component is equal only to itself: no code relies
+   on the equality of rules.
 3. If the rule gives no answer for some facts, `answer()` returns `Optional`.
 4. A rule does not make a different rule and does not call one. The service gives each fact.
-5. A domain service (Spring `@Service`) asks the rule: `new TheRule(facts).answer()`. A rule that
-   is a list of cases in order of priority is one `answer()`, with the cases as returns in that
-   order. The last return has no condition.
+5. Code outside a rule (a domain service or an adapter) makes the rule with `new` and asks
+   `answer()`: `new TheRule(facts).answer()`. A rule that is a list of cases in order of priority
+   is one `answer()`, with the cases as returns in that order. The last return has no condition.
 
 Only a method outside a rule makes a rule. The exception is a metarule: a record with the name of
 its feature, for example `TheStateOnADay` for `the-state-on-a-day.feature`. It makes the rules of
@@ -60,10 +61,11 @@ its feature that a service asks together, in their order, and gives one answer. 
 of a feature can make the rules of that feature. A metarule adds no statement: the feature has no
 `Rule:` with its name.
 
-Each module with a domain service has one rule book: a `@Configuration` that makes a bean of each
-domain service of the module. Cucumber steps get the service by injection, and a unit test gets it from
-the helper of its module, for example `CatalogueServices`. A branch that no example reaches is a coverage gap. An
-example on a real act closes it, else delete the branch.
+Each module with a domain service has one configuration, for example `CatalogueConfiguration`: a
+`@Configuration` that makes a bean of each domain service of the module. Cucumber steps get the
+service by injection, and a unit test gets it from the helper of its module, for example
+`CatalogueServices`. A branch that no example reaches is a coverage gap. An example on a real act
+closes it, else delete the branch.
 
 `RulesCheckTest` proves that each rule of a feature has one record, and that each record has a rule
 or is a metarule. It does not prove that the code that asks a rule makes no decision about the law

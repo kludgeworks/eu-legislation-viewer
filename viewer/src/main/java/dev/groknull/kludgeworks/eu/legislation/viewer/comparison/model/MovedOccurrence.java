@@ -255,7 +255,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
    *     has no num.
    * @param definition whether the later occurrence is a definition
    * @param around the numbered occurrences around the two, the nearest first, up to the step where
-   *     one of the two has none. A function, because the reading is costly: the rule reads it only
+   *     one of the two has none. A Supplier, because the reading is costly: the rule reads it only
    *     for a local number of an occurrence that is not a definition.
    */
   record LocalNumberRefersToItsProvision(

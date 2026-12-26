@@ -27,8 +27,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * block or a token. {@link WordsOfAText} asks them, the rules of {@link TokenOfAnElement} and the
  * rules here about words and numbers. {@link EditsOfAnOccurrence} asks the rules of {@link
  * OneDifferenceForEachOccurrence} and {@link WhatTheEditsShow}, and the rules here about what a
- * difference is and how it shows. A rule reads facts and gives one new fact. It does not call
- * another rule.
+ * difference is and how it shows.
  */
 final class WhatCountsAsADifference {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");

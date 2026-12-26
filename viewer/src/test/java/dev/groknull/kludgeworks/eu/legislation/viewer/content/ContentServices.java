@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.ContentRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.ContentConfiguration;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Import;
 
@@ -21,6 +21,6 @@ public final class ContentServices {
   }
 
   /** The configuration of the rules of the content, for a context of a different module. */
-  @Import(ContentRuleBook.class)
+  @Import(ContentConfiguration.class)
   public static final class Rules {}
 }

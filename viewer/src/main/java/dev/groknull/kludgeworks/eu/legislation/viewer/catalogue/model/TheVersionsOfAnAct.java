@@ -11,8 +11,7 @@ import java.util.List;
 
 /**
  * The feature "The versions of an act": its rules that are alone at their question. The rule of the
- * original text is {@link TheOriginalTextOfAnAct}. A rule reads facts and gives one new fact. It
- * does not call another rule: {@link TheVersions} asks the rules.
+ * original text is {@link TheOriginalTextOfAnAct}. {@link TheVersions} asks the rules.
  */
 public final class TheVersionsOfAnAct {
 

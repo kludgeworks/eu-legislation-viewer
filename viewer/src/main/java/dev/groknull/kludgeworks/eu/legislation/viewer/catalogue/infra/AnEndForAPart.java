@@ -31,6 +31,10 @@ record AnEndForAPart(boolean inForce, List<AnEndForAPart.End> ends)
    */
   record End(LocalDate day, String comment) {}
 
+  AnEndForAPart {
+    ends = List.copyOf(ends);
+  }
+
   @Override
   public Optional<LocalDate> answer() {
     return ends.stream()

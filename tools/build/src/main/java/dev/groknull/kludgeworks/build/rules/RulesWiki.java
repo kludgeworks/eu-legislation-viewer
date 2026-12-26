@@ -236,13 +236,26 @@ public final class RulesWiki {
 
   /**
    * Each rule has a name and an example, each example is in a rule, and no two rules of a feature
-   * have the same name.
+   * have the same name. No two feature files have one group: the group comes from the name of the
+   * file only.
    */
   public static List<String> check(List<GherkinDocument> documents) {
     var errors = new ArrayList<String>();
     var seen = new HashMap<String, String>();
+    var groups = new HashMap<String, String>();
     for (var document : documents) {
       var uri = document.getUri().orElse("?");
+      var group = RulesApplied.group(document);
+      var other = groups.putIfAbsent(group, uri);
+      if (other != null) {
+        errors.add(
+            uri
+                + ": its group "
+                + group
+                + " is also the group of "
+                + other
+                + ": give each feature file a name that no other feature file has");
+      }
       var feature = document.getFeature().orElse(null);
       if (feature == null) {
         errors.add(uri + ": no feature");

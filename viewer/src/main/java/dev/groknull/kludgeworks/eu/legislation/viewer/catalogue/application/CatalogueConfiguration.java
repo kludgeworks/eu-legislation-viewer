@@ -8,9 +8,9 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.stereotype.Service;
 
 /**
- * The rule book of the catalogue: it makes a bean of each domain service of the module, and of no
- * rule. It scans the base package of the module. A rule is a record that a service makes with
- * {@code new}.
+ * Makes a bean of each domain service of the catalogue, from a scan of the base package of the
+ * module. Code outside a rule (a domain service or an adapter) makes a rule with {@code new} and
+ * asks {@code answer()}.
  */
 @Configuration(proxyBeanMethods = false)
 // IntelliJ finds no package for basePackageClasses in a one-file source root. Name the package.
@@ -20,4 +20,4 @@ import org.springframework.stereotype.Service;
     includeFilters = @Filter(type = FilterType.ANNOTATION, classes = Service.class),
     // The application services are also @Service, but they need infrastructure.
     excludeFilters = @Filter(type = FilterType.REGEX, pattern = ".*\\.application\\..*"))
-public class CatalogueRuleBook {}
+public class CatalogueConfiguration {}

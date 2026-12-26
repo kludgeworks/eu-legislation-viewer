@@ -15,27 +15,44 @@ import org.jspecify.annotations.Nullable;
  * made it, not with the act that deleted it. The answer is the tags that tell which act deleted it.
  * The first rule that applies gives the answer.
  *
- * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep the
- *     occurrence.
- * @param around the occurrences around it in the later text, the nearest first. Empty for a row or
- *     a cell.
- * @param ofTheTable for a row or a cell: the tags of its table. Empty for an occurrence.
- * @param tableInTheLaterText whether the later text has the table of the row or the cell
- * @param ofTheOccurrence for a row or a cell: the tags of the occurrence that holds its table, in
- *     the later text. Empty for an occurrence.
+ * @param deleted the deleted occurrence, or the deleted row or cell
  */
-public record WhoDeletedAnOccurrence(
-    @Nullable List<Tag> ofTheKeptDeletion,
-    List<Around> around,
-    List<Tag> ofTheTable,
-    boolean tableInTheLaterText,
-    List<Tag> ofTheOccurrence)
-    implements Rule<List<Tag>> {
-  public WhoDeletedAnOccurrence {
-    ofTheKeptDeletion = ofTheKeptDeletion == null ? null : List.copyOf(ofTheKeptDeletion);
-    around = List.copyOf(around);
-    ofTheTable = List.copyOf(ofTheTable);
-    ofTheOccurrence = List.copyOf(ofTheOccurrence);
+public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>> {
+
+  /** What was deleted: an occurrence, or a row or a cell of a table. */
+  public sealed interface Deleted {}
+
+  /**
+   * A deleted occurrence.
+   *
+   * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep
+   *     the occurrence.
+   * @param around the occurrences around it in the later text, the nearest first
+   */
+  @ValueObject
+  public record AnOccurrence(@Nullable List<Tag> ofTheKeptDeletion, List<Around> around)
+      implements Deleted {
+    public AnOccurrence {
+      ofTheKeptDeletion = ofTheKeptDeletion == null ? null : List.copyOf(ofTheKeptDeletion);
+      around = List.copyOf(around);
+    }
+  }
+
+  /**
+   * A deleted row or cell of a table.
+   *
+   * @param ofTheTable the tags of its table
+   * @param tableInTheLaterText whether the later text has the table of the row or the cell
+   * @param ofTheOccurrence the tags of the occurrence that holds its table, in the later text
+   */
+  @ValueObject
+  public record ARowOrACell(
+      List<Tag> ofTheTable, boolean tableInTheLaterText, List<Tag> ofTheOccurrence)
+      implements Deleted {
+    public ARowOrACell {
+      ofTheTable = List.copyOf(ofTheTable);
+      ofTheOccurrence = List.copyOf(ofTheOccurrence);
+    }
   }
 
   /**
@@ -54,26 +71,33 @@ public record WhoDeletedAnOccurrence(
 
   @Override
   public List<Tag> answer() {
+    return switch (deleted) {
+      case AnOccurrence occurrence -> ofAnOccurrence(occurrence);
+      case ARowOrACell rowOrCell -> ofARowOrACell(rowOrCell);
+    };
+  }
+
+  private static List<Tag> ofAnOccurrence(AnOccurrence occurrence) {
     // The tag of the kept deletion, if the later text keeps the occurrence.
-    if (ofTheKeptDeletion != null) {
-      return ofTheKeptDeletion;
+    if (occurrence.ofTheKeptDeletion() != null) {
+      return occurrence.ofTheKeptDeletion();
     }
     // Else the tag of an act that replaced the whole occurrence around it: the nearest such
-    // occurrence.
-    var replaced =
-        around.stream()
-            .map(WhoDeletedAnOccurrence::replacedWhole)
-            .filter(tags -> !tags.isEmpty())
-            .findFirst();
-    if (replaced.isPresent()) {
-      return replaced.orElseThrow();
-    }
-    // For a row or a cell: the tags of its table in the later text.
-    if (tableInTheLaterText && !ofTheTable.isEmpty()) {
-      return ofTheTable;
+    // occurrence. Else no tag names the act.
+    return occurrence.around().stream()
+        .map(WhoDeletedAnOccurrence::replacedWhole)
+        .filter(tags -> !tags.isEmpty())
+        .findFirst()
+        .orElseGet(List::of);
+  }
+
+  private static List<Tag> ofARowOrACell(ARowOrACell rowOrCell) {
+    // The tags of its table in the later text.
+    if (rowOrCell.tableInTheLaterText() && !rowOrCell.ofTheTable().isEmpty()) {
+      return rowOrCell.ofTheTable();
     }
     // Else the tags of the occurrence that holds its table.
-    return ofTheOccurrence;
+    return rowOrCell.ofTheOccurrence();
   }
 
   /** Returns the tags that say that an act replaced {@code around} whole, each one time. */

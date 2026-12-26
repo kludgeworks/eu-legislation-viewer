@@ -170,8 +170,8 @@ final class RecordFixtures {
   }
 
   /**
-   * The rule of the feature "Who made a change" makes a rule of its feature, and a rule of the
-   * feature "What counts as a difference". A service makes the rule of the feature.
+   * The metarule of the feature "Who made a change" makes a rule of its feature, and a rule of the
+   * feature "What counts as a difference". A service makes the metarule.
    */
   static final class OtherFeature {
     private OtherFeature() {}
@@ -207,8 +207,8 @@ final class RecordFixtures {
   }
 
   /**
-   * A rule of the feature "Who made a change" that is not the rule of the feature makes a rule of
-   * its own feature. A service makes the first rule.
+   * A rule of the feature "Who made a change" that is not the metarule makes a rule of its own
+   * feature. A service makes the first rule.
    */
   static final class NotTheFeature {
     private NotTheFeature() {}

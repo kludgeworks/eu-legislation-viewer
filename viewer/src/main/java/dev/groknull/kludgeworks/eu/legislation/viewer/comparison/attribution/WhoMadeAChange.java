@@ -36,41 +36,32 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "Who made a change". The answer is the acts that the sidenote of a difference names:
- * the answer of {@link WhoMadeADifference.TagsElseCellar}, else of {@link
+ * The metarule of the feature "Who made a change". The answer is the acts that the sidenote of a
+ * difference names: the answer of {@link WhoMadeADifference.TagsElseCellar}, else of {@link
  * WhoMadeADifference.NoActNamed}. This file also has the rules of the feature that are alone at
- * their question, and the types that its rules read. A rule reads facts and gives one new fact: the
- * tags of an occurrence, Cellar's amendments of it, the acts that each text includes, or a fact
- * that an earlier rule gave. {@link WhoMadeIt} asks the rules that tell who made a difference.
+ * their question, and the types that its rules read. {@link WhoMadeIt} asks the rules that tell who
+ * made a difference.
  *
- * @param byTags the acts that the tags name, each with its modification, in order
- * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
- * @param textOf the first text that has each act, for each act that a text between the two texts
- *     has
+ * @param named the acts that the tags and Cellar's amendments name
  * @param between the acts between the two texts, in the order of the texts
  * @param firstIncluding for each act between the two texts, the first text after the earlier text,
  *     up to the later text, that includes it. Only no-act-named reads it.
  * @param included the acts that each text includes
  */
 public record WhoMadeAChange(
-    Map<ActIdentifier, Modification> byTags,
-    Map<ActIdentifier, Modification> byCellar,
-    Map<ActIdentifier, Version> textOf,
+    WhoMadeADifference.ActsNamed named,
     List<ActIdentifier> between,
     Supplier<Map<ActIdentifier, Version>> firstIncluding,
     Inclusions included)
     implements Rule<WhoMadeADifference.Named> {
 
   public WhoMadeAChange {
-    byTags = Collections.unmodifiableMap(new LinkedHashMap<>(byTags));
-    byCellar = Collections.unmodifiableMap(new LinkedHashMap<>(byCellar));
-    textOf = Map.copyOf(textOf);
     between = List.copyOf(between);
   }
 
   @Override
   public WhoMadeADifference.Named answer() {
-    return new WhoMadeADifference.TagsElseCellar(byTags, byCellar, textOf)
+    return new WhoMadeADifference.TagsElseCellar(named)
         .answer()
         .orElseGet(() ->
             new WhoMadeADifference.NoActNamed(between, firstIncluding.get(), included).answer());
@@ -157,7 +148,7 @@ public record WhoMadeAChange(
    * @param changes the identities of the differences of the changes
    * @param first what the rule found from the pairs that it read before: the version whose text
    *     first has each change, by the identity of its difference
-   * @param read the version whose pair the rule asked for last. Null if the rule asked for none.
+   * @param read the version whose pair the service read last. Null if the service read none.
    * @param differing the identities of the differences between the text of the version before
    *     {@code read} and its own text. Null if the two texts are not both built.
    */

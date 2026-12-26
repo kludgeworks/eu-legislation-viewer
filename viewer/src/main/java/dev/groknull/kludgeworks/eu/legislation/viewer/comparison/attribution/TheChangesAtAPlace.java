@@ -10,12 +10,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
  * The changes at the place of a change: the differences at the place ({@link DifferencesAtAPlace}),
  * else the differences that the act made in a chapter that the annex keeps flat ({@link
- * ChapterTheAnnexKeepsFlat}). {@link TheChangesOfAnAct} asks them in that order.
+ * ChapterTheAnnexKeepsFlat}). The metarule {@link TheChangesOfOneAct} asks them in that order.
  */
 final class TheChangesAtAPlace {
 
@@ -76,21 +77,21 @@ final class TheChangesAtAPlace {
    * holds. The answer is empty if the viewer does not know who made each difference.
    *
    * @param eIds the eIds of the occurrences of the place
-   * @param only the act that the comparison is limited to, or null
-   * @param attributed the differences, each with who made it. Null if the viewer does not know who
+   * @param only the act that the comparison is limited to
+   * @param attributed the differences, each with who made it. Empty if the viewer does not know who
    *     made them.
    */
   record ChapterTheAnnexKeepsFlat(
-      List<String> eIds, @Nullable ActIdentifier only, @Nullable List<Attributed> attributed)
+      List<String> eIds, ActIdentifier only, Supplier<Optional<List<Attributed>>> attributed)
       implements Rule<Optional<AtAPlace>> {
     ChapterTheAnnexKeepsFlat {
       eIds = List.copyOf(eIds);
-      attributed = attributed == null ? null : List.copyOf(attributed);
     }
 
     @Override
     public Optional<AtAPlace> answer() {
-      return Optional.ofNullable(attributed)
+      return attributed
+          .get()
           .map(all ->
               all.stream()
                   .filter(each ->

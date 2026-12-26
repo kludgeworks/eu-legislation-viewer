@@ -2,7 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.ContentServices;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Import;
@@ -24,6 +24,6 @@ public final class ComparisonServices {
   }
 
   /** The configuration of the rules of the comparison, with the rules that they need. */
-  @Import({ComparisonRuleBook.class, CatalogueServices.Rules.class, ContentServices.Rules.class})
+  @Import({ComparisonConfiguration.class, CatalogueServices.Rules.class, ContentServices.Rules.class})
   public static final class Rules {}
 }

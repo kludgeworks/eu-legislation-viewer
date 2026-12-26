@@ -22,9 +22,8 @@ import java.util.SequencedSet;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "What a comparison covers": its rules, in the order of the feature. A rule reads
- * facts and gives one new fact. It does not call another rule: {@link TheVersions} applies the
- * rules.
+ * The feature "What a comparison covers": its rules, in the order of the feature. {@link
+ * TheVersions} applies the rules.
  */
 public final class WhatAComparisonCovers {
 

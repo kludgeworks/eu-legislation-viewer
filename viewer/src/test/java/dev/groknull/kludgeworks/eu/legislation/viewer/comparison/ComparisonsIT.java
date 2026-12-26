@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ConsecutiveTextsBuilt;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonRuleBook;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -47,7 +47,7 @@ class ComparisonsIT {
 
   @Test
   void findsTheRuleBookOfTheComparison() {
-    assertThat(context.getBeansOfType(ComparisonRuleBook.class)).hasSize(1);
+    assertThat(context.getBeansOfType(ComparisonConfiguration.class)).hasSize(1);
   }
 
   @Test

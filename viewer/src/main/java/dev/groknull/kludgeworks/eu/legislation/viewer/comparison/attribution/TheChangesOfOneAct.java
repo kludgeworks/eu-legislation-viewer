@@ -9,13 +9,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "The changes of one act". The answer is the changes at the place of a change: the
- * answer of {@link TheChangesAtAPlace.DifferencesAtAPlace}, else of {@link
+ * The metarule of the feature "The changes of one act". The answer is the changes at the place of a
+ * change: the answer of {@link TheChangesAtAPlace.DifferencesAtAPlace}, else of {@link
  * TheChangesAtAPlace.ChapterTheAnnexKeepsFlat}. This file also has the rules of the feature that
  * are alone at their question. {@link TheChangesOfAnAct} asks them.
  *
@@ -42,8 +43,9 @@ record TheChangesOfOneAct(
     return new TheChangesAtAPlace.DifferencesAtAPlace(differences, eIds, only)
         .answer()
         .or(() ->
+            // DifferencesAtAPlace is empty only for a comparison that is limited to one act
             new TheChangesAtAPlace.ChapterTheAnnexKeepsFlat(
-                    eIds, only, attributed.get().orElse(null))
+                    eIds, Objects.requireNonNull(only), attributed)
                 .answer());
   }
 

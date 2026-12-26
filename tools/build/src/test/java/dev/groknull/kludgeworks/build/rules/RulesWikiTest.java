@@ -69,6 +69,34 @@ class RulesWikiTest {
   }
 
   @Test
+  void refusesTwoFeatureFilesWithOneName() {
+    var errors =
+        RulesWiki.check(
+            List.of(
+                document(
+                    """
+                    Feature: Tags of a comparison
+                      Rule: tags-of-an-occurrence · The tags of an occurrence
+                        Example: One
+                          Given a text
+                    """,
+                    "comparison/tags.feature"),
+                document(
+                    """
+                    Feature: Tags of an act
+                      Rule: tags-of-an-act · The tags of an act
+                        Example: One
+                          Given an act
+                    """,
+                    "catalogue/tags.feature")));
+
+    assertThat(errors)
+        .containsExactly(
+            "catalogue/tags.feature: its group TAGS is also the group of comparison/tags.feature:"
+                + " give each feature file a name that no other feature file has");
+  }
+
+  @Test
   void findsNoChangeWhereOnlyTheLinesOfADescriptionBreakElsewhere() {
     var before =
         RulesWiki.rules(

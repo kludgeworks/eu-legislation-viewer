@@ -197,10 +197,7 @@ public class DatesOfAnAct {
     var notApplying = count(ofChanges, State.NOT_APPLYING);
     var notKnown = count(ofChanges, State.NOT_KNOWN);
     return new Stands(
-        new TheStateOfAnAmendingAct(ofChanges, applies, notApplying, notKnown).answer(),
-        applies,
-        notApplying,
-        notKnown);
+        new TheStateOfAnAmendingAct(ofChanges).answer(), applies, notApplying, notKnown);
   }
 
   private static int count(List<State> states, State state) {

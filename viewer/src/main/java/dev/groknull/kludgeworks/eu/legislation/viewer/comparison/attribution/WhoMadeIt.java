@@ -468,9 +468,7 @@ public class WhoMadeIt {
     }
     var named =
         new WhoMadeAChange(
-                byTags,
-                byCellar,
-                firstText,
+                new WhoMadeADifference.ActsNamed(byTags, byCellar, firstText),
                 List.copyOf(between),
                 () -> firstIncluding(between, included, from, to),
                 included)
@@ -890,7 +888,8 @@ public class WhoMadeIt {
     var table = step.table();
     if (step.kind() == Kind.DELETED) {
       return new WhoDeletedAnOccurrence(
-              null, List.of(), table.tags(), table.index().later() >= 0, step.occurrence().tags())
+              new WhoDeletedAnOccurrence.ARowOrACell(
+                  table.tags(), table.index().later() >= 0, step.occurrence().tags()))
           .answer();
     }
     return tagsOfACellOrARow(step.cell(), step.row(), table.tags(), step.occurrence().tags());

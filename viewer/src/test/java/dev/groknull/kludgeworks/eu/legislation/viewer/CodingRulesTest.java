@@ -20,6 +20,7 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.conditions.ArchConditions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;
@@ -65,6 +66,7 @@ import org.junit.jupiter.api.Test;
  *       testing}, is for all tests and uses no module. ArchUnit reads only compiled Java here, so
  *       these rules do not see Kotlin tests, constants that the compiler copies, and class names in
  *       strings.
+ *   <li>A rule record copies its collections, in each ring.
  * </ul>
  */
 @AutoBazelRepository
@@ -304,6 +306,22 @@ class CodingRulesTest {
                 .or(ArchConditions.beAssignableTo(org.jmolecules.ddd.types.ValueObject.class)))
         .andShould(COPY_THEIR_COLLECTIONS)
         .because("an immutable record of the domain is a value object")
+        .check(classes);
+  }
+
+  /**
+   * A rule record in a package of each ring copies each collection in its constructor. The test of
+   * the domain ring does not see a rule of {@code infra}.
+   */
+  @Test
+  void rulesCopyTheirCollections() {
+    classes()
+        .that()
+        .areAssignableTo(Record.class)
+        .and()
+        .areAssignableTo(Rule.class)
+        .should(COPY_THEIR_COLLECTIONS)
+        .because("a rule is a value: a caller cannot change its facts after it makes the rule")
         .check(classes);
   }
 

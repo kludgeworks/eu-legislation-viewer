@@ -20,10 +20,10 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "When a change applies". The answer is the days that can give the date of the change
- * that an act made at an occurrence: the answer of {@link TheDaysOfAChange.TheDaysOfAPart}, else of
- * {@link TheDaysOfAChange.AStaleDayOfCellar}. This file also has the rules of the feature that are
- * alone at their question. A rule reads facts and gives one new fact: {@link WhenItApplies} asks
+ * The metarule of the feature "When a change applies". The answer is the days that can give the
+ * date of the change that an act made at an occurrence: the answer of {@link
+ * TheDaysOfAChange.TheDaysOfAPart}, else of {@link TheDaysOfAChange.AStaleDayOfCellar}. This file
+ * also has the rules of the feature that are alone at their question. {@link WhenItApplies} asks
  * the rules. The date itself comes from the dates of the act: the catalogue's rule
  * date-from-the-act.
  *

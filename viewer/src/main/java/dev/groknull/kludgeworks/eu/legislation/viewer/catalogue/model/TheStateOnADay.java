@@ -16,11 +16,11 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The feature "The state on a day". Each state has one rule, a record that gives the days of that
- * state, or none. The answer is the periods of the states that the rules give, by their first day.
- * On a day, one rule is true and the others are not: {@link DatesOfAnAct} checks it. A {@link
- * LegalState} has the state and the facts that give it: a page puts them into words, and does not
- * look them up again.
+ * The metarule of the feature "The state on a day". Each state has one rule, a record that gives
+ * the days of that state, or none. The answer is the periods of the states that the rules give, by
+ * their first day. On a day, one rule is true and the others are not: {@link DatesOfAnAct} checks
+ * it. A {@link LegalState} has the state and the facts that give it: a page puts them into words,
+ * and does not look them up again.
  *
  * @param facts the facts that each state reads
  */
