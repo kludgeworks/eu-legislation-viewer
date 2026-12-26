@@ -4,8 +4,8 @@ package rules;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * Small rules for the tests of {@link RuleDependencies}: each nested class is one case. {@link
- * Rule} stands for the contract of the viewer. A static method {@code ask} stands for a service.
+ * Small rules for the tests of {@link RuleDependencies}: each nested class is one case. A static
+ * method {@code ask} stands for a service.
  */
 @NullMarked
 final class RuleFixtures {

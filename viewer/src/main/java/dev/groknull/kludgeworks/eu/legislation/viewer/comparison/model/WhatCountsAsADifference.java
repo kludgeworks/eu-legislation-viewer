@@ -23,11 +23,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * The feature "What counts as a difference, and how its edits show": its rules about what the
- * comparison reads. {@link FormOfApostrophesAndQuotes} and then {@link SpacesAreNoChange} read a
- * block or a token. {@link WordsOfAText} asks them, the rules of {@link TokenOfAnElement} and the
- * rules here about words and numbers. {@link EditsOfAnOccurrence} asks the rules of {@link
- * OneDifferenceForEachOccurrence} and {@link WhatTheEditsShow}, and the rules here about what a
- * difference is and how it shows.
+ * comparison reads.
  */
 final class WhatCountsAsADifference {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
@@ -57,19 +53,13 @@ final class WhatCountsAsADifference {
       };
     }
 
-    /**
-     * What a block says, whole. Two blocks with the same reading do not differ.
-     *
-     * @param text its wording
-     */
+    /** What a block says, whole. Two blocks with the same reading do not differ. */
     @ValueObject
     record Block(String text) implements Read {}
 
     /**
      * One token of a block: a word, a run of spaces, a punctuation mark. Two tokens with the same
      * reading have no edit.
-     *
-     * @param text the token
      */
     @ValueObject
     record Token(String text) implements Read {}
@@ -77,8 +67,6 @@ final class WhatCountsAsADifference {
     /**
      * The tokens of one side of a change in a changed occurrence, joined. A change whose two sides
      * both read as empty is no edit.
-     *
-     * @param text the tokens
      */
     @ValueObject
     record Change(String text) implements Read {}
@@ -123,12 +111,7 @@ final class WhatCountsAsADifference {
     }
   }
 
-  /**
-   * An element of the earlier text and the element of the later text that it pairs with.
-   *
-   * @param was the element in the earlier text
-   * @param is the element in the later text
-   */
+  /** An element of the earlier text and the element of the later text that it pairs with. */
   @ValueObject
   record TwoElements(Element was, Element is) {}
 
@@ -136,8 +119,6 @@ final class WhatCountsAsADifference {
    * A changed occurrence and the occurrences in it that differ are one difference, shown whole, if
    * the same acts made all of them. For example, 11.1.3 with its points (a) to (d), all from
    * 2019/103. The answer is whether it shows whole, as one difference with the occurrences in it.
-   *
-   * @param occurrence an occurrence, compared
    */
   record SameActsOneDifference(ComparedOccurrence occurrence) implements Rule<Boolean> {
     @Override
@@ -175,9 +156,6 @@ final class WhatCountsAsADifference {
    * publishes some consolidated texts without the preamble, though no act removed it. For example,
    * the consolidations of 2015/1998 from 2017. The answer is the text without a preamble, if only
    * the other text has one.
-   *
-   * @param earlierHasOne whether the earlier text has a preamble with occurrences in it
-   * @param laterHasOne whether the later text has one
    */
   record PreambleOfOneText(boolean earlierHasOne, boolean laterHasOne)
       implements Rule<Optional<Side>> {
@@ -202,9 +180,6 @@ final class WhatCountsAsADifference {
    * </ul>
    *
    * The answer is the runs of tokens that differ, in order.
-   *
-   * @param before the tokens of the earlier block, as the comparison reads them
-   * @param after the tokens of the later block, as the comparison reads them
    */
   record ReplacedPhrase(List<String> before, List<String> after)
       implements Rule<List<AbstractDelta<String>>> {
@@ -233,7 +208,6 @@ final class WhatCountsAsADifference {
    *
    * @param laterOf for each earlier occurrence or block, the position among the later ones of the
    *     one that it pairs with, or -1
-   * @param at the position of the deleted one among the earlier ones
    */
   record DeletedTextIsWhereItWas(List<Integer> laterOf, int at) implements Rule<Integer> {
     DeletedTextIsWhereItWas {
@@ -260,7 +234,6 @@ final class WhatCountsAsADifference {
    *
    * @param was what each footnote says that the earlier occurrence refers to, in the order of the
    *     references
-   * @param is the same for the later occurrence
    */
   record FootnotesBelongToTheirOccurrence(List<String> was, List<String> is)
       implements Rule<Boolean> {
@@ -279,8 +252,6 @@ final class WhatCountsAsADifference {
    * A full stop after a number is no change: "11.3" and "11.3." are the same number. The
    * Publications Office sets the full stop, and no act changes it. The answer is the num as the
    * comparison reads it.
-   *
-   * @param num what the num of an occurrence says
    */
   record FullStopAfterANumberIsNoChange(String num) implements Rule<String> {
     private static final Pattern FULL_STOP_AT_THE_END = Pattern.compile("\\.$");
@@ -359,8 +330,6 @@ final class WhatCountsAsADifference {
   /**
    * A word has a letter or a digit. Spaces and punctuation alone are not words. A difference counts
    * only its words. The answer is whether the token is a word.
-   *
-   * @param token a token of a block
    */
   record WhatAWordIs(String token) implements Rule<Boolean> {
     private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
@@ -374,9 +343,6 @@ final class WhatCountsAsADifference {
   /**
    * The words of a figure: an image counts as one word, and each word of its caption and its
    * description counts as a word. The answer is how many words the figure has.
-   *
-   * @param hasImage whether the figure has an image
-   * @param wordsOfItsCaptionAndDescription how many words its caption and its description have
    */
   record WordsOfAFigure(boolean hasImage, int wordsOfItsCaptionAndDescription)
       implements Rule<Integer> {
@@ -392,9 +358,6 @@ final class WhatCountsAsADifference {
    * 692/2008, the cell in row 11, column 8 is empty on 31 July 2008 and says "Yes (petrol only)" on
    * 19 June 2011. The facts are what the two cells of a changed cell say, as the comparison reads a
    * block.
-   *
-   * @param was what the cell says in the earlier text
-   * @param is what the cell says in the later text
    */
   record ACellGetsOrLosesItsValue(String was, String is) implements Rule<CellChange> {
     @Override

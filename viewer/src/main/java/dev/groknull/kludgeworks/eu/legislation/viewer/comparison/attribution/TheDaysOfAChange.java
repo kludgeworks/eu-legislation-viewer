@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 /**
  * The days that can give the date of the change that an act made at an occurrence: the days of a
  * part ({@link TheDaysOfAPart}), else the days of Cellar that are not stale ({@link
- * AStaleDayOfCellar}). The metarule {@link WhenAChangeApplies} asks them in that order.
+ * AStaleDayOfCellar}).
  */
 final class TheDaysOfAChange {
 
@@ -26,11 +26,6 @@ final class TheDaysOfAChange {
    * The sidenote can name an act for a part of it that starts to apply between the two texts. Then
    * only the dates of the act after the earlier day, up to and on the later day, can give the date
    * of the change. The answer is empty if the sidenote does not name the act for a part.
-   *
-   * @param forAPart whether the sidenote names the act for a part of it
-   * @param datesOfTheAct the dates of the act
-   * @param from the version of the earlier text
-   * @param to the version of the later text
    */
   record TheDaysOfAPart(boolean forAPart, List<ActDate> datesOfTheAct, Version from, Version to)
       implements Rule<Optional<Set<LocalDate>>> {
@@ -58,10 +53,6 @@ final class TheDaysOfAChange {
    * the change, so the change does not apply from that day.
    *
    * <p>The answer is the days of Cellar for the change that are not stale.
-   *
-   * @param amending the act that made the change
-   * @param amendments Cellar's amendments of the occurrence
-   * @param from the version of the earlier text
    */
   record AStaleDayOfCellar(ActIdentifier amending, List<Amendment> amendments, Version from)
       implements Rule<Set<LocalDate>> {

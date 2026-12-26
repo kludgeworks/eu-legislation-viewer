@@ -27,9 +27,7 @@ import org.jspecify.annotations.Nullable;
  * has no version if no version includes the amending act, or empty if the texts that are built do
  * not tell it.
  *
- * @param amending the amending act that makes the change
  * @param versions the versions of the act in the language, in order
- * @param texts the tags of the texts that are built, by version
  * @param places the place of the change in the text of each version that is built and that has it
  *     ({@link PlacesOfAText#place}), by version
  * @param placeDate the day that Cellar gives for the place, or null if it gives none
@@ -52,20 +50,15 @@ public record TheVersionDateOfAChange(
   @Override
   public Optional<VersionDate> answer() {
     var tagged = tagged();
-    // A version before the answer has no built text: the texts do not tell the version date.
     if (tagged.notBuilt()) {
       return Optional.empty();
     }
-    // The version that starts on the place date gives the version date, if it newly tags the
-    // place.
     var placeDate = this.placeDate;
     var onThePlaceDate =
         tagged.newly().stream().filter(each -> each.date().equals(placeDate)).findFirst();
     if (onThePlaceDate.isPresent()) {
       return onThePlaceDate.map(VersionDate::new);
     }
-    // The first version that newly tags the place gives the version date. If no version tags the
-    // place, the first version that tags an occurrence around the place gives it.
     if (!tagged.newly().isEmpty() || tagged.around() != null) {
       return Optional.of(
           new VersionDate(
@@ -73,8 +66,6 @@ public record TheVersionDateOfAChange(
                   ? Objects.requireNonNull(tagged.around())
                   : tagged.newly().getFirst()));
     }
-    // No version tags the place. The version date has no version if no version includes the act.
-    // If a version includes the act, the texts do not tell the version date.
     return included.getAsBoolean() ? Optional.empty() : Optional.of(new VersionDate(null));
   }
 

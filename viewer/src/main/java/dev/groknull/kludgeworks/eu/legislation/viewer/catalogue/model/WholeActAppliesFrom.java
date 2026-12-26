@@ -28,9 +28,6 @@ import java.util.Set;
  *       one day, because Cellar does not tell which day is for the whole directive. For example,
  *       they apply one point of 2019/2034 from 26 March 2020, and the rest from 26 June 2021.
  * </ul>
- *
- * @param forTheWholeAct the dates of the act that are for the whole act
- * @param directive whether the act is a directive
  */
 public record WholeActAppliesFrom(List<ActDate> forTheWholeAct, boolean directive)
     implements Rule<WholeAct> {
@@ -41,14 +38,10 @@ public record WholeActAppliesFrom(List<ActDate> forTheWholeAct, boolean directiv
 
   @Override
   public WholeAct answer() {
-    // An act applies from its date of application, or of taking effect. If Cellar has a
-    // placeholder for the date, the act has no such day.
     var application = of(EnumSet.of(ActDate.Kind.APPLICATION, ActDate.Kind.TAKING_EFFECT));
     if (!application.isEmpty()) {
       return firstDay(application);
     }
-    // Else a directive applies from the one day from which the Member States apply it. If Cellar
-    // has a placeholder for the day, or gives more than one day, the directive has no such day.
     var transposition = of(EnumSet.of(ActDate.Kind.TRANSPOSITION));
     if (!transposition.isEmpty()) {
       var first = firstDay(transposition);
@@ -56,19 +49,14 @@ public record WholeActAppliesFrom(List<ActDate> forTheWholeAct, boolean directiv
           ? new WholeAct.NotKnown(WholeAct.Why.MORE_THAN_ONE_DAY, transposition)
           : first;
     }
-    // Else a directive has no such day: with only its entry into force, the Member States apply
-    // it.
     if (directive) {
       return new WholeAct.NotKnown(
           WholeAct.Why.DIRECTIVE_WITH_ONLY_ITS_ENTRY_INTO_FORCE, forTheWholeAct);
     }
-    // Else an act that is not a directive applies from its entry into force. If Cellar has a
-    // placeholder for the date, the act has no such day.
     var entryIntoForce = of(EnumSet.of(ActDate.Kind.ENTRY_INTO_FORCE));
     if (!entryIntoForce.isEmpty()) {
       return firstDay(entryIntoForce);
     }
-    // Else the data does not tell from which day the whole act applies: Cellar gives no date.
     return new WholeAct.NotKnown(WholeAct.Why.NO_DATE, List.of());
   }
 

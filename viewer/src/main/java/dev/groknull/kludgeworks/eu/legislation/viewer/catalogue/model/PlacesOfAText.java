@@ -33,7 +33,6 @@ public class PlacesOfAText {
    * number.
    *
    * @param occurrences the occurrences of the text, made ready one time
-   * @param text the tags of the same text
    * @return the place, or empty if the text does not have it
    */
   public Optional<Found> place(Amendment change, TextOccurrences occurrences, TextTags text) {
@@ -49,7 +48,6 @@ public class PlacesOfAText {
    * Returns the place in {@code text} of each of Cellar's amendments of {@code act} ({@link
    * #place}). An amendment whose place the text does not have is left out.
    *
-   * @param text the tags of the text
    * @return the places, in the order of the amendments
    */
   public List<PlacedChange> places(Act act, TextTags text) {

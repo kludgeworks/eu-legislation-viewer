@@ -35,21 +35,15 @@ public record ADateCheckedAgainstTheText(
       return Optional.empty();
     }
     var fromText = fromText();
-    // If the text agrees with Cellar's stored date, Cellar's date stays.
     if (stored.equals(fromText)) {
       return Optional.of(date.resolved(stored, ActDate.Source.CELLAR));
     }
-    // If the text gives a number of days after publication that agrees with the clause, the date
-    // comes from the clause and the Journal.
     if (enacted.get() instanceof EnactedDate.OnPublication && fromClause.equals(fromText)) {
       return Optional.of(date.resolved(fromClause, ActDate.Source.CLAUSE_AND_JOURNAL));
     }
-    // If the text names a different date or offset, the date comes from the text.
     if (fromText != null) {
       return Optional.of(date.resolved(fromText, ActDate.Source.TEXT));
     }
-    // If no rule of the text matches or no text is available, Cellar's date stays and is marked as
-    // not confirmed.
     return Optional.of(date.resolved(stored, ActDate.Source.NOT_CONFIRMED));
   }
 

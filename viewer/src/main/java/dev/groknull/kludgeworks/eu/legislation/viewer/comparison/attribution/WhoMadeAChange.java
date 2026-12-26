@@ -38,15 +38,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * The metarule of the feature "Who made a change". The answer is the acts that the sidenote of a
  * difference names: the answer of {@link WhoMadeADifference.TagsElseCellar}, else of {@link
- * WhoMadeADifference.NoActNamed}. This file also has the rules of the feature that are alone at
- * their question, and the types that its rules read. {@link WhoMadeIt} asks the rules that tell who
- * made a difference.
+ * WhoMadeADifference.NoActNamed}.
  *
- * @param named the acts that the tags and Cellar's amendments name
  * @param between the acts between the two texts, in the order of the texts
  * @param firstIncluding for each act between the two texts, the first text after the earlier text,
  *     up to the later text, that includes it. Only no-act-named reads it.
- * @param included the acts that each text includes
  */
 public record WhoMadeAChange(
     WhoMadeADifference.ActsNamed named,
@@ -73,7 +69,6 @@ public record WhoMadeAChange(
    * text includes. The sidenote names that act only for a part of it that starts to apply between
    * the two texts ({@link ActNamedForAPart}). The answer is whether a sidenote can name the act.
    *
-   * @param betweenTheTexts whether the act is between the two texts
    * @param namedForAPart whether the act is named for a part that applies between the two texts
    */
   record OnlyActsBetweenTheTexts(boolean betweenTheTexts, boolean namedForAPart)
@@ -92,9 +87,6 @@ public record WhoMadeAChange(
    *
    * <p>The answer is, for each act of a tag, the acts that changed the occurrence with it, itself
    * included. An act that changed it alone has only itself.
-   *
-   * @param tags the tags of the occurrence
-   * @param between the acts between the two texts
    */
   record ActsChangedTogether(List<Tag> tags, Collection<ActIdentifier> between)
       implements Rule<Map<ActIdentifier, Set<ActIdentifier>>> {
@@ -142,10 +134,6 @@ public record WhoMadeAChange(
    * difference, and the next version whose pair the rule must read. A change that no pair has is
    * not in the answer.
    *
-   * @param timeline the versions of the act in the language
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   * @param changes the identities of the differences of the changes
    * @param first what the rule found from the pairs that it read before: the version whose text
    *     first has each change, by the identity of its difference
    * @param read the version whose pair the service read last. Null if the service read none.
@@ -221,7 +209,6 @@ public record WhoMadeAChange(
    * it ({@link Amended#of}). The answer is the amendments that can name an act for the occurrence.
    *
    * @param amended Cellar's amendments that count, by occurrence
-   * @param difference the difference of the occurrence
    */
   record AmendmentsAroundAndInAnOccurrence(Amended amended, Difference difference)
       implements Rule<List<Amendment>> {
@@ -237,8 +224,6 @@ public record WhoMadeAChange(
    * amending act made, alone or together with a corrigendum, is not a correction. Nor is a
    * difference that no known act made. The facts are the acts that made the difference. The answer
    * is whether the difference is a correction.
-   *
-   * @param acts the acts that made the difference
    */
   record CorrigendumCorrects(List<ActIdentifier> acts) implements Rule<Boolean> {
     CorrigendumCorrects {
@@ -258,8 +243,6 @@ public record WhoMadeAChange(
    * its acts.
    *
    * @param textsBetween the versions after the earlier text, up to the later text, in order
-   * @param textOf the text of the step of each act
-   * @param included the acts that each text includes
    * @param forPart the acts that are named for a part, in order
    */
   record OneStepForEachText(
@@ -296,8 +279,6 @@ public record WhoMadeAChange(
   /**
    * If the data names no act for a difference, the modification tells what happened to the
    * occurrence: inserted, deleted, or amended for an occurrence in both texts with different words.
-   *
-   * @param kind the kind of the difference
    */
   record ModificationWithoutAnAct(Kind kind) implements Rule<Modification> {
 
@@ -324,7 +305,6 @@ public record WhoMadeAChange(
    * takes the part in: the first text from the first of those days. It is empty if the act has no
    * such date.
    *
-   * @param betweenTheTexts whether the act is between the two texts
    * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
    *     on the later day. Only an act that is not between the two texts reads them.
    * @param textsBetween the versions after the earlier text, up to the later text, in order
@@ -358,8 +338,6 @@ public record WhoMadeAChange(
    * deferral), or that Cellar does not type, gives no modification of the words. Such an amendment
    * never reaches a sidenote: only the amendments that change the words count. For a role that does
    * not change the words, the rule throws {@link IllegalArgumentException}.
-   *
-   * @param role the role of the amendment
    */
   record ModificationFromCellar(Amendment.Role role) implements Rule<Modification> {
 
@@ -390,12 +368,10 @@ public record WhoMadeAChange(
     /**
      * Cellar's amendment of the occurrence, of an occurrence around it or of one in it.
      *
-     * @param role what the amendment did
      * @param laterKeepsADeletionWithItsNumber whether the later text keeps a deleted provision with
      *     the number of the occurrence
      * @param insertionsFirstIncluded the date of the first text between the two texts that includes
      *     each act that the later text tags as the act that inserted the occurrence whole
-     * @param atTheNumber whether Cellar names the amendment at the number of the occurrence
      * @param deletedTheKeptProvision whether the later text tags the act as the act that deleted
      *     the kept provision with that number
      */
@@ -434,9 +410,7 @@ public record WhoMadeAChange(
    *     provision
    * @param firstIncluded the date of the first text between the two texts that includes the act.
    *     Null if none does.
-   * @param atAndAround Cellar's amendments at the occurrence and at the occurrences around it
    * @param firstIncludedOf the same date for each act of {@code atAndAround}, if a text has it
-   * @param kind the kind of the difference of the occurrence
    */
   record ActChangesOnlyWhatTheLawHas(
       NamedBy namedBy,
@@ -455,9 +429,7 @@ public record WhoMadeAChange(
       var live = kind != Kind.DELETED;
       var inserted = Optional.<LocalDate>empty();
       if (namedBy instanceof NamedBy.Cellar cellar) {
-        // Article 3 of 2020/466 shows the result because the insertion tag excludes the deleting
-        // act. Only the test shaped like Article 11c of 329/2007 needs this check. A later
-        // replacement hides the insertion tag in that test.
+        // A later replacement can hide the insertion tag that excludes the deleting act.
         if (live
             && cellar.role().removes()
             && cellar.atTheNumber()
@@ -498,10 +470,6 @@ public record WhoMadeAChange(
    *
    * <p>The answer is who made the difference, and its first text. It is empty if the difference has
    * a line of its own.
-   *
-   * @param difference the difference
-   * @param cells who made each cell and row of its tables
-   * @param included the acts that each text includes
    */
   record CellsAndRowsNameTheActs(
       Difference difference, List<Attributed.CellAttribution> cells, Inclusions included)
@@ -593,10 +561,6 @@ public record WhoMadeAChange(
    * A row that the later text inserted whole has a line. A cell of the row has a line of its own if
    * the cell has tags of its own, and the acts that made the cell are not the acts that made the
    * row. The answer is whether the cell has a line of its own.
-   *
-   * @param ownTags the tags in the cell
-   * @param cell who made the cell
-   * @param row who made the row
    */
   record ALineForACellOfAnInsertedRow(List<Tag> ownTags, Attribution cell, Attribution row)
       implements Rule<Boolean> {
@@ -614,8 +578,6 @@ public record WhoMadeAChange(
    * The sidenote names the first text that has a change ({@link FirstTextWithTheChange}) only if it
    * names no act for the change: no act in a step, and no acts of which one made it. The answer is
    * whether the sidenote can name the first text.
-   *
-   * @param attribution who made the change
    */
   record TheActsBeforeTheFirstText(Attribution attribution) implements Rule<Boolean> {
 
@@ -629,13 +591,8 @@ public record WhoMadeAChange(
    * A cell or a row of a table in one step from a text to the next text: the step changed, inserted
    * or deleted it.
    *
-   * @param from the version of the earlier text of the step
-   * @param to the version of the later text of the step
-   * @param kind what the step did to the cell or the row
-   * @param table the table that holds it
    * @param row its row. Null if the step inserted or deleted the whole table.
    * @param cell the cell. Null for a row, or if the step inserted or deleted the whole table.
-   * @param occurrence the occurrence that holds the table
    */
   @ValueObject
   public record CellInAStep(
@@ -658,7 +615,6 @@ public record WhoMadeAChange(
    * A cell or a row of a table to follow through each step from a text to the next text, between
    * the two texts of a comparison.
    *
-   * @param eId the eId of the occurrence that holds the table
    * @param tableIndex the index of the table in the later text, or in the earlier text if deleted
    * @param rowIndex the index of the row in the later text, or in the earlier text if deleted
    * @param cellIndex the index of the cell in the later text, or in the earlier text if deleted.
@@ -666,7 +622,6 @@ public record WhoMadeAChange(
    * @param deleted whether the later text of the comparison does not have the cell or the row
    * @param steps the differing tables of each step between texts with no text between them, oldest
    *     first. Empty if the two texts of the comparison have no text between them.
-   * @param inTheComparison the cell or the row in the comparison of the two texts
    */
   @ValueObject
   record CellTrace(

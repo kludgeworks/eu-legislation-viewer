@@ -33,12 +33,7 @@ final class Pieces {
   private final EditsOfAnOccurrence rules;
   private final Wording wording;
 
-  /**
-   * Makes the matcher of pieces.
-   *
-   * @param rules the rules about what a difference is
-   * @param wording the reader of blocks
-   */
+  /** Makes the matcher of pieces. */
   Pieces(EditsOfAnOccurrence rules, Wording wording) {
     this.rules = rules;
     this.wording = wording;

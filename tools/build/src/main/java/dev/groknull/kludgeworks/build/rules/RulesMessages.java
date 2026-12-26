@@ -15,10 +15,8 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Saves a run of the rules as Cucumber's messages, in {@code rules.ndjson}, and the records that
- * apply the rules ({@link RulesApplied}) beside it, in {@value RulesApplied#FILE}, each with the
- * group of its feature in the run. Under {@code bazel test}, the files are with the outputs of the
- * test ({@code TEST_UNDECLARED_OUTPUTS_DIR}). Else they are in the working directory.
+ * Saves a run of the rules as Cucumber's messages ({@code rules.ndjson}) and the rule records
+ * ({@value RulesApplied#FILE}), from which the wiki is written.
  */
 public final class RulesMessages implements ConcurrentEventListener {
   private final MessageFormatter messages;

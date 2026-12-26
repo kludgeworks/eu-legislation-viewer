@@ -47,8 +47,6 @@ public class TheVersions {
    * Returns the original text of an act as a version, or empty if the act has none. It asks the
    * entry into force and the day of provisional application of the act on its own.
    *
-   * @param id the act
-   * @param dates the dates of the act
    * @param listed the days that Cellar lists as the entry into force of the act, with no
    *     placeholder
    * @param dateOfDocument the date of the document. Null if Cellar does not give it.

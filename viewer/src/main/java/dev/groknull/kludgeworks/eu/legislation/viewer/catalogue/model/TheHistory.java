@@ -282,12 +282,8 @@ public class TheHistory {
    * provision that a text keeps, and not the live provision with the same eId, the amendment is not
    * at that eId.
    *
-   * @param from the version of the earlier text
-   * @param to the version of the later text
    * @param earlier the tags of the earlier text, with the eIds of its occurrences and of its kept
    *     deletions
-   * @param later the same for the later text
-   * @param language the language of the two texts
    */
   public Amended amended(
       Act act, Version from, Version to, TextTags earlier, TextTags later, Language language) {
@@ -322,9 +318,6 @@ public class TheHistory {
   /**
    * Returns the occurrences of {@code change} ({@link TheOccurrencesOfAChange}), from its place in
    * the first text of its amending act and in the text before it ({@link PlacesOfAText#place}).
-   *
-   * @param first the tags of the first text of the amending act
-   * @param before the tags of the text before it
    */
   public List<String> occurrencesOf(Amendment change, TextTags first, TextTags before) {
     return new TheOccurrencesOfAChange(place(change, first), place(change, before)).answer();
@@ -364,7 +357,6 @@ public class TheHistory {
    *
    * @param earlier the version of the earlier day, or null if the act has no text on that day
    * @param later the version of the later day, or null if the act has no text on that day
-   * @param amendingActs the amending acts of the act
    * @param provision the history of the one provision, or null for the whole act
    */
   private Optional<List<ActIdentifier>> amendingActsBetween(
@@ -384,8 +376,6 @@ public class TheHistory {
    * TheAmendingActsBetweenTwoDays}), from the versions of the two days. Empty if a day has no
    * version.
    *
-   * @param lawOverTime the text and the law of the act over time, in the language
-   * @param overTime what the rules tell of the act, in the language
    * @param provision the history of the one provision, or null for the whole act
    */
   public Optional<List<ActIdentifier>> amendingActsBetween(
@@ -409,8 +399,6 @@ public class TheHistory {
   /**
    * Returns {@code history} as the history of two days: {@code first} and the day of the history.
    * It has the amending acts between the two days, in the order that the rule gives them.
-   *
-   * @param lawOverTime the text and the law of the act over time, in the language
    */
   public History between(History history, LocalDate first, LawOverTime lawOverTime) {
     var amendingActs = history.amendingActs();
@@ -440,7 +428,6 @@ public class TheHistory {
    * Returns what the comparison of the texts of {@code from} and {@code to} covers.
    *
    * @param occurrence the eId of the provision that the comparison is limited to, or null
-   * @param toDay the later day of the comparison
    * @param texts the tags of the built texts in the language, by version
    */
   public ComparedDays comparedDays(
@@ -534,11 +521,7 @@ public class TheHistory {
             .toList());
   }
 
-  /**
-   * Returns how a change of {@code amending} stands on {@code day}.
-   *
-   * @param days the days that Cellar gives for the place of the change
-   */
+  /** Returns how a change of {@code amending} stands on {@code day}. */
   private ProvisionOnADay.OnTheDay onTheDay(
       Act act, ActIdentifier amending, Set<LocalDate> days, LocalDate day) {
     var dated = dates.of(act, amending);
@@ -640,7 +623,6 @@ public class TheHistory {
   /**
    * Returns {@code amending} in the history of {@code act} on {@code day}.
    *
-   * @param today today, for the tense of the words and the links
    * @param built the tags of the texts of the act in {@code language} that are built
    */
   public AmendingHistory amendingHistory(

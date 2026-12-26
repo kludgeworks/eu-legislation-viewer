@@ -33,8 +33,6 @@ public final class WhatAComparisonCovers {
    * A comparison is between the first days of two versions, the earlier first. The answer is the
    * two versions, or empty if a day is not the first day of a version, or if From is after To.
    *
-   * @param from the earlier day
-   * @param to the later day
    * @param startsOnFrom the version that starts on {@code from}, or null if none does
    * @param startsOnTo the version that starts on {@code to}, or null if none does
    */
@@ -58,7 +56,6 @@ public final class WhatAComparisonCovers {
    * language. If none is in that language, it is the first of them.
    *
    * @param ofTheDay the versions that start on one day. There is one at least.
-   * @param language the language of the reader
    */
   record OneVersionADayInEachLanguage(List<Version> ofTheDay, Language language)
       implements Rule<Version> {
@@ -85,9 +82,6 @@ public final class WhatAComparisonCovers {
    *
    * <p>For example, the version of 767/2008 of 29 December 2017 tags 17 occurrences with 2017/2226,
    * but Cellar lists 2017/2226 only from the version of 11 June 2019.
-   *
-   * @param versions the versions, in order
-   * @param texts the tags of the texts that are built, by version
    */
   record TheActsAVersionIncludes(List<Version> versions, Map<Version, TextTags> texts)
       implements Rule<Map<Version, List<ActIdentifier>>> {
@@ -124,10 +118,7 @@ public final class WhatAComparisonCovers {
    * To, in the order of the versions. Corrigenda are among them. The amending acts between two days
    * ({@link TheHistoryOfAnAct.TheAmendingActsBetweenTwoDays}) do not include the corrigenda.
    *
-   * @param versions the versions, in order
    * @param included what each version includes
-   * @param from the earlier version
-   * @param to the later version
    */
   record TheActsBetweenTwoVersions(
       List<Version> versions, Inclusions included, Version from, Version to)
@@ -151,9 +142,6 @@ public final class WhatAComparisonCovers {
   /**
    * A comparison can show the changes of one act only if that act is between its two versions. The
    * answer is the act, or empty if it is not between the versions.
-   *
-   * @param between the acts between the two versions
-   * @param celex the CELEX number of the act
    */
   record OneActBetweenTheVersions(SequencedSet<ActIdentifier> between, String celex)
       implements Rule<Optional<ActIdentifier>> {

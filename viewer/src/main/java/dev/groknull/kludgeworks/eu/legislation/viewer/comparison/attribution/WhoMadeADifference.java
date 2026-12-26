@@ -64,8 +64,6 @@ final class WhoMadeADifference {
    * For each text, the tags decide which acts the sidenote names. Cellar names the acts of a text
    * only if no tag names an act of that text. The answer is the acts of the tags, then those that
    * only Cellar names. It is empty if no tag and no amendment names an act.
-   *
-   * @param named the acts that the tags and Cellar's amendments name
    */
   record TagsElseCellar(ActsNamed named) implements Rule<Optional<Named>> {
 
@@ -101,7 +99,6 @@ final class WhoMadeADifference {
    * @param between the acts between the two texts, in the order of the texts
    * @param firstIncluding for each act between the two texts, the first text after the earlier
    *     text, up to the later text, that includes it
-   * @param included the acts that each text includes
    */
   record NoActNamed(
       List<ActIdentifier> between, Map<ActIdentifier, Version> firstIncluding, Inclusions included)

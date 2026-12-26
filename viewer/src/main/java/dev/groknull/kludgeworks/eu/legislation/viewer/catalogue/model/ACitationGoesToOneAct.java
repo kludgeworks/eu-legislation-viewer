@@ -13,10 +13,8 @@ import java.util.regex.Pattern;
  * A citation names acts of the type and subtype that the reader typed, if any. The acts have the
  * year and number of the citation in either order. The acts with the number as typed come first. In
  * each group, acts whose "No" agrees with the citation come first, then CELEX order. The answer is
- * the acts that the citation names. The search goes to the first act if there is one. {@link
- * Citations} asks it.
+ * the acts that the citation names. The search goes to the first act if there is one.
  *
- * @param citation the citation that the reader typed
  * @param candidates the acts whose year and number are the two numbers of the citation
  */
 public record ACitationGoesToOneAct(Citation citation, List<Citation.Candidate> candidates)

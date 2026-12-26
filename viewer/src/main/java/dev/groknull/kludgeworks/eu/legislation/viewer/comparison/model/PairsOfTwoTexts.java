@@ -28,12 +28,7 @@ final class PairsOfTwoTexts {
   private final Wording wording;
   private final WordsOfAText words;
 
-  /**
-   * Keeps the readers of blocks.
-   *
-   * @param wording the reader of blocks
-   * @param words the rules about what the comparison reads
-   */
+  /** Keeps the readers of blocks. */
   PairsOfTwoTexts(Wording wording, WordsOfAText words) {
     this.wording = wording;
     this.words = words;
@@ -76,8 +71,6 @@ final class PairsOfTwoTexts {
    * Returns whether the numbers of two occurrences cite the same provision.
    *
    * @param num what the num of the later occurrence says, as the comparison reads it
-   * @param definition whether the later occurrence is a definition
-   * @param around the numbered occurrences around the two, the nearest first
    */
   boolean sameCitation(String num, boolean definition, Supplier<List<Around>> around) {
     return new LocalNumberRefersToItsProvision(num, definition, around).answer();

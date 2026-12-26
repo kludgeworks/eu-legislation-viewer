@@ -19,21 +19,13 @@ public record TheDaysOfChange(@Nullable Applying applying) implements Rule<List<
   @Override
   public List<LocalDate> answer() {
     return switch (applying) {
-      // An act that applies from one day changes the act on that day.
       case Applying.From from -> List.of(from.day());
-      // An act that applies from more than one day changes the act on each day from which a part
-      // of it applies. Its entry into force is such a day only if it is the first day from which a
-      // part applies.
       case Applying.FromMoreThanOneDay parts ->
           parts.starts().stream()
               .filter(start -> !start.entryIntoForce() || start.day().equals(parts.first()))
               .map(Applying.Start::day)
               .toList();
-      // An act in force changes the act on the day of its entry into force if Cellar does not tell
-      // from when it applies.
       case Applying.InForce inForce -> List.of(inForce.day());
-      // Else the act applies from a day that Cellar does not know, or Cellar has no dates of it: it
-      // changes the act on no day.
       case null, default -> List.of();
     };
   }

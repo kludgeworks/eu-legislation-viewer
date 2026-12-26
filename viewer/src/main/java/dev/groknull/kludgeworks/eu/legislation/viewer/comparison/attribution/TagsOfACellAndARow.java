@@ -11,9 +11,7 @@ import java.util.List;
  * The first rule that applies gives the answer.
  *
  * @param cell the tags in the cell. Empty for a row.
- * @param row the tags on the row
  * @param cells for a row: the tags in each of its cells, in order. Empty for a cell.
- * @param table the tags on its table
  * @param occurrence the tags of the occurrence that holds the table, outside its tables
  */
 record TagsOfACellAndARow(
@@ -29,25 +27,19 @@ record TagsOfACellAndARow(
 
   @Override
   public List<Tag> answer() {
-    // The own tags of a cell are the tags in the cell.
     if (!cell.isEmpty()) {
       return cell;
     }
-    // The own tags of a row are the tags on the row.
     if (!row.isEmpty()) {
       return row;
     }
-    // A row without tags on it takes its cells' tags if all tagged cells have the same tags.
     var common = common();
     if (!common.isEmpty()) {
       return common;
     }
-    // Else the tags on its table.
     if (!table.isEmpty()) {
       return table;
     }
-    // Else the tags of the occurrence that holds the table: the tags of its words outside its
-    // tables.
     return occurrence;
   }
 

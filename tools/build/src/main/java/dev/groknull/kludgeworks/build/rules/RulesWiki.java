@@ -52,12 +52,10 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>A page shows a rule's background, its examples' doc strings, and the tags of the rule and of
  * each example. The tag {@code @known-bug} marks an example that shows a filed bug. With the tag of
- * the issue's number, such as {@code @ISS-270}, the page links to the issue: Notion opens a page by
- * its prefixed unique id at {@code https://www.notion.so/ISS-270}.
+ * the issue's number, the page links to the issue.
  *
  * <p>Under each rule, a page names the record that applies it (saved beside each run in {@value
- * RulesApplied#FILE}), linked to its source on GitHub at the commit, or on main. A rule whose
- * examples are all known bugs has no such record yet.
+ * RulesApplied#FILE}), linked to its source on GitHub at the commit, or on main.
  *
  * <pre>{@code
  * RulesWiki --out DIR [--released DIR --version v2026.11.17] [--commit SHA] RUN.ndjson...
@@ -73,7 +71,7 @@ public final class RulesWiki {
   /** The tag of an example that shows a filed bug. */
   static final String KNOWN_BUG = "@known-bug";
 
-  /** The tag of an issue's number in the Issues database: {@code @ISS-270}. */
+  /** The tag of an issue's number in the Issues database. */
   private static final Pattern ISSUE = Pattern.compile("^@(ISS-\\d+)$");
 
   /** Where Notion opens a page by its prefixed unique id. */
@@ -523,7 +521,7 @@ public final class RulesWiki {
 
   /**
    * Writes the records that apply a rule, each linked to its source. A rule whose examples are all
-   * known bugs says that no class applies it yet.
+   * known bugs has no record.
    */
   private static void appliedBy(
       StringBuilder md, List<RulesApplied.Applied> applied, Rule rule, @Nullable String commit) {

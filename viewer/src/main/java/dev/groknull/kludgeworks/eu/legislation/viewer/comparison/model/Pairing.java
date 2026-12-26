@@ -143,7 +143,6 @@ final class Pairing {
     return found;
   }
 
-  /** Returns this pairing with {@code pairs} too. */
   private Pairing with(List<Pair> pairs) {
     if (pairs.isEmpty()) {
       return this;
@@ -176,10 +175,8 @@ final class Pairing {
   /**
    * Two occurrences that pair, among their siblings.
    *
-   * @param pair the two
    * @param earlierAfter the siblings that stand right after the earlier one and pair with none
    *     among their siblings: up to the next sibling that pairs
-   * @param laterAfter the same for the later one
    */
   @ValueObject
   private record Among(Pair pair, List<Occurrence> earlierAfter, List<Occurrence> laterAfter) {

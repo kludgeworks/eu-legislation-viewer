@@ -33,19 +33,8 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Ties the business rules to the records that apply them. A rule is a record that implements the
- * contract {@code Rule} of the viewer. Its name is the name of its type in kebab case, without a
- * final "Rule". Its group is the feature that has a rule of that name, and the name starts the
- * title of that rule ({@code Rule: tags-else-cellar · ...}). A record with the name of a feature is
- * the metarule of that feature.
- *
- * <p>This class finds the rule records on the classpath, checks them against the rules of the
- * features in both directions, and saves them for the wiki ({@value #FILE}, next to the run's
- * messages). It reads the contract by its name, so the tools do not depend on the viewer.
- *
- * <p>The check proves that each rule of a feature has one record, and that each record has a rule.
- * It does not prove that the code that asks a rule makes no decision about the law that no rule
- * states. A review of the code finds such a decision.
+ * Ties each rule of a feature to the record that applies it, and saves the records for the wiki
+ * ({@value #FILE}). See viewer/src/test/rules/README.md.
  */
 public final class RulesApplied {
   /** The contract of a rule: a record whose components are its facts. */
@@ -74,7 +63,6 @@ public final class RulesApplied {
    * The names that a scan reads, as binary names.
    *
    * @param prefix the start of the names of the classes that it reads
-   * @param rule the contract that each rule record implements
    */
   public record Names(String prefix, String rule) {}
 
@@ -139,7 +127,6 @@ public final class RulesApplied {
     return scan(loader, VIEWER);
   }
 
-  /** Finds the rule records that {@code loader} has, by {@code names}. */
   static Scan scan(ClassLoader loader, Names names) {
     var applied = new ArrayList<Applied>();
     var unread = new ArrayList<String>();
@@ -218,10 +205,8 @@ public final class RulesApplied {
   }
 
   /**
-   * Checks the rule records against the rules of {@code documents}, in both directions. Each rule
-   * has one record that applies it, unless all its examples are known bugs: the domain does not
-   * apply such a rule yet. Each record has the name of a rule that one feature has, or the name of
-   * a feature. A rule name is in one feature only.
+   * Checks the rule records against the rules of {@code documents}, in both directions. A rule
+   * whose examples are all known bugs needs no record.
    */
   public static List<String> check(List<GherkinDocument> documents, Scan scan) {
     var errors = new ArrayList<String>();

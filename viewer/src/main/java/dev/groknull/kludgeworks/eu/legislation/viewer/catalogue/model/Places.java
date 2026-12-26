@@ -21,11 +21,8 @@ import java.util.regex.Pattern;
  * names a place is here.
  *
  * @param walk how far the place goes in the text ({@link WhereAPlaceIs.Walk#of})
- * @param role what the change did there
  * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the act
  *     of the change deleted
- * @param live whether the text has a live provision with an eId
- * @param text the occurrences of the text
  */
 public record Places(
     WhereAPlaceIs.Walk walk,

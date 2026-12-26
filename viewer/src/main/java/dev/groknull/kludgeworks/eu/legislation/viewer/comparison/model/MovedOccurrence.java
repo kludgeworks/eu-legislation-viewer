@@ -22,15 +22,12 @@ import org.jspecify.annotations.Nullable;
  * <p>The four ways exclude each other, so the order of the cases changes no result. {@link Pairing}
  * decides which way it asks first. A level merged into the one before is the rule {@link
  * LevelMergedIntoTheOneBefore}. The other three ways are the cases of this rule.
- *
- * @param moved the occurrences that can be one occurrence, moved
  */
 record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> {
 
   /**
    * An occurrence as the comparison reads it.
    *
-   * @param occurrence the occurrence
    * @param num what its num says, as the comparison reads it. Empty if it has no num.
    * @param words how often each word occurs in its own blocks, without its num and its headings
    */
@@ -44,7 +41,6 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   /**
    * What two occurrences say in their own blocks without their num.
    *
-   * @param same whether the two say the same
    * @param likeness how alike the two are, from 0 to 1 ({@link Likeness#of})
    */
   @ValueObject
@@ -91,12 +87,9 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
     /**
      * Two occurrences that pair with none and have the same last segment of their eIds.
      *
-     * @param was the occurrence of the earlier text
-     * @param is the occurrence of the later text
      * @param wasNum what the num of {@code was} says, as the comparison reads it. Empty if it has
      *     no num.
      * @param isNum the same for {@code is}
-     * @param eachAroundPairs whether each occurrence that the two are in pairs
      * @param sameCitation whether their numbers cite the same provision ({@link
      *     LocalNumberRefersToItsProvision})
      * @param theOnlyOnes whether no other occurrence that pairs with none has that segment in the
@@ -120,18 +113,13 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
     /**
      * Two occurrences that pair with none and say the same, without their num and their headings.
      *
-     * @param was an occurrence of the earlier text with these words
-     * @param is an occurrence of the later text with these words
      * @param length how many characters the words have
      * @param earlierWithTheWords how many occurrences of the earlier text that pair with none have
      *     these words
-     * @param laterWithTheWords the same for the later text
      * @param wasAt where {@code was} is
      * @param isAt where {@code is} is
-     * @param holdersPair whether the numbered occurrences that hold the two pair with each other
      * @param sameCitation whether their numbers cite the same provision ({@link
      *     LocalNumberRefersToItsProvision})
-     * @param sameKind whether the two have the same kind
      */
     @ValueObject
     record SameWords(
@@ -162,26 +150,12 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
 
   @Override
   public List<Pair> answer() {
-    // Into the occurrence before it, or out of it: two occurrences pair, in order, if they have the
-    // same num, or if neither has a num and they are alike in what they say. For example, 12.4.2.1
-    // stood after 12.4.2 in 2015/1998 until 2021, and is in 12.4.2 since.
     if (moved instanceof Moved.IntoOrOutOf into) {
       return HowTwoTextsPair.inOrder(into.earlier(), into.later());
     }
-    // By number: two occurrences pair if their numbers cite the same provision, no other occurrence
-    // meets the conditions, and they say the same or are alike from Likeness.MINIMUM. For example,
-    // the consolidation of 692/2008 of 27 July 2017 has point 3.2.12.2.1.11 of Annex XVIII directly
-    // in the annex, and the one of 16 May 2016 has it four occurrences down. An occurrence without
-    // a num pairs this way only if each occurrence around it pairs.
     if (moved instanceof Moved.Further further) {
       return byNumber(further);
     }
-    // By words: two occurrences pair if their words have at least 30 characters and occur once on
-    // each side among the occurrences without a pair. An unnumbered occurrence has to be in a
-    // provision with the same number in both texts, unless it is a definition. A list item can keep
-    // its position when the list changes from letters to Roman numerals: its holders pair, and it
-    // has the same position in them. For example, point 2.5.10 (e) of Annex II of 692/2008 of 31
-    // July 2008 is point (v) on 19 June 2011.
     var same = (Moved.SameWords) moved;
     var was = same.wasAt();
     var is = same.isAt();
@@ -227,8 +201,6 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
    * Attachment 5-A of 2015/1998 of 16 February 2020 has a level without a number right after the
    * level HOLD BAGGAGE, and the text of 15 March 2021 has its indents in that level. The answer is
    * empty if the occurrences are not those of an occurrence that can merge into the one before.
-   *
-   * @param moved the occurrences that can be one occurrence, moved
    */
   record LevelMergedIntoTheOneBefore(Moved moved) implements Rule<Optional<List<Pair>>> {
     @Override
@@ -253,7 +225,6 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
    *
    * @param num what the num of the later occurrence says, as the comparison reads it. Empty if it
    *     has no num.
-   * @param definition whether the later occurrence is a definition
    * @param around the numbered occurrences around the two, the nearest first, up to the step where
    *     one of the two has none. A Supplier, because the reading is costly: the rule reads it only
    *     for a local number of an occurrence that is not a definition.
@@ -266,8 +237,6 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
      *
      * @param earlierNum what the num of the one around the earlier occurrence says. Null if the
      *     earlier occurrence has no more numbered occurrences around it.
-     * @param laterNum the same for the later occurrence
-     * @param pair whether the two pair with each other
      */
     @ValueObject
     record Around(@Nullable String earlierNum, @Nullable String laterNum, boolean pair) {}
@@ -317,7 +286,6 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
    * answer is what it pairs by: its num, else the last part of its eId.
    *
    * @param num what its num says, as the comparison reads it. Empty if it has no num.
-   * @param eId its eId
    */
   record UnnumberedOccurrenceMovesByItsEid(String num, String eId) implements Rule<String> {
     @Override

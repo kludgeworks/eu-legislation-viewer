@@ -26,13 +26,6 @@ import org.jspecify.annotations.Nullable;
  * also has the rules of the feature that are alone at their question. {@link WhenItApplies} asks
  * the rules. The date itself comes from the dates of the act: the catalogue's rule
  * date-from-the-act.
- *
- * @param amending the act that made the change
- * @param forAPart whether the sidenote names the act for a part of it
- * @param datesOfTheAct the dates of the act
- * @param amendments Cellar's amendments of the occurrence
- * @param from the version of the earlier text
- * @param to the version of the later text
  */
 public record WhenAChangeApplies(
     ActIdentifier amending,
@@ -63,9 +56,6 @@ public record WhenAChangeApplies(
    *
    * <p>The answer is when the change applies, with the clause and the acts that moved the date. It
    * is empty if a clause sets the day and Cellar names no such clause.
-   *
-   * @param amending the act that made the change
-   * @param applying when the act applies, as its dates tell
    */
   record TheClauseOfTheDate(ActIdentifier amending, Applying applying)
       implements Rule<Optional<Applicability>> {
@@ -98,9 +88,6 @@ public record WhenAChangeApplies(
    * applies, or the entry into force if the act has no day of application. The sidenote also names
    * the first text between the two days that has the corrigendum.
    *
-   * @param corrigendum the corrigendum
-   * @param corrected the act that it corrects
-   * @param datesOfTheCorrectedAct the dates of that act
    * @param firstIn the day of the first text between the two days that has the corrigendum. Null if
    *     none has it.
    */

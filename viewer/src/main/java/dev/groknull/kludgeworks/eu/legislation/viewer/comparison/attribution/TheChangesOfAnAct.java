@@ -43,10 +43,6 @@ public class TheChangesOfAnAct {
   /**
    * Returns the ends of the comparison of {@code act} at a canonical address.
    *
-   * @param act the act
-   * @param language the language
-   * @param compared the two versions of the comparison, from the catalogue
-   * @param preparation the preparation of the act in the language
    * @param resolve the source of the texts of the amending act, or null before preparation
    */
   public Ends ends(
@@ -115,7 +111,6 @@ public class TheChangesOfAnAct {
    * TheChangesOfOneAct}).
    *
    * @param differences the differences of the comparison, in order
-   * @param eIds the eIds of the occurrences of the place
    * @param only the act that the comparison is limited to, or null
    * @param attributed the differences, each with who made it. The rules get them only if {@link
    *     DifferencesAtAPlace} gives no answer: {@link ChapterTheAnnexKeepsFlat} reads them.

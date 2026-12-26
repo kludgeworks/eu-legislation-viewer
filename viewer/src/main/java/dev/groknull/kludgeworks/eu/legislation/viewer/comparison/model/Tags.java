@@ -23,8 +23,6 @@ final class Tags {
    * occurrence around it name that occurrence. The answer is the tags of the occurrence, each one
    * time.
    *
-   * @param occurrence the occurrence
-   * @param occurrences the occurrences of its text
    * @param outsideTables whether the tags in its tables are not its own
    */
   record TheLineOfAnOccurrence(

@@ -38,7 +38,6 @@ public final class WhenAnActApplies {
     /**
      * The data does not tell from which day the whole act applies.
      *
-     * @param why the reason
      * @param dates the dates that show it: the placeholder, or the days of the Member States
      */
     @ValueObject
@@ -64,7 +63,6 @@ public final class WhenAnActApplies {
   /**
    * The later acts that Cellar names for a date of an act.
    *
-   * @param amendedBy the acts that amended the date
    * @param setBy the acts that set a day that the clause left to them
    */
   @ValueObject
@@ -81,7 +79,6 @@ public final class WhenAnActApplies {
    * that day get different corrected days, the amendments keep Cellar's day: nothing tells which
    * day is theirs. The answer is the day from which the amendments apply.
    *
-   * @param cellarDay the day from which Cellar dates the amendments
    * @param checkedDays the days, after the check, of the act's dates that Cellar has on {@code
    *     cellarDay}
    */
@@ -105,7 +102,6 @@ public final class WhenAnActApplies {
    * which 2018/1862 applies. Cellar's comment is the same for the two.
    *
    * @param named the later acts that Cellar's comment on the date names, in its order
-   * @param amending the acts that amend the act of the date
    */
   public record ALaterActAmendedOrSetTheDate(List<ActIdentifier> named, Set<ActIdentifier> amending)
       implements Rule<LaterActs> {

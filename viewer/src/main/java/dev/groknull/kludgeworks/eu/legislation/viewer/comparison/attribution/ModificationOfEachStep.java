@@ -13,9 +13,6 @@ import java.util.Map;
  * than one act has the modification of its first act. The first rule that applies to the step gives
  * its modification.
  *
- * @param kind the kind of the difference
- * @param first whether the step is the first step
- * @param last whether the step is the last step
  * @param acts the acts of the step, in the order of the step
  * @param made the modification that the tag of each act, or Cellar, gives
  */
@@ -33,20 +30,15 @@ record ModificationOfEachStep(
 
   @Override
   public Modification answer() {
-    // Corrected: the step of a corrigendum.
     if (acts.getFirst().corrigendum()) {
       return Modification.CORRECTED;
     }
-    // Inserted: the first step of an inserted occurrence.
     if (first && kind == Kind.INSERTED) {
       return Modification.INSERTED;
     }
-    // Deleted: the last step of a deleted occurrence.
     if (last && kind == Kind.DELETED) {
       return Modification.DELETED;
     }
-    // Replaced or renumbered: a different step, as the act's tag says. Else amended: the act
-    // inserted words in an occurrence that stays, or deleted words from it.
     var tagged = made.get(acts.getFirst());
     return tagged == Modification.REPLACED || tagged == Modification.RENUMBERED
         ? tagged

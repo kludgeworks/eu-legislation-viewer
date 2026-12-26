@@ -11,9 +11,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The rules of the feature "The neighbours of a difference". {@link WhenItApplies} asks the rules.
- * A neighbour is an occurrence near a difference that is the same in both texts. It has its tags as
- * each occurrence does ({@link
+ * The rules of the feature "The neighbours of a difference". A neighbour is an occurrence near a
+ * difference that is the same in both texts. It has its tags as each occurrence does ({@link
  * dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging#tagsOf}).
  */
 public final class Neighbours {
@@ -29,7 +28,6 @@ public final class Neighbours {
    * <p>The answer is the tag of the act that last changed the neighbour, or that it is as in the
    * original act.
    *
-   * @param tags the tags of the neighbour
    * @param firstIncluded for each act of the tags, the day of the first text up to the later text
    *     that includes it. An act that no such text includes has no day.
    */
@@ -43,11 +41,7 @@ public final class Neighbours {
     /** What last made the neighbour as it is. */
     sealed interface Last {
 
-      /**
-       * The act of a tag of the neighbour.
-       *
-       * @param tag the tag of the act
-       */
+      /** The act of a tag of the neighbour. */
       @ValueObject
       record ByTag(Tag tag) implements Last {}
 

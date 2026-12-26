@@ -16,8 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The rules that give the days of an act, or of one change, that the rules of the state on a day
- * compare a day with ({@link TheStateOnADay.Days}). {@link DatesOfAnAct} asks them in sequence, and
- * gives each answer to the next rule as a fact.
+ * compare a day with ({@link TheStateOnADay.Days}).
  */
 public final class TheDaysOfAnAct {
 
@@ -29,9 +28,7 @@ public final class TheDaysOfAnAct {
    * change of 2015/187 applies after the end of validity of 185/2010.
    *
    * @param itself whether it is the act on its own, not one change
-   * @param whole from which day the whole act, or the amending act, applies
    * @param endOfValidity the end of validity of the act on its own, or null
-   * @param repealedBy the acts that repealed the act on its own
    */
   record OnlyAnActOnItsOwnEnds(
       boolean itself,
@@ -46,10 +43,8 @@ public final class TheDaysOfAnAct {
     /**
      * The facts that only an act on its own has.
      *
-     * @param itself whether it is the act on its own
      * @param inFull the date from which the whole act applies, or null
      * @param endOfValidity the end of validity, or null
-     * @param repealedBy the acts that repealed the act
      */
     @ValueObject
     record OnItsOwn(
@@ -73,8 +68,6 @@ public final class TheDaysOfAnAct {
   /**
    * A date of the act that has no day, and that is not its entry into force, is one more day from
    * which a part of the act can apply. Cellar does not give that day. For example, 2021/1134.
-   *
-   * @param dates the dates of the act
    */
   record OneMoreDay(List<ActDate> dates) implements Rule<Boolean> {
     OneMoreDay {
@@ -91,8 +84,6 @@ public final class TheDaysOfAnAct {
   /**
    * The entry into force of an act is the earliest of its dates of entry into force that has a day.
    * For example, 610/2013 enters into force on 19 July 2013.
-   *
-   * @param dates the dates of the act
    */
   record TheEarliestEntryIntoForce(List<ActDate> dates) implements Rule<Optional<LocalDate>> {
     TheEarliestEntryIntoForce {
@@ -113,7 +104,6 @@ public final class TheDaysOfAnAct {
    * Which are the first and the last day from which it can apply. The first case that is true gives
    * the answer.
    *
-   * @param dates the dates of the act
    * @param applying when the act, or the change, applies, or null
    * @param inFull the date from which the whole act applies, for the act on its own, or null
    * @param oneMoreDay whether a clause sets one more day that Cellar does not give
@@ -141,8 +131,6 @@ public final class TheDaysOfAnAct {
 
     @Override
     public Days answer() {
-      // For an act on its own with a day for the whole act, that day is the first and the last day.
-      // A part applies from its first date for a part before that day. For example, 2018/1862.
       var whole = inFull == null ? null : inFull.date();
       if (whole != null) {
         var part =
@@ -156,16 +144,9 @@ public final class TheDaysOfAnAct {
         return new Days(whole, whole, part);
       }
       return switch (applying) {
-        // It applies from one day: that day is the first and the last day, also if a clause sets
-        // one more day. For example, the change of 2021/1134 at Article 45 of 767/2008.
         case Applying.From from -> new Days(from.day(), from.day(), null);
-        // It applies from more than one day: the first of them is the first day. The last of them
-        // is the last day, if no clause sets one more day. For example, the change of 2019/878 at
-        // Article 10 of Directive 2013/36.
         case Applying.FromMoreThanOneDay more ->
             new Days(more.first(), oneMoreDay ? null : more.starts().getLast().day(), null);
-        // Else it has no first and no last day. For example, the change of 2021/1133 at Article
-        // 18a of 2018/1862.
         case null, default -> new Days(null, null, null);
       };
     }
@@ -177,10 +158,7 @@ public final class TheDaysOfAnAct {
    * date of provisional application of the act, for the whole act or for a part, is on that day.
    * For example, 22026A00184 from 1 May 2026. The answer is that date, or none.
    *
-   * @param dates the dates of the act
-   * @param forTheWholeAct the dates that are for the whole act
    * @param applying when the act, or the change, applies, or null
-   * @param itself whether it is the act on its own
    */
   record TheDayOfProvisionalApplication(
       List<ActDate> dates,
@@ -217,9 +195,7 @@ public final class TheDaysOfAnAct {
    * which the act applies provisionally. For example, 22014A0611(01) from 12 April 2014. The answer
    * is that day, or none.
    *
-   * @param dates the dates of the act
    * @param applying when the change applies, or null
-   * @param itself whether it is the act on its own
    */
   record ProvisionalInPart(List<ActDate> dates, @Nullable Applying applying, boolean itself)
       implements Rule<Optional<LocalDate>> {

@@ -10,9 +10,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The rules of which token an element of a block gives. {@link WordsOfAText} asks them in order,
- * and the first rule that applies gives the answer. If no rule applies, the walk of {@link Wording}
- * reads the element as it reads all other elements.
+ * The rules of which token an element of a block gives. If no rule applies, the walk of {@link
+ * Wording} reads the element as it reads all other elements.
  */
 final class TokenOfAnElement {
 
@@ -21,11 +20,7 @@ final class TokenOfAnElement {
   /** What the walk reads of an element. */
   sealed interface Token {
 
-    /**
-     * The element is one token. The walk does not read what is in it.
-     *
-     * @param text the token
-     */
+    /** The element is one token. The walk does not read what is in it. */
     @ValueObject
     record Piece(String text) implements Token {
 
@@ -46,8 +41,6 @@ final class TokenOfAnElement {
   /**
    * An image is one piece. The comparison reads it as one token, its file, not by anything in it.
    * Thus a changed inline image shows whole as deleted, then whole as inserted.
-   *
-   * @param element an element of a block
    */
   record ImageIsOnePiece(Element element) implements Rule<Optional<Token.Piece>> {
 
@@ -63,8 +56,6 @@ final class TokenOfAnElement {
    * A formula is one piece. The comparison reads it whole, as one token, not symbol by symbol: the
    * elements of its MathML alone do not read. Thus a changed formula shows whole as deleted, then
    * whole as inserted.
-   *
-   * @param element an element of a block
    */
   record FormulaIsOnePiece(Element element) implements Rule<Optional<Token.Piece>> {
     private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
@@ -89,8 +80,6 @@ final class TokenOfAnElement {
   /**
    * A kept deletion is not words of the law: the words that an act deleted, which a consolidated
    * text keeps with the mark of a deletion.
-   *
-   * @param element an element of a block
    */
   record KeptDeletionIsNotWords(Element element) implements Rule<Optional<Token.NotWords>> {
     private static final Set<String> KEPT_DELETIONS = Set.of("deleted");

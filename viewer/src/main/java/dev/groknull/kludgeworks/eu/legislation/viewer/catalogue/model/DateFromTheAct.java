@@ -18,9 +18,6 @@ import org.jspecify.annotations.Nullable;
  * true for the act gives the date. No case is true if Cellar has no dates of the act and the place
  * does not have one day: the answer is then empty.
  *
- * @param dates the dates of the act
- * @param whole from which day the whole act applies
- * @param canApplyFrom the days that a provision of the act can apply from
  * @param placeDays the days for the change at the place. They are empty for the act as a whole.
  */
 public record DateFromTheAct(
@@ -39,12 +36,9 @@ public record DateFromTheAct(
     var dated = dated();
     var application = application();
     var wholeDay = wholeDay();
-    // Cellar has no dates of the act. The change applies from the one day at its place, and the
-    // date has no clause. For example, 1335/2008 in 881/2004.
     if (dates.isEmpty() && placeDay.isPresent()) {
       return Optional.of(new Applying.From(placeDay.orElseThrow(), false, List.of()));
     }
-    // Cellar has no day for the act's application. A clause of the act sets the day.
     var otherThanEntryIntoForce =
         dates.stream().anyMatch(date -> date.kind() != ActDate.Kind.ENTRY_INTO_FORCE);
     if (!dates.isEmpty()
@@ -52,18 +46,14 @@ public record DateFromTheAct(
       return Optional.of(
           new Applying.SetBy(dates.stream().filter(date -> date.date() == null).toList()));
     }
-    // The only date of the act is its entry into force. The act applies from that day. A directive
-    // is only in force from it: the Member States apply it through their own measures, so the data
-    // does not tell from when it applies.
+    // The Member States apply a directive through their own measures, so the data does not tell
+    // from when it applies.
     if (application.isEmpty() && days(dated).size() == 1) {
       return Optional.of(
           wholeDay
               .<Applying>map(day -> new Applying.From(day, true, dated))
               .orElseGet(() -> new Applying.InForce(days(dated).getFirst(), dated)));
     }
-    // The place has one day for the change, and a provision of the act can apply from that day.
-    // Cellar gives the day, or it is the date of the part that the act is named for. The change
-    // applies from that day.
     if (!dates.isEmpty() && placeDay.filter(canApplyFrom::contains).isPresent()) {
       var day = placeDay.orElseThrow();
       var on = on(day);
@@ -71,15 +61,11 @@ public record DateFromTheAct(
           new Applying.From(
               day, on.stream().allMatch(date -> date.kind() == ActDate.Kind.ENTRY_INTO_FORCE), on));
     }
-    // The act has one day of application, and that day is for the whole act. The change applies
-    // from that day.
     if (days(application).size() == 1
         && application.stream().noneMatch(ActDate::forPart)
         && wholeDay.isPresent()) {
       return Optional.of(new Applying.From(wholeDay.orElseThrow(), false, application));
     }
-    // No other case is true. The act applies from more than one day: one for each day of its
-    // dates.
     if (!dates.isEmpty()) {
       return Optional.of(moreThanOneDay(dated, wholeDay.orElse(null)));
     }
@@ -117,7 +103,6 @@ public record DateFromTheAct(
     return dated().stream().filter(date -> date.kind() != ActDate.Kind.ENTRY_INTO_FORCE).toList();
   }
 
-  /** Returns the day from which the whole act applies, if the data tells it. */
   private Optional<LocalDate> wholeDay() {
     return whole.from().map(ActDate::date);
   }
@@ -127,7 +112,6 @@ public record DateFromTheAct(
     return placeDays.size() == 1 ? Optional.of(placeDays.iterator().next()) : Optional.empty();
   }
 
-  /** Returns the dates on {@code day}. */
   private List<ActDate> on(LocalDate day) {
     return dated().stream().filter(date -> day.equals(date.date())).toList();
   }

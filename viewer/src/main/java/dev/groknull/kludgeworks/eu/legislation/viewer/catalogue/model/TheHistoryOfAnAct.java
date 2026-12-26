@@ -36,17 +36,11 @@ import org.jspecify.annotations.Nullable;
 /**
  * The metarule of the feature "The history of an act". The answer is the history of one provision
  * of a text: the answer of the first rule of {@link TheHistoryOfAProvision} that applies, in the
- * order title, deleted provision, provision. This record puts these rules in order. This file also
- * has the rules of the feature that are alone at their question, in the order of the feature.
- * {@link TheHistory} asks this record and the rules that are alone at their question.
+ * order title, deleted provision, provision.
  *
  * @param act the act itself. It is not in its own history.
- * @param language the language of the text
- * @param provision the provision of the text
- * @param text the tags of the text
  * @param amendments Cellar's amendments of the act. Only the rule of the title reads them.
  * @param places the place of each change in the text ({@link PlacesOfAText#places})
- * @param included the acts that the text includes
  * @param order the order of the amending acts, the oldest first
  */
 public record TheHistoryOfAnAct(
@@ -87,12 +81,8 @@ public record TheHistoryOfAnAct(
    * Cellar annotates no amendment of. The act itself, the corrigenda, and an act that corrects only
    * other languages are left out. The answer is in no order.
    *
-   * @param act the act itself
    * @param inTheLanguage the versions of the act in the language ({@link TheVersions#versions}).
    *     Empty if no version is in the language.
-   * @param versions all the versions of the act
-   * @param amendments Cellar's amendments of the act, with the languages of each
-   * @param language the language of the text
    */
   record TheAmendingActsOfAnAct(
       ActIdentifier act,
@@ -169,8 +159,6 @@ public record TheHistoryOfAnAct(
    * are in the order of the data.
    *
    * @param amendments Cellar's amendments of the act, in the order of the data
-   * @param amending the amending act
-   * @param language the language of the text
    * @param latest the eIds of the latest text that is built, in their order. Empty if no text is
    *     built.
    * @param places the place in that text of each change that it has ({@link PlacesOfAText#place})
@@ -226,10 +214,6 @@ public record TheHistoryOfAnAct(
    * @param corrected the act that the corrigenda correct: the act itself or an amending act
    * @param inTheLanguage the versions of the act in the language. Empty if no version is in the
    *     language.
-   * @param versions all the versions of the act
-   * @param amendments Cellar's amendments of the act, with the languages of each
-   * @param publications how each act that Cellar names was published, with its titles
-   * @param language the language of the text
    */
   record TheCorrigendaOfAnAct(
       ActIdentifier corrected,
@@ -300,7 +284,6 @@ public record TheHistoryOfAnAct(
    *
    * @param inTheFirstText the place of the change in the first text of its amending act ({@link
    *     PlacesOfAText#place}). Null if that text does not have it.
-   * @param inTheTextBefore the same for the text before the first text
    */
   record TheOccurrencesOfAChange(@Nullable Found inTheFirstText, @Nullable Found inTheTextBefore)
       implements Rule<List<String>> {
@@ -316,7 +299,6 @@ public record TheHistoryOfAnAct(
    * For a change with no tag, the data does not say which act of the version made it: the amending
    * act, or one of the other acts that its first version integrates. Corrigenda do not count.
    *
-   * @param amending the amending act
    * @param first the acts that the first text of the amending act includes
    */
   record TheOtherActsOfItsVersion(ActIdentifier amending, List<ActIdentifier> first)
@@ -346,11 +328,9 @@ public record TheHistoryOfAnAct(
    * only from the version of 11 June 2019. 2024/1619 is between the texts of 2013/36 of 17 January
    * 2025 and of 11 January 2026: a part of it applies from 11 January 2026.
    *
-   * @param included the acts that each version includes
    * @param earlier the version of the earlier day. Null if the act has no text on that day.
    * @param later the version of the later day. Null if the act has no text on that day.
    * @param daysOfChange the days on which an amending act changes the act, each with its acts
-   * @param amendingActs the amending acts of the act
    * @param provision the history of the one provision, or null for the whole act
    */
   record TheAmendingActsBetweenTwoDays(
@@ -436,7 +416,6 @@ public record TheHistoryOfAnAct(
    * language}, by the eId of the occurrence. A change whose place is a deleted provision that the
    * text keeps is not at the live provision with the same eId ({@link Location.Found#live}).
    *
-   * @param included the acts that the text includes
    * @param places the place of each change in the text ({@link PlacesOfAText#places})
    */
   public static Map<String, List<Amendment>> changedOccurrences(

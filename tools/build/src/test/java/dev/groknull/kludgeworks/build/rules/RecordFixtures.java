@@ -2,9 +2,8 @@
 package dev.groknull.kludgeworks.build.rules;
 
 /**
- * Small rule records for the tests of the names and the features of the rules, in {@link
- * RulesAppliedTest}: each nested class is one case, and a test scans only its classes. {@link Rule}
- * stands for the contract of the viewer: a record that implements it is one rule.
+ * Small rule records for {@link RulesAppliedTest}: each nested class is one case, and a test scans
+ * only its classes.
  */
 final class RecordFixtures {
   /** The binary name of this class: each case's classes start with it. */

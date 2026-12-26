@@ -8,8 +8,6 @@ import org.jmolecules.ddd.types.ValueObject;
  * type in kebab case, without a final "Rule". Its group is the feature that has a rule of that
  * name. Code outside a rule (a domain service or an adapter) makes the rule with {@code new} and
  * asks {@link #answer}.
- *
- * @param <A> the answer of the rule
  */
 public interface Rule<A> extends ValueObject {
 

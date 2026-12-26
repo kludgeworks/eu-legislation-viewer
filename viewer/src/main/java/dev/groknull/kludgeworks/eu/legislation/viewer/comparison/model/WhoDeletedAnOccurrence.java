@@ -14,8 +14,6 @@ import org.jspecify.annotations.Nullable;
  * The same applies to a deleted row or cell of a table. The earlier text tags it with the acts that
  * made it, not with the act that deleted it. The answer is the tags that tell which act deleted it.
  * The first rule that applies gives the answer.
- *
- * @param deleted the deleted occurrence, or the deleted row or cell
  */
 public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>> {
 
@@ -27,7 +25,6 @@ public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>>
    *
    * @param ofTheKeptDeletion the tags of the kept deletion. Null if the later text does not keep
    *     the occurrence.
-   * @param around the occurrences around it in the later text, the nearest first
    */
   @ValueObject
   public record AnOccurrence(@Nullable List<Tag> ofTheKeptDeletion, List<Around> around)
@@ -41,7 +38,6 @@ public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>>
   /**
    * A deleted row or cell of a table.
    *
-   * @param ofTheTable the tags of its table
    * @param tableInTheLaterText whether the later text has the table of the row or the cell
    * @param ofTheOccurrence the tags of the occurrence that holds its table, in the later text
    */
@@ -55,12 +51,7 @@ public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>>
     }
   }
 
-  /**
-   * An occurrence around the deleted occurrence, in the later text.
-   *
-   * @param eId its eId
-   * @param tags its own tags
-   */
+  /** An occurrence around the deleted occurrence, in the later text. */
   @ValueObject
   public record Around(
       String eId, List<dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag> tags) {
@@ -78,12 +69,9 @@ public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>>
   }
 
   private static List<Tag> ofAnOccurrence(AnOccurrence occurrence) {
-    // The tag of the kept deletion, if the later text keeps the occurrence.
     if (occurrence.ofTheKeptDeletion() != null) {
       return occurrence.ofTheKeptDeletion();
     }
-    // Else the tag of an act that replaced the whole occurrence around it: the nearest such
-    // occurrence. Else no tag names the act.
     return occurrence.around().stream()
         .map(WhoDeletedAnOccurrence::replacedWhole)
         .filter(tags -> !tags.isEmpty())
@@ -92,11 +80,9 @@ public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>>
   }
 
   private static List<Tag> ofARowOrACell(ARowOrACell rowOrCell) {
-    // The tags of its table in the later text.
     if (rowOrCell.tableInTheLaterText() && !rowOrCell.ofTheTable().isEmpty()) {
       return rowOrCell.ofTheTable();
     }
-    // Else the tags of the occurrence that holds its table.
     return rowOrCell.ofTheOccurrence();
   }
 

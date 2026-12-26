@@ -21,8 +21,6 @@ import org.jspecify.annotations.Nullable;
  * 2018/1862 starts on 27 December 2018: the act applies in part from that day, and in full from 7
  * March 2023. A consolidation tells none of this.
  *
- * @param version the version
- * @param dates the own dates of the act
  * @param wholeAct the day from which the whole act applies, or null if the dates do not give it
  */
 public record TheDatesTheOriginalTextShows(
@@ -36,7 +34,6 @@ public record TheDatesTheOriginalTextShows(
   /**
    * What the original text tells.
    *
-   * @param from the day from which the act first applies
    * @param inPart whether it applies only in part from {@code from}
    * @param inFull the day from which the whole act applies, if that is after {@code from}, or null
    */

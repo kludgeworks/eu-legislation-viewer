@@ -10,10 +10,8 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * How a page cites an act. The answer is the citation, in the first form that applies. {@link
- * Citations} asks it.
+ * How a page cites an act. The answer is the citation, in the first form that applies.
  *
- * @param act the act
  * @param number its number without "No": as written, else the year and the number of its CELEX
  *     number. Null if its CELEX number gives no number.
  * @param title its English title, as the Official Journal gives it. Empty if there is none.
@@ -25,19 +23,14 @@ public record APageCitesAnActByItsNumber(
 
   @Override
   public String answer() {
-    // A corrigendum: "Corrigendum", its number, "to", and the citation of the act that it corrects.
     if (corrected != null) {
       return "Corrigendum " + act.corrigendumNumber().orElseThrow() + " to " + corrected;
     }
-    // A regulation before 2015 whose English title gives "Regulation", the words in brackets, "No"
-    // and its number: "Reg.", the words in brackets, and its number. Cellar's titles can have a
-    // no-break space after "No".
+    // Cellar's titles can have a no-break space after "No".
     var regulation = regulation();
     if (regulation.isPresent()) {
       return "Reg. (" + regulation.orElseThrow().group(1) + ") " + number;
     }
-    // A directive or a decision before 2015 whose English title gives "Directive" or "Decision",
-    // its number and the letters after the number: "Dir." or "Dec.", its number, and those letters.
     var directiveOrDecision = directiveOrDecision();
     if (directiveOrDecision.isPresent()) {
       var found = directiveOrDecision.orElseThrow();
@@ -46,7 +39,6 @@ public record APageCitesAnActByItsNumber(
           + "/"
           + found.group(2);
     }
-    // All other acts: the number, else the CELEX number.
     return Objects.requireNonNullElse(number, act.celex());
   }
 

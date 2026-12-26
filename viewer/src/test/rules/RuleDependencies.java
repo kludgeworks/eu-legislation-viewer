@@ -16,8 +16,7 @@ import java.util.TreeMap;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * The ArchUnit rules of the calls between rules. A rule is a class that implements the contract.
- * Each rule has a group: the feature that has its name.
+ * The ArchUnit rules of the calls between rules.
  *
  * @param contract the binary name of the contract that each rule implements
  * @param groups the group of each rule, by its binary name

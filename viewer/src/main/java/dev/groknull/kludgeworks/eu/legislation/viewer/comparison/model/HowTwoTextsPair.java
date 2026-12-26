@@ -20,21 +20,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "How the occurrences of two texts pair": one record for each of its rules, with the
- * rules of {@link MovedOccurrence}. {@link PairsOfTwoTexts} asks the rules about occurrences, and
- * {@link Pairing} applies them in order. {@link EditsOfAnOccurrence} asks the rule about tables,
- * and {@link Pieces} the rule about blocks.
+ * rules of {@link MovedOccurrence}.
  */
 final class HowTwoTextsPair {
   private static final Set<String> TITLES = Set.of("num", "heading", "subheading");
 
   private HowTwoTextsPair() {}
 
-  /**
-   * Two occurrences that are one occurrence.
-   *
-   * @param was the occurrence of the earlier text
-   * @param is the occurrence of the later text
-   */
+  /** Two occurrences that are one occurrence. */
   @ValueObject
   record Pair(Occurrence was, Occurrence is) {}
 
@@ -123,9 +116,6 @@ final class HowTwoTextsPair {
    *
    * <p>The answer is the eIds of the occurrences of the earlier text that pair with a kept
    * deletion.
-   *
-   * @param before the occurrences of the earlier text
-   * @param after the occurrences of the later text
    */
   record KeptDeletionPairsFirst(Occurrences before, Occurrences after)
       implements Rule<Set<String>> {
@@ -149,8 +139,6 @@ final class HowTwoTextsPair {
    * without its num and its headings. Renumbering keeps the order of the occurrences, so these
    * pairs are in order, with the greatest likeness in all. {@link PairsOfTwoTexts} asks it first:
    * an earlier sibling that pairs with a renumbered occurrence does not also pair by its place.
-   *
-   * @param siblings the occurrences to pair
    */
   record RenumberedOccurrence(Siblings siblings) implements Rule<List<Pair>> {
     @Override
@@ -212,7 +200,6 @@ final class HowTwoTextsPair {
    *
    * <p>The answer is only the pairs that it adds.
    *
-   * @param siblings the occurrences to pair
    * @param sofar the pairs that {@link RenumberedOccurrence} made
    */
   record SiblingsPairByPlace(Siblings siblings, List<Pair> sofar) implements Rule<List<Pair>> {
@@ -246,7 +233,6 @@ final class HowTwoTextsPair {
   /**
    * A block as the comparison reads it.
    *
-   * @param name the name of its element
    * @param words how often each word occurs in what it says
    */
   @ValueObject
@@ -270,9 +256,6 @@ final class HowTwoTextsPair {
    *
    * <p>The answer is, for each block of the later text, the position of the block of the earlier
    * text that it pairs with, or -1 if it pairs with none.
-   *
-   * @param from the blocks of the earlier text, as the comparison reads them
-   * @param to the blocks of the later text, as the comparison reads them
    */
   record BlocksPairWithWhatTheyWere(List<ReadBlock> from, List<ReadBlock> to)
       implements Rule<int[]> {

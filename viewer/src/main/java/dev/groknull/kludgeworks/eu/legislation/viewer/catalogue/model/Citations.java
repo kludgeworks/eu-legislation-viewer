@@ -33,7 +33,6 @@ public class Citations {
   /**
    * Returns how the Official Journal writes the number of {@code act} ({@link TheNumberAsWritten}).
    *
-   * @param act the act
    * @param title its English title, as the Official Journal gives it. Empty if there is none.
    * @return its number as written. Empty for an act that is not a regulation, a directive or a
    *     decision of sector 3, for example 32002F0584.
@@ -50,7 +49,6 @@ public class Citations {
    * 2531/98 for Regulation (EC) No 2531/98, and 2002/584 for 32002F0584. Empty for an act whose
    * CELEX number gives no number, such as a corrigendum.
    *
-   * @param act the act
    * @param title its English title, as the Official Journal gives it. Empty if there is none.
    */
   public Optional<String> number(ActIdentifier act, String title) {
@@ -86,7 +84,6 @@ public class Citations {
   /**
    * Returns how a page cites {@code act} ({@link APageCitesAnActByItsNumber}).
    *
-   * @param act the act
    * @param title its English title, as the Official Journal gives it. Empty if there is none.
    */
   public String cited(ActIdentifier act, String title) {
@@ -177,7 +174,6 @@ public class Citations {
   /**
    * Returns the acts that {@code citation} names, in order. The search goes to the first act.
    *
-   * @param citation the citation that the reader typed
    * @param candidates the acts whose year and number are the two numbers of the citation
    */
   public List<ActIdentifier> named(Citation citation, List<Citation.Candidate> candidates) {

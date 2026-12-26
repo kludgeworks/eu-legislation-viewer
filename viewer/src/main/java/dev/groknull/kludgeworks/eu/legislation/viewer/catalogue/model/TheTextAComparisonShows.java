@@ -15,10 +15,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The feature "The text a comparison shows": its rules, in the order of the feature. {@link
- * TheLawOfAnAct} asks the rules.
- */
+/** The feature "The text a comparison shows": its rules, in the order of the feature. */
 public final class TheTextAComparisonShows {
 
   private TheTextAComparisonShows() {}
@@ -37,7 +34,6 @@ public final class TheTextAComparisonShows {
    * version.
    *
    * @param applies the version in the language that applies on the day, or null before the first
-   * @param ofTheDay the divergences of the day
    */
   record TheTextForADay(@Nullable Version applies, List<Divergence> ofTheDay)
       implements Rule<Optional<Version>> {
@@ -79,7 +75,6 @@ public final class TheTextAComparisonShows {
    *
    * <p>The answer is the act of the change. It is empty if each change there applies.
    *
-   * @param occurrence the eId of the occurrence
    * @param changed the act of each prospective amendment of the day, by the eId of the occurrence
    *     of the text that it changes
    */

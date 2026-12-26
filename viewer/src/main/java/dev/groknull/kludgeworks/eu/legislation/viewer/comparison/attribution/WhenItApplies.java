@@ -53,8 +53,6 @@ public class WhenItApplies {
    * days that may choose its date are those of {@link TheDaysOfAChange}. Returns empty where
    * nothing can be said.
    *
-   * @param part whether the sidenote names the act for a part of it
-   * @param amendments Cellar's amendments of the occurrence of the difference
    * @param applying when the changes that {@link #asks} gives apply
    */
   public Optional<Applicability> of(

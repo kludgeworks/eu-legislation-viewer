@@ -34,8 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The feature "The text and the law on a day": its rules, in the order of the feature. The rule of
- * the version date of a change is the rule record {@link TheVersionDateOfAChange}. {@link
- * TheLawOfAnAct} and {@link TheVersions} ask the rules.
+ * the version date of a change is the rule record {@link TheVersionDateOfAChange}.
  *
  * <p>For each place that an amending act changes, the rules compare two dates. The place date is
  * the day that Cellar gives for the place. The version date is the first day of the first version
@@ -48,11 +47,9 @@ public final class TheTextAndTheLawOnADay {
   /**
    * How the text differs from the law at a place, or for a whole act.
    *
-   * @param kind how the text differs
    * @param applies the date from which the change applies. For an undated pending amendment, the
    *     entry into force of the act.
    * @param included the first version that includes the change, or null if no version includes it
-   * @param from the first day on which the text and the law differ
    * @param until the first day on which they agree again, or null if no such day is known
    */
   @ValueObject
@@ -77,7 +74,6 @@ public final class TheTextAndTheLawOnADay {
    * original text and a consolidation that start on the same day in different languages.
    *
    * @param byDate the versions of the act, by the day on which they start
-   * @param day the day
    */
   record TheTextOfADayIsAVersion(NavigableMap<LocalDate, List<Version>> byDate, LocalDate day)
       implements Rule<List<Version>> {
@@ -101,8 +97,6 @@ public final class TheTextAndTheLawOnADay {
    * counts. A date of application is taken before an entry into force on the same day.
    *
    * @param placeDate the day that Cellar gives for the place, or null if it gives none
-   * @param canApplyFrom the days that a provision of the act can apply from
-   * @param dates the dates of the act
    */
   record APlaceDateTheActCanApplyFrom(
       @Nullable LocalDate placeDate, Set<LocalDate> canApplyFrom, List<ActDate> dates)
@@ -139,9 +133,6 @@ public final class TheTextAndTheLawOnADay {
    * from the place date to the day before the version date. A place of an act that no version
    * includes is pending from its place date. This is also true for a provision that the act adds,
    * and that the version before the version date does not have.
-   *
-   * <p>{@link TheLawOfAnAct} asks this rule, then {@link ProspectiveAmendment}, then {@link
-   * TheTextAgreesWithTheLaw}. The first answer counts. At some places no rule gives an answer.
    *
    * @param placeDate the place date, if it counts ({@link APlaceDateTheActCanApplyFrom}), else null
    * @param versionDate the version whose first day is the version date, or null if no version
@@ -219,7 +210,6 @@ public final class TheTextAndTheLawOnADay {
    * includes the act. For example, 2017/2226 differs at 14 places of 767/2008 from 29 December 2017
    * until 12 October 2025: one divergence.
    *
-   * @param amending the amending act
    * @param places how the text differs from the law at each place where it differs, in the order of
    *     the data
    * @param inTextOrder puts places in the order of the text of a version
@@ -255,7 +245,6 @@ public final class TheTextAndTheLawOnADay {
    * @param firstVersion the first day of the first version of the act in the language, or null if
    *     it has none
    * @param entryIntoForce the entry into force of the act, or null if Cellar does not give it
-   * @param appliesFrom from which day the whole act applies
    */
   record DeferredApplicationOfTheAct(
       @Nullable LocalDate firstVersion, @Nullable LocalDate entryIntoForce, WholeAct appliesFrom)
@@ -284,8 +273,6 @@ public final class TheTextAndTheLawOnADay {
    * part if the act applies in part on that day. For example, 2018/1862 on 1 August 2022.
    *
    * @param deferred the deferred application of the act, or null if it has none
-   * @param day the day
-   * @param state the state of the act on the day
    */
   record TheDeferredApplicationOfADay(
       @Nullable DeferredApplicationPeriod deferred, LocalDate day, LegalState state)
@@ -309,11 +296,6 @@ public final class TheTextAndTheLawOnADay {
    * the day from which the whole act applies with the first version that includes the act. If no
    * version includes it, the act is a pending amendment from that day.
    *
-   * <p>{@link TheLawOfAnAct} asks this rule and {@link UndatedPendingAmendment}. Each answer
-   * counts.
-   *
-   * @param aProvisionGivesAnAnswer whether a provision of the act gives an answer
-   * @param appliesFrom from which day the whole act applies
    * @param firstIncluding the first version that includes the act, or null if none does
    */
   record AnActComparedAsAWhole(
@@ -341,11 +323,7 @@ public final class TheTextAndTheLawOnADay {
    * version includes it, and Cellar does not give the day from which it applies. The viewer can
    * tell this only after it builds the text of every version.
    *
-   * @param aProvisionGivesAnAnswer whether a provision of the act gives an answer
-   * @param appliesFrom from which day the whole act applies
    * @param firstIncluding the first version that includes the act, or null if none does
-   * @param everyTextBuilt whether the viewer built the text of each version
-   * @param dates the dates of the act
    */
   record UndatedPendingAmendment(
       boolean aProvisionGivesAnAnswer,
@@ -383,11 +361,8 @@ public final class TheTextAndTheLawOnADay {
    *
    * <p>The answer is the acts, in the order of the Publications Office.
    *
-   * @param amendments the amendments of the act
    * @param publications how the Publications Office published each act that the versions of the act
    *     integrate, by act
-   * @param version the version of the text
-   * @param language the language of the text
    */
   record TheActsThatMadeATextInTheLanguage(
       List<Amendment> amendments,
@@ -419,8 +394,6 @@ public final class TheTextAndTheLawOnADay {
    * this.
    *
    * @param deferred the deferred application of the act on the day, or null if it has none
-   * @param divergences each divergence of the act
-   * @param day the day
    */
   record WhereTheTextOfADayIsNotTheLaw(
       @Nullable DeferredApplication deferred, List<Divergence> divergences, LocalDate day)
@@ -442,11 +415,6 @@ public final class TheTextAndTheLawOnADay {
    * only the Swedish and the Polish text of 2015/1998.
    *
    * <p>The answer is the acts, first those that the versions include, in their order.
-   *
-   * @param act the act
-   * @param amendments the amendments of the act
-   * @param versions the versions of the act in the language
-   * @param language the language of the text
    */
   record TheActsThatCanMakeADivergence(
       ActIdentifier act, List<Amendment> amendments, List<Version> versions, Language language)

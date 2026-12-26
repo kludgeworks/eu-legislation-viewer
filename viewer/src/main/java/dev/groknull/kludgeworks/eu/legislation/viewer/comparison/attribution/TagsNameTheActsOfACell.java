@@ -30,24 +30,17 @@ record TagsNameTheActsOfACell(
 
   @Override
   public CellAttributionResult answer() {
-    // In each step, the acts that the tags of the cell or the row in the later text of the step
-    // name.
     var named = named();
     if (!named.isEmpty()) {
       return new CellAttributionResult(Attribution.inSteps(named), null);
     }
-    // If no tag names an act, Cellar's acts for the occurrence are the acts of which one made the
-    // change.
     if (!byCellar.isEmpty()) {
       return new CellAttributionResult(Attribution.oneOf(byCellar), null);
     }
-    // If Cellar names no act, and the cell changed in one step, the acts of which one made that
-    // step are those of the cell.
     if (ofEachStep.size() == 1 && !ofEachStep.getFirst().getValue().candidates().isEmpty()) {
       return new CellAttributionResult(
           Attribution.oneOf(ofEachStep.getFirst().getValue().candidates()), null);
     }
-    // Else no act is named, and the change first appears in the text of the first step.
     return new CellAttributionResult(
         Attribution.NONE, ofEachStep.isEmpty() ? null : ofEachStep.getFirst().getKey());
   }

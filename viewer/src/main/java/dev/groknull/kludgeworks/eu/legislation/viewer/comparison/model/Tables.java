@@ -38,14 +38,7 @@ final class Tables {
   private final WordsOfAText words;
   private final Pieces pieces;
 
-  /**
-   * Makes the editor of tables.
-   *
-   * @param edits the editor of what is in a table
-   * @param wording the reader of blocks
-   * @param words the rules about what the comparison reads
-   * @param pieces the matcher of rows and cells
-   */
+  /** Makes the editor of tables. */
   Tables(Edits edits, Wording wording, WordsOfAText words, Pieces pieces) {
     this.edits = edits;
     this.wording = wording;

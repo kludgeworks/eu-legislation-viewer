@@ -305,9 +305,7 @@ final class CellarDates {
   /**
    * The type of a date, as Cellar's code tells it.
    *
-   * @param kind the kind of date
    * @param forPart whether the date is for a part of the act only
-   * @param provisional whether the act applies provisionally from the day
    */
   record DateType(Kind kind, boolean forPart, boolean provisional) {}
 
@@ -318,9 +316,6 @@ final class CellarDates {
    * from it (the authority table {@code fd_335}: "Partial application", "Provisional application").
    * The comment can start with the second code: for example, the type {@code MA/PART} and the
    * comment {@code MA/PROV V ART 7.2} (22015A0508(01)). For any other type, it gives none.
-   *
-   * @param type Cellar's code for the type
-   * @param text Cellar's comment on the date, with the codes as text
    */
   record TheTypeOfADate(String type, String text) implements Rule<Optional<DateType>> {
 
@@ -379,8 +374,6 @@ final class CellarDates {
    * measures from it. For example, they apply 2019/2034 from 26 March 2020 and 26 June 2021. A day
    * by which they adopt their measures ({@code ADOPTION}) is not a date of the directive, and nor
    * is a day without one of these codes. The answer is whether the day is a date of the directive.
-   *
-   * @param text Cellar's comment on the day, with the codes as text
    */
   record ADayTheMemberStatesApplyADirective(String text) implements Rule<Boolean> {
 
@@ -447,7 +440,6 @@ final class CellarDates {
    *
    * @param from the day that the date counts from, if the comment gives one
    * @param days the number of days after {@code from}, if the comment gives one
-   * @param provisions the provisions that set the date
    * @param named the later acts that the comment names, in its order
    */
   record ReadClause(
@@ -475,8 +467,6 @@ final class CellarDates {
    * <p>{@code ET} followed by a CELEX number names a later act. {@code ET} followed by a number
    * adds a provision. It skips {@code V} and {@code VOIR}, which mean "see", and a repeat of the
    * type.
-   *
-   * @param text Cellar's comment on the date, with the codes as text
    */
   record WhatSetsADate(String text) implements Rule<ReadClause> {
     private static final Pattern PLUS_DAYS = Pattern.compile("\\+(\\d+)");

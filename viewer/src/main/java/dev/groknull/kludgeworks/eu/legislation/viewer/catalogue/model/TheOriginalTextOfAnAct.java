@@ -24,7 +24,6 @@ import org.jspecify.annotations.Nullable;
  * example, 22026A00184 from 1 May 2026. The first case that is true gives the answer: the original
  * text as a version, or empty if the act has none.
  *
- * @param id the act
  * @param entryIntoForce the entry into force that the dates of the act give, or null
  * @param listed the days that Cellar lists as the entry into force of the act, with no placeholder
  * @param provisionallyFrom the first day from which the whole act applies provisionally, or null if
@@ -52,9 +51,6 @@ record TheOriginalTextOfAnAct(
   @Override
   public Optional<Version> answer() {
     var from = from();
-    // A consolidation that starts on the day of the original text replaces it only in the
-    // languages that the consolidation has: for the other languages, the act keeps its original
-    // text.
     if (consolidations.stream().anyMatch(v -> v.date().equals(from))) {
       var remaining = new EnumMap<Language, Version.Formex>(Language.class);
       remaining.putAll(texts);
@@ -65,10 +61,8 @@ record TheOriginalTextOfAnAct(
           ? Optional.empty()
           : Optional.of(Version.original(from, id, remaining.keySet(), remaining));
     }
-    // A consolidation can start before the original text: a corrigendum published before the
-    // entry into force, for example 2020/1812. Then the original text starts from the date of the
-    // document, if that is before the consolidation, so that a reader can compare the act as
-    // published with it. If not, the act has no original text.
+    // A corrigendum published before the entry into force can start a consolidation before the
+    // original text.
     var document = dateOfDocument;
     if (!consolidations.isEmpty()
         && consolidations.getFirst().date().isBefore(from)
@@ -77,7 +71,6 @@ record TheOriginalTextOfAnAct(
           ? Optional.of(Version.original(document, id, texts.keySet(), texts))
           : Optional.empty();
     }
-    // Else the original text starts on its first day.
     return Optional.of(Version.original(from, id, texts.keySet(), texts));
   }
 

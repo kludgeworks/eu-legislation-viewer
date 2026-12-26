@@ -17,7 +17,6 @@ import org.jspecify.annotations.Nullable;
  * <p>The answer is whether the Formex is that of a different document.
  *
  * @param filedUnder the CELEX number that Cellar files the Formex with
- * @param consolidated whether the Formex is a consolidated text
  * @param starts the date on which the consolidated text starts. Null if the Formex is not a
  *     consolidated text.
  */

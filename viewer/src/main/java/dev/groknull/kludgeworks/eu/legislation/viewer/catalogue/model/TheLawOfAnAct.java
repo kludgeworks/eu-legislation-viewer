@@ -177,7 +177,6 @@ public class TheLawOfAnAct {
         new BuiltTexts(act, language, versions.versions(act, language), texts), change);
   }
 
-  /** Returns the divergences that {@code amending} makes. */
   private List<Divergence> divergences(BuiltTexts texts, ActIdentifier amending) {
     var act = texts.act;
     var changed =

@@ -35,9 +35,6 @@ final class EditsOfAnOccurrence {
    * Returns the kind of the difference that an occurrence is: the answer of the first case of
    * {@link OneDifferenceForEachOccurrence} that applies. Empty if the occurrence is no difference.
    *
-   * @param inTheEarlierText whether the earlier text has the occurrence
-   * @param inTheLaterText whether the later text has the occurrence
-   * @param ownWordsDiffer whether the own words of the occurrence differ between the two texts
    * @param insertion the words and pairs of the children of an occurrence of only the later text
    * @param opening the first paragraph of a provision of both texts, if any
    */
@@ -57,12 +54,7 @@ final class EditsOfAnOccurrence {
     return new WhatTheEditsShow(inTheEarlierText, inTheLaterText).answer();
   }
 
-  /**
-   * Returns how the Differences view places an occurrence of the later text.
-   *
-   * @param isADifference whether the occurrence itself is a difference
-   * @param holdsDifferences whether an occurrence in it is a difference
-   */
+  /** Returns how the Differences view places an occurrence of the later text. */
   Placed placed(boolean isADifference, boolean holdsDifferences) {
     return new EachOccurrenceOneTime(isADifference, holdsDifferences).answer();
   }

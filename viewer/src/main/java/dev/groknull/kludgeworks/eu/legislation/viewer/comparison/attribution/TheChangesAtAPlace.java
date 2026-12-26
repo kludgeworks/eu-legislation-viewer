@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The changes at the place of a change: the differences at the place ({@link DifferencesAtAPlace}),
  * else the differences that the act made in a chapter that the annex keeps flat ({@link
- * ChapterTheAnnexKeepsFlat}). The metarule {@link TheChangesOfOneAct} asks them in that order.
+ * ChapterTheAnnexKeepsFlat}).
  */
 final class TheChangesAtAPlace {
 
@@ -31,7 +31,6 @@ final class TheChangesAtAPlace {
    * comparison is limited to one act and the place has no difference.
    *
    * @param differences the differences of the comparison, in order
-   * @param eIds the eIds of the occurrences of the place
    * @param only the act that the comparison is limited to, or null
    */
   record DifferencesAtAPlace(
@@ -76,8 +75,6 @@ final class TheChangesAtAPlace {
    * there are the differences that the act made in the points and the attachments that the chapter
    * holds. The answer is empty if the viewer does not know who made each difference.
    *
-   * @param eIds the eIds of the occurrences of the place
-   * @param only the act that the comparison is limited to
    * @param attributed the differences, each with who made it. Empty if the viewer does not know who
    *     made them.
    */

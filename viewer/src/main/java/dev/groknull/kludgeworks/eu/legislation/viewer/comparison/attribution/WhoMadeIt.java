@@ -86,7 +86,6 @@ public class WhoMadeIt {
    * @param byTags the acts that the tags name and that can count, each with its modification
    * @param parts the acts that are named for a part, each with the text that takes the part in, in
    *     the order of the tags
-   * @param between the acts between the two texts
    */
   @ValueObject
   record Found(
@@ -108,10 +107,6 @@ public class WhoMadeIt {
    * around it ({@link #atAndAround}), and the kept provision with the number of the occurrence.
    *
    * @param amended Cellar's amendments that count, by occurrence ({@code Histories.amended})
-   * @param later the tags of the later text
-   * @param included the acts that each version includes
-   * @param from the version of the earlier text
-   * @param to the version of the later text
    */
   public List<Amendment> amendmentsOf(
       Amended amended,
@@ -190,7 +185,6 @@ public class WhoMadeIt {
    * Returns the acts of which one made a difference that no tag and no amendment names, in the
    * comparison of {@code from} with {@code to}. Empty if the sidenote names no act.
    *
-   * @param included the acts that each version includes
    * @param between the acts between the two versions, in the order of the texts
    */
   public List<ActIdentifier> oneOf(
@@ -217,8 +211,6 @@ public class WhoMadeIt {
   /**
    * Returns what a step did to the occurrence of a difference of {@code kind}.
    *
-   * @param first whether the step is the first step
-   * @param last whether the step is the last step
    * @param acts the acts of the step, in the order of the step
    * @param made the modification that the tag of each act, or Cellar, gives
    */
@@ -240,10 +232,6 @@ public class WhoMadeIt {
    * Returns the version whose text first has each change of a difference that no act is named for,
    * by the identity of its difference. A change that no pair of texts has is not in the result.
    *
-   * @param timeline the versions of the act in the language
-   * @param from the version of the earlier text
-   * @param to the version of the later text
-   * @param changes the identities of the differences of the changes
    * @param differing for a version, the identities of the differences between the text of the
    *     version before it and its own text, or empty if the two texts are not both built
    */
@@ -281,7 +269,6 @@ public class WhoMadeIt {
    *
    * @param included the acts that each version includes: Cellar's lists, and the acts that the
    *     built texts tag first
-   * @param kind the kind of the difference
    * @param tags the tags of the occurrence, or of the cell or the row, in the later text
    * @param amendments Cellar's amendments of the occurrence, of the acts that can have changed it
    *     while the law had it ({@link #amendmentsOf})
@@ -377,7 +364,6 @@ public class WhoMadeIt {
    * Returns the text that takes in the part of {@code each} that applies between the two texts, if
    * the act is named for a part ({@code act-named-for-a-part}).
    *
-   * @param between the acts between the two texts
    * @param texts the versions after the earlier text, up to the later text, in order
    */
   private Optional<Version> forAPart(
@@ -399,11 +385,8 @@ public class WhoMadeIt {
    * texts count, and only acts that changed the occurrence while the law had it. If no act is
    * named, it gives the acts of which one made the difference.
    *
-   * @param included the acts that each version includes
-   * @param kind the kind of the difference
    * @param tags the tags of the occurrence, or of the cell or the row, in the later text
    * @param amendments Cellar's amendments of the occurrence that can count ({@link #amendmentsOf})
-   * @param atAndAround Cellar's amendments at the occurrence and around it
    * @param between the acts between the two versions, in the order of the texts
    */
   Found named(
@@ -500,7 +483,6 @@ public class WhoMadeIt {
    * @param amendments Cellar's amendments of the occurrence, by the acts between the two versions
    *     ({@link WhoMadeIt#amendmentsOf})
    * @param atAndAround Cellar's amendments at the occurrence and around it ({@link #atAndAround})
-   * @param between the acts between the two versions of the comparison
    */
   public Attributed attributed(
       Act act,
@@ -574,7 +556,6 @@ public class WhoMadeIt {
    * else the candidates. Else nothing tells it.
    *
    * @param appeared the version whose text first has the change. Null where nothing shows it.
-   * @param withoutAnAct what happened to the occurrence, the cell or the row
    */
   public MadeBy madeBy(
       Attribution attribution,
@@ -605,8 +586,6 @@ public class WhoMadeIt {
   /**
    * Returns {@code attributed} as first appearing in the text of {@code version}, if it names no
    * act ({@link #namesNoAct}). Returns {@code attributed} if it names an act.
-   *
-   * @param included the acts that each version includes
    */
   public Attributed appearedIn(Attributed attributed, Version version, Inclusions included) {
     if (!namesNoAct(attributed)) {
@@ -900,8 +879,6 @@ public class WhoMadeIt {
    * of the nearest part around it that has some.
    *
    * @param cell the cell. Null for a row.
-   * @param row its row
-   * @param table the tags on its table
    * @param occurrence the tags of the occurrence that holds the table, outside its tables
    */
   public List<Difference.Tag> tagsOfACellOrARow(

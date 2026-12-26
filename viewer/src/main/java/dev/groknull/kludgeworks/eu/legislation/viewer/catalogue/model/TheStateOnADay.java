@@ -21,8 +21,6 @@ import org.jspecify.annotations.Nullable;
  * their first day. On a day, one rule is true and the others are not: {@link DatesOfAnAct} checks
  * it. A {@link LegalState} has the state and the facts that give it: a page puts them into words,
  * and does not look them up again.
- *
- * @param facts the facts that each state reads
  */
 public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<LegalState>>> {
 
@@ -321,7 +319,6 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
       return span().map(span -> span.period(new LegalState.NotKnown(why(), facts.applying())));
     }
 
-    /** Returns why the data does not tell the state. */
     private LegalState.Why why() {
       if (facts.days().provisionalInPart() != null) {
         return LegalState.Why.PROVISIONAL_IN_PART;
@@ -345,7 +342,6 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
    * Cellar lists no changed place counts as one change, with the states of the whole act. For
    * example, 2015/1366 on 917/2004.
    *
-   * @param whole the states of the whole act
    * @param changes the states of each change of the act, from the days that Cellar gives for its
    *     place. Empty if Cellar lists no changed place.
    */

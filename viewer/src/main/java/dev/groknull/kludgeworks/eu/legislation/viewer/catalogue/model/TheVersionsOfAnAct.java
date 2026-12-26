@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * The feature "The versions of an act": its rules that are alone at their question. The rule of the
- * original text is {@link TheOriginalTextOfAnAct}. {@link TheVersions} asks the rules.
+ * original text is {@link TheOriginalTextOfAnAct}.
  */
 public final class TheVersionsOfAnAct {
 
@@ -27,7 +27,6 @@ public final class TheVersionsOfAnAct {
    * none if no version is in it.
    *
    * @param versions the versions of an act, in the order of their dates
-   * @param language the language of the reader
    */
   record NoOtherLanguageReplacesIt(List<Version> versions, Language language)
       implements Rule<List<Version>> {
@@ -44,8 +43,6 @@ public final class TheVersionsOfAnAct {
   /**
    * Today is the day in Brussels: the EU adopts its acts there, and the Official Journal dates them
    * there. So near midnight, today can be another day for the reader.
-   *
-   * @param now the instant from the clock
    */
   record TodayIsTheDayInBrussels(Instant now) implements Rule<LocalDate> {
     private static final ZoneId BRUSSELS = ZoneId.of("Europe/Brussels");

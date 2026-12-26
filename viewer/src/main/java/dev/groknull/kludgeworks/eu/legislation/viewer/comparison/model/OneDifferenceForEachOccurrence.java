@@ -21,9 +21,6 @@ import org.jspecify.annotations.Nullable;
  * first paragraph. The answer is the kind of the difference that the occurrence is. If no case
  * applies, the occurrence is no difference.
  *
- * @param inTheEarlierText whether the earlier text has the occurrence
- * @param inTheLaterText whether the later text has the occurrence
- * @param ownWordsDiffer whether the own words of the occurrence differ between the two texts
  * @param insertion the words and pairs of the children of an occurrence of only the later text
  * @param opening the first paragraph of a provision of both texts, if any
  */
@@ -37,18 +34,12 @@ record OneDifferenceForEachOccurrence(
 
   @Override
   public Optional<Kind> answer() {
-    // An occurrence of only the earlier text is deleted.
     if (!inTheLaterText) {
       return Optional.of(Kind.DELETED);
     }
-    // An occurrence of only the later text is inserted, unless each occurrence in it pairs and it
-    // adds no words of its own: it only repeats the heading or the number of the level around it,
-    // or it is the opening that moves into a first paragraph.
     if (!inTheEarlierText && addsWords(Objects.requireNonNull(insertion))) {
       return Optional.of(Kind.INSERTED);
     }
-    // An occurrence of both texts is changed if its own words differ, and they are not only the
-    // opening that moves into its first paragraph.
     if (inTheEarlierText && ownWordsDiffer && !openingMoved(opening)) {
       return Optional.of(Kind.CHANGED);
     }

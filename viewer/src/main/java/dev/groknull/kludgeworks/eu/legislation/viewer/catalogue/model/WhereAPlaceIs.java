@@ -86,8 +86,6 @@ public final class WhereAPlaceIs {
     static Walk of(Location location, TextOccurrences text) {
       var tokens = location.tokens();
       var at = "";
-      // The occurrence in which a frame, such as a chapter, was found. What follows the frame may
-      // be beside it, not in it.
       String outer = null;
       var within = false;
       for (var i = 0; i < tokens.size(); i++) {
@@ -239,7 +237,6 @@ public final class WhereAPlaceIs {
    * before it.
    *
    * @param walk how far the place goes in the text ({@link Walk#of})
-   * @param text the occurrences of the text
    */
   record APlaceTheTextDoesNotHave(Walk walk, TextOccurrences text)
       implements Rule<Optional<Found>> {

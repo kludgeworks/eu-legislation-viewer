@@ -12,7 +12,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * Rules of the feature "What the page shows" that are alone at their question: the rules of the
- * summary and the legend. {@link TheChangesOfAnAct#summary} asks them.
+ * summary and the legend.
  */
 final class WhatThePageShows {
 
@@ -50,8 +50,6 @@ final class WhatThePageShows {
    * page shows some. An inserted occurrence shows all its words inserted, and a deleted occurrence
    * shows all its words deleted. The inserted and deleted words of a correction count only as the
    * words of a correction.
-   *
-   * @param shown the differences that the page shows
    */
   record LegendNamesTheEditsShown(List<LegendNamesTheEditsShown.Shown> shown)
       implements Rule<LegendNamesTheEditsShown.Legend> {
@@ -62,19 +60,12 @@ final class WhatThePageShows {
     /**
      * A difference that the page shows.
      *
-     * @param difference the difference
      * @param correction whether it is a correction: only corrigenda made it
      */
     @ValueObject
     record Shown(Difference difference, boolean correction) {}
 
-    /**
-     * The edits that the legend names.
-     *
-     * @param inserted whether the page shows inserted words
-     * @param deleted whether the page shows deleted words
-     * @param corrected whether the page shows the words of a correction
-     */
+    /** The edits that the legend names. */
     @ValueObject
     record Legend(boolean inserted, boolean deleted, boolean corrected) {}
 

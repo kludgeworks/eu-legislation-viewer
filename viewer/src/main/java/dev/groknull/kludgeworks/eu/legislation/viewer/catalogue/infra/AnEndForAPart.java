@@ -13,9 +13,6 @@ import java.util.regex.Pattern;
  * FIN/VAL/PART} ("Partial end of validity") and {@code REMPLPART} ("Partial replacement") of the
  * authority table {@code fd_330} in Cellar's comment mark an end for a part. An end for a part is
  * not the end of an act that Cellar says is in force.
- *
- * @param inForce whether Cellar says that the act is in force
- * @param ends the ends of validity of the act
  */
 record AnEndForAPart(boolean inForce, List<AnEndForAPart.End> ends)
     implements Rule<Optional<LocalDate>> {

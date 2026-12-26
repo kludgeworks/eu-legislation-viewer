@@ -10,8 +10,6 @@ import java.util.List;
  * example, 2021/255 enters into force on 11 March 2021, and only four of its points apply from
  * later dates. So it applies from 11 March 2021. The answer is the dates that are for the whole
  * act.
- *
- * @param dates the dates of the act
  */
 public record DateForAPart(List<ActDate> dates) implements Rule<List<ActDate>> {
 

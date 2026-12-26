@@ -26,18 +26,14 @@ public record TheDaysOfAChangeOfAProvision(
 
   @Override
   public Set<LocalDate> answer() {
-    // A change that Cellar annotates: the days that Cellar gives for its place.
     if (change != null) {
       return ActDates.days(change);
     }
-    // A deletion that Cellar does not annotate at the deleted provision: the days that Cellar gives
-    // for the changes of its act at the provisions that hold it.
     if (deletion != null) {
       return deletion.around().stream()
           .flatMap(each -> ActDates.days(each).stream())
           .collect(Collectors.toUnmodifiableSet());
     }
-    // An act that the text tags the provision with, and that has no change there: no day.
     return Set.of();
   }
 }

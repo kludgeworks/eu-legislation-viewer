@@ -17,11 +17,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * The metarule of the feature "The changes of one act". The answer is the changes at the place of a
  * change: the answer of {@link TheChangesAtAPlace.DifferencesAtAPlace}, else of {@link
- * TheChangesAtAPlace.ChapterTheAnnexKeepsFlat}. This file also has the rules of the feature that
- * are alone at their question. {@link TheChangesOfAnAct} asks them.
+ * TheChangesAtAPlace.ChapterTheAnnexKeepsFlat}.
  *
  * @param differences the differences of the comparison, in order
- * @param eIds the eIds of the occurrences of the place
  * @param only the act that the comparison is limited to, or null
  * @param attributed the differences, each with who made it. Only chapter-the-annex-keeps-flat reads
  *     them. Empty if the viewer does not know who made them.
@@ -53,7 +51,6 @@ record TheChangesOfOneAct(
    * The later text of an amending act is the last text with a difference that the act made since
    * the text before. If no such text follows the first text, the first text is the later text.
    *
-   * @param first the first text of the amending act
    * @param withChanges the texts after the first text with a difference that the act made since the
    *     text before, in date order
    */

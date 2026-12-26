@@ -44,8 +44,6 @@ public final class TheHistoryOfAProvision {
   /**
    * Returns whether {@code amending} can change the text in {@code language}. The rules of the
    * history of an act and of the text and the law on a day read it.
-   *
-   * @param amendments Cellar's amendments of the act, with the languages of each
    */
   static boolean inLanguage(List<Amendment> amendments, ActIdentifier amending, Language language) {
     var own = amendments.stream().filter(each -> each.act().equals(amending)).toList();
