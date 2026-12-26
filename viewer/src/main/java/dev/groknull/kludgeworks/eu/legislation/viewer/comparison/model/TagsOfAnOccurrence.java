@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -18,14 +17,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 class TagsOfAnOccurrence {
-
-  private final TheLineOfAnOccurrence line;
-  private final PluginRegistry<WhoDeletedAnOccurrence, WhoDeletedAnOccurrence.Facts> deleted;
-
-  TagsOfAnOccurrence(TheLineOfAnOccurrence line, List<WhoDeletedAnOccurrence> deleted) {
-    this.line = line;
-    this.deleted = PluginRegistry.of(deleted);
-  }
 
   /**
    * Returns the tags of {@code occurrence}, in {@code occurrences} ({@link Tagging#tagsOf}). The
@@ -40,7 +31,7 @@ class TagsOfAnOccurrence {
    * Occurrences)} does. If {@code outsideTables} is true, the tags in its tables are not its own.
    */
   List<Difference.Tag> of(Occurrence occurrence, Occurrences occurrences, boolean outsideTables) {
-    return line.answer(new TheLineOfAnOccurrence.Facts(occurrence, occurrences, outsideTables));
+    return new TheLineOfAnOccurrence(occurrence, occurrences, outsideTables).answer();
   }
 
   /**
@@ -62,13 +53,12 @@ class TagsOfAnOccurrence {
               after.tags().occurrences().getOrDefault(enclosing.eId(), List.of())));
     }
     var kept = after.tags().deletedOccurrences().get(occurrence.eId());
-    var facts =
-        new WhoDeletedAnOccurrence.Facts(
-            kept == null ? null : kept.stream().map(tag -> Tags.tag(tag, null)).distinct().toList(),
-            around,
-            List.of(),
-            false,
-            List.of());
-    return deleted.getRequiredPluginFor(facts).answer(facts);
+    return new WhoDeletedAnOccurrence(
+            new WhoDeletedAnOccurrence.AnOccurrence(
+                kept == null
+                    ? null
+                    : kept.stream().map(tag -> Tags.tag(tag, null)).distinct().toList(),
+                around))
+        .answer();
   }
 }

@@ -14,6 +14,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Summary;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesAtAPlace.ChapterTheAnnexKeepsFlat;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesAtAPlace.DifferencesAtAPlace;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfOneAct.OneActHasNoDayOfTheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfOneAct.TheLaterTextOfAnAmendingAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhatThePageShows.ActThatMadeEachDifference;
@@ -27,7 +29,6 @@ import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -39,32 +40,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class TheChangesOfAnAct {
 
-  private final PluginRegistry<TheChangesAtAPlace, TheChangesAtAPlace.Facts> atAPlace;
-  private final TheLaterTextOfAnAmendingAct laterText;
-  private final OneActHasNoDayOfTheLaw noDay;
-  private final LegendNamesTheEditsShown legend;
-  private final ActThatMadeEachDifference madeEach;
-
-  TheChangesOfAnAct(
-      List<TheChangesAtAPlace> atAPlace,
-      TheLaterTextOfAnAmendingAct laterText,
-      OneActHasNoDayOfTheLaw noDay,
-      LegendNamesTheEditsShown legend,
-      ActThatMadeEachDifference madeEach) {
-    this.atAPlace = PluginRegistry.of(atAPlace);
-    this.laterText = laterText;
-    this.noDay = noDay;
-    this.legend = legend;
-    this.madeEach = madeEach;
-  }
-
   /**
    * Returns the ends of the comparison of {@code act} at a canonical address.
    *
-   * @param act the act
-   * @param language the language
-   * @param compared the two versions of the comparison, from the catalogue
-   * @param preparation the preparation of the act in the language
    * @param resolve the source of the texts of the amending act, or null before preparation
    */
   public Ends ends(
@@ -113,8 +91,7 @@ public class TheChangesOfAnAct {
       }
     }
     return new AmendmentTexts(
-        start.earlier(),
-        laterText.answer(new TheLaterTextOfAnAmendingAct.Facts(start.first(), changes)));
+        start.earlier(), new TheLaterTextOfAnAmendingAct(start.first(), changes).answer());
   }
 
   /**
@@ -126,19 +103,17 @@ public class TheChangesOfAnAct {
    * @return the day, or null if the comparison finds none of these changes
    */
   public @Nullable LocalDate dayOfTheLaw(@Nullable ActIdentifier only, @Nullable LocalDate later) {
-    return later == null
-        ? null
-        : noDay.answer(new OneActHasNoDayOfTheLaw.Facts(only, later)).orElse(null);
+    return later == null ? null : new OneActHasNoDayOfTheLaw(only, later).answer().orElse(null);
   }
 
   /**
-   * Returns the changes at the occurrences {@code eIds} of a comparison.
+   * Returns the changes at the occurrences {@code eIds} of a comparison ({@link
+   * TheChangesOfOneAct}).
    *
    * @param differences the differences of the comparison, in order
-   * @param eIds the eIds of the occurrences of the place
    * @param only the act that the comparison is limited to, or null
-   * @param attributed the differences, each with who made it. This service gets them only for a
-   *     rule that reads them.
+   * @param attributed the differences, each with who made it. The rules get them only if {@link
+   *     DifferencesAtAPlace} gives no answer: {@link ChapterTheAnnexKeepsFlat} reads them.
    * @return the changes at the place. Empty if the rules need who made each difference and the
    *     viewer does not know it.
    */
@@ -147,12 +122,7 @@ public class TheChangesOfAnAct {
       List<String> eIds,
       @Nullable ActIdentifier only,
       Supplier<Optional<List<Attributed>>> attributed) {
-    var facts = new TheChangesAtAPlace.Facts(differences, eIds, only, null);
-    var rule = atAPlace.getRequiredPluginFor(facts);
-    return rule.answer(
-        rule.readsWhoMadeEach()
-            ? new TheChangesAtAPlace.Facts(differences, eIds, only, attributed.get().orElse(null))
-            : facts);
+    return new TheChangesOfOneAct(differences, eIds, only, attributed).answer();
   }
 
   /**
@@ -161,11 +131,16 @@ public class TheChangesOfAnAct {
    */
   public Summary summary(List<Attributed> shown) {
     var edits =
-        legend.answer(
-            shown.stream()
-                .map(each -> new Shown(each.difference(), each.made().attribution().corrected()))
-                .toList());
-    var by = madeEach.answer(shown.stream().map(each -> each.made().attribution().acts()).toList());
+        new LegendNamesTheEditsShown(
+                shown.stream()
+                    .map(
+                        each -> new Shown(each.difference(), each.made().attribution().corrected()))
+                    .toList())
+            .answer();
+    var by =
+        new ActThatMadeEachDifference(
+                shown.stream().map(each -> each.made().attribution().acts()).toList())
+            .answer();
     return new Summary(edits.inserted(), edits.deleted(), edits.corrected(), by.orElse(null));
   }
 }

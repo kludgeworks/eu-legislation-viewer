@@ -70,17 +70,12 @@ class CellarActAssembler {
   private final CellarDates cellarDates;
   private final CellarAmendments cellarAmendments;
   private final TheVersions theVersions;
-  private final AnEndForAPart partialEnd;
 
   CellarActAssembler(
-      CellarDates cellarDates,
-      CellarAmendments cellarAmendments,
-      TheVersions theVersions,
-      AnEndForAPart partialEnd) {
+      CellarDates cellarDates, CellarAmendments cellarAmendments, TheVersions theVersions) {
     this.cellarDates = cellarDates;
     this.cellarAmendments = cellarAmendments;
     this.theVersions = theVersions;
-    this.partialEnd = partialEnd;
   }
 
   /**
@@ -219,7 +214,7 @@ class CellarActAssembler {
     var listedEntryIntoForce =
         dates(work, "entryIntoForce").stream().filter(d -> !d.equals(UNKNOWN)).toList();
     var inForce = row.find("inForce").filter(this::isTrue).isPresent();
-    var endOfValidity = partialEnd.answer(new AnEndForAPart.Facts(inForce, ends(work)));
+    var endOfValidity = new AnEndForAPart(inForce, ends(work)).answer();
     var dateOfDocument = row.find("dateOfDocument").map(cellarDates::day).orElse(null);
     var type = ResourceType.ofUri(types.getFirst());
     var timeline =

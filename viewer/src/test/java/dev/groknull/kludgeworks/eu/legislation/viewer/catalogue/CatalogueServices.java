@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueRuleBook;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
-import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.ComponentScan.Filter;
+import org.springframework.context.annotation.FilterType;
+import org.springframework.stereotype.Service;
 
 /**
  * Gives a plain test or a fixture the domain services of the catalogue, from its rule book. The
@@ -20,7 +22,15 @@ public final class CatalogueServices {
     return CONTEXT.getBean(service);
   }
 
-  /** The configuration of the rules of the catalogue, for a context of a different module. */
-  @Import(CatalogueRuleBook.class)
+  /**
+   * The rule book of the catalogue: a bean of each domain service of the module. The application
+   * does not use it, because its own scan finds the same services. The application services are
+   * also {@code @Service}, but they need infrastructure, so a rule book leaves them out.
+   */
+  @ComponentScan(
+      basePackages = "dev.groknull.kludgeworks.eu.legislation.viewer.catalogue",
+      useDefaultFilters = false,
+      includeFilters = @Filter(type = FilterType.ANNOTATION, classes = Service.class),
+      excludeFilters = @Filter(type = FilterType.REGEX, pattern = ".*\\.application\\..*"))
   public static final class Rules {}
 }

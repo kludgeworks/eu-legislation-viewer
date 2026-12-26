@@ -23,7 +23,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -33,22 +32,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class WhenItApplies {
-
-  private final PluginRegistry<TheDaysOfAChange, TheDaysOfAChange.Facts> days;
-  private final TheClauseOfTheDate clauseOfTheDate;
-  private final CorrigendumCorrectsFromTheStart fromTheStart;
-  private final LastChangeOfANeighbour lastChangeOfANeighbour;
-
-  WhenItApplies(
-      List<TheDaysOfAChange> days,
-      TheClauseOfTheDate clauseOfTheDate,
-      CorrigendumCorrectsFromTheStart fromTheStart,
-      LastChangeOfANeighbour lastChangeOfANeighbour) {
-    this.days = PluginRegistry.of(days);
-    this.clauseOfTheDate = clauseOfTheDate;
-    this.fromTheStart = fromTheStart;
-    this.lastChangeOfANeighbour = lastChangeOfANeighbour;
-  }
 
   /** Returns the change of {@code each} that {@link #of} asks about. Empty for a corrigendum. */
   public Set<ChangeOfAnAct> asks(
@@ -70,8 +53,6 @@ public class WhenItApplies {
    * days that may choose its date are those of {@link TheDaysOfAChange}. Returns empty where
    * nothing can be said.
    *
-   * @param part whether the sidenote names the act for a part of it
-   * @param amendments Cellar's amendments of the occurrence of the difference
    * @param applying when the changes that {@link #asks} gives apply
    */
   public Optional<Applicability> of(
@@ -99,8 +80,7 @@ public class WhenItApplies {
       ActIdentifier amending, Set<LocalDate> days, WhenChangesApply applying) {
     return applying
         .of(amending, days)
-        .flatMap(
-            applies -> clauseOfTheDate.answer(new TheClauseOfTheDate.Facts(amending, applies)));
+        .flatMap(applies -> new TheClauseOfTheDate(amending, applies).answer());
   }
 
   /** Returns the days that can give the date of a part of {@code amending} ({@link #days}). */
@@ -108,7 +88,10 @@ public class WhenItApplies {
     return days(act, amending, true, List.of(), from, to);
   }
 
-  /** Returns the days that can give the date of the change of {@code amending}. */
+  /**
+   * Returns the days that can give the date of the change of {@code amending} ({@link
+   * WhenAChangeApplies}).
+   */
   private Set<LocalDate> days(
       Act act,
       ActIdentifier amending,
@@ -116,10 +99,9 @@ public class WhenItApplies {
       List<Amendment> amendments,
       Version from,
       Version to) {
-    var facts =
-        new TheDaysOfAChange.Facts(
-            part, amending, act.dates().datesOf(amending), amendments, from, to);
-    return days.getRequiredPluginFor(facts).answer(facts);
+    return new WhenAChangeApplies(
+            amending, part, act.dates().datesOf(amending), amendments, from, to)
+        .answer();
   }
 
   /**
@@ -129,12 +111,12 @@ public class WhenItApplies {
   public Corrects corrects(
       Act act, Inclusions included, Version from, Version to, ActIdentifier corrigendum) {
     var corrected = corrigendum.corrected().orElseThrow();
-    return fromTheStart.answer(
-        new CorrigendumCorrectsFromTheStart.Facts(
+    return new CorrigendumCorrectsFromTheStart(
             corrigendum,
             corrected,
             act.dates().datesOf(corrected),
-            firstIncluding(included, from, to, corrigendum).map(Version::date).orElse(null)));
+            firstIncluding(included, from, to, corrigendum).map(Version::date).orElse(null))
+        .answer();
   }
 
   /**
@@ -175,8 +157,7 @@ public class WhenItApplies {
           .min(naturalOrder())
           .ifPresent(day -> firstIncluded.put(each, day));
     }
-    return switch (lastChangeOfANeighbour.answer(
-        new LastChangeOfANeighbour.Facts(tags, firstIncluded))) {
+    return switch (new LastChangeOfANeighbour(tags, firstIncluded).answer()) {
       case LastChangeOfANeighbour.Last.ByTag(var last) -> {
         var each = new ActIdentifier(last.act());
         yield new LastChange.ByAct(

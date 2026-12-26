@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +12,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
  * Rules of the feature "What the page shows" that are alone at their question: the rules of the
- * summary and the legend. {@link TheChangesOfAnAct#summary} asks them.
+ * summary and the legend.
  */
 final class WhatThePageShows {
 
@@ -22,15 +20,20 @@ final class WhatThePageShows {
 
   /**
    * If one known act made every difference, the summary names it. If a difference has no known act,
-   * or more than one act made the differences, the summary names no act. The facts are the acts
-   * that made each difference that the page shows, empty for a difference with no known act. The
-   * answer is the act that made every difference, or empty.
+   * or more than one act made the differences, the summary names no act. The answer is the act that
+   * made every difference, or empty.
+   *
+   * @param madeBy the acts that made each difference that the page shows, empty for a difference
+   *     with no known act
    */
-  @Kludgement(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "act-that-made-each-difference")
-  static final class ActThatMadeEachDifference
-      implements Rule<List<List<ActIdentifier>>, Optional<ActIdentifier>> {
+  record ActThatMadeEachDifference(List<List<ActIdentifier>> madeBy)
+      implements Rule<Optional<ActIdentifier>> {
+    ActThatMadeEachDifference {
+      madeBy = List.copyOf(madeBy);
+    }
+
     @Override
-    public Optional<ActIdentifier> answer(List<List<ActIdentifier>> madeBy) {
+    public Optional<ActIdentifier> answer() {
       var acts = new LinkedHashSet<ActIdentifier>();
       for (var each : madeBy) {
         if (each.isEmpty()) {
@@ -46,33 +49,28 @@ final class WhatThePageShows {
    * The legend names inserted words, deleted words and the words of a correction, each only if the
    * page shows some. An inserted occurrence shows all its words inserted, and a deleted occurrence
    * shows all its words deleted. The inserted and deleted words of a correction count only as the
-   * words of a correction. The facts are the differences that the page shows.
+   * words of a correction.
    */
-  @Kludgement(group = RuleGroup.WHAT_THE_PAGE_SHOWS, name = "legend-names-the-edits-shown")
-  static final class LegendNamesTheEditsShown
-      implements Rule<List<LegendNamesTheEditsShown.Shown>, LegendNamesTheEditsShown.Legend> {
+  record LegendNamesTheEditsShown(List<LegendNamesTheEditsShown.Shown> shown)
+      implements Rule<LegendNamesTheEditsShown.Legend> {
+    LegendNamesTheEditsShown {
+      shown = List.copyOf(shown);
+    }
 
     /**
      * A difference that the page shows.
      *
-     * @param difference the difference
      * @param correction whether it is a correction: only corrigenda made it
      */
     @ValueObject
     record Shown(Difference difference, boolean correction) {}
 
-    /**
-     * The edits that the legend names.
-     *
-     * @param inserted whether the page shows inserted words
-     * @param deleted whether the page shows deleted words
-     * @param corrected whether the page shows the words of a correction
-     */
+    /** The edits that the legend names. */
     @ValueObject
     record Legend(boolean inserted, boolean deleted, boolean corrected) {}
 
     @Override
-    public Legend answer(List<Shown> shown) {
+    public Legend answer() {
       var inserted = false;
       var deleted = false;
       var corrected = false;

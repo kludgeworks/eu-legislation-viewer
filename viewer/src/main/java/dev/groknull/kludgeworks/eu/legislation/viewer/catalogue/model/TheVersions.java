@@ -10,9 +10,8 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline.TwoVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.DayOfProvisionalApplication;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.EarliestEntryIntoForce;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.TheTextOfADayIsAVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.TheDayOfProvisionalApplication;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheDaysOfAnAct.TheEarliestEntryIntoForce;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersionsOfAnAct.NoOtherLanguageReplacesIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersionsOfAnAct.TodayIsTheDayInBrussels;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhatAComparisonCovers.AComparisonIsOfTwoVersions;
@@ -33,7 +32,6 @@ import java.util.Optional;
 import java.util.SequencedSet;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -45,52 +43,10 @@ import org.springframework.stereotype.Service;
 @Service
 public class TheVersions {
 
-  private final DateForAPart dateForAPart;
-  private final EarliestEntryIntoForce entryIntoForce;
-  private final DayOfProvisionalApplication provisional;
-  private final PluginRegistry<TheOriginalTextOfAnAct, TheOriginalTextOfAnAct.Facts> original;
-  private final TheTextOfADayIsAVersion ofADay;
-  private final OneVersionADayInEachLanguage oneADay;
-  private final NoOtherLanguageReplacesIt inALanguage;
-  private final AComparisonIsOfTwoVersions twoVersions;
-  private final TheActsAVersionIncludes includes;
-  private final TheActsBetweenTwoVersions between;
-  private final OneActBetweenTheVersions oneBetween;
-  private final TodayIsTheDayInBrussels today;
-
-  TheVersions(
-      DateForAPart dateForAPart,
-      EarliestEntryIntoForce entryIntoForce,
-      DayOfProvisionalApplication provisional,
-      List<TheOriginalTextOfAnAct> original,
-      TheTextOfADayIsAVersion ofADay,
-      OneVersionADayInEachLanguage oneADay,
-      NoOtherLanguageReplacesIt inALanguage,
-      AComparisonIsOfTwoVersions twoVersions,
-      TheActsAVersionIncludes includes,
-      TheActsBetweenTwoVersions between,
-      OneActBetweenTheVersions oneBetween,
-      TodayIsTheDayInBrussels today) {
-    this.dateForAPart = dateForAPart;
-    this.entryIntoForce = entryIntoForce;
-    this.provisional = provisional;
-    this.original = PluginRegistry.of(original);
-    this.ofADay = ofADay;
-    this.oneADay = oneADay;
-    this.inALanguage = inALanguage;
-    this.twoVersions = twoVersions;
-    this.includes = includes;
-    this.between = between;
-    this.oneBetween = oneBetween;
-    this.today = today;
-  }
-
   /**
    * Returns the original text of an act as a version, or empty if the act has none. It asks the
    * entry into force and the day of provisional application of the act on its own.
    *
-   * @param id the act
-   * @param dates the dates of the act
    * @param listed the days that Cellar lists as the entry into force of the act, with no
    *     placeholder
    * @param dateOfDocument the date of the document. Null if Cellar does not give it.
@@ -105,22 +61,19 @@ public class TheVersions {
       List<Version> consolidations,
       Map<Language, Version.Formex> texts) {
     var provisionallyFrom =
-        provisional
-            .answer(
-                new DayOfProvisionalApplication.Facts(
-                    dates, dateForAPart.answer(dates), null, true))
+        new TheDayOfProvisionalApplication(dates, new DateForAPart(dates).answer(), null, true)
+            .answer()
             .map(ActDate::date)
             .orElse(null);
-    var facts =
-        new TheOriginalTextOfAnAct.Facts(
+    return new TheOriginalTextOfAnAct(
             id,
-            entryIntoForce.answer(dates).orElse(null),
+            new TheEarliestEntryIntoForce(dates).answer().orElse(null),
             listed,
             provisionallyFrom,
             dateOfDocument,
             consolidations,
-            texts);
-    return original.getRequiredPluginFor(facts).answer(facts);
+            texts)
+        .answer();
   }
 
   /**
@@ -129,7 +82,7 @@ public class TheVersions {
    * languages. Returns none before the first version applies.
    */
   public List<Version> allApplicableOn(Timeline timeline, LocalDate day) {
-    return ofADay.answer(new TheTextOfADayIsAVersion.Facts(timeline.byDate(), day));
+    return new TheTextAndTheLawOnADay.TheTextOfADayIsAVersion(timeline.byDate(), day).answer();
   }
 
   /**
@@ -152,8 +105,7 @@ public class TheVersions {
   public Optional<Version> applicableOn(Timeline timeline, LocalDate day, Language language) {
     return Optional.of(allApplicableOn(timeline, day))
         .filter(ofTheDay -> !ofTheDay.isEmpty())
-        .map(
-            ofTheDay -> oneADay.answer(new OneVersionADayInEachLanguage.Facts(ofTheDay, language)));
+        .map(ofTheDay -> new OneVersionADayInEachLanguage(ofTheDay, language).answer());
   }
 
   /**
@@ -185,8 +137,7 @@ public class TheVersions {
   public Optional<Version> startingOn(Timeline timeline, LocalDate day, Language language) {
     return Optional.ofNullable(timeline.byDate().get(day))
         .filter(ofTheDay -> !ofTheDay.isEmpty())
-        .map(
-            ofTheDay -> oneADay.answer(new OneVersionADayInEachLanguage.Facts(ofTheDay, language)));
+        .map(ofTheDay -> new OneVersionADayInEachLanguage(ofTheDay, language).answer());
   }
 
   /**
@@ -195,8 +146,7 @@ public class TheVersions {
    * a version without the language is passed over.
    */
   public Optional<Timeline> in(Timeline timeline, Language language) {
-    var inLanguage =
-        inALanguage.answer(new NoOtherLanguageReplacesIt.Facts(timeline.versions(), language));
+    var inLanguage = new NoOtherLanguageReplacesIt(timeline.versions(), language).answer();
     return inLanguage.isEmpty() ? Optional.empty() : Optional.of(new Timeline(inLanguage));
   }
 
@@ -237,12 +187,9 @@ public class TheVersions {
    * of a version, or if {@code from} is after {@code to}.
    */
   public Optional<TwoVersions> versionsStartingOn(Timeline timeline, LocalDate from, LocalDate to) {
-    return twoVersions.answer(
-        new AComparisonIsOfTwoVersions.Facts(
-            from,
-            to,
-            timeline.startingOn(from).orElse(null),
-            timeline.startingOn(to).orElse(null)));
+    return new AComparisonIsOfTwoVersions(
+            from, to, timeline.startingOn(from).orElse(null), timeline.startingOn(to).orElse(null))
+        .answer();
   }
 
   /**
@@ -251,7 +198,7 @@ public class TheVersions {
    */
   public Inclusions inclusions(Timeline timeline, Map<Version, TextTags> texts) {
     return new Inclusions(
-        timeline, includes.answer(new TheActsAVersionIncludes.Facts(timeline.versions(), texts)));
+        timeline, new TheActsAVersionIncludes(timeline.versions(), texts).answer());
   }
 
   /**
@@ -274,8 +221,8 @@ public class TheVersions {
    * in the order of the versions. The acts include their corrigenda.
    */
   public SequencedSet<ActIdentifier> between(Inclusions included, Version from, Version to) {
-    return between.answer(
-        new TheActsBetweenTwoVersions.Facts(included.timeline().versions(), included, from, to));
+    return new TheActsBetweenTwoVersions(included.timeline().versions(), included, from, to)
+        .answer();
   }
 
   /**
@@ -294,12 +241,11 @@ public class TheVersions {
    */
   public Optional<ActIdentifier> oneBetween(
       Inclusions included, Version from, Version to, String celex) {
-    return oneBetween.answer(
-        new OneActBetweenTheVersions.Facts(between(included, from, to), celex));
+    return new OneActBetweenTheVersions(between(included, from, to), celex).answer();
   }
 
   /** Returns today, from the instant {@code now} of the clock. */
   public LocalDate today(Instant now) {
-    return today.answer(now);
+    return new TodayIsTheDayInBrussels(now).answer();
   }
 }

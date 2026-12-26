@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -35,11 +36,12 @@ class DifferVersionTest {
     var open = new ArrayDeque<>(reached);
     while (!open.isEmpty()) {
       var next = open.removeFirst();
-      // A point gets its rules as beans, so the code names only the interface of a rule
+      // The code can name only the interface of a type that it uses. It makes each rule by its own
+      // name, and the subclasses of the contract Rule are the rules of all modules.
       Stream.concat(
               next.getDirectDependenciesFromSelf().stream()
                   .map(dependency -> dependency.getTargetClass().getBaseComponentType()),
-              next.getSubclasses().stream())
+              next.isEquivalentTo(Rule.class) ? Stream.empty() : next.getSubclasses().stream())
           .filter(type -> type.getPackageName().startsWith(VIEWER))
           .filter(reached::add)
           .forEach(open::addLast);

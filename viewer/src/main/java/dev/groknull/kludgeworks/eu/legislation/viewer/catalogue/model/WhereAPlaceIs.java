@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -17,122 +14,78 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
-import org.springframework.core.annotation.Order;
 
 /**
- * The rule point "which occurrences of a text is a place". The first rule that applies gives the
- * answer. A place that finds no occurrence, and that no occurrence of the text holds, has no
- * answer.
+ * Which occurrences of a text is a place. The first rule that applies gives the answer: {@link
+ * APlaceIsTheOccurrencesItNames}, then {@link APlaceTheTextDoesNotHave}. A place that finds no
+ * occurrence, and that no occurrence of the text holds, has no answer. Each rule reads how far the
+ * place goes in the text ({@link Walk#of}).
  */
-@Kludgement(group = RuleGroup.PLACES, form = RuleForm.FIRST_OR_NONE)
-public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
+public final class WhereAPlaceIs {
+
+  private WhereAPlaceIs() {}
 
   /**
-   * The facts that the rules read.
-   *
-   * @param walk how far the place goes in the text
-   * @param role what the change did there. For example, a deletion.
-   * @param text the occurrences of the text
-   * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the act
-   *     of the change deleted
-   * @param live whether the text has a live provision with an eId ({@link TextTags#live}). It is
-   *     asked only for an eId of {@code deletedByItsAct}.
+   * How far a location goes in a text: the viewer reads its codes from the outermost in, and finds
+   * the occurrence of each code below the occurrence of the code before it. The rules tell what the
+   * place is.
    */
-  @ValueObject
-  record Facts(
-      Walk walk,
-      Amendment.Role role,
-      TextOccurrences text,
-      Set<String> deletedByItsAct,
-      Predicate<String> live) {
+  sealed interface Walk {
 
     /**
      * Codes that may only frame what our eIds keep flat. Such a code is passed when no occurrence
      * has it.
      */
-    private static final Set<String> FRAMES = Set.of("TIT", "CHA", "SCT", "SECTION", "SBS", "PRT");
+    Set<String> FRAMES = Set.of("TIT", "CHA", "SCT", "SECTION", "SBS", "PRT");
 
     /**
      * Codes of an occurrence that our eIds do not always number. Where no occurrence has the
      * number, the location is in the occurrence found so far. {@code P} is a part of an annex in
      * some acts and a paragraph of a point in others.
      */
-    private static final Set<String> WITHIN = Set.of("ALN", "PA", "P");
-
-    public Facts {
-      deletedByItsAct = Set.copyOf(deletedByItsAct);
-    }
+    Set<String> WITHIN = Set.of("ALN", "PA", "P");
 
     /**
-     * The facts for {@code location}, the place as Cellar codes it, in {@code text}.
+     * Each code found its occurrence.
      *
-     * @param location the place, as Cellar codes it
-     * @param role what the change did there
-     * @param text the occurrences of the text
-     * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the
-     *     act of the change deleted
-     * @param live whether the text has a live provision with an eId
+     * @param eIds the occurrence, or for a range of points each occurrence from the first to the
+     *     last, in document order
+     * @param within whether the location is finer than the occurrence: it ends in a part that the
+     *     text does not number, for example a sentence
      */
-    public Facts(
-        Location location,
-        Amendment.Role role,
-        TextOccurrences text,
-        Set<String> deletedByItsAct,
-        Predicate<String> live) {
-      this(walk(location, text), role, text, deletedByItsAct, live);
+    @ValueObject
+    record Reached(List<String> eIds, boolean within) implements Walk {
+      public Reached {
+        eIds = List.copyOf(eIds);
+      }
     }
 
     /**
-     * How far a location goes in a text: the viewer reads its codes from the outermost in, and
-     * finds the occurrence of each code below the occurrence of the code before it. The rules tell
-     * what the place is.
+     * A code found no occurrence: the text does not have the place.
+     *
+     * @param at the occurrence found so far. Empty if the first code found none.
+     * @param outer the occurrence that {@code at} is in, if {@code at} is a frame such as a
+     *     chapter. What follows a frame can be beside it. Else null.
+     * @param names the names of the code in an eId. Empty if the viewer does not know the code.
+     * @param number the number that found no occurrence. Null for a code that the viewer does not
+     *     know, and for a range of points.
      */
-    sealed interface Walk {
-
-      /**
-       * Each code found its occurrence.
-       *
-       * @param eIds the occurrence, or for a range of points each occurrence from the first to the
-       *     last, in document order
-       * @param within whether the location is finer than the occurrence: it ends in a part that the
-       *     text does not number, for example a sentence
-       */
-      @ValueObject
-      record Reached(List<String> eIds, boolean within) implements Walk {
-        public Reached {
-          eIds = List.copyOf(eIds);
-        }
+    @ValueObject
+    record Missing(String at, @Nullable String outer, List<String> names, @Nullable String number)
+        implements Walk {
+      public Missing {
+        names = List.copyOf(names);
       }
-
-      /**
-       * A code found no occurrence: the text does not have the place.
-       *
-       * @param at the occurrence found so far. Empty if the first code found none.
-       * @param outer the occurrence that {@code at} is in, if {@code at} is a frame such as a
-       *     chapter. What follows a frame can be beside it. Else null.
-       * @param names the names of the code in an eId. Empty if the viewer does not know the code.
-       * @param number the number that found no occurrence. Null for a code that the viewer does not
-       *     know, and for a range of points.
-       */
-      @ValueObject
-      record Missing(String at, @Nullable String outer, List<String> names, @Nullable String number)
-          implements Walk {
-        public Missing {
-          names = List.copyOf(names);
-        }
-      }
-
-      /** A code found several occurrences, or nothing that a place can be in. */
-      @ValueObject
-      record DeadEnd() implements Walk {}
     }
 
-    /** Returns how far {@code location} goes in {@code text}. */
-    private static Walk walk(Location location, TextOccurrences text) {
+    /** A code found several occurrences, or nothing that a place can be in. */
+    @ValueObject
+    record DeadEnd() implements Walk {}
+
+    /** Returns how far {@code location} goes in {@code text}: a fact that each rule reads. */
+    static Walk of(Location location, TextOccurrences text) {
       var tokens = location.tokens();
       var at = "";
-      // The occurrence in which a frame, such as a chapter, was found. What follows the frame may
-      // be beside it, not in it.
       String outer = null;
       var within = false;
       for (var i = 0; i < tokens.size(); i++) {
@@ -242,26 +195,32 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
    *
    * <p>A place that finds no occurrence, or that finds more than one occurrence where it names one,
    * finds none.
+   *
+   * @param walk how far the place goes in the text ({@link Walk#of})
+   * @param role what the change did there. For example, a deletion.
+   * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the act
+   *     of the change deleted
+   * @param live whether the text has a live provision with an eId ({@link TextTags#live}). It is
+   *     asked only for an eId of {@code deletedByItsAct}.
    */
-  @Kludgement(name = "a-place-is-the-occurrences-it-names")
-  @Order(10)
-  final class APlaceIsTheOccurrencesItNames implements WhereAPlaceIs {
-    @Override
-    public boolean supports(Facts facts) {
-      return facts.walk() instanceof Facts.Walk.Reached;
+  record APlaceIsTheOccurrencesItNames(
+      Walk walk, Amendment.Role role, Set<String> deletedByItsAct, Predicate<String> live)
+      implements Rule<Optional<Found>> {
+
+    APlaceIsTheOccurrencesItNames {
+      deletedByItsAct = Set.copyOf(deletedByItsAct);
     }
 
     @Override
-    public Found answer(Facts facts) {
-      var reached = (Facts.Walk.Reached) facts.walk();
+    public Optional<Found> answer() {
+      if (!(walk instanceof Walk.Reached reached)) {
+        return Optional.empty();
+      }
       var kept =
           reached.eIds().stream()
-              .filter(eId ->
-                  facts.role().removes()
-                      && facts.deletedByItsAct().contains(eId)
-                      && facts.live().test(eId))
+              .filter(eId -> role.removes() && deletedByItsAct.contains(eId) && live.test(eId))
               .collect(Collectors.toUnmodifiableSet());
-      return new Found(reached.eIds(), reached.within(), kept);
+      return Optional.of(new Found(reached.eIds(), reached.within(), kept));
     }
   }
 
@@ -276,26 +235,22 @@ public interface WhereAPlaceIs extends Rule<WhereAPlaceIs.Facts, Found> {
    * <p>If the text has no such occurrence, the place is in no occurrence. The occurrence that holds
    * the place is the nearest one: the point that holds a point, else the occurrence of the codes
    * before it.
+   *
+   * @param walk how far the place goes in the text ({@link Walk#of})
    */
-  @Kludgement(name = "a-place-the-text-does-not-have")
-  @Order(20)
-  final class APlaceTheTextDoesNotHave implements WhereAPlaceIs {
-    @Override
-    public boolean supports(Facts facts) {
-      return holder(facts).isPresent();
-    }
+  record APlaceTheTextDoesNotHave(Walk walk, TextOccurrences text)
+      implements Rule<Optional<Found>> {
 
     @Override
-    public Found answer(Facts facts) {
-      return new Found(List.of(holder(facts).orElseThrow()), true);
+    public Optional<Found> answer() {
+      return holder().map(holder -> new Found(List.of(holder), true));
     }
 
     /** Returns the occurrence that holds the place, if the walk stopped at a missing code. */
-    private static Optional<String> holder(Facts facts) {
-      if (!(facts.walk() instanceof Facts.Walk.Missing missing)) {
+    private Optional<String> holder() {
+      if (!(walk instanceof Walk.Missing missing)) {
         return Optional.empty();
       }
-      var text = facts.text();
       var number = missing.number();
       List<String> found = List.of();
       if (number != null) {

@@ -37,32 +37,13 @@ final class Tables {
   private final Wording wording;
   private final WordsOfAText words;
   private final Pieces pieces;
-  private final ACellGetsOrLosesItsValue value;
-  private final TheSameCellInEachText sameCell;
 
-  /**
-   * Makes the editor of tables.
-   *
-   * @param edits the editor of what is in a table
-   * @param wording the reader of blocks
-   * @param words the rules about what the comparison reads
-   * @param pieces the matcher of rows and cells
-   * @param value the rule a-cell-gets-or-loses-its-value
-   * @param sameCell the rule the-same-cell-in-each-text
-   */
-  Tables(
-      Edits edits,
-      Wording wording,
-      WordsOfAText words,
-      Pieces pieces,
-      ACellGetsOrLosesItsValue value,
-      TheSameCellInEachText sameCell) {
+  /** Makes the editor of tables. */
+  Tables(Edits edits, Wording wording, WordsOfAText words, Pieces pieces) {
     this.edits = edits;
     this.wording = wording;
     this.words = words;
     this.pieces = pieces;
-    this.value = value;
-    this.sameCell = sameCell;
   }
 
   /** Compares {@code was} and {@code is}, stamping cell coordinates for both texts. */
@@ -355,9 +336,9 @@ final class Tables {
       int rLater = laterRow++;
       var before = wasRow.children();
       var after = isRow.children();
-      if (sameCell.answer(
-          new TheSameCellInEachText.Facts(
-              countCells(before, 0, before.size()), countCells(after, 0, after.size())))) {
+      if (new TheSameCellInEachText(
+              countCells(before, 0, before.size()), countCells(after, 0, after.size()))
+          .answer()) {
         return changedCellsInPlace(wasRow, isRow, rEarlier, rLater);
       }
       var differing = pieces.differing(before, after, keys(before), keys(after));
@@ -479,8 +460,7 @@ final class Tables {
           new TableCell(
               new Difference.Index(lc, ec, -1),
               Kind.CHANGED,
-              value.answer(
-                  new ACellGetsOrLosesItsValue.Facts(wording.matched(was), wording.matched(is))),
+              new ACellGetsOrLosesItsValue(wording.matched(was), wording.matched(is)).answer(),
               laterHeaders.column(rLater, lc),
               ownTags(is),
               ownTags(was)));

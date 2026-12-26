@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -15,14 +13,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The feature "The text a comparison shows": its rules, in the order of the feature. A rule reads
- * facts and gives one new fact. It does not call another rule: {@link TheLawOfAnAct} asks the
- * rules.
- */
+/** The feature "The text a comparison shows": its rules, in the order of the feature. */
 public final class TheTextAComparisonShows {
 
   private TheTextAComparisonShows() {}
@@ -39,30 +32,22 @@ public final class TheTextAComparisonShows {
    *
    * <p>The answer is the version whose text the comparison shows. It is empty before the first
    * version.
+   *
+   * @param applies the version in the language that applies on the day, or null before the first
    */
-  @Kludgement(group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS, name = "the-text-for-a-day")
-  static final class TheTextForADay implements Rule<TheTextForADay.Facts, Optional<Version>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param applies the version in the language that applies on the day, or null before the first
-     * @param ofTheDay the divergences of the day
-     */
-    @ValueObject
-    record Facts(@Nullable Version applies, List<Divergence> ofTheDay) {
-      Facts {
-        ofTheDay = List.copyOf(ofTheDay);
-      }
+  record TheTextForADay(@Nullable Version applies, List<Divergence> ofTheDay)
+      implements Rule<Optional<Version>> {
+    TheTextForADay {
+      ofTheDay = List.copyOf(ofTheDay);
     }
 
     @Override
-    public Optional<Version> answer(TheTextForADay.Facts facts) {
-      var applies = facts.applies();
+    public Optional<Version> answer() {
+      var applies = this.applies;
       if (applies == null) {
         return Optional.empty();
       }
-      return facts.ofTheDay().stream()
+      return ofTheDay.stream()
           .filter(each -> each.kind() == Divergence.Kind.PENDING)
           .map(Divergence::included)
           .filter(Objects::nonNull)
@@ -89,33 +74,23 @@ public final class TheTextAComparisonShows {
    * change, and so has Article 3. Article 3, point 1 has none.
    *
    * <p>The answer is the act of the change. It is empty if each change there applies.
+   *
+   * @param changed the act of each prospective amendment of the day, by the eId of the occurrence
+   *     of the text that it changes
    */
-  @Kludgement(group = RuleGroup.THE_TEXT_A_COMPARISON_SHOWS, name = "changes-that-do-not-apply-yet")
-  static final class ChangesThatDoNotApplyYet
-      implements Rule<ChangesThatDoNotApplyYet.Facts, Optional<ActIdentifier>> {
-
-    /**
-     * The facts that the rule reads.
-     *
-     * @param occurrence the eId of the occurrence
-     * @param changed the act of each prospective amendment of the day, by the eId of the occurrence
-     *     of the text that it changes
-     */
-    @ValueObject
-    record Facts(String occurrence, Map<String, ActIdentifier> changed) {
-      Facts {
-        changed = Collections.unmodifiableMap(new LinkedHashMap<>(changed));
-      }
+  record ChangesThatDoNotApplyYet(String occurrence, Map<String, ActIdentifier> changed)
+      implements Rule<Optional<ActIdentifier>> {
+    ChangesThatDoNotApplyYet {
+      changed = Collections.unmodifiableMap(new LinkedHashMap<>(changed));
     }
 
     @Override
-    public Optional<ActIdentifier> answer(ChangesThatDoNotApplyYet.Facts facts) {
-      var occurrence = facts.occurrence();
-      var itself = facts.changed().get(occurrence);
+    public Optional<ActIdentifier> answer() {
+      var itself = changed.get(occurrence);
       if (itself != null) {
         return Optional.of(itself);
       }
-      return facts.changed().entrySet().stream()
+      return changed.entrySet().stream()
           .filter(each ->
               Amended.in(occurrence, each.getKey()) || Amended.in(each.getKey(), occurrence))
           .findFirst()

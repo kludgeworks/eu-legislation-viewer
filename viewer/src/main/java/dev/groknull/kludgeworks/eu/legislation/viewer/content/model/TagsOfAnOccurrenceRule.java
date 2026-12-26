@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging.TagsOf;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -36,14 +34,15 @@ import org.jspecify.annotations.Nullable;
  * III, point 3.8, indent 5, so outside its table the indent takes the tag of 630/2012 from point
  * 3.8.
  *
- * <p>The facts are the element of a text, {@code legalText}. The answer is its {@link Tagging}.
+ * <p>The answer is the {@link Tagging} of the text.
+ *
+ * @param text the element of a text, {@code legalText}
  */
-@Kludgement(group = RuleGroup.THE_TAGS_OF_A_TEXT, name = "tags-of-an-occurrence")
-final class TagsOfAnOccurrenceRule implements Rule<Element, Tagging> {
+record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
   private static final TagsOf NONE = new TagsOf(List.of(), null);
 
   @Override
-  public Tagging answer(Element text) {
+  public Tagging answer() {
     var reading = new Reading();
     reading.read(text, null, null, false, false);
     var tags = new LinkedHashMap<String, TagsOf>();

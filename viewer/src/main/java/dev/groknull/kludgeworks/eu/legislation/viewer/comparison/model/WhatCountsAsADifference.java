@@ -6,16 +6,13 @@ import com.github.difflib.algorithm.myers.MyersDiffWithLinearSpace;
 import com.github.difflib.patch.AbstractDelta;
 import com.github.difflib.text.DiffRowGenerator;
 import com.github.difflib.text.deltamerge.InlineDeltaMergeInfo;
-import dev.groknull.kludgeworks.eu.legislation.rules.Kludgement;
-import dev.groknull.kludgeworks.eu.legislation.rules.Rule;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleForm;
-import dev.groknull.kludgeworks.eu.legislation.rules.RuleGroup;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.CellChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -23,16 +20,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
-import org.springframework.core.annotation.Order;
 
 /**
  * The feature "What counts as a difference, and how its edits show": its rules about what the
- * comparison reads. The rules that read a block or a token are the rule point {@link ReadingRule}.
- * {@link WordsOfAText} asks them, the rules of {@link TokenOfAnElement} and the rules here about
- * words and numbers. {@link EditsOfAnOccurrence} asks the rules of {@link
- * OneDifferenceForEachOccurrence} and {@link WhatTheEditsShow}, and the rules here about what a
- * difference is and how it shows. A rule reads facts and gives one new fact. It does not call
- * another rule.
+ * comparison reads.
  */
 final class WhatCountsAsADifference {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
@@ -62,19 +53,13 @@ final class WhatCountsAsADifference {
       };
     }
 
-    /**
-     * What a block says, whole. Two blocks with the same reading do not differ.
-     *
-     * @param text its wording
-     */
+    /** What a block says, whole. Two blocks with the same reading do not differ. */
     @ValueObject
     record Block(String text) implements Read {}
 
     /**
      * One token of a block: a word, a run of spaces, a punctuation mark. Two tokens with the same
      * reading have no edit.
-     *
-     * @param text the token
      */
     @ValueObject
     record Token(String text) implements Read {}
@@ -82,20 +67,10 @@ final class WhatCountsAsADifference {
     /**
      * The tokens of one side of a change in a changed occurrence, joined. A change whose two sides
      * both read as empty is no edit.
-     *
-     * @param text the tokens
      */
     @ValueObject
     record Change(String text) implements Read {}
   }
-
-  /**
-   * The rule point of how the comparison reads a block or a token. Each rule reads what the rule
-   * before it gives ({@link WordsOfAText}). The order is important for a block: an ellipsis is a
-   * form blank only while the spaces around it are there.
-   */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, form = RuleForm.IN_TURN)
-  interface ReadingRule extends Rule<Read, String> {}
 
   @ValueObject
   record WordsOfBlock(String kind, String words) {}
@@ -136,25 +111,18 @@ final class WhatCountsAsADifference {
     }
   }
 
-  /**
-   * An element of the earlier text and the element of the later text that it pairs with.
-   *
-   * @param was the element in the earlier text
-   * @param is the element in the later text
-   */
+  /** An element of the earlier text and the element of the later text that it pairs with. */
   @ValueObject
   record TwoElements(Element was, Element is) {}
 
   /**
    * A changed occurrence and the occurrences in it that differ are one difference, shown whole, if
    * the same acts made all of them. For example, 11.1.3 with its points (a) to (d), all from
-   * 2019/103. The facts are an occurrence, compared. The answer is whether it shows whole, as one
-   * difference with the occurrences in it.
+   * 2019/103. The answer is whether it shows whole, as one difference with the occurrences in it.
    */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "same-acts-one-difference")
-  static final class SameActsOneDifference implements Rule<ComparedOccurrence, Boolean> {
+  record SameActsOneDifference(ComparedOccurrence occurrence) implements Rule<Boolean> {
     @Override
-    public Boolean answer(ComparedOccurrence occurrence) {
+    public Boolean answer() {
       var difference = occurrence.difference();
       return difference != null
           && difference.kind() == Kind.CHANGED
@@ -163,8 +131,8 @@ final class WhatCountsAsADifference {
     }
 
     /** Returns whether {@code acts} made every difference in {@code occurrence}. */
-    private static boolean madeBy(ComparedOccurrence occurrence, Set<String> acts) {
-      for (var each : occurrence.occurrences()) {
+    private static boolean madeBy(ComparedOccurrence compared, Set<String> acts) {
+      for (var each : compared.occurrences()) {
         var in = each.difference();
         if ((in != null && !acts(in).equals(acts)) || !madeBy(each, acts)) {
           return false;
@@ -189,24 +157,14 @@ final class WhatCountsAsADifference {
    * the consolidations of 2015/1998 from 2017. The answer is the text without a preamble, if only
    * the other text has one.
    */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "preamble-of-one-text")
-  static final class PreambleOfOneText implements Rule<PreambleOfOneText.Facts, Optional<Side>> {
-
-    /**
-     * What the rule reads of the two texts.
-     *
-     * @param earlierHasOne whether the earlier text has a preamble with occurrences in it
-     * @param laterHasOne whether the later text has one
-     */
-    @ValueObject
-    record Facts(boolean earlierHasOne, boolean laterHasOne) {}
-
+  record PreambleOfOneText(boolean earlierHasOne, boolean laterHasOne)
+      implements Rule<Optional<Side>> {
     @Override
-    public Optional<Side> answer(PreambleOfOneText.Facts texts) {
-      if (texts.earlierHasOne() == texts.laterHasOne()) {
+    public Optional<Side> answer() {
+      if (earlierHasOne == laterHasOne) {
         return Optional.empty();
       }
-      return Optional.of(texts.earlierHasOne() ? Side.LATER : Side.EARLIER);
+      return Optional.of(earlierHasOne ? Side.LATER : Side.EARLIER);
     }
   }
 
@@ -223,37 +181,21 @@ final class WhatCountsAsADifference {
    *
    * The answer is the runs of tokens that differ, in order.
    */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "replaced-phrase")
-  static final class ReplacedPhrase
-      implements Rule<ReplacedPhrase.Facts, List<AbstractDelta<String>>> {
-
-    /**
-     * What the rule reads of two blocks.
-     *
-     * @param before the tokens of the earlier block, as the comparison reads them
-     * @param after the tokens of the later block, as the comparison reads them
-     */
-    @ValueObject
-    record Facts(List<String> before, List<String> after) {
-      Facts {
-        before = List.copyOf(before);
-        after = List.copyOf(after);
-      }
+  record ReplacedPhrase(List<String> before, List<String> after)
+      implements Rule<List<AbstractDelta<String>>> {
+    ReplacedPhrase {
+      before = List.copyOf(before);
+      after = List.copyOf(after);
     }
 
     @Override
-    public List<AbstractDelta<String>> answer(ReplacedPhrase.Facts blocks) {
+    public List<AbstractDelta<String>> answer() {
       return DiffRowGenerator.WHITESPACE_EQUALITIES_MERGER.apply(
           new InlineDeltaMergeInfo(
-              DiffUtils.diff(
-                      blocks.before(),
-                      blocks.after(),
-                      new MyersDiffWithLinearSpace<String>(),
-                      null,
-                      false)
+              DiffUtils.diff(before, after, new MyersDiffWithLinearSpace<String>(), null, false)
                   .getDeltas(),
-              blocks.before(),
-              blocks.after()));
+              before,
+              after));
     }
   }
 
@@ -263,31 +205,21 @@ final class WhatCountsAsADifference {
    * text is the occurrences in one occurrence, or the blocks of one stretch that differs. The
    * answer is the position of the later one that it stands before, or the count of the later ones
    * if it stands last.
+   *
+   * @param laterOf for each earlier occurrence or block, the position among the later ones of the
+   *     one that it pairs with, or -1
    */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "deleted-text-is-where-it-was")
-  static final class DeletedTextIsWhereItWas
-      implements Rule<DeletedTextIsWhereItWas.Facts, Integer> {
-
-    /**
-     * What the rule reads of the deleted one.
-     *
-     * @param laterOf for each earlier occurrence or block, the position among the later ones of the
-     *     one that it pairs with, or -1
-     * @param at the position of the deleted one among the earlier ones
-     */
-    @ValueObject
-    record Facts(List<Integer> laterOf, int at) {
-      Facts {
-        laterOf = List.copyOf(laterOf);
-      }
+  record DeletedTextIsWhereItWas(List<Integer> laterOf, int at) implements Rule<Integer> {
+    DeletedTextIsWhereItWas {
+      laterOf = List.copyOf(laterOf);
     }
 
     @Override
-    public Integer answer(DeletedTextIsWhereItWas.Facts deleted) {
+    public Integer answer() {
       var place = 0;
-      for (var i = 0; i < deleted.at(); i++) {
-        if (deleted.laterOf().get(i) >= 0) {
-          place = deleted.laterOf().get(i) + 1;
+      for (var i = 0; i < at; i++) {
+        if (laterOf.get(i) >= 0) {
+          place = laterOf.get(i) + 1;
         }
       }
       return place;
@@ -299,47 +231,33 @@ final class WhatCountsAsADifference {
    * that refers to it, through the reference and not by its number. Thus an occurrence whose
    * footnote has another number, with the same words, does not differ. The answer is whether the
    * footnotes of the occurrence differ.
+   *
+   * @param was what each footnote says that the earlier occurrence refers to, in the order of the
+   *     references
    */
-  @Kludgement(
-      group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "footnotes-belong-to-their-occurrence")
-  static final class FootnotesBelongToTheirOccurrence
-      implements Rule<FootnotesBelongToTheirOccurrence.Facts, Boolean> {
-
-    /**
-     * What the rule reads of the footnotes of an occurrence.
-     *
-     * @param was what each footnote says that the earlier occurrence refers to, in the order of the
-     *     references
-     * @param is the same for the later occurrence
-     */
-    @ValueObject
-    record Facts(List<String> was, List<String> is) {
-      Facts {
-        was = List.copyOf(was);
-        is = List.copyOf(is);
-      }
+  record FootnotesBelongToTheirOccurrence(List<String> was, List<String> is)
+      implements Rule<Boolean> {
+    FootnotesBelongToTheirOccurrence {
+      was = List.copyOf(was);
+      is = List.copyOf(is);
     }
 
     @Override
-    public Boolean answer(FootnotesBelongToTheirOccurrence.Facts footnotes) {
-      return !footnotes.was().equals(footnotes.is());
+    public Boolean answer() {
+      return !was.equals(is);
     }
   }
 
   /**
    * A full stop after a number is no change: "11.3" and "11.3." are the same number. The
-   * Publications Office sets the full stop, and no act changes it. The facts are what the num of an
-   * occurrence says. The answer is the num as the comparison reads it.
+   * Publications Office sets the full stop, and no act changes it. The answer is the num as the
+   * comparison reads it.
    */
-  @Kludgement(
-      group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "full-stop-after-a-number-is-no-change")
-  static final class FullStopAfterANumberIsNoChange implements Rule<String, String> {
+  record FullStopAfterANumberIsNoChange(String num) implements Rule<String> {
     private static final Pattern FULL_STOP_AT_THE_END = Pattern.compile("\\.$");
 
     @Override
-    public String answer(String num) {
+    public String answer() {
       return FULL_STOP_AT_THE_END.matcher(num).replaceFirst("");
     }
   }
@@ -358,11 +276,9 @@ final class WhatCountsAsADifference {
    *       a closing one is the same, and they would then pair one with the other.
    * </ul>
    */
-  @Order(10)
-  @Kludgement(name = "form-of-apostrophes-and-quotes")
-  static final class FormOfApostrophesAndQuotes implements ReadingRule {
+  record FormOfApostrophesAndQuotes(Read read) implements Rule<String> {
     @Override
-    public String answer(Read read) {
+    public String answer() {
       return switch (read) {
         case Read.Block block -> BLANK.matcher(plain(block.text())).replaceAll("");
         case Read.Token token ->
@@ -400,11 +316,9 @@ final class WhatCountsAsADifference {
    * spaces of a block do not count: "DOB: 30 March 1977" and "DOB:30 March 1977" are the same. A
    * change of spaces only reads as empty, so it is no edit.
    */
-  @Order(20)
-  @Kludgement(name = "spaces-are-no-change")
-  static final class SpacesAreNoChange implements ReadingRule {
+  record SpacesAreNoChange(Read read) implements Rule<String> {
     @Override
-    public String answer(Read read) {
+    public String answer() {
       return switch (read) {
         case Read.Block block -> SPACE.matcher(block.text()).replaceAll("");
         case Read.Token token -> SPACE.matcher(token.text()).matches() ? " " : token.text();
@@ -415,14 +329,13 @@ final class WhatCountsAsADifference {
 
   /**
    * A word has a letter or a digit. Spaces and punctuation alone are not words. A difference counts
-   * only its words. The facts are a token of a block. The answer is whether the token is a word.
+   * only its words. The answer is whether the token is a word.
    */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "what-a-word-is")
-  static final class WhatAWordIs implements Rule<String, Boolean> {
+  record WhatAWordIs(String token) implements Rule<Boolean> {
     private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
 
     @Override
-    public Boolean answer(String token) {
+    public Boolean answer() {
       return LETTER_OR_DIGIT.matcher(token).find();
     }
   }
@@ -431,21 +344,11 @@ final class WhatCountsAsADifference {
    * The words of a figure: an image counts as one word, and each word of its caption and its
    * description counts as a word. The answer is how many words the figure has.
    */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "words-of-a-figure")
-  static final class WordsOfAFigure implements Rule<WordsOfAFigure.Facts, Integer> {
-
-    /**
-     * What the rule reads of a figure.
-     *
-     * @param hasImage whether the figure has an image
-     * @param wordsOfItsCaptionAndDescription how many words its caption and its description have
-     */
-    @ValueObject
-    record Facts(boolean hasImage, int wordsOfItsCaptionAndDescription) {}
-
+  record WordsOfAFigure(boolean hasImage, int wordsOfItsCaptionAndDescription)
+      implements Rule<Integer> {
     @Override
-    public Integer answer(WordsOfAFigure.Facts figure) {
-      return (figure.hasImage() ? 1 : 0) + figure.wordsOfItsCaptionAndDescription();
+    public Integer answer() {
+      return (hasImage ? 1 : 0) + wordsOfItsCaptionAndDescription;
     }
   }
 
@@ -456,24 +359,10 @@ final class WhatCountsAsADifference {
    * 19 June 2011. The facts are what the two cells of a changed cell say, as the comparison reads a
    * block.
    */
-  @Kludgement(
-      group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "a-cell-gets-or-loses-its-value")
-  static final class ACellGetsOrLosesItsValue
-      implements Rule<ACellGetsOrLosesItsValue.Facts, CellChange> {
-
-    /**
-     * What the rule reads of a changed cell.
-     *
-     * @param was what the cell says in the earlier text
-     * @param is what the cell says in the later text
-     */
-    @ValueObject
-    record Facts(String was, String is) {}
-
+  record ACellGetsOrLosesItsValue(String was, String is) implements Rule<CellChange> {
     @Override
-    public CellChange answer(ACellGetsOrLosesItsValue.Facts cell) {
-      return cell.was().isBlank() != cell.is().isBlank() ? CellChange.VALUE : CellChange.CELL;
+    public CellChange answer() {
+      return was.isBlank() != is.isBlank() ? CellChange.VALUE : CellChange.CELL;
     }
   }
 
@@ -499,11 +388,13 @@ final class WhatCountsAsADifference {
    * have the same file, the comparison reads them piece by piece so caption edits show in place.
    * The answer is {@link FigureComparison#BEFORE_AND_AFTER} or {@link FigureComparison#BY_PIECES}
    * when both elements are figures, or {@link FigureComparison#NOT_FIGURES} otherwise.
+   *
+   * @param elements an element of the earlier text and the element of the later text that it pairs
+   *     with
    */
-  @Kludgement(group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE, name = "image-shows-before-and-after")
-  static final class ImageShowsBeforeAndAfter implements Rule<TwoElements, FigureComparison> {
+  record ImageShowsBeforeAndAfter(TwoElements elements) implements Rule<FigureComparison> {
     @Override
-    public FigureComparison answer(TwoElements elements) {
+    public FigureComparison answer() {
       var was = elements.was();
       var is = elements.is();
       if (!was.name().equals("figure") || !is.name().equals("figure")) {
@@ -520,13 +411,13 @@ final class WhatCountsAsADifference {
    * the figure stays in its place and the words around it show their edits word by word. The answer
    * is whether both elements have the same name, neither is a figure, and at least one holds a
    * figure at any depth.
+   *
+   * @param elements an element of the earlier text and the element of the later text that it pairs
+   *     with
    */
-  @Kludgement(
-      group = RuleGroup.WHAT_COUNTS_AS_A_DIFFERENCE,
-      name = "block-with-a-figure-compares-by-its-pieces")
-  static final class BlockWithAFigureComparesByItsPieces implements Rule<TwoElements, Boolean> {
+  record BlockWithAFigureComparesByItsPieces(TwoElements elements) implements Rule<Boolean> {
     @Override
-    public Boolean answer(TwoElements elements) {
+    public Boolean answer() {
       var was = elements.was();
       var is = elements.is();
       return !was.name().equals("figure")

@@ -45,11 +45,7 @@ public final class Wording {
 
   private final WordsOfAText words;
 
-  /**
-   * Makes the reader of blocks.
-   *
-   * @param words the rules about what the comparison reads
-   */
+  /** Makes the reader of blocks. */
   Wording(WordsOfAText words) {
     this.words = words;
   }
@@ -122,8 +118,8 @@ public final class Wording {
   }
 
   /**
-   * Returns what {@code tokens} say, as the comparison compares them: each token as the rules of
-   * {@link WhatCountsAsADifference.ReadingRule} read a token.
+   * Returns what {@code tokens} say, as the comparison compares them: each token as the reading
+   * rules read a token.
    */
   List<String> said(List<String> tokens) {
     return tokens.stream().map(token -> words.read(new Read.Token(token))).toList();
@@ -236,7 +232,6 @@ public final class Wording {
   /**
    * A walk that only lists the tokens. It changes nothing.
    *
-   * @param wording the reader of blocks
    * @param tokens the tokens, in order
    * @param pieces the element of each token, in order. It is what shows of the token if the token
    *     is deleted: a {@code t} with the word, or the element of the token, for example a formula.

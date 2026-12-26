@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision.Around;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.ReadOccurrence;
@@ -144,7 +143,6 @@ final class Pairing {
     return found;
   }
 
-  /** Returns this pairing with {@code pairs} too. */
   private Pairing with(List<Pair> pairs) {
     if (pairs.isEmpty()) {
       return this;
@@ -177,10 +175,8 @@ final class Pairing {
   /**
    * Two occurrences that pair, among their siblings.
    *
-   * @param pair the two
    * @param earlierAfter the siblings that stand right after the earlier one and pair with none
    *     among their siblings: up to the next sibling that pairs
-   * @param laterAfter the same for the later one
    */
   @ValueObject
   private record Among(Pair pair, List<Occurrence> earlierAfter, List<Occurrence> laterAfter) {
@@ -461,13 +457,7 @@ final class Pairing {
   private boolean sameCitation(
       Occurrences before, Occurrences after, Occurrence was, Occurrence is, String num) {
     var definition = "definition".equals(is.element().attribute("kind"));
-    return rules
-        .sameCitation(new LocalNumberRefersToItsProvision.Facts(num, definition, null))
-        .or(() ->
-            rules.sameCitation(
-                new LocalNumberRefersToItsProvision.Facts(
-                    num, definition, around(before, after, was, is))))
-        .orElseThrow();
+    return rules.sameCitation(num, definition, () -> around(before, after, was, is));
   }
 
   /**

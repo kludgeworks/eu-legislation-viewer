@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
 /**
- * The business rules on the wiki: each module's rules suite saves its run as Cucumber's messages
- * ({@link RulesMessages}), and {@link RulesWiki} writes a wiki page for each feature, with the
- * result of each example and what changed since the last release.
+ * Writes the business rules to the wiki from the runs of the rules suites ({@link RulesWiki}), and
+ * ties each rule of a feature to the record that applies it ({@link RulesApplied}).
  */
 @NullMarked
 package dev.groknull.kludgeworks.build.rules;

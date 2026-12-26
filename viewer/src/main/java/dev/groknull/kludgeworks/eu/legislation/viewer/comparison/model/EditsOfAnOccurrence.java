@@ -22,7 +22,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -31,66 +30,11 @@ import org.springframework.stereotype.Service;
  */
 @Service
 final class EditsOfAnOccurrence {
-  private final PluginRegistry<OneDifferenceForEachOccurrence, OneDifferenceForEachOccurrence.Facts>
-      kinds;
-  private final PluginRegistry<WhatTheEditsShow, WhatTheEditsShow.Facts> shown;
-  private final PluginRegistry<EachOccurrenceOneTime, EachOccurrenceOneTime.Facts> placed;
-  private final TableRowByRow table;
-  private final ImageShowsBeforeAndAfter image;
-  private final BlockWithAFigureComparesByItsPieces blockWithAFigure;
-  private final SameActsOneDifference sameActs;
-  private final PreambleOfOneText preamble;
-  private final ReplacedPhrase phrase;
-  private final DeletedTextIsWhereItWas deleted;
-  private final FootnotesBelongToTheirOccurrence footnotes;
-
-  /**
-   * Keeps the rules. Spring sorts the rules of a point by their order.
-   *
-   * @param kinds the cases of one-difference-for-each-occurrence
-   * @param shown the cases of what-the-edits-show
-   * @param placed the cases of each-occurrence-one-time
-   * @param table the rule table-row-by-row
-   * @param image the rule image-shows-before-and-after
-   * @param blockWithAFigure the rule block-with-a-figure-compares-by-its-pieces
-   * @param sameActs the rule same-acts-one-difference
-   * @param preamble the rule preamble-of-one-text
-   * @param phrase the rule replaced-phrase
-   * @param deleted the rule deleted-text-is-where-it-was
-   * @param footnotes the rule footnotes-belong-to-their-occurrence
-   */
-  EditsOfAnOccurrence(
-      List<OneDifferenceForEachOccurrence> kinds,
-      List<WhatTheEditsShow> shown,
-      List<EachOccurrenceOneTime> placed,
-      TableRowByRow table,
-      ImageShowsBeforeAndAfter image,
-      BlockWithAFigureComparesByItsPieces blockWithAFigure,
-      SameActsOneDifference sameActs,
-      PreambleOfOneText preamble,
-      ReplacedPhrase phrase,
-      DeletedTextIsWhereItWas deleted,
-      FootnotesBelongToTheirOccurrence footnotes) {
-    this.kinds = PluginRegistry.of(kinds);
-    this.shown = PluginRegistry.of(shown);
-    this.placed = PluginRegistry.of(placed);
-    this.table = table;
-    this.image = image;
-    this.blockWithAFigure = blockWithAFigure;
-    this.sameActs = sameActs;
-    this.preamble = preamble;
-    this.phrase = phrase;
-    this.deleted = deleted;
-    this.footnotes = footnotes;
-  }
 
   /**
    * Returns the kind of the difference that an occurrence is: the answer of the first case of
    * {@link OneDifferenceForEachOccurrence} that applies. Empty if the occurrence is no difference.
    *
-   * @param inTheEarlierText whether the earlier text has the occurrence
-   * @param inTheLaterText whether the later text has the occurrence
-   * @param ownWordsDiffer whether the own words of the occurrence differ between the two texts
    * @param insertion the words and pairs of the children of an occurrence of only the later text
    * @param opening the first paragraph of a provision of both texts, if any
    */
@@ -100,27 +44,19 @@ final class EditsOfAnOccurrence {
       boolean ownWordsDiffer,
       @Nullable Insertion insertion,
       @Nullable Opening opening) {
-    var facts =
-        new OneDifferenceForEachOccurrence.Facts(
-            inTheEarlierText, inTheLaterText, ownWordsDiffer, insertion, opening);
-    return kinds.getPluginFor(facts).map(rule -> rule.answer(facts));
+    return new OneDifferenceForEachOccurrence(
+            inTheEarlierText, inTheLaterText, ownWordsDiffer, insertion, opening)
+        .answer();
   }
 
   /** Returns what the edits of a text show, by which of the two texts have it. */
   Shown shown(boolean inTheEarlierText, boolean inTheLaterText) {
-    var facts = new WhatTheEditsShow.Facts(inTheEarlierText, inTheLaterText);
-    return shown.getRequiredPluginFor(facts).answer(facts);
+    return new WhatTheEditsShow(inTheEarlierText, inTheLaterText).answer();
   }
 
-  /**
-   * Returns how the Differences view places an occurrence of the later text.
-   *
-   * @param isADifference whether the occurrence itself is a difference
-   * @param holdsDifferences whether an occurrence in it is a difference
-   */
+  /** Returns how the Differences view places an occurrence of the later text. */
   Placed placed(boolean isADifference, boolean holdsDifferences) {
-    var facts = new EachOccurrenceOneTime.Facts(isADifference, holdsDifferences);
-    return placed.getRequiredPluginFor(facts).answer(facts);
+    return new EachOccurrenceOneTime(isADifference, holdsDifferences).answer();
   }
 
   /**
@@ -130,29 +66,29 @@ final class EditsOfAnOccurrence {
    */
   boolean byPieces(Element from, Element to) {
     var elements = new TwoElements(from, to);
-    return table.answer(elements)
-        || image.answer(elements) == FigureComparison.BY_PIECES
-        || blockWithAFigure.answer(elements);
+    return new TableRowByRow(elements).answer()
+        || new ImageShowsBeforeAndAfter(elements).answer() == FigureComparison.BY_PIECES
+        || new BlockWithAFigureComparesByItsPieces(elements).answer();
   }
 
   /** Returns how {@code was} and {@code is} compare as figures. */
   FigureComparison figure(Element was, Element is) {
-    return image.answer(new TwoElements(was, is));
+    return new ImageShowsBeforeAndAfter(new TwoElements(was, is)).answer();
   }
 
   /** Returns whether {@code occurrence} shows whole, as one difference with those in it. */
   boolean sameActsOneDifference(ComparedOccurrence occurrence) {
-    return sameActs.answer(occurrence);
+    return new SameActsOneDifference(occurrence).answer();
   }
 
   /** Returns the text without a preamble, if only the other text has one. */
   Optional<Side> withoutPreamble(boolean earlierHasOne, boolean laterHasOne) {
-    return preamble.answer(new PreambleOfOneText.Facts(earlierHasOne, laterHasOne));
+    return new PreambleOfOneText(earlierHasOne, laterHasOne).answer();
   }
 
   /** Returns the runs of tokens that differ between {@code before} and {@code after}, in order. */
   List<AbstractDelta<String>> replacedPhrase(List<String> before, List<String> after) {
-    return phrase.answer(new ReplacedPhrase.Facts(before, after));
+    return new ReplacedPhrase(before, after).answer();
   }
 
   /**
@@ -161,11 +97,11 @@ final class EditsOfAnOccurrence {
    * or -1.
    */
   int deletedTextStands(List<Integer> laterOf, int at) {
-    return deleted.answer(new DeletedTextIsWhereItWas.Facts(laterOf, at));
+    return new DeletedTextIsWhereItWas(laterOf, at).answer();
   }
 
   /** Returns whether the footnotes that an occurrence refers to differ, by what each says. */
   boolean footnotesDiffer(List<String> was, List<String> is) {
-    return footnotes.answer(new FootnotesBelongToTheirOccurrence.Facts(was, is));
+    return new FootnotesBelongToTheirOccurrence(was, is).answer();
   }
 }

@@ -4,28 +4,33 @@ package rules;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.google.devtools.build.runfiles.Runfiles;
-import dev.groknull.kludgeworks.build.rules.RuleCalls;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.lang.ArchRule;
 import dev.groknull.kludgeworks.build.rules.RulesApplied;
 import dev.groknull.kludgeworks.build.rules.RulesWiki;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
 
 /**
- * Checks the business rules as the wiki's writer does, on each build: each rule has a name and at
- * least one example, each example is in a rule, and no two rules of a feature have one name. It
- * also checks the tie between the rules and the code, both ways: each rule has a rule class of the
- * viewer that applies it ({@code @Kludgement}), unless its examples are all known bugs, the classes
- * of one rule are in one rule point, each mark names a rule that a feature has, and each mark is on
- * a rule class or a rule point. It checks the order and the default of each rule point. And it
- * fails on each place where a rule reaches a different rule or asks a rule point ({@link
- * RuleCalls}), and logs each place on one line. It does not find a decision about the law that a
- * caller of a rule point makes without a rule: a review finds that.
+ * Checks the business rules and their tie to the rule records on each build. The checks are in
+ * viewer/src/test/rules/README.md.
  */
 @NullMarked
 class RulesCheckTest {
+  /** The contract of a rule of the viewer. */
+  private static final String VIEWER_RULE =
+      "dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule";
+
+  private static final String WHO = "WHO_MADE_A_CHANGE";
+
   @Test
   void eachRuleHasANameAndAnExample() throws Exception {
     var features = RulesWiki.features(folder());
@@ -35,7 +40,7 @@ class RulesCheckTest {
   }
 
   @Test
-  void eachRuleHasAClassThatAppliesItAndEachMarkARule() throws Exception {
+  void eachRuleHasARecordThatAppliesItAndEachRecordARule() throws Exception {
     var scan = RulesApplied.scan(RulesCheckTest.class.getClassLoader());
 
     assertThat(scan.applied()).isNotEmpty();
@@ -43,10 +48,119 @@ class RulesCheckTest {
   }
 
   @Test
-  void eachRuleMethodReachesNoOtherRuleMethod() {
-    var scan = RuleCalls.report(RulesCheckTest.class.getClassLoader());
+  void noRuleReachesAnotherRule() throws Exception {
+    assertThat(violations(viewer().noRuleReachesAnotherRule(), viewerClasses())).isEmpty();
+  }
 
-    assertThat(RuleCalls.check(scan)).isEmpty();
+  @Test
+  void codeOutsideARuleMakesEachRule() throws Exception {
+    assertThat(violations(viewer().eachRuleIsMadeOutsideARule(), viewerClasses())).isEmpty();
+  }
+
+  @Test
+  void findsARuleThatMakesAnotherRule() {
+    var rule = fixtures(Map.of(), Set.of()).noRuleReachesAnotherRule();
+
+    assertThat(
+            violations(
+                rule,
+                classes(
+                    RuleFixtures.Makes.class,
+                    RuleFixtures.Makes.Caller.class,
+                    RuleFixtures.Makes.Called.class)))
+        .singleElement()
+        .asString()
+        .startsWith(
+            RuleFixtures.Makes.Caller.class.getName()
+                + " reaches the rule "
+                + RuleFixtures.Makes.Called.class.getName()
+                + ": ");
+    assertThat(violations(rule, classes(RuleFixtures.Makes.class, RuleFixtures.Makes.Called.class)))
+        .isEmpty();
+  }
+
+  @Test
+  void letsAMetaruleMakeOnlyTheRulesOfItsFeature() {
+    var classes =
+        classes(
+            RuleFixtures.Metarule.class,
+            RuleFixtures.Metarule.WhoMadeAChange.class,
+            RuleFixtures.Metarule.TagsElseCellar.class,
+            RuleFixtures.Metarule.SpacesAreNoChange.class);
+    var metarules = Set.of(RuleFixtures.Metarule.WhoMadeAChange.class.getName());
+    var twoFeatures = fixtures(groups("WHAT_COUNTS_AS_A_DIFFERENCE"), metarules);
+    var oneFeature = fixtures(groups(WHO), metarules);
+
+    assertThat(violations(twoFeatures.noRuleReachesAnotherRule(), classes))
+        .singleElement()
+        .asString()
+        .startsWith(
+            RuleFixtures.Metarule.WhoMadeAChange.class.getName()
+                + " reaches the rule "
+                + RuleFixtures.Metarule.SpacesAreNoChange.class.getName()
+                + ": ");
+    assertThat(violations(twoFeatures.eachRuleIsMadeOutsideARule(), classes))
+        .containsExactly(
+            RuleFixtures.Metarule.SpacesAreNoChange.class.getName()
+                + " is a rule, but no class outside a rule makes it");
+    assertThat(violations(oneFeature.noRuleReachesAnotherRule(), classes)).isEmpty();
+    assertThat(violations(oneFeature.eachRuleIsMadeOutsideARule(), classes)).isEmpty();
+  }
+
+  /** The groups of the case Metarule: {@code SpacesAreNoChange} is in {@code group}. */
+  private static Map<String, String> groups(String group) {
+    return Map.of(
+        RuleFixtures.Metarule.WhoMadeAChange.class.getName(), WHO,
+        RuleFixtures.Metarule.TagsElseCellar.class.getName(), WHO,
+        RuleFixtures.Metarule.SpacesAreNoChange.class.getName(), group);
+  }
+
+  @Test
+  void findsARuleThatNoClassMakes() {
+    var rule = fixtures(Map.of(), Set.of()).eachRuleIsMadeOutsideARule();
+
+    assertThat(
+            violations(
+                rule,
+                classes(
+                    RuleFixtures.Unmade.class,
+                    RuleFixtures.Unmade.Made.class,
+                    RuleFixtures.Unmade.Lonely.class)))
+        .containsExactly(
+            RuleFixtures.Unmade.Lonely.class.getName()
+                + " is a rule, but no class outside a rule makes it");
+    assertThat(violations(rule, classes(RuleFixtures.Unmade.class, RuleFixtures.Unmade.Made.class)))
+        .isEmpty();
+  }
+
+  /** The rules of the viewer, with the group of each rule and its metarules from the features. */
+  private static RuleDependencies viewer() throws IOException {
+    var scan = RulesApplied.scan(RulesCheckTest.class.getClassLoader());
+    var grouped = RulesApplied.grouped(scan.applied(), RulesWiki.features(folder()));
+    return new RuleDependencies(
+        VIEWER_RULE,
+        grouped.stream()
+            .collect(Collectors.toMap(RulesApplied.Applied::type, RulesApplied.Applied::group)),
+        grouped.stream()
+            .filter(RulesApplied::isMetarule)
+            .map(RulesApplied.Applied::type)
+            .collect(Collectors.toSet()));
+  }
+
+  private static JavaClasses viewerClasses() {
+    return new ClassFileImporter().importPackages(RulesApplied.PACKAGE);
+  }
+
+  private static RuleDependencies fixtures(Map<String, String> groups, Set<String> metarules) {
+    return new RuleDependencies(RuleFixtures.Rule.class.getName(), groups, metarules);
+  }
+
+  private static JavaClasses classes(Class<?>... types) {
+    return new ClassFileImporter().importClasses(types);
+  }
+
+  private static List<String> violations(ArchRule rule, JavaClasses classes) {
+    return rule.evaluate(classes).getFailureReport().getDetails();
   }
 
   private static Path folder() throws IOException {

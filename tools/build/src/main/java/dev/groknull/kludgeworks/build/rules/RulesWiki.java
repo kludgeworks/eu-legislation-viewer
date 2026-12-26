@@ -52,14 +52,10 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>A page shows a rule's background, its examples' doc strings, and the tags of the rule and of
  * each example. The tag {@code @known-bug} marks an example that shows a filed bug. With the tag of
- * the issue's number, such as {@code @ISS-270}, the page links to the issue: Notion opens a page by
- * its prefixed unique id at {@code https://www.notion.so/ISS-270}.
+ * the issue's number, the page links to the issue.
  *
- * <p>Under each rule, a page names the classes that apply it ({@code @Kludgement}, saved beside
- * each run in {@value RulesApplied#FILE}), each linked to its source on GitHub at the commit, or on
- * main. Classes are in the sequence of their {@code @Order}. A rule of a point with more than one
- * rule tells its place in the point and the form of the point. A rule whose examples are all known
- * bugs has no such class yet.
+ * <p>Under each rule, a page names the record that applies it (saved beside each run in {@value
+ * RulesApplied#FILE}), linked to its source on GitHub at the commit, or on main.
  *
  * <pre>{@code
  * RulesWiki --out DIR [--released DIR --version v2026.11.17] [--commit SHA] RUN.ndjson...
@@ -75,7 +71,7 @@ public final class RulesWiki {
   /** The tag of an example that shows a filed bug. */
   static final String KNOWN_BUG = "@known-bug";
 
-  /** The tag of an issue's number in the Issues database: {@code @ISS-270}. */
+  /** The tag of an issue's number in the Issues database. */
   private static final Pattern ISSUE = Pattern.compile("^@(ISS-\\d+)$");
 
   /** Where Notion opens a page by its prefixed unique id. */
@@ -132,7 +128,7 @@ public final class RulesWiki {
         applied.addAll(RulesApplied.read(folder.resolve(RulesApplied.FILE)));
       }
     }
-    var byRule = RulesApplied.byRule(applied);
+    var byRule = RulesApplied.byRule(RulesApplied.grouped(applied, run.documents()));
     var errors = check(run.documents());
     if (!errors.isEmpty()) {
       errors.forEach(error -> System.err.println("error: " + error));
@@ -238,13 +234,26 @@ public final class RulesWiki {
 
   /**
    * Each rule has a name and an example, each example is in a rule, and no two rules of a feature
-   * have the same name.
+   * have the same name. No two feature files have one group: the group comes from the name of the
+   * file only.
    */
   public static List<String> check(List<GherkinDocument> documents) {
     var errors = new ArrayList<String>();
     var seen = new HashMap<String, String>();
+    var groups = new HashMap<String, String>();
     for (var document : documents) {
       var uri = document.getUri().orElse("?");
+      var group = RulesApplied.group(document);
+      var other = groups.putIfAbsent(group, uri);
+      if (other != null) {
+        errors.add(
+            uri
+                + ": its group "
+                + group
+                + " is also the group of "
+                + other
+                + ": give each feature file a name that no other feature file has");
+      }
       var feature = document.getFeature().orElse(null);
       if (feature == null) {
         errors.add(uri + ": no feature");
@@ -448,10 +457,6 @@ public final class RulesWiki {
           applied.getOrDefault(RulesApplied.key(text.group(), text.id()), List.of()),
           text.rule(),
           commit);
-      place(
-          body,
-          applied.getOrDefault(RulesApplied.key(text.group(), text.id()), List.of()),
-          applied);
       for (var child : text.rule().getChildren()) {
         child
             .getBackground()
@@ -515,8 +520,8 @@ public final class RulesWiki {
   }
 
   /**
-   * Writes the classes that apply a rule, each linked to its source. A rule whose examples are all
-   * known bugs says that no class applies it yet.
+   * Writes the records that apply a rule, each linked to its source. A rule whose examples are all
+   * known bugs has no record.
    */
   private static void appliedBy(
       StringBuilder md, List<RulesApplied.Applied> applied, Rule rule, @Nullable String commit) {
@@ -532,7 +537,7 @@ public final class RulesWiki {
             String.join(
                 ", ",
                 applied.stream()
-                    .sorted(IN_ORDER)
+                    .sorted(Comparator.comparing(RulesApplied.Applied::shown))
                     .map(each ->
                         "[`"
                             + each.shown()
@@ -545,59 +550,6 @@ public final class RulesWiki {
                             + ")")
                     .toList()))
         .append("\n\n");
-  }
-
-  /** Classes in the sequence of their {@code @Order}, then by name. */
-  private static final Comparator<RulesApplied.Applied> IN_ORDER =
-      Comparator.comparing(
-              RulesApplied.Applied::order, Comparator.nullsLast(Comparator.naturalOrder()))
-          .thenComparing(RulesApplied.Applied::shown);
-
-  /**
-   * Writes the place of a rule in its point, and the form of the point, if the point has more than
-   * one rule.
-   */
-  private static void place(
-      StringBuilder md,
-      List<RulesApplied.Applied> classes,
-      Map<String, List<RulesApplied.Applied>> applied) {
-    var point = classes.isEmpty() ? null : classes.getFirst().point();
-    if (point == null) {
-      return;
-    }
-    var rules =
-        applied.values().stream()
-            .flatMap(List::stream)
-            .filter(each -> point.equals(each.point()))
-            .distinct()
-            .sorted(IN_ORDER)
-            .map(RulesApplied.Applied::rule)
-            .distinct()
-            .toList();
-    if (rules.size() < 2) {
-      return;
-    }
-    md.append('_')
-        .append(rules.indexOf(classes.getFirst().rule()) + 1)
-        .append(" of ")
-        .append(rules.size())
-        .append(" in `")
-        .append(RulesApplied.simple(point))
-        .append("`. ")
-        .append(form(classes.getFirst().form()))
-        .append("_\n\n");
-  }
-
-  /** Returns the form of a rule point in one sentence. */
-  static String form(@Nullable String form) {
-    return switch (Objects.requireNonNullElse(form, "FIRST")) {
-      case "FIRST_OR_NONE" ->
-          "The first rule that applies gives the answer, or no rule applies and there is no"
-              + " answer.";
-      case "EACH" -> "Each rule that applies gives an answer.";
-      case "IN_TURN" -> "Each rule reads the answer of the rule before it.";
-      default -> "The first rule that applies gives the answer.";
-    };
   }
 
   private static void example(StringBuilder md, Scenario scenario, Run run, String uri) {

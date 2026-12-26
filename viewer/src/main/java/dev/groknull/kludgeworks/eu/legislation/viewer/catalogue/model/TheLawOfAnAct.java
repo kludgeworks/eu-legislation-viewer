@@ -16,14 +16,18 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAComparisonShows.ChangesThatDoNotApplyYet;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAComparisonShows.TheTextForADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.APlaceDateTheActCanApplyFrom;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.ActDivergenceRule;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.AnActComparedAsAWhole;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.AtAPlace;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.DeferredApplicationOfTheAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.Differs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.PlaceDivergenceRule;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.PendingAmendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.PlacesWithTheSameAnswerAreOneDivergence;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.ProspectiveAmendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.TheActsThatCanMakeADivergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.TheActsThatMadeATextInTheLanguage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.TheDeferredApplicationOfADay;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.TheTextAgreesWithTheLaw;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.UndatedPendingAmendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheTextAndTheLawOnADay.WhereTheTextOfADayIsNotTheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
@@ -36,8 +40,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -49,50 +53,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class TheLawOfAnAct {
 
-  private final DeferredApplicationOfTheAct deferred;
-  private final TheActsThatCanMakeADivergence canDiffer;
-  private final PluginRegistry<TheVersionDateOfAChange, TheVersionDateOfAChange.Facts> versionDate;
-  private final APlaceDateTheActCanApplyFrom placeDate;
-  private final PluginRegistry<PlaceDivergenceRule, PlaceDivergenceRule.Facts> placeDivergence;
-  private final PluginRegistry<ActDivergenceRule, ActDivergenceRule.Facts> actDivergence;
-  private final PlacesWithTheSameAnswerAreOneDivergence oneDivergence;
-  private final TheDeferredApplicationOfADay deferredOnADay;
-  private final WhereTheTextOfADayIsNotTheLaw notTheLaw;
-  private final TheActsThatMadeATextInTheLanguage madeBy;
-  private final TheTextForADay shown;
-  private final ChangesThatDoNotApplyYet notApplyingYet;
   private final DatesOfAnAct dates;
   private final PlacesOfAText places;
   private final TheVersions versions;
 
-  TheLawOfAnAct(
-      DeferredApplicationOfTheAct deferred,
-      TheActsThatCanMakeADivergence canDiffer,
-      List<TheVersionDateOfAChange> versionDate,
-      APlaceDateTheActCanApplyFrom placeDate,
-      List<PlaceDivergenceRule> placeDivergence,
-      List<ActDivergenceRule> actDivergence,
-      PlacesWithTheSameAnswerAreOneDivergence oneDivergence,
-      TheDeferredApplicationOfADay deferredOnADay,
-      WhereTheTextOfADayIsNotTheLaw notTheLaw,
-      TheActsThatMadeATextInTheLanguage madeBy,
-      TheTextForADay shown,
-      ChangesThatDoNotApplyYet notApplyingYet,
-      DatesOfAnAct dates,
-      PlacesOfAText places,
-      TheVersions versions) {
-    this.deferred = deferred;
-    this.canDiffer = canDiffer;
-    this.versionDate = PluginRegistry.of(versionDate);
-    this.placeDate = placeDate;
-    this.placeDivergence = PluginRegistry.of(placeDivergence);
-    this.actDivergence = PluginRegistry.of(actDivergence);
-    this.oneDivergence = oneDivergence;
-    this.deferredOnADay = deferredOnADay;
-    this.notTheLaw = notTheLaw;
-    this.madeBy = madeBy;
-    this.shown = shown;
-    this.notApplyingYet = notApplyingYet;
+  TheLawOfAnAct(DatesOfAnAct dates, PlacesOfAText places, TheVersions versions) {
     this.dates = dates;
     this.places = places;
     this.versions = versions;
@@ -108,16 +73,16 @@ public class TheLawOfAnAct {
   public LawOverTime of(Act act, Language language, Map<Version, TextTags> texts) {
     var versions = this.versions.versions(act, language);
     var itself =
-        deferred.answer(
-            new DeferredApplicationOfTheAct.Facts(
+        new DeferredApplicationOfTheAct(
                 versions.stream().findFirst().map(Version::date).orElse(null),
                 act.dates().entryIntoForce(act.id()).orElse(null),
-                dates.of(act, act.id()).appliesFrom()));
+                dates.of(act, act.id()).appliesFrom())
+            .answer();
     var found = new ArrayList<Divergence>();
     if (!versions.isEmpty()) {
       var built = new BuiltTexts(act, language, versions, texts);
-      canDiffer
-          .answer(new TheActsThatCanMakeADivergence.Facts(act, versions, language))
+      new TheActsThatCanMakeADivergence(act.id(), act.amendments(), versions, language)
+          .answer()
           .forEach(each -> found.addAll(divergences(built, each)));
       found.sort(Comparator.comparing(Divergence::from));
     }
@@ -135,28 +100,27 @@ public class TheLawOfAnAct {
     var version = versions.applicableOn(act.timeline(), day, language);
     var state = dates.state(dates.of(act, act.id()), act).on(day);
     var notTheLawOnTheDay =
-        notTheLaw.answer(
-            new WhereTheTextOfADayIsNotTheLaw.Facts(
-                deferredOnADay
-                    .answer(new TheDeferredApplicationOfADay.Facts(law.deferred(), day, state))
-                    .orElse(null),
+        new WhereTheTextOfADayIsNotTheLaw(
+                new TheDeferredApplicationOfADay(law.deferred(), day, state).answer().orElse(null),
                 law.divergences(),
-                day));
+                day)
+            .answer();
     return new LawOnADay(
         day,
         version.orElse(null),
         version
             .map(each ->
-                madeBy.answer(new TheActsThatMadeATextInTheLanguage.Facts(act, each, language)))
+                new TheActsThatMadeATextInTheLanguage(
+                        act.amendments(), act.publications(), each, language)
+                    .answer())
             .orElseGet(List::of),
-        shown
-            .answer(
-                new TheTextForADay.Facts(
-                    versions
-                        .in(act, language)
-                        .flatMap(each -> versions.applicableOn(each, day))
-                        .orElse(null),
-                    notTheLawOnTheDay.divergences()))
+        new TheTextForADay(
+                versions
+                    .in(act, language)
+                    .flatMap(each -> versions.applicableOn(each, day))
+                    .orElse(null),
+                notTheLawOnTheDay.divergences())
+            .answer()
             .orElse(null),
         notTheLawOnTheDay,
         state instanceof LegalState.AppliesProvisionally provisional ? provisional : null);
@@ -192,8 +156,8 @@ public class TheLawOfAnAct {
     var prospective = changesThatDoNotApplyYet(law, version, day);
     var acts = new HashMap<String, ActIdentifier>();
     for (var eId : eIds) {
-      notApplyingYet
-          .answer(new ChangesThatDoNotApplyYet.Facts(eId, prospective.byOccurrence()))
+      new ChangesThatDoNotApplyYet(eId, prospective.byOccurrence())
+          .answer()
           .ifPresent(act -> acts.put(eId, act));
     }
     return new ChangesNotApplyingYet(day, Set.copyOf(eIds), acts);
@@ -213,7 +177,6 @@ public class TheLawOfAnAct {
         new BuiltTexts(act, language, versions.versions(act, language), texts), change);
   }
 
-  /** Returns the divergences that {@code amending} makes. */
   private List<Divergence> divergences(BuiltTexts texts, ActIdentifier amending) {
     var act = texts.act;
     var changed =
@@ -228,15 +191,17 @@ public class TheLawOfAnAct {
       if (date.isEmpty()) {
         continue;
       }
-      var facts =
-          new PlaceDivergenceRule.Facts(
-              placeDate
-                  .answer(
-                      new APlaceDateTheActCanApplyFrom.Facts(
-                          place.from(), dated.canApplyFrom(), dated.dates()))
-                  .orElse(null),
-              date.orElseThrow().version());
-      var answer = placeDivergence.getPluginFor(facts).map(rule -> rule.answer(facts));
+      var placeDate =
+          new APlaceDateTheActCanApplyFrom(place.from(), dated.canApplyFrom(), dated.dates())
+              .answer()
+              .orElse(null);
+      var versionDate = date.orElseThrow().version();
+      Optional<AtAPlace> answer =
+          new PendingAmendment(placeDate, versionDate)
+              .answer()
+              .map(AtAPlace.class::cast)
+              .or(() -> new ProspectiveAmendment(placeDate, versionDate).answer())
+              .or(() -> new TheTextAgreesWithTheLaw(placeDate, versionDate).answer());
       answered |= answer.isPresent();
       if (answer.orElse(null) instanceof Differs differs) {
         differing.add(Map.entry(place, differs));
@@ -244,28 +209,30 @@ public class TheLawOfAnAct {
     }
     var found =
         new ArrayList<>(
-            oneDivergence.answer(
-                new PlacesWithTheSameAnswerAreOneDivergence.Facts(
-                    amending, differing, texts::inTextOrder)));
-    var facts =
-        new ActDivergenceRule.Facts(
-            answered,
-            dated.appliesFrom(),
-            texts.versions.stream()
-                .filter(each -> texts.includes(each, amending))
-                .findFirst()
-                .orElse(null),
-            texts.texts.keySet().containsAll(texts.versions),
-            dated.dates());
-    for (var rule : actDivergence.getPluginsFor(facts)) {
-      var differs = rule.answer(facts);
-      found.add(
-          differs.divergence(
-              amending,
-              differs.kind() == Divergence.Kind.UNDATED
-                  ? texts.inTextOrder(changed, null)
-                  : List.of()));
-    }
+            new PlacesWithTheSameAnswerAreOneDivergence(amending, differing, texts::inTextOrder)
+                .answer());
+    var firstIncluding =
+        texts.versions.stream()
+            .filter(each -> texts.includes(each, amending))
+            .findFirst()
+            .orElse(null);
+    Stream.of(
+            new AnActComparedAsAWhole(answered, dated.appliesFrom(), firstIncluding).answer(),
+            new UndatedPendingAmendment(
+                    answered,
+                    dated.appliesFrom(),
+                    firstIncluding,
+                    texts.texts.keySet().containsAll(texts.versions),
+                    dated.dates())
+                .answer())
+        .flatMap(Optional::stream)
+        .forEach(differs ->
+            found.add(
+                differs.divergence(
+                    amending,
+                    differs.kind() == Divergence.Kind.UNDATED
+                        ? texts.inTextOrder(changed, null)
+                        : List.of())));
     return found;
   }
 
@@ -279,15 +246,15 @@ public class TheLawOfAnAct {
         places
             .place(change, texts.occurrencesOf(version, text), text)
             .ifPresent(found -> placed.put(version, found)));
-    var facts =
-        TheVersionDateOfAChange.Facts.of(
-            change.act(),
-            change,
+    var amending = change.act();
+    return new TheVersionDateOfAChange(
+            amending,
             texts.versions,
             texts.texts,
             placed,
-            each -> texts.includes(each, change.act()));
-    return versionDate.getRequiredPluginFor(facts).answer(facts);
+            change.from(),
+            () -> texts.versions.stream().anyMatch(each -> texts.includes(each, amending)))
+        .answer();
   }
 
   /** The texts of one act in one language. It keeps the occurrences of each text ready. */

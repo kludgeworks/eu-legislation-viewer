@@ -31,19 +31,11 @@ import org.springframework.stereotype.Service;
 @Service
 final class Pieces {
   private final EditsOfAnOccurrence rules;
-  private final BlocksPairWithWhatTheyWere blocks;
   private final Wording wording;
 
-  /**
-   * Makes the matcher of pieces.
-   *
-   * @param rules the rules about what a difference is
-   * @param blocks the rule blocks-pair-with-what-they-were
-   * @param wording the reader of blocks
-   */
-  Pieces(EditsOfAnOccurrence rules, BlocksPairWithWhatTheyWere blocks, Wording wording) {
+  /** Makes the matcher of pieces. */
+  Pieces(EditsOfAnOccurrence rules, Wording wording) {
     this.rules = rules;
-    this.blocks = blocks;
     this.wording = wording;
   }
 
@@ -82,8 +74,7 @@ final class Pieces {
       var target = delta.getTarget();
       var earlier = from.subList(source.getPosition(), source.getPosition() + source.size());
       var later = to.subList(target.getPosition(), target.getPosition() + target.size());
-      var sourceOf =
-          blocks.answer(new BlocksPairWithWhatTheyWere.Facts(read(earlier), read(later)));
+      var sourceOf = new BlocksPairWithWhatTheyWere(read(earlier), read(later)).answer();
       var positions = new ArrayList<>(Collections.nCopies(earlier.size(), -1));
       for (var i = 0; i < sourceOf.length; i++) {
         if (sourceOf[i] >= 0) {

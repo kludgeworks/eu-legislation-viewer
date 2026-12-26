@@ -19,7 +19,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
-import org.springframework.plugin.core.PluginRegistry;
 import org.springframework.stereotype.Service;
 
 /**
@@ -31,26 +30,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class Citations {
 
-  private final PluginRegistry<TheNumberAsWritten, TheNumberAsWritten.Facts> written;
-  private final PluginRegistry<AYearOfTwoDigits, String> years;
-  private final ACitationGoesToOneAct goesToOneAct;
-  private final PluginRegistry<APageCitesAnActByItsNumber, APageCitesAnActByItsNumber.Facts> cites;
-
-  Citations(
-      List<TheNumberAsWritten> written,
-      List<AYearOfTwoDigits> years,
-      ACitationGoesToOneAct goesToOneAct,
-      List<APageCitesAnActByItsNumber> cites) {
-    this.written = PluginRegistry.of(written);
-    this.years = PluginRegistry.of(years);
-    this.goesToOneAct = goesToOneAct;
-    this.cites = PluginRegistry.of(cites);
-  }
-
   /**
    * Returns how the Official Journal writes the number of {@code act} ({@link TheNumberAsWritten}).
    *
-   * @param act the act
    * @param title its English title, as the Official Journal gives it. Empty if there is none.
    * @return its number as written. Empty for an act that is not a regulation, a directive or a
    *     decision of sector 3, for example 32002F0584.
@@ -58,10 +40,7 @@ public class Citations {
   public Optional<WrittenNumber> written(ActIdentifier act, String title) {
     return act.numbered()
         .filter(numbered -> "RLD".indexOf(numbered.type()) >= 0)
-        .map(numbered -> {
-          var facts = new TheNumberAsWritten.Facts(numbered, title);
-          return written.getRequiredPluginFor(facts).answer(facts);
-        });
+        .map(numbered -> new TheNumberAsWritten(numbered, title).answer());
   }
 
   /**
@@ -70,7 +49,6 @@ public class Citations {
    * 2531/98 for Regulation (EC) No 2531/98, and 2002/584 for 32002F0584. Empty for an act whose
    * CELEX number gives no number, such as a corrigendum.
    *
-   * @param act the act
    * @param title its English title, as the Official Journal gives it. Empty if there is none.
    */
   public Optional<String> number(ActIdentifier act, String title) {
@@ -106,7 +84,6 @@ public class Citations {
   /**
    * Returns how a page cites {@code act} ({@link APageCitesAnActByItsNumber}).
    *
-   * @param act the act
    * @param title its English title, as the Official Journal gives it. Empty if there is none.
    */
   public String cited(ActIdentifier act, String title) {
@@ -124,10 +101,9 @@ public class Citations {
   }
 
   private String cite(ActIdentifier act, @Nullable String number, String title) {
-    var facts =
-        new APageCitesAnActByItsNumber.Facts(
-            act, number, title, act.corrected().map(this::cited).orElse(null));
-    return cites.getRequiredPluginFor(facts).answer(facts);
+    return new APageCitesAnActByItsNumber(
+            act, number, title, act.corrected().map(this::cited).orElse(null))
+        .answer();
   }
 
   /**
@@ -179,7 +155,7 @@ public class Citations {
    * @return the year. Empty if the number can be no year.
    */
   public OptionalInt year(String typed) {
-    return years.getRequiredPluginFor(typed).answer(typed);
+    return new AYearOfTwoDigits(typed).answer();
   }
 
   /**
@@ -198,11 +174,10 @@ public class Citations {
   /**
    * Returns the acts that {@code citation} names, in order. The search goes to the first act.
    *
-   * @param citation the citation that the reader typed
    * @param candidates the acts whose year and number are the two numbers of the citation
    */
   public List<ActIdentifier> named(Citation citation, List<Citation.Candidate> candidates) {
-    return goesToOneAct.answer(new ACitationGoesToOneAct.Facts(citation, candidates));
+    return new ACitationGoesToOneAct(citation, candidates).answer();
   }
 
   /** A year and a natural number that an act can have. */

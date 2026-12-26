@@ -69,6 +69,34 @@ class RulesWikiTest {
   }
 
   @Test
+  void refusesTwoFeatureFilesWithOneName() {
+    var errors =
+        RulesWiki.check(
+            List.of(
+                document(
+                    """
+                    Feature: Tags of a comparison
+                      Rule: tags-of-an-occurrence · The tags of an occurrence
+                        Example: One
+                          Given a text
+                    """,
+                    "comparison/tags.feature"),
+                document(
+                    """
+                    Feature: Tags of an act
+                      Rule: tags-of-an-act · The tags of an act
+                        Example: One
+                          Given an act
+                    """,
+                    "catalogue/tags.feature")));
+
+    assertThat(errors)
+        .containsExactly(
+            "catalogue/tags.feature: its group TAGS is also the group of comparison/tags.feature:"
+                + " give each feature file a name that no other feature file has");
+  }
+
+  @Test
   void findsNoChangeWhereOnlyTheLinesOfADescriptionBreakElsewhere() {
     var before =
         RulesWiki.rules(
@@ -162,12 +190,7 @@ class RulesWikiTest {
             "who-made-a-change.feature");
     var applied =
         new RulesApplied.Applied(
-            "WHO_MADE_A_CHANGE",
-            "amendments-around-and-in-an-occurrence",
-            AROUND,
-            AROUND,
-            null,
-            "FIRST");
+            "WHO_MADE_A_CHANGE", "amendments-around-and-in-an-occurrence", AROUND);
 
     var page =
         RulesWiki.page(
@@ -190,7 +213,7 @@ class RulesWikiTest {
   }
 
   @Test
-  void readsTheMarksThatTheRunSavedForThePage() throws Exception {
+  void readsTheRulesThatTheRunSavedForThePage() throws Exception {
     var document =
         RulesWikiTest.document(
             """
@@ -205,12 +228,7 @@ class RulesWikiTest {
         folder.resolve(RulesApplied.FILE),
         List.of(
             new RulesApplied.Applied(
-                "WHO_MADE_A_CHANGE",
-                "amendments-around-and-in-an-occurrence",
-                AROUND,
-                AROUND,
-                null,
-                "FIRST")));
+                "WHO_MADE_A_CHANGE", "amendments-around-and-in-an-occurrence", AROUND)));
 
     var page =
         RulesWiki.page(
@@ -225,7 +243,7 @@ class RulesWikiTest {
   }
 
   @Test
-  void readsTheMarksOfAnEarlierReleaseThatHaveNoPointAndSavesThePointOfAClass() throws Exception {
+  void readsTheRecordsOfAnEarlierReleaseThatHaveMoreFieldsAndSavesARecord() throws Exception {
     var file = Files.createTempFile("rules-applied", ".json");
     Files.writeString(
         file,
@@ -234,63 +252,21 @@ class RulesWikiTest {
           "group" : "WHO_MADE_A_CHANGE",
           "name" : "tags-else-cellar",
           "type" : "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
-          "member" : "of"
+          "member" : "of",
+          "point" : "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Point",
+          "order" : 20,
+          "form" : "EACH"
         } ]
         """);
 
     var old = RulesApplied.read(file).getFirst();
     assertThat(old.shown()).isEqualTo("Attribution");
-    assertThat(old.point()).isNull();
-    assertThat(old.order()).isNull();
-    assertThat(old.form()).isNull();
+    assertThat(old.rule()).isEqualTo("WHO_MADE_A_CHANGE/tags-else-cellar");
 
-    var point = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Point";
-    var applied =
-        List.of(new RulesApplied.Applied("G", "cases", point + "$Large", point, 20, "EACH"));
+    var cases = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Cases";
+    var applied = List.of(new RulesApplied.Applied("G", "cases", cases + "$Large"));
     RulesApplied.write(file, applied);
     assertThat(RulesApplied.read(file)).containsExactlyElementsOf(applied);
-  }
-
-  @Test
-  void listsTheClassesOfAPointInTheirOrderAndThePlaceOfEachRule() {
-    var document =
-        RulesWikiTest.document(
-            """
-            Feature: Who made a change
-              Rule: cases · The cases
-                Example: One
-                  Then it is told
-
-              Rule: second · The second
-                Example: Two
-                  Then it is told
-            """,
-            "who-made-a-change.feature");
-    var who = "WHO_MADE_A_CHANGE";
-    var cases = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Cases";
-    var point = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Point";
-    var large = new RulesApplied.Applied(who, "cases", cases + "$Large", cases, 20, "FIRST");
-    var small = new RulesApplied.Applied(who, "cases", cases + "$Small", cases, 10, "FIRST");
-    var first = new RulesApplied.Applied(who, "first", point + "$First", point, 10, "IN_TURN");
-    var second = new RulesApplied.Applied(who, "second", point + "$Second", point, 20, "IN_TURN");
-
-    var markdown =
-        RulesWiki.page(
-                document,
-                new RulesWiki.Run(List.of(document), Map.of()),
-                null,
-                null,
-                null,
-                RulesApplied.byRule(List.of(large, small, second, first)))
-            .markdown();
-
-    assertThat(markdown)
-        .contains(
-            "_Applied by_ [`Cases.Small`](https://github.com/kludgeworks/eu-legislation-viewer/"
-                + "blob/main/viewer/src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
-                + "comparison/Cases.java), [`Cases.Large`]")
-        .contains("_2 of 2 in `Point`. Each rule reads the answer of the rule before it._")
-        .doesNotContain("in `Cases`");
   }
 
   @Test

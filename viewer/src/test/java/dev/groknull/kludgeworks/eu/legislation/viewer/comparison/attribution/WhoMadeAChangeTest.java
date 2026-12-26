@@ -36,8 +36,6 @@ import org.junit.jupiter.api.Test;
  */
 class WhoMadeAChangeTest {
   private static final WhoMadeIt WHO = ComparisonServices.get(WhoMadeIt.class);
-  private static final WhoMadeAChange.ActChangesOnlyWhatTheLawHas WHILE_THE_LAW_HAS_IT =
-      ComparisonServices.get(WhoMadeAChange.ActChangesOnlyWhatTheLawHas.class);
   private static final LocalDate FIRST_INCLUDED = LocalDate.of(2019, 2, 1);
 
   @Test
@@ -201,9 +199,9 @@ class WhoMadeAChangeTest {
       removals.add(amendment(remover, Role.DELETION));
       firstIncludedOf.put(remover, removalsFirstIncluded.get(i));
     }
-    return WHILE_THE_LAW_HAS_IT.answer(
-        new WhoMadeAChange.ActChangesOnlyWhatTheLawHas.Facts(
-            namedBy, firstIncluded, removals, firstIncludedOf, kind));
+    return new WhoMadeAChange.ActChangesOnlyWhatTheLawHas(
+            namedBy, firstIncluded, removals, firstIncludedOf, kind)
+        .answer();
   }
 
   private static Amendment amendment(ActIdentifier act, Role role) {
