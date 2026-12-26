@@ -14,10 +14,11 @@ These checks do not run:
 - InconsistentOverloads: it gives no fix, and a manual fix changes the order of record components
   and of the parameters of Cucumber steps.
 
-REFASTER_NAME_PATTERN selects the Refaster rules of Picnic that the strict package configuration
-makes errors. Starlark makes it from the list _REFASTER_OFF of the rules that it does not select,
-because the flag Refaster:NamePattern takes one regex only. A name in the list is a collection
-of rules (ImmutableListRules) or one rule (StreamRules.StreamsStream). The pattern omits these rules:
+REFASTER_NAME_PATTERN selects the Refaster rules of Picnic that the aspects java_lint and errorprone
+make errors. The compile does not run Refaster. Starlark makes the pattern from the list
+_REFASTER_OFF of the rules that it does not select, because the flag Refaster:NamePattern takes one
+regex only. A name in the list is a collection of rules (ImmutableListRules) or one rule
+(StreamRules.StreamsStream). The pattern omits these rules:
 - The Immutable*Rules, MultimapRules and PreconditionsRules collections, StreamRules.StreamsStream,
   StringRules.StringsIsNullOrEmpty, ComparatorRules.ComparatorsMax and ComparatorsMin: they add
   Guava.

@@ -9,12 +9,14 @@ For each Java target that the strict package configuration covers, an action run
 Error Prone as a javac plugin, over the target's sources, with its classpath, its processors (the
 --plugin and exported plugins among them) and its javacopts. The classpath holds the header jars
 of the deps, so the target's own compile need not succeed. The findings action has the options of
-the build. The patch action runs only the checks in `fix`, because Error Prone's patch mode runs
-only those. Its patch has paths from the workspace root (git apply -p0), and its findings
-(<name>.errorprone-fix.sarif) are in the same output group.
+the build, and Refaster, which the compile leaves to the aspect java_lint. The patch action runs
+only the checks in `fix`, because Error Prone's patch mode runs only those. Its patch has paths
+from the workspace root (git apply -p0), and its findings (<name>.errorprone-fix.sarif) are in the
+same output group.
 """
 
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
+load("//tools/bzl/rules:errorprone_checks.bzl", "REFASTER_NAME_PATTERN")
 
 _JAVA_TOOLCHAIN = "@bazel_tools//tools/jdk:toolchain_type"
 
@@ -41,7 +43,11 @@ def _errorprone_impl(target, ctx):
     error_prone = toolchain._javabuilder.tool.executable
 
     # The javacopts in the order of the Javac action: toolchain, --javacopt, package configuration.
-    javacopts = [t for opt in reversed(compilation.javac_options.to_list()) for t in ctx.tokenize(opt)]
+    # The strict configuration stops Refaster, and the last option wins.
+    javacopts = [t for opt in reversed(compilation.javac_options.to_list()) for t in ctx.tokenize(opt)] + [
+        "-Xep:Refaster:ERROR",
+        "-XepOpt:Refaster:NamePattern=" + REFASTER_NAME_PATTERN,
+    ]
     processorpath = depset([error_prone], transitive = [processing.processor_classpath] if processing else [])
     processors = processing.processor_classnames if processing else []
 
@@ -58,10 +64,13 @@ def _errorprone_impl(target, ctx):
         args.add_all(processors, before_each = "--processor")
         args.add_all(javacopts, before_each = "--javacopt")
         args.add_all(srcs, before_each = "--src")
-        ctx.actions.run(
-            executable = ctx.executable._action,
-            arguments = [args],
+        ctx.actions.run_shell(
+            # A finding or a compile error is data, with the level error. A run that failed without
+            # one is a crash of javac.
+            command = '"$@" || exit 1; if grep -q \'"executionSuccessful" *: *false\' "{0}" && ! grep -q \'"level" *: *"error"\' "{0}"; then cat "{0}" >&2; exit 1; fi'.format(diagnostics.path),
+            arguments = [ctx.executable._action.path, args],
             inputs = depset(srcs, transitive = [compilation.compilation_classpath, processorpath]),
+            tools = [ctx.attr._action[DefaultInfo].files_to_run],
             outputs = [diagnostics] + ([patch] if patch else []),
             mnemonic = "ErrorProneFix" if patch else "ErrorProne",
             progress_message = "Error Prone's fixes for %{label}" if patch else "Error Prone on %{label}",

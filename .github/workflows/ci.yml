@@ -55,7 +55,7 @@ jobs:
       - name: Dependency vulnerability check
         if: github.event_name != 'pull_request'
         run: mise run lint:deps
-      # the compile's checks too: Error Prone, NullAway and doclint fail the build
+      # the build's checks too: Error Prone and NullAway in the compile, and Refaster beside it
       - name: Build and test, without Docker
         run: bazel test //... --test_tag_filters=-requires-docker
 
