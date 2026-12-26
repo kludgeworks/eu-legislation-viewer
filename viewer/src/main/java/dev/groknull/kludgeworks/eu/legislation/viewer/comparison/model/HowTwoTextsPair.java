@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -241,21 +242,23 @@ final class HowTwoTextsPair {
    * }
    */
   record BlocksPairWithWhatTheyWere(List<ReadBlock> from, List<ReadBlock> to)
-      implements Rule<int[]> {
+      implements Rule<List<OptionalInt>> {
     BlocksPairWithWhatTheyWere {
       from = List.copyOf(from);
       to = List.copyOf(to);
     }
 
     @Override
-    public int[] answer() {
+    public List<OptionalInt> answer() {
       var sourceOf = new int[to.size()];
       Arrays.fill(sourceOf, -1);
       if ((long) from.size() * to.size() <= Likeness.MOST) {
         Likeness.alike(from, to, sourceOf);
       }
       Likeness.rest(from, to, sourceOf);
-      return sourceOf;
+      return Arrays.stream(sourceOf)
+          .mapToObj(source -> source < 0 ? OptionalInt.empty() : OptionalInt.of(source))
+          .toList();
     }
   }
 

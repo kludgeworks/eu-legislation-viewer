@@ -69,7 +69,7 @@ public final class Wording {
   /**
    * Returns what a comparison matches {@code block} on: its wording as the rules
    * form-of-apostrophes-and-quotes and spaces-are-no-change read a block. Two blocks with the same
-   * key do not differ. For example, "DOB: 30 March 1977" and "DOB:30 March 1977" match.
+   * key do not differ.
    */
   String matched(Element block) {
     return words.read(new Read.Block(joined(block)));
