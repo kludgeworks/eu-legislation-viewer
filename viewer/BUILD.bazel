@@ -143,7 +143,7 @@ java_library(
         "@maven//:org_springframework_boot_spring_boot_starter_restclient",
         "@maven//:org_springframework_boot_spring_boot_starter_validation",
         "@maven//:org_springframework_boot_spring_boot_starter_webmvc",
-        "@maven//:org_springframework_modulith_spring_modulith_starter_insight",
+        "@maven//:org_springframework_modulith_spring_modulith_observability_core",
         "@maven//:org_springframework_modulith_spring_modulith_starter_jdbc",
         "@maven//:org_webjars_npm_highlightjs__cdn_assets",
         "@maven//:org_webjars_npm_htmx_org",

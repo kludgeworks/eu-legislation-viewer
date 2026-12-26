@@ -87,7 +87,7 @@
     "org.springframework.modulith:spring-modulith-bom": 1696279504,
     "org.springframework.modulith:spring-modulith-core": 2094793953,
     "org.springframework.modulith:spring-modulith-docs": -1347706499,
-    "org.springframework.modulith:spring-modulith-starter-insight": -721434572,
+    "org.springframework.modulith:spring-modulith-observability-core": 521304461,
     "org.springframework.modulith:spring-modulith-starter-jdbc": 795712955,
     "org.springframework.restdocs:spring-restdocs-mockmvc": -747634742,
     "org.springframework:spring-context": -286867064,
@@ -356,7 +356,6 @@
     "org.springframework.data:spring-data-keyvalue": -571537960,
     "org.springframework.data:spring-data-redis": 321849437,
     "org.springframework.hateoas:spring-hateoas": 129651092,
-    "org.springframework.modulith:spring-modulith-actuator": -1335980171,
     "org.springframework.modulith:spring-modulith-api": 2111112395,
     "org.springframework.modulith:spring-modulith-apt": -1816651150,
     "org.springframework.modulith:spring-modulith-core": 790933065,
@@ -370,7 +369,6 @@
     "org.springframework.modulith:spring-modulith-observability-core": -672336080,
     "org.springframework.modulith:spring-modulith-runtime": -1575952175,
     "org.springframework.modulith:spring-modulith-starter-core": -1595887848,
-    "org.springframework.modulith:spring-modulith-starter-insight": -85555118,
     "org.springframework.modulith:spring-modulith-starter-jdbc": 1819880280,
     "org.springframework.plugin:spring-plugin-core": 925467375,
     "org.springframework.restdocs:spring-restdocs-core": 1747360116,
@@ -469,7 +467,7 @@
     "org.springframework.modulith:spring-modulith-api": "org.springframework.modulith:spring-modulith-api:2.2.0",
     "org.springframework.modulith:spring-modulith-core": "org.springframework.modulith:spring-modulith-core:2.2.0",
     "org.springframework.modulith:spring-modulith-docs": "org.springframework.modulith:spring-modulith-docs:2.2.0",
-    "org.springframework.modulith:spring-modulith-starter-insight": "org.springframework.modulith:spring-modulith-starter-insight:2.2.0",
+    "org.springframework.modulith:spring-modulith-observability-core": "org.springframework.modulith:spring-modulith-observability-core:2.2.0",
     "org.springframework.modulith:spring-modulith-starter-jdbc": "org.springframework.modulith:spring-modulith-starter-jdbc:2.2.0",
     "org.springframework.restdocs:spring-restdocs-mockmvc": "org.springframework.restdocs:spring-restdocs-mockmvc:4.1.0",
     "org.springframework:spring-context": "org.springframework:spring-context:7.1.1",
@@ -1967,12 +1965,6 @@
       },
       "version": "3.2.0"
     },
-    "org.springframework.modulith:spring-modulith-actuator": {
-      "shasums": {
-        "jar": "b7c2a088db2c1aa609c666daca306b5d6e7c3d984d0211e1a73000d3613b8e0c"
-      },
-      "version": "2.2.0"
-    },
     "org.springframework.modulith:spring-modulith-api": {
       "shasums": {
         "jar": "7ffc51519c7dc13cb26bd04742d6300df05030bd926af7a7b38a5d38536abd95"
@@ -2048,12 +2040,6 @@
     "org.springframework.modulith:spring-modulith-starter-core": {
       "shasums": {
         "jar": "64379b8571b406c26fb73f2771face3c662587c1d4eaedbd3c20413f66ef22e8"
-      },
-      "version": "2.2.0"
-    },
-    "org.springframework.modulith:spring-modulith-starter-insight": {
-      "shasums": {
-        "jar": "cd7dc2ac0fda85305c51ed8a49e7d7fcf307637cabaec287dd84b08712b95061"
       },
       "version": "2.2.0"
     },
@@ -3175,12 +3161,6 @@
       "org.springframework:spring-core",
       "org.springframework:spring-web"
     ],
-    "org.springframework.modulith:spring-modulith-actuator": [
-      "org.jspecify:jspecify",
-      "org.springframework.boot:spring-boot-actuator",
-      "org.springframework.boot:spring-boot-autoconfigure",
-      "org.springframework.modulith:spring-modulith-runtime"
-    ],
     "org.springframework.modulith:spring-modulith-api": [
       "org.jspecify:jspecify"
     ],
@@ -3257,12 +3237,6 @@
       "org.springframework.modulith:spring-modulith-apt",
       "org.springframework.modulith:spring-modulith-core",
       "org.springframework.modulith:spring-modulith-moments"
-    ],
-    "org.springframework.modulith:spring-modulith-starter-insight": [
-      "org.springframework.boot:spring-boot-starter-actuator",
-      "org.springframework.modulith:spring-modulith-actuator",
-      "org.springframework.modulith:spring-modulith-observability-api",
-      "org.springframework.modulith:spring-modulith-observability-core"
     ],
     "org.springframework.modulith:spring-modulith-starter-jdbc": [
       "org.springframework.modulith:spring-modulith-events-api",
@@ -6403,10 +6377,6 @@
       "org.springframework.hateoas.server.reactive",
       "org.springframework.hateoas.support"
     ],
-    "org.springframework.modulith:spring-modulith-actuator": [
-      "org.springframework.modulith.actuator",
-      "org.springframework.modulith.actuator.autoconfigure"
-    ],
     "org.springframework.modulith:spring-modulith-api": [
       "org.springframework.modulith"
     ],
@@ -7759,7 +7729,6 @@
       "org.springframework.data:spring-data-keyvalue",
       "org.springframework.data:spring-data-redis",
       "org.springframework.hateoas:spring-hateoas",
-      "org.springframework.modulith:spring-modulith-actuator",
       "org.springframework.modulith:spring-modulith-api",
       "org.springframework.modulith:spring-modulith-apt",
       "org.springframework.modulith:spring-modulith-core",
@@ -7773,7 +7742,6 @@
       "org.springframework.modulith:spring-modulith-observability-core",
       "org.springframework.modulith:spring-modulith-runtime",
       "org.springframework.modulith:spring-modulith-starter-core",
-      "org.springframework.modulith:spring-modulith-starter-insight",
       "org.springframework.modulith:spring-modulith-starter-jdbc",
       "org.springframework.plugin:spring-plugin-core",
       "org.springframework.restdocs:spring-restdocs-core",
@@ -8061,7 +8029,6 @@
       "org.springframework.data:spring-data-keyvalue",
       "org.springframework.data:spring-data-redis",
       "org.springframework.hateoas:spring-hateoas",
-      "org.springframework.modulith:spring-modulith-actuator",
       "org.springframework.modulith:spring-modulith-api",
       "org.springframework.modulith:spring-modulith-apt",
       "org.springframework.modulith:spring-modulith-core",
@@ -8075,7 +8042,6 @@
       "org.springframework.modulith:spring-modulith-observability-core",
       "org.springframework.modulith:spring-modulith-runtime",
       "org.springframework.modulith:spring-modulith-starter-core",
-      "org.springframework.modulith:spring-modulith-starter-insight",
       "org.springframework.modulith:spring-modulith-starter-jdbc",
       "org.springframework.plugin:spring-plugin-core",
       "org.springframework.restdocs:spring-restdocs-core",
@@ -8363,7 +8329,6 @@
       "org.springframework.data:spring-data-keyvalue",
       "org.springframework.data:spring-data-redis",
       "org.springframework.hateoas:spring-hateoas",
-      "org.springframework.modulith:spring-modulith-actuator",
       "org.springframework.modulith:spring-modulith-api",
       "org.springframework.modulith:spring-modulith-apt",
       "org.springframework.modulith:spring-modulith-core",
@@ -8377,7 +8342,6 @@
       "org.springframework.modulith:spring-modulith-observability-core",
       "org.springframework.modulith:spring-modulith-runtime",
       "org.springframework.modulith:spring-modulith-starter-core",
-      "org.springframework.modulith:spring-modulith-starter-insight",
       "org.springframework.modulith:spring-modulith-starter-jdbc",
       "org.springframework.plugin:spring-plugin-core",
       "org.springframework.restdocs:spring-restdocs-core",
