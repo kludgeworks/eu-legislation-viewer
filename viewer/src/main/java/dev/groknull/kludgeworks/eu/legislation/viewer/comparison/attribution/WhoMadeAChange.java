@@ -64,10 +64,11 @@ public record WhoMadeAChange(
   }
 
   /**
-   * A sidenote can name only the acts between the two texts: the acts that the texts after the
-   * earlier text include, to the later text. A tag or an amendment can name an act that the earlier
-   * text includes. The sidenote names that act only for a part of it that starts to apply between
-   * the two texts ({@link ActNamedForAPart}). The answer is whether a sidenote can name the act.
+   * The answer is whether a sidenote can name the act.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="only-acts-between-the-texts"
+   * }
    *
    * @param namedForAPart whether the act is named for a part that applies between the two texts
    */
@@ -81,12 +82,14 @@ public record WhoMadeAChange(
   }
 
   /**
-   * Acts whose tags say that they replaced the same occurrence changed it together. The occurrence
-   * can be the occurrence itself or an occurrence around it. If one act replaced the occurrence
-   * after the other, only its own tag would be there.
+   * The occurrence can be the occurrence itself or an occurrence around it. If one act replaced the
+   * occurrence after the other, only its own tag would be there.
    *
    * <p>The answer is, for each act of a tag, the acts that changed the occurrence with it, itself
    * included. An act that changed it alone has only itself.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="acts-changed-together"}
    */
   record ActsChangedTogether(List<Tag> tags, Collection<ActIdentifier> between)
       implements Rule<Map<ActIdentifier, Set<ActIdentifier>>> {
@@ -123,16 +126,13 @@ public record WhoMadeAChange(
   }
 
   /**
-   * If the sidenote names no act for a difference ({@link WhoMadeADifference.NoActNamed}), it names
-   * the first text that has the change. That text is the later text of the first pair of
-   * neighbouring texts, after the earlier text and up to the later text, whose comparison has a
-   * difference with the same identity: a deletion of the occurrence, or another change of the
-   * occurrence of the later text ({@link DifferenceId}). A pair whose texts are not both built is
-   * passed over.
+   * The answer is the version whose text first has each change, by the identity of its difference,
+   * and the next version whose pair the rule must read. A change that no pair has is not in the
+   * answer.
    *
-   * <p>The answer is the version whose text first has each change, by the identity of its
-   * difference, and the next version whose pair the rule must read. A change that no pair has is
-   * not in the answer.
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="first-text-with-the-change"
+   * }
    *
    * @param first what the rule found from the pairs that it read before: the version whose text
    *     first has each change, by the identity of its difference
@@ -203,10 +203,11 @@ public record WhoMadeAChange(
   }
 
   /**
-   * The amendments of an occurrence in Cellar include those of an occurrence around it. If the
-   * comparison shows the whole occurrence as inserted or deleted, they also include those of the
-   * occurrences in it. A point numbered under a point, which the text keeps beside it, counts as in
-   * it ({@link Amended#of}). The answer is the amendments that can name an act for the occurrence.
+   * The answer is the amendments that can name an act for the occurrence.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="amendments-around-and-in-an-occurrence"
+   * }
    *
    * @param amended Cellar's amendments that count, by occurrence
    */
@@ -220,10 +221,11 @@ public record WhoMadeAChange(
   }
 
   /**
-   * A difference that only corrigenda made is a correction, not an amendment. A difference that an
-   * amending act made, alone or together with a corrigendum, is not a correction. Nor is a
-   * difference that no known act made. The facts are the acts that made the difference. The answer
-   * is whether the difference is a correction.
+   * The facts are the acts that made the difference. The answer is whether the difference is a
+   * correction.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="corrigendum-corrects"}
    */
   record CorrigendumCorrects(List<ActIdentifier> acts) implements Rule<Boolean> {
     CorrigendumCorrects {
@@ -237,10 +239,12 @@ public record WhoMadeAChange(
   }
 
   /**
-   * The acts are in steps, one step for each text that first includes them, oldest first. Each step
-   * has its acts in the order that its text lists them. An act that is named for a part and that
-   * its text does not list comes after them. The answer is the steps: each text that has acts, with
-   * its acts.
+   * Each step has its acts in the order that its text lists them. An act that is named for a part
+   * and that its text does not list comes after them. The answer is the steps: each text that has
+   * acts, with its acts.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="one-step-for-each-text"}
    *
    * @param textsBetween the versions after the earlier text, up to the later text, in order
    * @param forPart the acts that are named for a part, in order
@@ -277,8 +281,9 @@ public record WhoMadeAChange(
   }
 
   /**
-   * If the data names no act for a difference, the modification tells what happened to the
-   * occurrence: inserted, deleted, or amended for an occurrence in both texts with different words.
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="modification-without-an-act"
+   * }
    */
   record ModificationWithoutAnAct(Kind kind) implements Rule<Modification> {
 
@@ -293,17 +298,13 @@ public record WhoMadeAChange(
   }
 
   /**
-   * An earlier text can include an act already. The act can change the text again when a later part
-   * of the act starts to apply. The sidenote names the act for the change if one of the dates of
-   * the act falls after the earlier day, up to and on the later day. For example, 2024/1619 on
-   * 2013/36 from 17 January 2025 to 11 January 2026: the act is included from July 2024, and a part
-   * of it applies from 11 January 2026.
+   * A tag can also be new only because the earlier text has no tags. The date tells these apart.
    *
-   * <p>A tag can also be new only because the earlier text has no tags. The date tells these apart.
+   * <p>The answer is the text that takes the part in: the first text from the first of those days.
+   * It is empty if the act has no such date.
    *
-   * <p>Only an act that the earlier text includes is named for a part. The answer is the text that
-   * takes the part in: the first text from the first of those days. It is empty if the act has no
-   * such date.
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="act-named-for-a-part"}
    *
    * @param datesBetweenTheTexts the days of the dates of the act after the earlier day, up to and
    *     on the later day. Only an act that is not between the two texts reads them.
@@ -330,14 +331,14 @@ public record WhoMadeAChange(
   }
 
   /**
-   * If the text has no tag for an act, Cellar gives the act's amendment of the occurrence a role.
-   * The role tells what the act did: a replacement replaced, an addition inserted, a deletion or a
-   * repeal deleted, an amendment amended.
-   *
-   * <p>A role that changes when the words apply, not the words (an extension, a suspension, a
+   * A role that changes when the words apply, not the words (an extension, a suspension, a
    * deferral), or that Cellar does not type, gives no modification of the words. Such an amendment
    * never reaches a sidenote: only the amendments that change the words count. For a role that does
    * not change the words, the rule throws {@link IllegalArgumentException}.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="modification-from-cellar"
+   * }
    */
   record ModificationFromCellar(Amendment.Role role) implements Rule<Modification> {
 
@@ -390,21 +391,20 @@ public record WhoMadeAChange(
   }
 
   /**
-   * An act can change an occurrence only while the law has the occurrence: up to the act that
-   * deleted it, as Cellar records it. The law has it up to the first text that includes one of
-   * Cellar's deletions or repeals of it, or of an occurrence around it. Only a deleted occurrence
-   * has such a removal: the later text has a live one. A consolidated text can still print it after
-   * that. An act that a later text first includes changed the occurrence around it, or what took
-   * its place, not the occurrence. If nothing takes it out, each act can have changed it. This
-   * applies to an act that a tag names and to an act that Cellar names.
+   * The law has the occurrence up to the first text that includes one of Cellar's deletions or
+   * repeals of it, or of an occurrence around it. Only a deleted occurrence has such a removal: the
+   * later text has a live one. This applies to an act that a tag names and to an act that Cellar
+   * names.
    *
-   * <p>Where the later text keeps a deleted provision with the number of a live provision, an act
-   * changes the live provision only from the act that inserted it. The deletion of the kept
-   * provision is not a change of the live provision. This applies only to an act that Cellar names:
-   * Cellar names a change at a number, which can be that of the kept provision. A tag of the live
-   * provision is on the live provision.
+   * <p>The rule of a kept provision applies only to an act that Cellar names: Cellar names a change
+   * at a number, which can be that of the kept provision. A tag of the live provision is on the
+   * live provision.
    *
    * <p>The answer is whether the act can have changed the occurrence.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="act-changes-only-what-the-law-has"
+   * }
    *
    * @param namedBy what names the act: a tag, or Cellar's amendment with the facts of the kept
    *     provision
@@ -458,18 +458,19 @@ public record WhoMadeAChange(
   }
 
   /**
-   * An occurrence can change only in the cells and the rows of its tables. Then its cells and rows
-   * name the acts of the difference, and the difference has no line of its own. An occurrence that
-   * the two texts have, whose own words changed, has a line of its own.
+   * An occurrence that the two texts have, whose own words changed, has a line of its own.
    *
    * <p>The acts of the difference are then the acts of the steps of its cells and rows, in one step
    * for each text, in the order that the text lists them. A step has the modification of its first
-   * act. A step that inserted a cell or a row in the occurrence, or deleted one from it, amended
-   * the occurrence. If no cell or row names an act, the first text with the change is the first
-   * text of its first cell or row that has one.
+   * act. If no cell or row names an act, the first text with the change is the first text of its
+   * first cell or row that has one.
    *
    * <p>The answer is who made the difference, and its first text. It is empty if the difference has
    * a line of its own.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="cells-and-rows-name-the-acts"
+   * }
    */
   record CellsAndRowsNameTheActs(
       Difference difference, List<Attributed.CellAttribution> cells, Inclusions included)
@@ -558,9 +559,11 @@ public record WhoMadeAChange(
   }
 
   /**
-   * A row that the later text inserted whole has a line. A cell of the row has a line of its own if
-   * the cell has tags of its own, and the acts that made the cell are not the acts that made the
-   * row. The answer is whether the cell has a line of its own.
+   * The answer is whether the cell has a line of its own.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="a-line-for-a-cell-of-an-inserted-row"
+   * }
    */
   record ALineForACellOfAnInsertedRow(List<Tag> ownTags, Attribution cell, Attribution row)
       implements Rule<Boolean> {
@@ -575,9 +578,11 @@ public record WhoMadeAChange(
   }
 
   /**
-   * The sidenote names the first text that has a change ({@link FirstTextWithTheChange}) only if it
-   * names no act for the change: no act in a step, and no acts of which one made it. The answer is
-   * whether the sidenote can name the first text.
+   * The answer is whether the sidenote can name the first text.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="the-acts-before-the-first-text"
+   * }
    */
   record TheActsBeforeTheFirstText(Attribution attribution) implements Rule<Boolean> {
 

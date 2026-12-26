@@ -4,8 +4,11 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 
 /**
- * The Differences view places each occurrence of the later text once, in the order of the text. The
- * answer is how the view places the occurrence. The first case that applies gives the answer.
+ * The answer is how the view places the occurrence. The first case that applies gives the answer.
+ *
+ * {@snippet
+ *  lang="properties" file="comparison/what-the-page-shows.feature" region="each-occurrence-one-time"
+ * }
  */
 record EachOccurrenceOneTime(boolean isADifference, boolean holdsDifferences)
     implements Rule<EachOccurrenceOneTime.Placed> {

@@ -9,11 +9,13 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The later text does not have a deleted occurrence, so the occurrence has no tags of its own that
- * tell which act deleted it. Other tags can tell it. If none of them applies, no tag names the act.
- * The same applies to a deleted row or cell of a table. The earlier text tags it with the acts that
- * made it, not with the act that deleted it. The answer is the tags that tell which act deleted it.
- * The first rule that applies gives the answer.
+ * The earlier text tags a deleted occurrence with the acts that made it, not with the act that
+ * deleted it. The answer is the tags that tell which act deleted it. The first rule that applies
+ * gives the answer.
+ *
+ * {@snippet
+ *  lang="properties" file="comparison/who-made-a-change.feature" region="who-deleted-an-occurrence"
+ * }
  */
 public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>> {
 

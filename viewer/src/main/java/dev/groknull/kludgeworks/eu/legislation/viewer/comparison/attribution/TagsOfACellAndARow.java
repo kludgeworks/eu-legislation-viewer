@@ -10,6 +10,9 @@ import java.util.List;
  * those of the nearest part around it that has some. The answer is the tags of the cell or the row.
  * The first rule that applies gives the answer.
  *
+ * {@snippet
+ *  lang="properties" file="comparison/who-made-a-change.feature" region="tags-of-a-cell-and-a-row"}
+ *
  * @param cell the tags in the cell. Empty for a row.
  * @param cells for a row: the tags in each of its cells, in order. Empty for a cell.
  * @param occurrence the tags of the occurrence that holds the table, outside its tables

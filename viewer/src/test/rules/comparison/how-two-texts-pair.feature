@@ -6,6 +6,7 @@ Feature: How the occurrences of two texts pair
   deleted.
 
   Rule: siblings-pair-by-place · Occurrences pair by their place in the occurrence around them
+    # @start region="siblings-pair-by-place"
     Two occurrences pair with their siblings: the occurrences in two occurrences that pair. With its
     siblings, an occurrence pairs by its place in the occurrence around it, if these conditions are
     correct:
@@ -17,6 +18,7 @@ Feature: How the occurrences of two texts pair
 
     The words of the occurrence do not count. So an occurrence that an act replaced where it is
     pairs with what it was. It shows as changed, with its own number, not as deleted and inserted.
+    # @end
 
     Example: The points of a point that moved
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
@@ -29,6 +31,7 @@ Feature: How the occurrences of two texts pair
       And its tags name 2026/449, which replaced it
 
   Rule: kept-deletion-pairs-first · A kept deletion pairs first
+    # @start region="kept-deletion-pairs-first"
     A later text can keep an occurrence that an act deleted, and also have a live occurrence with
     the same number. The occurrence of the earlier text with that number pairs with the kept
     deletion, not with the live occurrence. So the comparison shows the occurrence of the earlier
@@ -37,6 +40,7 @@ Feature: How the occurrences of two texts pair
 
     This rule is not for an earlier text that also keeps the deletion. Then the live occurrence of
     the earlier text pairs with the live occurrence of the later text.
+    # @end
 
     Example: A point that an act deleted, and a point with the same number that a later act inserted
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
@@ -52,10 +56,12 @@ Feature: How the occurrences of two texts pair
       And point 6.1.3 of the later text pairs with point 6.1.3 of the earlier text
 
   Rule: renumbered-occurrence · A renumbered occurrence pairs by its words
+    # @start region="renumbered-occurrence"
     A tag of a renumbering can give an occurrence a new number. That occurrence pairs with the
     earlier occurrence of a different number that says the same, without its number and its heading.
     The pairs keep their order. So a point inserted before renumbered points pairs with none, and
     the points after it pair with what they were.
+    # @end
 
     Example: A point inserted before renumbered points
       Given the texts of the Council Resolution on a Model Agreement for a Joint Investigation Team of 28 January 2022 and of 29 April 2026
@@ -65,6 +71,7 @@ Feature: How the occurrences of two texts pair
       And point 15 of the later text pairs with point 14 of the earlier text
 
   Rule: moved-occurrence · An occurrence that moved
+    # @start region="moved-occurrence"
     An occurrence can move into the occurrence before it or out of it. It pairs by number.
     Those without numbers pair there if their words are alike.
 
@@ -79,6 +86,7 @@ Feature: How the occurrences of two texts pair
     with the same number.
 
     Words are alike if half or more of all their words are in the two.
+    # @end
 
     Example: A point that moved into the point before it
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
@@ -143,8 +151,10 @@ Feature: How the occurrences of two texts pair
       Then point 6.8.3.7 of the later text has no pair in the earlier text
 
   Rule: level-merged-into-the-one-before · A level merged into the level before it
+    # @start region="level-merged-into-the-one-before"
     A level without a number can merge into the level before it. Then the occurrences in it
     pair with those in that level by number, or by alike words if they have no numbers.
+    # @end
 
     Example: An occurrence without a number that moved out of the occurrence before it
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
@@ -159,12 +169,14 @@ Feature: How the occurrences of two texts pair
       Then point 12.7.1.3 point (a) of the later text has no pair in the earlier text
 
   Rule: blocks-pair-with-what-they-were · Blocks pair with what they were
+    # @start region="blocks-pair-with-what-they-were"
     In a changed occurrence, the blocks that say the same pair first. Then the blocks that are
     alike pair. So a changed block pairs with the block that it was, not with a block inserted
     before it.
 
     Then the blocks of the same type that do not pair yet pair in their order. So a number pairs
     with the number that it was, also if the two are not alike.
+    # @end
 
     Example: Two blocks inserted before a changed block
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 22 March 2026
@@ -177,8 +189,10 @@ Feature: How the occurrences of two texts pair
       Then it inserts "13" immediately after "12"
 
   Rule: table-row-by-row · A table compares row by row
+    # @start region="table-row-by-row"
     A table is not one run of words. It compares row by row, so a row inserted or deleted whole
     shows as a row.
+    # @end
 
     Example: Rows of a table replaced
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 16 February 2020
@@ -188,10 +202,12 @@ Feature: How the occurrences of two texts pair
   # The decisions of the viewer
 
   Rule: local-number-refers-to-its-provision · A local number refers to the provision that contains it
+    # @start region="local-number-refers-to-its-provision"
     An occurrence that moved to a different place pairs by number only if the two numbers cite the
     same provision. So the numbered provisions around the two must have the same numbers, until two
     of them pair. A dotted number, for example 6.8.3.6, is not local. The provisions around a
     definition do not count.
+    # @end
 
     Example: A point (b) in a point with a different number
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
@@ -206,8 +222,10 @@ Feature: How the occurrences of two texts pair
       Then the unique words "pressure in gaseous fuel tank after the operating cycle in pa;" pair occurrences "anx/anx_XII/pnt_3/pnt_3.3/qstr_1/list_2/def_11" and "anx/anx_XII/pnt_3/pnt_3.3/pnt_1.4.3/pnt_i/list_2/def_3"
 
   Rule: unnumbered-occurrence-moves-by-its-eid · An occurrence without a number moves by its eId
+    # @start region="unnumbered-occurrence-moves-by-its-eid"
     At a different place, an occurrence without a number pairs by number only with an occurrence
     that has the same last part of its eId.
+    # @end
 
     Example: A level without a number moves into a level, and its eId ends the same
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021

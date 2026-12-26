@@ -19,9 +19,11 @@ final class WhatThePageShows {
   private WhatThePageShows() {}
 
   /**
-   * If one known act made every difference, the summary names it. If a difference has no known act,
-   * or more than one act made the differences, the summary names no act. The answer is the act that
-   * made every difference, or empty.
+   * The answer is the act that made every difference, or empty.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-the-page-shows.feature" region="act-that-made-each-difference"
+   * }
    *
    * @param madeBy the acts that made each difference that the page shows, empty for a difference
    *     with no known act
@@ -46,10 +48,9 @@ final class WhatThePageShows {
   }
 
   /**
-   * The legend names inserted words, deleted words and the words of a correction, each only if the
-   * page shows some. An inserted occurrence shows all its words inserted, and a deleted occurrence
-   * shows all its words deleted. The inserted and deleted words of a correction count only as the
-   * words of a correction.
+   * {@snippet
+   *  lang="properties" file="comparison/what-the-page-shows.feature" region="legend-names-the-edits-shown"
+   * }
    */
   record LegendNamesTheEditsShown(List<LegendNamesTheEditsShown.Shown> shown)
       implements Rule<LegendNamesTheEditsShown.Legend> {

@@ -16,10 +16,12 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An occurrence is one difference if it is inserted, deleted or has changed words of its own. A
- * move alone is no difference. This includes the unchanged opening of a provision that moves into a
- * first paragraph. The answer is the kind of the difference that the occurrence is. If no case
- * applies, the occurrence is no difference.
+ * The answer is the kind of the difference that the occurrence is. If no case applies, the
+ * occurrence is no difference.
+ *
+ * {@snippet
+ *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="one-difference-for-each-occurrence"
+ * }
  *
  * @param insertion the words and pairs of the children of an occurrence of only the later text
  * @param opening the first paragraph of a provision of both texts, if any

@@ -43,6 +43,9 @@ final class WhoMadeADifference {
   /**
    * The acts that the tags and Cellar's amendments name for a difference.
    *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="tags-else-cellar"}
+   *
    * @param byTags the acts that the tags name, each with its modification, in order
    * @param byCellar the acts that Cellar's amendments name, each with its modification, in order
    * @param textOf the first text that has each act, for each act that a text between the two texts
@@ -89,12 +92,11 @@ final class WhoMadeADifference {
   }
 
   /**
-   * If no tag and no amendment in Cellar names an act for a difference, the sidenote does not guess
-   * the act. It names the acts of which one made the change if two or more acts that are not
-   * corrigenda are between the two texts, and one text is the first text that includes each of
-   * them. The answer has them in the order of the text that first includes them. It has none if the
-   * conditions are not true: the sidenote then names no act, and names the first text that has the
-   * change ({@link WhoMadeAChange.FirstTextWithTheChange}).
+   * The answer is the acts of which one made the change, in the order of the text that first
+   * includes them. It has none if the conditions are not true: the sidenote then names the first
+   * text that has the change ({@link WhoMadeAChange.FirstTextWithTheChange}).
+   *
+   * {@snippet lang="properties" file="comparison/who-made-a-change.feature" region="no-act-named"}
    *
    * @param between the acts between the two texts, in the order of the texts
    * @param firstIncluding for each act between the two texts, the first text after the earlier

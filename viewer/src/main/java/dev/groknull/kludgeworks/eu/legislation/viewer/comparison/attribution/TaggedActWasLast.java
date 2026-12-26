@@ -13,10 +13,11 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The act that the tags name was the last act to change the occurrence. So its step is in no text
- * before the texts of the acts that only Cellar names, even if an earlier text includes it. The
- * answer is the text of the step of the act, or empty if no text between the two texts has it. The
- * first rule that applies gives the answer.
+ * The answer is the text of the step of the act, or empty if no text between the two texts has it.
+ * The first rule that applies gives the answer.
+ *
+ * {@snippet
+ *  lang="properties" file="comparison/who-made-a-change.feature" region="tagged-act-was-last"}
  *
  * @param together the acts that changed the occurrence together with it, with the act itself
  * @param lastTextOfCellarsActs the date of the last text of the acts that only Cellar names. Null

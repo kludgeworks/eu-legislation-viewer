@@ -39,8 +39,9 @@ final class TokenOfAnElement {
   }
 
   /**
-   * An image is one piece. The comparison reads it as one token, its file, not by anything in it.
-   * Thus a changed inline image shows whole as deleted, then whole as inserted.
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="image-is-one-piece"
+   * }
    */
   record ImageIsOnePiece(Element element) implements Rule<Optional<Token.Piece>> {
 
@@ -53,9 +54,11 @@ final class TokenOfAnElement {
   }
 
   /**
-   * A formula is one piece. The comparison reads it whole, as one token, not symbol by symbol: the
-   * elements of its MathML alone do not read. Thus a changed formula shows whole as deleted, then
-   * whole as inserted.
+   * A changed formula shows whole as deleted, then whole as inserted.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="formula-is-one-piece"
+   * }
    */
   record FormulaIsOnePiece(Element element) implements Rule<Optional<Token.Piece>> {
     private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
@@ -78,8 +81,9 @@ final class TokenOfAnElement {
   }
 
   /**
-   * A kept deletion is not words of the law: the words that an act deleted, which a consolidated
-   * text keeps with the mark of a deletion.
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="kept-deletion-is-not-words"
+   * }
    */
   record KeptDeletionIsNotWords(Element element) implements Rule<Optional<Token.NotWords>> {
     private static final Set<String> KEPT_DELETIONS = Set.of("deleted");

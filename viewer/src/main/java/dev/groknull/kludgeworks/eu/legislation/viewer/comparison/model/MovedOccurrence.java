@@ -12,16 +12,17 @@ import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An occurrence that moved pairs with the occurrence that it was. The facts are the occurrences
- * that can be one occurrence, moved, in one of four ways. The answer is the pairs that they make.
+ * The facts are the occurrences that can be one occurrence, moved, in one of four ways. The answer
+ * is the pairs that they make.
  *
- * <p>Two occurrences are alike if half or more of all their words are in the two: a likeness of
- * {@link Likeness#MINIMUM} or more. For example, point 6.8.3.6 of 2015/1998, from 7 June 2017 to 15
- * March 2021, has a likeness of 0.55 and pairs. Point 6.8.3.7 has 0.40 and does not.
+ * <p>Alike words have a likeness of {@link Likeness#MINIMUM} or more.
  *
  * <p>The four ways exclude each other, so the order of the cases changes no result. {@link Pairing}
  * decides which way it asks first. A level merged into the one before is the rule {@link
  * LevelMergedIntoTheOneBefore}. The other three ways are the cases of this rule.
+ *
+ * {@snippet
+ *  lang="properties" file="comparison/how-two-texts-pair.feature" region="moved-occurrence"}
  */
 record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> {
 
@@ -196,11 +197,12 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * A level without a number can merge into the level before it. Then the occurrences in it pair
-   * with those in that level by number, or by alike words if they have no numbers. For example,
-   * Attachment 5-A of 2015/1998 of 16 February 2020 has a level without a number right after the
-   * level HOLD BAGGAGE, and the text of 15 March 2021 has its indents in that level. The answer is
-   * empty if the occurrences are not those of an occurrence that can merge into the one before.
+   * The answer is empty if the occurrences are not those of an occurrence that can merge into the
+   * one before.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="level-merged-into-the-one-before"
+   * }
    */
   record LevelMergedIntoTheOneBefore(Moved moved) implements Rule<Optional<List<Pair>>> {
     @Override
@@ -216,12 +218,11 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * A local number refers to the provision that contains it. So the numbers of two occurrences cite
-   * the same provision only if the numbered occurrences around them have the same numbers,
-   * outwards, up to two of them that pair or to a number that is not local. A dotted number, for
-   * example 6.8.3.6, is not local. The provisions around a definition do not count. For example,
-   * point 6.8.5.4 point (b) of 2015/1998 of 7 June 2017 does not cite a point (b) of 29 February
-   * 2016. The answer is whether the two numbers cite the same provision.
+   * The answer is whether the two numbers cite the same provision.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="local-number-refers-to-its-provision"
+   * }
    *
    * @param num what the num of the later occurrence says, as the comparison reads it. Empty if it
    *     has no num.
@@ -281,9 +282,11 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * An occurrence without a number moves by its eId: at a different place, it pairs only with an
-   * occurrence whose eId ends the same. For example, level_3 of Attachment 6-F of 2015/1998. The
-   * answer is what it pairs by: its num, else the last part of its eId.
+   * The answer is what it pairs by: its num, else the last part of its eId.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="unnumbered-occurrence-moves-by-its-eid"
+   * }
    *
    * @param num what its num says, as the comparison reads it. Empty if it has no num.
    */

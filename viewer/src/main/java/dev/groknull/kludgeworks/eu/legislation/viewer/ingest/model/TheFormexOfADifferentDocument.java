@@ -7,14 +7,13 @@ import java.time.format.DateTimeFormatter;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Sometimes Cellar files the Formex of one document with the CELEX number of a different document.
- * The viewer refuses the Formex in these cases. It is a consolidated text, and the date on which it
- * starts is not the date in the CELEX number. Or it is the Formex of a document of a different
- * type: one is a consolidated text, and the other is a document of the Official Journal. The CELEX
- * number of a consolidated version starts with 0 and ends with the date, for example
- * 02013D0255-20160529.
+ * The CELEX number of a consolidated version starts with 0 and ends with the date.
  *
  * <p>The answer is whether the Formex is that of a different document.
+ *
+ * {@snippet
+ *  lang="properties" file="ingest/the-text-of-a-version.feature" region="the-formex-of-a-different-document"
+ * }
  *
  * @param filedUnder the CELEX number that Cellar files the Formex with
  * @param starts the date on which the consolidated text starts. Null if the Formex is not a

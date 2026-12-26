@@ -104,18 +104,11 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * A later text can keep an occurrence that an act deleted, and have a live occurrence with the
-   * same eId. The occurrence of the earlier text with that eId pairs with the kept deletion, not
-   * with the live occurrence. A kept deletion is not an occurrence of the text, so the earlier
-   * occurrence pairs with no occurrence of the later text, and the comparison shows it as deleted.
-   * For example, the text of 2015/1998 of 1 January 2026 keeps point 6.1.3, deleted by 2019/103,
-   * before the point 6.1.3 that 2022/1174 inserted.
+   * The answer is the eIds of the occurrences of the earlier text that pair with a kept deletion.
    *
-   * <p>This rule is not for an earlier text that keeps the deletion too. Its live occurrence with
-   * that eId is the live occurrence of the later text.
-   *
-   * <p>The answer is the eIds of the occurrences of the earlier text that pair with a kept
-   * deletion.
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="kept-deletion-pairs-first"
+   * }
    */
   record KeptDeletionPairsFirst(Occurrences before, Occurrences after)
       implements Rule<Set<String>> {
@@ -134,11 +127,14 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * An occurrence that an act newly renumbered pairs with the earlier occurrence that it was. That
-   * occurrence has another eId, and says the same or is alike from {@link Likeness#MINIMUM},
-   * without its num and its headings. Renumbering keeps the order of the occurrences, so these
-   * pairs are in order, with the greatest likeness in all. {@link PairsOfTwoTexts} asks it first:
-   * an earlier sibling that pairs with a renumbered occurrence does not also pair by its place.
+   * The earlier occurrence has another eId, and says the same or is alike from {@link
+   * Likeness#MINIMUM}, without its num and its headings. Renumbering keeps the order of the
+   * occurrences, so these pairs are in order, with the greatest likeness in all. {@link
+   * PairsOfTwoTexts} asks it first: an earlier sibling that pairs with a renumbered occurrence does
+   * not also pair by its place.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="renumbered-occurrence"}
    */
   record RenumberedOccurrence(Siblings siblings) implements Rule<List<Pair>> {
     @Override
@@ -186,19 +182,14 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * Among siblings, an occurrence pairs with the earlier sibling of the same eId: by its place in
-   * the occurrence around it. This rule is not for an occurrence that an act newly renumbered, nor
-   * for an earlier sibling that pairs already. {@link Pairing} also leaves out an earlier sibling
-   * that pairs with a kept deletion ({@link KeptDeletionPairsFirst}).
-   *
-   * <ul>
-   *   <li>The place of the occurrence around it does not count. Thus the occurrences in a
-   *       renumbered occurrence, or in an occurrence that moved, still pair.
-   *   <li>The words of the occurrence do not count. Thus an occurrence that an act replaced where
-   *       it stands pairs with what it was.
-   * </ul>
+   * This rule is not for an occurrence that an act newly renumbered, nor for an earlier sibling
+   * that pairs already.
    *
    * <p>The answer is only the pairs that it adds.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="siblings-pair-by-place"
+   * }
    *
    * @param sofar the pairs that {@link RenumberedOccurrence} made
    */
@@ -243,19 +234,14 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * Blocks pair with what they were. The blocks are those between two blocks that say the same in
-   * both texts, so each of them differs.
-   *
-   * <ul>
-   *   <li>First, blocks that are alike pair, in order. Of the ways to pair them, the one with the
-   *       greatest likeness in all wins. For example, a row changed by one word pairs with the row
-   *       that it was, not with a row inserted before it.
-   *   <li>Then, between two such pairs, the blocks left with the same name pair in order. For
-   *       example, the num "12." with the num "13.".
-   * </ul>
+   * Of the ways to pair the blocks that are alike, the one with the greatest likeness in all wins.
    *
    * <p>The answer is, for each block of the later text, the position of the block of the earlier
    * text that it pairs with, or -1 if it pairs with none.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="blocks-pair-with-what-they-were"
+   * }
    */
   record BlocksPairWithWhatTheyWere(List<ReadBlock> from, List<ReadBlock> to)
       implements Rule<int[]> {
@@ -277,11 +263,12 @@ final class HowTwoTextsPair {
   }
 
   /**
-   * A table compares row by row. It is not one run of words: the comparison reads a table, and what
-   * is in it, piece by piece. Thus the words deleted from a cell stay in that cell, and a row
-   * inserted or deleted whole shows as a row.
+   * The words deleted from a cell stay in that cell.
    *
    * <p>The answer is whether the comparison reads the two piece by piece.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="table-row-by-row"}
    *
    * @param elements an element of the earlier text and the element of the later text that it pairs
    *     with

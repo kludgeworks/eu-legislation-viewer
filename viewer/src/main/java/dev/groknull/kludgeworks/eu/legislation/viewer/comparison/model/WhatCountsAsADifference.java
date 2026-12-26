@@ -116,9 +116,11 @@ final class WhatCountsAsADifference {
   record TwoElements(Element was, Element is) {}
 
   /**
-   * A changed occurrence and the occurrences in it that differ are one difference, shown whole, if
-   * the same acts made all of them. For example, 11.1.3 with its points (a) to (d), all from
-   * 2019/103. The answer is whether it shows whole, as one difference with the occurrences in it.
+   * The answer is whether it shows whole, as one difference with the occurrences in it.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="same-acts-one-difference"
+   * }
    */
   record SameActsOneDifference(ComparedOccurrence occurrence) implements Rule<Boolean> {
     @Override
@@ -152,10 +154,11 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The comparison does not compare a preamble that only one text has. The Publications Office
-   * publishes some consolidated texts without the preamble, though no act removed it. For example,
-   * the consolidations of 2015/1998 from 2017. The answer is the text without a preamble, if only
-   * the other text has one.
+   * The answer is the text without a preamble, if only the other text has one.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="preamble-of-one-text"
+   * }
    */
   record PreambleOfOneText(boolean earlierHasOne, boolean laterHasOne)
       implements Rule<Optional<Side>> {
@@ -169,9 +172,7 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A replaced phrase reads as one deletion and one insertion, not as a deletion and an insertion
-   * for each word. An inserted phrase stays whole, though a word of it is also in the words around
-   * it. The Myers diff in linear space of java-diff-utils aligns the tokens:
+   * The Myers diff in linear space of java-diff-utils aligns the tokens:
    *
    * <ul>
    *   <li>Its middle snakes keep an inserted phrase whole. The greedy diff splits it at a word that
@@ -180,6 +181,10 @@ final class WhatCountsAsADifference {
    * </ul>
    *
    * The answer is the runs of tokens that differ, in order.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="replaced-phrase"
+   * }
    */
   record ReplacedPhrase(List<String> before, List<String> after)
       implements Rule<List<AbstractDelta<String>>> {
@@ -201,10 +206,13 @@ final class WhatCountsAsADifference {
 
   /**
    * Deleted text stands where it was: after the later text that pairs with the last paired text
-   * before it, or first if there is none. Thus it comes before the text inserted in its place. The
-   * text is the occurrences in one occurrence, or the blocks of one stretch that differs. The
-   * answer is the position of the later one that it stands before, or the count of the later ones
-   * if it stands last.
+   * before it, or first if there is none. The text is the occurrences in one occurrence, or the
+   * blocks of one stretch that differs. The answer is the position of the later one that it stands
+   * before, or the count of the later ones if it stands last.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="deleted-text-is-where-it-was"
+   * }
    *
    * @param laterOf for each earlier occurrence or block, the position among the later ones of the
    *     one that it pairs with, or -1
@@ -227,10 +235,11 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * Footnotes belong to their occurrence. The comparison compares a footnote with the occurrence
-   * that refers to it, through the reference and not by its number. Thus an occurrence whose
-   * footnote has another number, with the same words, does not differ. The answer is whether the
-   * footnotes of the occurrence differ.
+   * The answer is whether the footnotes of the occurrence differ.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="footnotes-belong-to-their-occurrence"
+   * }
    *
    * @param was what each footnote says that the earlier occurrence refers to, in the order of the
    *     references
@@ -249,9 +258,12 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A full stop after a number is no change: "11.3" and "11.3." are the same number. The
-   * Publications Office sets the full stop, and no act changes it. The answer is the num as the
+   * The Publications Office sets the full stop, and no act changes it. The answer is the num as the
    * comparison reads it.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="full-stop-after-a-number-is-no-change"
+   * }
    */
   record FullStopAfterANumberIsNoChange(String num) implements Rule<String> {
     private static final Pattern FULL_STOP_AT_THE_END = Pattern.compile("\\.$");
@@ -263,18 +275,12 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The form of an apostrophe, a quotation mark or a form blank is no change. The Publications
-   * Office chooses it when it sets a text.
+   * The plain form of an opening quotation mark and of a closing one is the same, and they would
+   * then pair one with the other.
    *
-   * <ul>
-   *   <li>A block reads with each apostrophe and quotation mark in its plain form, and without its
-   *       form blanks. For example, "“group”" and "\"group\"" are the same, as are "Make (trade
-   *       name of manufacturer): …" and "Make (trade name of manufacturer):".
-   *   <li>A token that has a letter or a digit reads with its apostrophes in their plain form. Thus
-   *       "institution's" and "institution’s" are the same word.
-   *   <li>A quotation mark alone keeps its form. The plain form of an opening quotation mark and of
-   *       a closing one is the same, and they would then pair one with the other.
-   * </ul>
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="form-of-apostrophes-and-quotes"
+   * }
    */
   record FormOfApostrophesAndQuotes(Read read) implements Rule<String> {
     @Override
@@ -312,9 +318,9 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * Spaces are no change. A run of spaces, non-breaking spaces too, is one space as a token. The
-   * spaces of a block do not count: "DOB: 30 March 1977" and "DOB:30 March 1977" are the same. A
-   * change of spaces only reads as empty, so it is no edit.
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="spaces-are-no-change"
+   * }
    */
   record SpacesAreNoChange(Read read) implements Rule<String> {
     @Override
@@ -328,8 +334,11 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A word has a letter or a digit. Spaces and punctuation alone are not words. A difference counts
-   * only its words. The answer is whether the token is a word.
+   * A word has a letter or a digit. The answer is whether the token is a word.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="what-a-word-is"
+   * }
    */
   record WhatAWordIs(String token) implements Rule<Boolean> {
     private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
@@ -341,8 +350,11 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * The words of a figure: an image counts as one word, and each word of its caption and its
-   * description counts as a word. The answer is how many words the figure has.
+   * The answer is how many words the figure has.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="words-of-a-figure"
+   * }
    */
   record WordsOfAFigure(boolean hasImage, int wordsOfItsCaptionAndDescription)
       implements Rule<Integer> {
@@ -353,11 +365,11 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A cell gets or loses its value if it is empty in one text and has words in the other. A
-   * different change of a cell is a change of its words. For example, in point 2.4.1 of Annex I of
-   * 692/2008, the cell in row 11, column 8 is empty on 31 July 2008 and says "Yes (petrol only)" on
-   * 19 June 2011. The facts are what the two cells of a changed cell say, as the comparison reads a
-   * block.
+   * The facts are what the two cells of a changed cell say, as the comparison reads a block.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="a-cell-gets-or-loses-its-value"
+   * }
    */
   record ACellGetsOrLosesItsValue(String was, String is) implements Rule<CellChange> {
     @Override
@@ -383,11 +395,12 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * An image shows before and after when the file of a figure changes: the comparison shows the old
-   * figure as deleted and the new figure as inserted, not edits inside one figure. When two figures
-   * have the same file, the comparison reads them piece by piece so caption edits show in place.
    * The answer is {@link FigureComparison#BEFORE_AND_AFTER} or {@link FigureComparison#BY_PIECES}
    * when both elements are figures, or {@link FigureComparison#NOT_FIGURES} otherwise.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="image-shows-before-and-after"
+   * }
    *
    * @param elements an element of the earlier text and the element of the later text that it pairs
    *     with
@@ -407,10 +420,12 @@ final class WhatCountsAsADifference {
   }
 
   /**
-   * A block that holds a figure compares by its pieces. The comparison reads it piece by piece so
-   * the figure stays in its place and the words around it show their edits word by word. The answer
-   * is whether both elements have the same name, neither is a figure, and at least one holds a
-   * figure at any depth.
+   * The answer is whether both elements have the same name, neither is a figure, and at least one
+   * holds a figure at any depth.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="block-with-a-figure-compares-by-its-pieces"
+   * }
    *
    * @param elements an element of the earlier text and the element of the later text that it pairs
    *     with

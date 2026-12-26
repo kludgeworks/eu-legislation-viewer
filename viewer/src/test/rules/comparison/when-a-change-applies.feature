@@ -5,8 +5,10 @@ Feature: From when a change applies
 
   # A stale day: the earlier text does not have the change.
   Rule: a-stale-day-of-cellar · A day of Cellar that is not after From
+    # @start region="a-stale-day-of-cellar"
     Cellar can give a day for the change at the occurrence. That day can give the date only if it is
     after From. A day that is not after From is stale.
+    # @end
 
     Example: Cellar's day is not after From, so it is stale
       Given the comparison of the texts of 2015/1998 of 1 July 2021 and of 31 December 2021
@@ -18,9 +20,11 @@ Feature: From when a change applies
         | 31 December 2021 | a part               |
 
   Rule: the-clause-of-the-date · The clause that sets the date, and the acts that moved it
+    # @start region="the-clause-of-the-date"
     The sidenote names the clause of the act that sets the date. The acts that amended that clause
     moved the date, and the sidenote names them. If Cellar does not know the day and names no
     clause, the sidenote says nothing of when the change applies.
+    # @end
 
     Example: The clause that sets a day of application
       Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 7 June 2017
@@ -49,9 +53,11 @@ Feature: From when a change applies
       Then the sidenote says nothing of when it applies
 
   Rule: corrigendum-corrects-from-the-start · A corrigendum corrects from the start
+    # @start region="corrigendum-corrects-from-the-start"
     A corrigendum corrects its act from the start. The start is the earliest day from which the
     act applies, or the entry into force if the act has no day of application. The sidenote also
     names the first text between the two days that has the corrigendum.
+    # @end
 
     Example: A corrigendum of an act with a day of application
       Given the comparison of the texts of 2015/1998 of 1 July 2021 and of 31 December 2021
@@ -68,9 +74,11 @@ Feature: From when a change applies
   # The decisions of the viewer
 
   Rule: the-days-of-a-part · The days of an act that the sidenote names for a part
+    # @start region="the-days-of-a-part"
     The sidenote can name an act for a part of it that starts to apply between the two texts. Then
     only the dates of the act after the earlier day and not after the later day can give the date
     of the change.
+    # @end
 
     Example: A directive that applies in part from the day of the later text
       Given the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
