@@ -19,16 +19,21 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.jar.JarFile;
 import java.util.stream.Stream;
 import org.jmolecules.architecture.onion.simplified.DomainRing;
 import org.jmolecules.ddd.annotation.Repository;
 import org.jmolecules.ddd.annotation.ValueObject;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -49,7 +54,8 @@ import org.junit.jupiter.api.Test;
  *   <li>A record of the domain ring is a value object, unless it is an event, an entity, holds an
  *       entity or a service, or holds mutable state.
  *   <li>A test uses another module only through its root package, or through a class of the other
- *       module's tests.
+ *       module's tests. It uses only modules that the code of its own module uses, directly or
+ *       through others.
  * </ul>
  */
 @AutoBazelRepository
@@ -163,16 +169,69 @@ class CodingRulesTest {
         .check(tests);
   }
 
+  @Test
+  void noTestUsesAModuleThatItsModuleDoesNotUse() throws IOException {
+    var used = new HashMap<String, Set<String>>();
+    classes()
+        .should(
+            new ArchCondition<JavaClass>("use only the modules that the code of its module uses") {
+              @Override
+              public void check(JavaClass test, ConditionEvents events) {
+                var own = moduleOf(test);
+                if (own == null) {
+                  return;
+                }
+                var allowed = used.computeIfAbsent(own, CodingRulesTest::modulesUsedBy);
+                for (var dependency : test.getDirectDependenciesFromSelf()) {
+                  var other = moduleOf(dependency.getTargetClass());
+                  if (other != null && !allowed.contains(other)) {
+                    events.add(
+                        SimpleConditionEvent.violated(dependency, dependency.getDescription()));
+                  }
+                }
+              }
+            })
+        .because("the tests of two modules that use each other are a circle")
+        .check(testClasses());
+  }
+
+  /**
+   * Returns the modules that the application's code of {@code module} uses, directly or through
+   * other modules, and {@code module} itself.
+   */
+  private static Set<String> modulesUsedBy(String module) {
+    var found = new HashSet<>(Set.of(module));
+    var open = new ArrayDeque<>(found);
+    while (!open.isEmpty()) {
+      var next = open.removeFirst();
+      classes.stream()
+          .filter(type -> next.equals(moduleOf(type)))
+          .flatMap(type -> type.getDirectDependenciesFromSelf().stream())
+          .map(dependency -> moduleOf(dependency.getTargetClass()))
+          .filter(Objects::nonNull)
+          .filter(found::add)
+          .forEach(open::addLast);
+    }
+    return found;
+  }
+
+  /** Returns the module that {@code type} is in, or null for the root package and other code. */
+  private static @Nullable String moduleOf(JavaClass type) {
+    var name = type.getBaseComponentType().getPackageName();
+    var application = ViewerApplication.class.getPackageName() + ".";
+    return name.startsWith(application)
+        ? name.substring(application.length()).split("\\.", 2)[0]
+        : null;
+  }
+
   /** Returns whether {@code used} is in a package below the root package of another module. */
   private static boolean isInsideAnotherModule(JavaClass test, JavaClass used) {
-    var application = ViewerApplication.class.getPackageName() + ".";
-    if (!test.getPackageName().startsWith(application)
-        || !used.getPackageName().startsWith(application)) {
-      return false;
-    }
-    var own = test.getPackageName().substring(application.length()).split("\\.", 2);
-    var other = used.getPackageName().substring(application.length()).split("\\.", 2);
-    return other.length > 1 && !other[0].equals(own[0]);
+    var own = moduleOf(test);
+    var other = moduleOf(used);
+    return own != null
+        && other != null
+        && !own.equals(other)
+        && !used.getPackageName().equals(ViewerApplication.class.getPackageName() + "." + other);
   }
 
   /**

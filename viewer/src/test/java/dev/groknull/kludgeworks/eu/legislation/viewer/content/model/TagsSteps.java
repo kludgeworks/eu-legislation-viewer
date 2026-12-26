@@ -3,9 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.ContentTypes;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
@@ -41,15 +38,15 @@ public class TagsSteps {
   }
 
   @Given("the consolidated version of {act} of {day}")
-  public void consolidatedVersion(ActIdentifier act, LocalDate day) {
-    var element = LegalTexts.consolidated(act.celex(), day);
+  public void consolidatedVersion(String act, LocalDate day) {
+    var element = LegalTexts.consolidated(act, day);
     tagging = tagsOfAText.of(element);
     eIds = Outlines.of(element).eIds();
   }
 
   @When("the reader asks for the tags of {place}")
-  public void tagsOf(Place place) {
-    var eId = eId(place);
+  public void tagsOf(String eId) {
+    inTheText(eId);
     var found = withoutTables ? tagging().tagsOutsideTables(eId) : tagging().tagsOf(eId);
     tags =
         found.tags().stream()
@@ -63,9 +60,9 @@ public class TagsSteps {
   }
 
   @When("the reader asks for the tags of the deleted {place}")
-  public void tagsOfTheDeleted(Place place) {
+  public void tagsOfTheDeleted(String eId) {
     tags =
-        tagging().deletedOccurrences().getOrDefault(eId(place), List.of()).stream()
+        tagging().deletedOccurrences().getOrDefault(inTheText(eId), List.of()).stream()
             .map(tag -> new Found(tag.act(), tag.modification(), null))
             .toList();
   }
@@ -75,19 +72,13 @@ public class TagsSteps {
     assertThat(tags)
         .containsExactlyElementsOf(
             expected.stream()
-                .map(row ->
-                    new Found(
-                        row.act().celex(),
-                        row.modification(),
-                        row.takenFrom() == null
-                            ? null
-                            : eId(Objects.requireNonNull(row.takenFrom()))))
+                .map(row -> new Found(row.act(), row.modification(), row.takenFrom()))
                 .toList());
   }
 
   @Then("the tags do not name {act}")
-  public void theTagsDoNotName(ActIdentifier act) {
-    assertThat(tags).extracting(Found::act).doesNotContain(act.celex());
+  public void theTagsDoNotName(String act) {
+    assertThat(tags).extracting(Found::act).doesNotContain(act);
   }
 
   @Then("there are no tags")
@@ -95,9 +86,10 @@ public class TagsSteps {
     assertThat(tags).isEmpty();
   }
 
-  /** Returns the eId of the one occurrence of the text that is {@code place}. */
-  private String eId(Place place) {
-    return PlaceWords.eId(place, eIds);
+  /** Checks that the text has the occurrence {@code eId}, and returns the eId. */
+  private String inTheText(String eId) {
+    assertThat(eIds).contains(eId);
+    return eId;
   }
 
   private Tagging tagging() {

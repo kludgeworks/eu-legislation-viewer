@@ -6,9 +6,9 @@ import org.springframework.context.annotation.Import;
 
 /**
  * Gives a controller test, with {@code @WebMvcTest}, the documentation of the API as the app has
- * it: {@link ApiDocs} and the sections of the catalogue. Each other module gives its sections with
- * a configuration of its own.
+ * it: its page, {@link ApiDocs} and the sections of the catalogue. Each other module gives its
+ * sections with a configuration of its own.
  */
 @TestConfiguration(proxyBeanMethods = false)
-@Import({ApiDocs.class, CatalogueApiDocSections.class})
+@Import({ApiDocsController.class, ApiDocs.class, CatalogueApiDocSections.class})
 public class ApiDocsTesting {}
