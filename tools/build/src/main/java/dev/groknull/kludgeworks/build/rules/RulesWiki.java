@@ -55,11 +55,9 @@ import org.jspecify.annotations.Nullable;
  * the issue's number, such as {@code @ISS-270}, the page links to the issue: Notion opens a page by
  * its prefixed unique id at {@code https://www.notion.so/ISS-270}.
  *
- * <p>Under each rule, a page names the classes that apply it ({@code @Kludgement}, saved beside
- * each run in {@value RulesApplied#FILE}), each linked to its source on GitHub at the commit, or on
- * main. Classes are in the sequence of their {@code @Order}. A rule of a point with more than one
- * rule tells its place in the point and the form of the point. A rule whose examples are all known
- * bugs has no such class yet.
+ * <p>Under each rule, a page names the record that applies it (saved beside each run in {@value
+ * RulesApplied#FILE}), linked to its source on GitHub at the commit, or on main. A rule whose
+ * examples are all known bugs has no such record yet.
  *
  * <pre>{@code
  * RulesWiki --out DIR [--released DIR --version v2026.11.17] [--commit SHA] RUN.ndjson...
@@ -448,10 +446,6 @@ public final class RulesWiki {
           applied.getOrDefault(RulesApplied.key(text.group(), text.id()), List.of()),
           text.rule(),
           commit);
-      place(
-          body,
-          applied.getOrDefault(RulesApplied.key(text.group(), text.id()), List.of()),
-          applied);
       for (var child : text.rule().getChildren()) {
         child
             .getBackground()
@@ -532,7 +526,7 @@ public final class RulesWiki {
             String.join(
                 ", ",
                 applied.stream()
-                    .sorted(IN_ORDER)
+                    .sorted(Comparator.comparing(RulesApplied.Applied::shown))
                     .map(each ->
                         "[`"
                             + each.shown()
@@ -545,59 +539,6 @@ public final class RulesWiki {
                             + ")")
                     .toList()))
         .append("\n\n");
-  }
-
-  /** Classes in the sequence of their {@code @Order}, then by name. */
-  private static final Comparator<RulesApplied.Applied> IN_ORDER =
-      Comparator.comparing(
-              RulesApplied.Applied::order, Comparator.nullsLast(Comparator.naturalOrder()))
-          .thenComparing(RulesApplied.Applied::shown);
-
-  /**
-   * Writes the place of a rule in its point, and the form of the point, if the point has more than
-   * one rule.
-   */
-  private static void place(
-      StringBuilder md,
-      List<RulesApplied.Applied> classes,
-      Map<String, List<RulesApplied.Applied>> applied) {
-    var point = classes.isEmpty() ? null : classes.getFirst().point();
-    if (point == null) {
-      return;
-    }
-    var rules =
-        applied.values().stream()
-            .flatMap(List::stream)
-            .filter(each -> point.equals(each.point()))
-            .distinct()
-            .sorted(IN_ORDER)
-            .map(RulesApplied.Applied::rule)
-            .distinct()
-            .toList();
-    if (rules.size() < 2) {
-      return;
-    }
-    md.append('_')
-        .append(rules.indexOf(classes.getFirst().rule()) + 1)
-        .append(" of ")
-        .append(rules.size())
-        .append(" in `")
-        .append(RulesApplied.simple(point))
-        .append("`. ")
-        .append(form(classes.getFirst().form()))
-        .append("_\n\n");
-  }
-
-  /** Returns the form of a rule point in one sentence. */
-  static String form(@Nullable String form) {
-    return switch (Objects.requireNonNullElse(form, "FIRST")) {
-      case "FIRST_OR_NONE" ->
-          "The first rule that applies gives the answer, or no rule applies and there is no"
-              + " answer.";
-      case "EACH" -> "Each rule that applies gives an answer.";
-      case "IN_TURN" -> "Each rule reads the answer of the rule before it.";
-      default -> "The first rule that applies gives the answer.";
-    };
   }
 
   private static void example(StringBuilder md, Scenario scenario, Run run, String uri) {

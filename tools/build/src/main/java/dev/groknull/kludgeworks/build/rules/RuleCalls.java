@@ -34,9 +34,9 @@ import org.jspecify.annotations.Nullable;
  * method reaches no other rule's method, directly or through any type. It can take a function as a
  * parameter and call it.
  *
- * <p>The methods of a rule are {@code supports} and {@code answer} of a rule class, not its
- * bridges. The cases of one point are one rule. A rule method that reaches a call of the registry
- * ({@link RulesApplied.Names#registry}) asks a rule point: a finding.
+ * <p>The methods of a rule are the methods that its record declares, not its bridges. A method
+ * outside a rule makes each rule with {@code new}. Only the rule of a feature ({@link
+ * RulesApplied#isFeatureRule}) can make the rules of its own feature.
  *
  * <p>The scan reads the class files of the viewer ({@link RulesApplied#PACKAGE}) with {@code
  * java.lang.classfile}, and makes a graph of the calls:
@@ -107,30 +107,7 @@ public final class RuleCalls {
   }
 
   /**
-   * A rule method that reaches a call of the registry of rule points.
-   *
-   * @param caller the mark of the rule
-   * @param callerMethod the rule method, as {@code Class.method}
-   * @param path the methods from the rule method to the call of the registry, both included
-   */
-  public record Ask(RulesApplied.Applied caller, String callerMethod, List<String> path) {
-    public Ask {
-      path = List.copyOf(path);
-    }
-
-    /** Returns the finding as one line for a person. */
-    public String describe() {
-      return caller.rule()
-          + " ("
-          + callerMethod
-          + ") asks a rule point: "
-          + String.join(" -> ", path)
-          + ": a rule asks no point: give the rule the answer as a fact";
-    }
-  }
-
-  /**
-   * A rule that is a value and that no method outside a rule makes.
+   * A rule that no method outside a rule makes.
    *
    * @param rule the rule
    * @param makers the rules whose methods make it
@@ -145,14 +122,12 @@ public final class RuleCalls {
    * What a scan found: the findings, and the classes that it could not read.
    *
    * @param calls the findings of rules that reach a different rule
-   * @param asks the findings of rules that ask a rule point
    * @param unread the classes that it could not read, which can hide a finding
-   * @param unmade the rules that are values and that no method outside a rule makes
+   * @param unmade the rules that no method outside a rule makes
    */
-  public record Scan(List<Call> calls, List<Ask> asks, List<String> unread, List<Unmade> unmade) {
+  public record Scan(List<Call> calls, List<String> unread, List<Unmade> unmade) {
     public Scan {
       calls = List.copyOf(calls);
-      asks = List.copyOf(asks);
       unread = List.copyOf(unread);
       unmade = List.copyOf(unmade);
     }
@@ -174,7 +149,6 @@ public final class RuleCalls {
           + " direct, "
           + indirect()
           + " indirect"
-          + (asks.isEmpty() ? "" : ", " + asks.size() + " that ask a rule point")
           + (unread.isEmpty() ? "" : ", " + unread.size() + " classes not read");
     }
   }
@@ -184,36 +158,13 @@ public final class RuleCalls {
     return scan(loader, RulesApplied.VIEWER);
   }
 
-  /** Scans the classes and reads the rule classes and the registry by {@code names}. */
+  /** Scans the classes and reads the rule records by {@code names}. */
   static Scan scan(ClassLoader loader, RulesApplied.Names names) {
     var classes = new HashMap<String, RulesApplied.Applied>();
-    RulesApplied.scan(loader, names).applied().stream()
-        .filter(each -> each.point() != null)
+    RulesApplied.scan(loader, names)
+        .applied()
         .forEach(each -> classes.put(each.type().replace('.', '/'), each));
-    return new Graph(classes, registry(loader, names.registry()))
-        .read(loader, names.prefix())
-        .calls();
-  }
-
-  /** Returns a test of whether an internal name is the registry or a subtype of it. */
-  private static Predicate<String> registry(ClassLoader loader, String registry) {
-    var known = new HashMap<String, Boolean>();
-    Class<?> type;
-    try {
-      type = Class.forName(registry, false, loader);
-    } catch (ClassNotFoundException | LinkageError e) {
-      return owner -> owner.equals(registry.replace('.', '/'));
-    }
-    return owner ->
-        known.computeIfAbsent(
-            owner,
-            name -> {
-              try {
-                return type.isAssignableFrom(Class.forName(name.replace('/', '.'), false, loader));
-              } catch (ClassNotFoundException | LinkageError e) {
-                return false;
-              }
-            });
+    return new Graph(classes).read(loader, names.prefix()).calls();
   }
 
   /**
@@ -248,7 +199,6 @@ public final class RuleCalls {
     scan.calls().stream()
         .filter(each -> !ownFeature.test(each.caller(), each.reached()))
         .forEach(each -> errors.add(each.describe()));
-    scan.asks().forEach(each -> errors.add(each.describe()));
     scan.unmade().stream()
         .filter(each -> each.makers().stream().noneMatch(one -> ownFeature.test(one, each.rule())))
         .forEach(each ->
@@ -270,7 +220,6 @@ public final class RuleCalls {
   static void log(Scan scan) {
     LOG.log(System.Logger.Level.INFO, scan.summary());
     scan.calls().forEach(each -> LOG.log(System.Logger.Level.INFO, each.describe()));
-    scan.asks().forEach(each -> LOG.log(System.Logger.Level.INFO, each.describe()));
   }
 
   /** A method: its class (an internal name), its name and its descriptor. */
@@ -299,8 +248,6 @@ public final class RuleCalls {
   /** The graph of calls between the methods of the scanned classes. */
   private static final class Graph {
     private final Map<String, RulesApplied.Applied> classes;
-    private final Predicate<String> registry;
-    private final Map<Method, String> asks = new HashMap<>();
     private final Map<String, Type> types = new TreeMap<>();
     private final Map<String, Set<String>> subtypes = new HashMap<>();
     private final Map<Method, List<Site>> sites = new LinkedHashMap<>();
@@ -308,9 +255,8 @@ public final class RuleCalls {
     private final Map<Method, RulesApplied.Applied> marked = new LinkedHashMap<>();
     private final List<String> unread = new ArrayList<>();
 
-    Graph(Map<String, RulesApplied.Applied> classes, Predicate<String> registry) {
+    Graph(Map<String, RulesApplied.Applied> classes) {
       this.classes = classes;
-      this.registry = registry;
     }
 
     Graph read(ClassLoader loader, String prefix) {
@@ -345,29 +291,15 @@ public final class RuleCalls {
         var each =
             new Method(name, method.methodName().stringValue(), method.methodType().stringValue());
         declared.put(each.signature(), each);
-        // A bridge method of a generic rule point only calls the rule method. It is not a rule.
+        // Each method that a rule record declares is a method of the rule. A bridge method only
+        // calls the method of the rule, so it is not one.
         var rule = classes.get(name);
-        // Each method that a rule record declares is a method of the rule.
-        if (rule != null
-            && !method.flags().has(AccessFlag.BRIDGE)
-            && (RulesApplied.VALUE.equals(rule.form())
-                || each.name().equals("supports")
-                || each.name().equals("answer"))) {
+        if (rule != null && !method.flags().has(AccessFlag.BRIDGE)) {
           marked.put(each, rule);
         }
         var calls = new ArrayList<Site>();
         method.code().ifPresent(code -> code.forEach(element -> site(element, calls)));
         sites.put(each, calls);
-        // The owner of a call to the registry is outside the scan: see it before resolve drops it.
-        calls.stream()
-            .filter(site -> registry.test(site.owner()))
-            .findFirst()
-            .ifPresent(site ->
-                asks.put(
-                    each,
-                    site.owner().substring(site.owner().lastIndexOf('/') + 1).replace('$', '.')
-                        + "."
-                        + site.name()));
       }
       types.put(name, new Type(name, supertypes, declared));
     }
@@ -463,18 +395,10 @@ public final class RuleCalls {
 
     Scan calls() {
       var calls = new ArrayList<Call>();
-      var asked = new ArrayList<Ask>();
       for (var each : marked.entrySet()) {
         var caller = each.getKey();
         var shownCaller = caller.show();
         var rule = each.getValue().rule();
-        var ask = ask(caller, rule);
-        if (!ask.isEmpty()) {
-          var shown = new ArrayList<String>();
-          ask.forEach(step -> shown.add(step.show()));
-          shown.add(Objects.requireNonNull(asks.get(ask.getLast())));
-          asked.add(new Ask(each.getValue(), shownCaller, shown));
-        }
         for (var callee : edges.getOrDefault(caller, Set.of())) {
           if (callee.equals(caller)) {
             continue;
@@ -500,10 +424,9 @@ public final class RuleCalls {
       classes.forEach((type, rule) -> {
         // A method makes the rule with its constructor: a rule has no static factory.
         Predicate<Site> makes = site -> site.owner().equals(type) && site.name().equals("<init>");
-        if (!RulesApplied.VALUE.equals(rule.form())
-            || sites.entrySet().stream()
-                .filter(each -> !marked.containsKey(each.getKey()))
-                .anyMatch(each -> each.getValue().stream().anyMatch(makes))) {
+        if (sites.entrySet().stream()
+            .filter(each -> !marked.containsKey(each.getKey()))
+            .anyMatch(each -> each.getValue().stream().anyMatch(makes))) {
           return;
         }
         var makers =
@@ -518,39 +441,7 @@ public final class RuleCalls {
         unmade.add(new Unmade(rule, makers));
       });
       unmade.sort(Comparator.comparing(each -> each.rule().shown()));
-      return new Scan(calls, asked, unread, unmade);
-    }
-
-    /**
-     * Returns a shortest path from {@code caller} to a method that calls the registry, or an empty
-     * path if it reaches none. The path stops at a method of a different rule: that is a finding of
-     * its own.
-     */
-    private List<Method> ask(Method caller, String rule) {
-      var from = new HashMap<Method, Method>();
-      var queue = new ArrayDeque<Method>(List.of(caller));
-      var seen = new HashSet<Method>(List.of(caller));
-      while (!queue.isEmpty()) {
-        var method = queue.removeFirst();
-        if (asks.containsKey(method)) {
-          var path = new ArrayList<Method>();
-          for (Method step = method; step != null; step = from.get(step)) {
-            path.addFirst(step);
-          }
-          return path;
-        }
-        var reached = marked.get(method);
-        if (reached != null && !reached.rule().equals(rule)) {
-          continue;
-        }
-        for (var next : edges.getOrDefault(method, Set.of())) {
-          if (seen.add(next)) {
-            from.put(next, method);
-            queue.addLast(next);
-          }
-        }
-      }
-      return List.of();
+      return new Scan(calls, unread, unmade);
     }
 
     /**

@@ -51,25 +51,25 @@ class RuleCallsTest {
   private static final Logger LOGGER = Logger.getLogger(RuleCalls.class.getName());
 
   @Test
-  void findsADirectCallAndGivesTheMarkOfTheReachedMethod() {
+  void findsADirectCallAndGivesTheRuleOfTheReachedMethod() {
     var scan = scan("Direct");
 
     assertThat(scan.calls())
         .extracting(RuleCalls.Call::describe)
         .containsExactly(
-            "G/caller (CallFixtures.Direct.Caller.answer) reaches H/reached"
+            "/caller (CallFixtures.Direct.Caller.answer) reaches /reached"
                 + " (CallFixtures.Direct.Reached.answer), direct: CallFixtures.Direct.Caller.answer"
                 + " -> CallFixtures.Direct.Reached.answer");
     assertThat(scan.direct()).isEqualTo(1);
     assertThat(scan.indirect()).isZero();
-    assertThat(scan.calls().getFirst().reached().rule()).isEqualTo("H/reached");
+    assertThat(scan.calls().getFirst().reached().rule()).isEqualTo("/reached");
   }
 
   @Test
   void findsACallThroughAHelperOfAnotherType() {
     assertThat(describe("Indirect"))
         .containsExactly(
-            "G/caller (CallFixtures.Indirect.Caller.answer) reaches G/reached"
+            "/caller (CallFixtures.Indirect.Caller.answer) reaches /reached"
                 + " (CallFixtures.Indirect.Reached.answer), indirect:"
                 + " CallFixtures.Indirect.Caller.answer -> CallFixtures.Indirect.Helper.help ->"
                 + " CallFixtures.Indirect.Reached.answer");
@@ -79,26 +79,30 @@ class RuleCallsTest {
   void findsACallInTheBodyOfALambda() {
     assertThat(describe("Lambda"))
         .containsExactly(
-            "G/caller (CallFixtures.Lambda.Caller.answer) reaches G/reached"
+            "/caller (CallFixtures.Lambda.Caller.answer) reaches /reached"
                 + " (CallFixtures.Lambda.Reached.answer), indirect:"
                 + " CallFixtures.Lambda.Caller.answer -> CallFixtures.Lambda.Caller.lambda$answer$0"
-                + " -> CallFixtures.Lambda.Reached.answer");
+                + " -> CallFixtures.Lambda.Reached.answer",
+            "/caller (CallFixtures.Lambda.Caller.lambda$answer$0) reaches /reached"
+                + " (CallFixtures.Lambda.Reached.answer), direct:"
+                + " CallFixtures.Lambda.Caller.lambda$answer$0 ->"
+                + " CallFixtures.Lambda.Reached.answer");
   }
 
   @Test
   void findsAMethodReference() {
     assertThat(describe("Reference"))
         .containsExactly(
-            "G/caller (CallFixtures.Reference.Caller.answer) reaches G/reached"
-                + " (CallFixtures.Reference.Reached.answer), direct:"
-                + " CallFixtures.Reference.Caller.answer -> CallFixtures.Reference.Reached.answer");
+            "/caller (CallFixtures.Reference.Caller.answer) reaches /reached"
+                + " (CallFixtures.Reference.Reached.times), direct:"
+                + " CallFixtures.Reference.Caller.answer -> CallFixtures.Reference.Reached.times");
   }
 
   @Test
   void findsACallThroughAnInterfaceInEachImplementation() {
     assertThat(describe("Interfaces"))
         .containsExactly(
-            "G/caller (CallFixtures.Interfaces.Caller.answer) reaches G/reached"
+            "/caller (CallFixtures.Interfaces.Caller.answer) reaches /reached"
                 + " (CallFixtures.Interfaces.Reached.answer), indirect:"
                 + " CallFixtures.Interfaces.Caller.answer -> CallFixtures.Interfaces.Circle.area ->"
                 + " CallFixtures.Interfaces.Reached.answer");
@@ -113,7 +117,7 @@ class RuleCallsTest {
   void endsOnRecursionAndOnCycles() {
     assertThat(describe("Cycles"))
         .containsExactly(
-            "G/caller (CallFixtures.Cycles.Caller.answer) reaches G/reached"
+            "/caller (CallFixtures.Cycles.Caller.answer) reaches /reached"
                 + " (CallFixtures.Cycles.Reached.answer), indirect:"
                 + " CallFixtures.Cycles.Caller.answer -> CallFixtures.Cycles.loop ->"
                 + " CallFixtures.Cycles.Reached.answer");
@@ -158,58 +162,26 @@ class RuleCallsTest {
     assertThat(lines)
         .containsExactly(
             "INFO Rule methods that reach another rule method: 0 direct, 1 indirect",
-            "INFO G/caller (CallFixtures.Indirect.Caller.answer) reaches G/reached"
+            "INFO /caller (CallFixtures.Indirect.Caller.answer) reaches /reached"
                 + " (CallFixtures.Indirect.Reached.answer), indirect:"
                 + " CallFixtures.Indirect.Caller.answer -> CallFixtures.Indirect.Helper.help ->"
                 + " CallFixtures.Indirect.Reached.answer");
   }
 
   @Test
-  void takesTheCasesOfOneRuleAsOneRule() {
-    var scan = scan("Cases");
-
-    assertThat(scan.calls()).isEmpty();
-    assertThat(scan.asks()).isEmpty();
+  void takesTheBridgeOfARecordAsNoRuleAndNoCall() {
+    assertThat(scan("Bridge").calls()).isEmpty();
   }
 
   @Test
-  void findsARuleThatAsksTheRegistryDirectlyOrThroughAHelper() {
-    var scan = scan("Asks");
-
-    assertThat(scan.asks())
-        .extracting(RuleCalls.Ask::describe)
-        .containsExactly(
-            "G/direct (CallFixtures.Asks.Direct.answer) asks a rule point:"
-                + " CallFixtures.Asks.Direct.answer -> CallFixtures.Registry.get: a rule asks no"
-                + " point: give the rule the answer as a fact",
-            "G/helped (CallFixtures.Asks.Helped.answer) asks a rule point:"
-                + " CallFixtures.Asks.Helped.answer -> CallFixtures.Asks.Lookup.look ->"
-                + " CallFixtures.Registry.get: a rule asks no point: give the rule the answer as a"
-                + " fact");
-    assertThat(RuleCalls.check(scan)).hasSize(2);
-    assertThat(scan.summary())
-        .isEqualTo(
-            "Rule methods that reach another rule method: 0 direct, 0 indirect, 2 that ask a rule"
-                + " point");
-  }
-
-  @Test
-  void takesTheBridgeOfAGenericPointAsNoRuleAndNoCall() {
-    var scan = scan("Bridge");
-
-    assertThat(scan.calls()).isEmpty();
-    assertThat(scan.asks()).isEmpty();
-  }
-
-  @Test
-  void findsACallThroughAGenericPointThatTheBridgeTakesToTheRuleMethod() {
+  void findsACallThroughAnInterfaceThatTheBridgeTakesToTheRuleMethod() {
     var scan = scan("Generic");
 
     // The middle step is the bridge answer(Object) of Words, which calls answer(String).
     assertThat(scan.calls())
         .extracting(RuleCalls.Call::describe)
         .containsExactly(
-            "G/caller (CallFixtures.Generic.Caller.answer) reaches G/counted"
+            "/caller (CallFixtures.Generic.Caller.answer) reaches /words"
                 + " (CallFixtures.Generic.Words.answer), indirect:"
                 + " CallFixtures.Generic.Caller.answer -> CallFixtures.Generic.Words.answer ->"
                 + " CallFixtures.Generic.Words.answer");

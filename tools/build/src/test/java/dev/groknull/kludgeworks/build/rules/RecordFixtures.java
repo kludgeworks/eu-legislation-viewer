@@ -2,9 +2,10 @@
 package dev.groknull.kludgeworks.build.rules;
 
 /**
- * Small records for the tests of the rules that are values, in {@link RulesAppliedTest} and {@link
- * RuleCallsTest}: each nested class is one case, and a test scans only its classes. {@link Rule}
- * stands for the contract of the viewer: a record that implements it is one rule.
+ * Small rule records for the tests of the names, the features and the makers of the rules, in
+ * {@link RulesAppliedTest} and {@link RuleCallsTest}: each nested class is one case, and a test
+ * scans only its classes. {@link Rule} stands for the contract of the viewer: a record that
+ * implements it is one rule.
  */
 final class RecordFixtures {
   /** The binary name of this class: each case's classes start with it. */
@@ -12,23 +13,14 @@ final class RecordFixtures {
 
   private RecordFixtures() {}
 
-  /** A rule that is a value: a record of its facts with one answer. */
+  /** A rule: a record of its facts with one answer. */
   interface Rule<A> {
     A answer();
   }
 
-  /**
-   * Returns the names that a scan of the case {@code fixture} reads. The case has no mark, no rule
-   * point and no registry: only rules that are values.
-   */
+  /** Returns the names that a scan of the case {@code fixture} reads. */
   static RulesApplied.Names names(String fixture) {
-    return new RulesApplied.Names(
-        NAME + "$" + fixture,
-        NAME + "$NoMark",
-        NAME + "$NoPoint",
-        NAME + "$NoOrder",
-        NAME + "$NoRegistry",
-        NAME + "$Rule");
+    return new RulesApplied.Names(NAME + "$" + fixture, NAME + "$Rule");
   }
 
   /** Records whose names come from their types. */
