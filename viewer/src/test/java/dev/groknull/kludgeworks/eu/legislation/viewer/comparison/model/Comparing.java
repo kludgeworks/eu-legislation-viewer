@@ -1,28 +1,21 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-import dev.groknull.kludgeworks.eu.legislation.viewer.RuleBooks;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PlaceWords;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrences;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionsCompared;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -46,30 +39,22 @@ import org.jspecify.annotations.Nullable;
  * and of 1 January 2026, and Decision 2023/740 its text as adopted and of 16 December 2025.
  */
 public class Comparing {
-  private static final PlacesOfAText PLACES = RuleBooks.catalogue(PlacesOfAText.class);
-  private static final TheTagsOfAText TAGGING = RuleBooks.content(TheTagsOfAText.class);
-
   /** The results of {@link #keptDifferences}. A {@link Differ.Compared} does not change. */
   private static final Map<Pair, Differ.Compared> COMPARED = new ConcurrentHashMap<>();
 
-  private final Citations citations;
-  private final TheVersions versions;
   private @Nullable Act act;
-  private @Nullable Version from;
-  private @Nullable Version to;
+  private @Nullable VersionsCompared versions;
   private @Nullable Element earlier;
   private @Nullable Element later;
-
-  public Comparing(Citations citations, TheVersions versions) {
-    this.citations = citations;
-    this.versions = versions;
-  }
 
   @Given("the comparison of the texts of {act} of {day} and of {day}")
   public void comparison(ActIdentifier compared, LocalDate earlierDay, LocalDate laterDay) {
     act = RecordedActs.act(compared);
-    from = version(act, earlierDay);
-    to = version(act, laterDay);
+    versions =
+        CatalogueApis.histories()
+            .versions(act, Language.ENG, earlierDay, laterDay, null, Map.of())
+            .orElseThrow(
+                () -> new AssertionError("No texts of " + earlierDay + " and " + laterDay));
   }
 
   /** Compares two sample texts, of an act that Cellar's recorded answers need not hold. */
@@ -83,14 +68,23 @@ public class Comparing {
     return Objects.requireNonNull(act, "no comparison given");
   }
 
+  /** The versions of the act in English. */
+  Timeline timeline() {
+    return versions().timeline();
+  }
+
+  private VersionsCompared versions() {
+    return Objects.requireNonNull(versions, "no comparison given");
+  }
+
   /** The earlier version. */
   Version from() {
-    return Objects.requireNonNull(from, "no comparison given");
+    return versions().from();
   }
 
   /** The later version. */
   Version to() {
-    return Objects.requireNonNull(to, "no comparison given");
+    return versions().to();
   }
 
   /** The earlier text: the one given, or else the text of the earlier version. */
@@ -129,12 +123,12 @@ public class Comparing {
    * its tags.
    */
   static TextTags tags(Element text) {
-    return TextTags.of(Outlines.of(text), TAGGING.of(text));
+    return TextTags.of(LegalTexts.outline(text), LegalTexts.tagging(text));
   }
 
   /** Returns the differences of {@code to} from {@code from}, each text with its tags. */
   public static Differ.Compared differences(Differ differ, Element from, Element to) {
-    return differ.differences(from, TAGGING.of(from), to, TAGGING.of(to));
+    return differ.differences(from, LegalTexts.tagging(from), to, LegalTexts.tagging(to));
   }
 
   /**
@@ -153,29 +147,16 @@ public class Comparing {
   /** Returns the occurrences {@code eIds} of {@code later}, with the tags of {@code later}. */
   static Map<String, NeighboursOfAText.Neighbour> neighbours(
       NeighboursOfAText neighbours, Element later, Set<String> eIds) {
-    return neighbours.of(later, TAGGING.of(later), eIds);
+    return neighbours.of(later, LegalTexts.tagging(later), eIds);
   }
 
   /** The occurrences of {@code text}, with its tags. */
   static Occurrences occurrences(Element text) {
-    return Occurrences.of(text, TAGGING.of(text));
+    return Occurrences.of(text, LegalTexts.tagging(text));
   }
 
   /** Returns the eId of the one occurrence of {@code text} that is {@code place}. */
   static String eId(Place place, Occurrences text) {
-    var found =
-        PLACES
-            .in(PlaceWords.location(place), TextOccurrences.of(List.copyOf(text.byEId().keySet())))
-            .orElseThrow(() -> new AssertionError("The text has no " + place.words()));
-    assertThat(found.eIds()).as(place.words()).hasSize(1);
-    assertThat(found.within()).as(place.words()).isFalse();
-    return found.eIds().getFirst();
-  }
-
-  private Version version(Act act, LocalDate day) {
-    return versions
-        .startingOn(act.timeline(), day, Language.ENG)
-        .orElseThrow(
-            () -> new AssertionError(citations.cited(act, act.id()) + " has no text of " + day));
+    return PlaceWords.eId(place, text.byEId().keySet());
   }
 }
