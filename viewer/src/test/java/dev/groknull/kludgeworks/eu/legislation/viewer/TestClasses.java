@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
+import build.modulith.ProductionClasses;
 import com.google.devtools.build.runfiles.AutoBazelRepository;
 import com.google.devtools.build.runfiles.Runfiles;
 import com.tngtech.archunit.base.DescribedPredicate;
@@ -8,12 +9,15 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.Location;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ProductionClasses;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * The classes that CodingRulesTest and TestKindsTest read, and what they ask of a test class. The
@@ -62,16 +66,57 @@ final class TestClasses {
   }
 
   /**
-   * The BUILD file runs the *Rules and *KnownBugs classes in their own suites, and
-   * VersionsRoundTrip by hand.
+   * The test runs, in the order of viewer/tests.bzl, from {@code /build/modulith/test-runs.tsv},
+   * which modulith_app writes. A class is in the first run of its place whose end it has.
    */
-  static final DescribedPredicate<JavaClass> RUN_BY_THEIR_OWN_TARGET =
-      DescribedPredicate.describe(
-          "are run by a target of their own",
-          type ->
-              type.getSimpleName().endsWith("Rules")
-                  || type.getSimpleName().endsWith("KnownBugs")
-                  || type.getSimpleName().equals("VersionsRoundTrip"));
+  static List<Run> runs() {
+    return Runs.RUNS;
+  }
+
+  /**
+   * One line of the table.
+   *
+   * @param place {@code module} for the runs of each module, {@code application} for the runs of
+   *     the base package
+   * @param classes the end of the names of the classes that the run takes
+   * @param kinds the kinds in the run: each is an end of a name that ends in {@code classes}
+   */
+  record Run(String place, String name, String classes, List<String> kinds) {
+    Run {
+      kinds = List.copyOf(kinds);
+    }
+  }
+
+  private static final class Runs {
+    private static final Pattern LINE =
+        Pattern.compile("(?<place>[^\t]+)\t(?<name>[^\t]+)\t(?<classes>[^\t]+)\t(?<kinds>.+)");
+
+    private static final List<Run> RUNS = read();
+
+    private static List<Run> read() {
+      try (var in = TestClasses.class.getResourceAsStream("/build/modulith/test-runs.tsv")) {
+        return new String(
+                Objects.requireNonNull(in, "test-runs.tsv").readAllBytes(), StandardCharsets.UTF_8)
+            .lines()
+            .map(Runs::run)
+            .toList();
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+    }
+
+    private static Run run(String line) {
+      var field = LINE.matcher(line);
+      if (!field.matches()) {
+        throw new IllegalStateException("not a line of test-runs.tsv: " + line);
+      }
+      return new Run(
+          field.group("place"),
+          field.group("name"),
+          field.group("classes"),
+          List.of(field.group("kinds").split(" ")));
+    }
+  }
 
   /** A class with a method that JUnit runs: @Test, @ParameterizedTest and the others. */
   static final DescribedPredicate<JavaClass> HAVE_TEST_METHODS =

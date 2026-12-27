@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.testing;
+package build.modulith;
 
+import org.jspecify.annotations.NullMarked;
 import org.springframework.modulith.core.ApplicationModules;
 import org.springframework.modulith.core.ApplicationModulesFactory;
 
@@ -13,11 +14,14 @@ import org.springframework.modulith.core.ApplicationModulesFactory;
  * DoNotIncludeTests}. That option knows only the folders of Maven, Gradle and IntelliJ, not the
  * test jars of Bazel, so this factory gives the same default for Bazel. Spring Modulith also reads
  * this factory for its model at run time, so a test context gets the same model.
+ * META-INF/spring.factories of this library names it, and modulith_app adds the library to each
+ * test library.
  *
  * <p>{@link ProductionClasses} finds a test library by the name that
  * tools/bzl/rules/spring_modulith.bzl gives it ({@code -test-classes}). If that name changes,
  * {@code ModularityTest} fails.
  */
+@NullMarked
 public final class ProductionModules implements ApplicationModulesFactory {
 
   @Override

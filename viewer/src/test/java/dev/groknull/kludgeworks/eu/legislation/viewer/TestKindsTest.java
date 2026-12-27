@@ -2,7 +2,6 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
 import static dev.groknull.kludgeworks.eu.legislation.viewer.TestClasses.HAVE_TEST_METHODS;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.TestClasses.RUN_BY_THEIR_OWN_TARGET;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.TestClasses.START_SPRING_OR_A_CONTAINER;
 import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -34,8 +33,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 /**
- * Tests that each test class is of one kind, and that its kind agrees with what it starts. {@code
- * TEST_RUNS} in viewer/tests.bzl gives a class its run, size and tags by the end of its name.
+ * Tests that each test class is of one kind, and that its kind agrees with what it starts. The runs
+ * of viewer/tests.bzl give a class its run, size, tags and kind by the end of its name. This test
+ * reads the kinds from the table of the runs, {@code /build/modulith/test-runs.tsv}.
  *
  * <p>Each rule reads a legacy list of the classes that break it today: the lines {@code <rule>
  * <class below the root package>} of {@code /kinds/<module>.txt}, or of {@code others.txt} for a
@@ -47,12 +47,12 @@ class TestKindsTest {
 
   private static final String ROOT = ViewerApplication.class.getPackageName();
 
-  private static final List<String> KINDS =
-      List.of(
-          "Test", "ModuleIT", "AdapterIT", "ControllerIT", "ApplicationIT", "ApiDocumentationIT");
-
-  /** The packaged-jar check: it starts the shipped jar as a process, by a target of its own. */
-  private static final String PACKAGED_JAR = "ViewerJarIT";
+  /**
+   * They run by a target of their own, which no run of the table is: the packaged jar as a process,
+   * and the round trip of the versions by hand.
+   */
+  private static final Set<String> OWN_TARGET =
+      Set.of("ViewerJarIT", "content.model.VersionsRoundTrip");
 
   /** They start a real server, because only a real Tomcat shows the encoded slash. */
   private static final Set<String> REAL_SERVER =
@@ -114,19 +114,30 @@ class TestKindsTest {
   void oneKind() {
     check(
         "oneKind",
-        testClasses()
-            .filter(HAVE_TEST_METHODS)
-            .filter(RUN_BY_THEIR_OWN_TARGET.negate())
-            .filter(type -> !type.getSimpleName().equals(PACKAGED_JAR)),
+        testClasses().filter(HAVE_TEST_METHODS).filter(type -> !OWN_TARGET.contains(name(type))),
         type ->
             when(
                 kind(type).isEmpty(),
                 "%s has no kind: end its name in one of %s (see viewer/src/test/README.md)."
-                    .formatted(name(type), String.join(", ", KINDS))));
+                    .formatted(
+                        name(type),
+                        runs(type)
+                            .flatMap(run -> run.kinds().stream())
+                            .collect(Collectors.joining(", ")))));
   }
 
   @Test
   void kindAgrees() {
+    var kinds = TestClasses.runs().stream().flatMap(run -> run.kinds().stream()).toList();
+    assertNone(
+        AGREES.keySet().stream()
+            .filter(not(kinds::contains))
+            .sorted()
+            .map(key ->
+                ("AGREES has %s, which is no kind of /build/modulith/test-runs.tsv: delete the"
+                        + " entry, or add the kind to a run in viewer/tests.bzl.")
+                    .formatted(key))
+            .toList());
     check(
         "kindAgrees",
         testClasses()
@@ -308,9 +319,23 @@ class TestKindsTest {
         .filter(type -> type.getPackageName().startsWith(ROOT));
   }
 
-  /** The kind of a class from the end of its name, or "" for none. */
+  /**
+   * The kind of a class: the end of its name among the kinds of the first run of its place that
+   * takes it, or "" for none.
+   */
   private static String kind(JavaClass type) {
-    return KINDS.stream().filter(type.getSimpleName()::endsWith).findFirst().orElse("");
+    var simple = type.getSimpleName();
+    return runs(type)
+        .filter(run -> simple.endsWith(run.classes()))
+        .findFirst()
+        .flatMap(run -> run.kinds().stream().filter(simple::endsWith).findFirst())
+        .orElse("");
+  }
+
+  /** The runs of the place of a class: the base package, or a module. */
+  private static Stream<TestClasses.Run> runs(JavaClass type) {
+    var place = type.getPackageName().equals(ROOT) ? "application" : "module";
+    return TestClasses.runs().stream().filter(run -> run.place().equals(place));
   }
 
   /** A class that uses Testcontainers, or the configurations of the tests that start containers. */

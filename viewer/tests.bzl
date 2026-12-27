@@ -50,8 +50,8 @@ THREADS = TEST_RUN | {
     "tags": ["cpu:4"],
 }
 
-# A test class is in the first run whose `classes` fits. Thus "integration", with IT, comes after the
-# runs with ControllerIT and ApiDocumentationIT, and takes each ModuleIT and AdapterIT also.
+# A test class is in the first run whose `classes` fits, so "integration" (IT) comes after the runs
+# with ControllerIT and ApiDocumentationIT. TestKindsTest reads `kinds` from the table of modulith_app.
 TEST_RUNS = {
     "api-docs": TEST_RUN | {
         "application": True,
@@ -63,6 +63,11 @@ TEST_RUNS = {
     "integration": TEST_RUN | {
         "application": True,
         "classes": "IT",
+        "kinds": [
+            "ModuleIT",
+            "AdapterIT",
+            "ApplicationIT",
+        ],
         # One Docker run for each module. Each class (a ModuleIT is an @ApplicationModuleTest) starts
         # its containers, one after the other.
         "size": "large",
@@ -88,6 +93,7 @@ APPLICATION_RUNS = {
             ":viewer-app",
         ],
         "jvm_flags": TEST_RUN["jvm_flags"] + ["-Dviewer.jar=$(rlocationpath :viewer-app)"],
+        "kinds": ["ApplicationIT"],
         "size": "large",
         "tags": DOCKER,
     },

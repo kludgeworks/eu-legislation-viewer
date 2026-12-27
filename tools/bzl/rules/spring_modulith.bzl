@@ -15,11 +15,16 @@ modulith_app makes these targets, here for the application viewer and its module
   :viewer-unit                     a test run of the base package, from application_runs
   :resources, :test-resources      src/main/resources and src/test/resources, without a prefix,
                                    because the jar of the application names them from the package
+  :test-runs                       /build/modulith/test-runs.tsv in :test-resources: the place, the
+                                   run, `classes` and the kinds of each run, one line for each run
+Each test library has //tools/build:modulith_test_support, which gives a module test the model of
+the modules without the test classes.
 The modules and their dependencies come from the source code: see modulith_modules.bzl. The Kotlin
 toolchain needs experimental_strict_kotlin_deps = "error". Without it, the Kotlin tests of a module
 can use the internals of another module.
 """
 
+load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@rules_java//java:defs.bzl", "java_library", "java_test")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
@@ -110,6 +115,7 @@ def _runs(name, srcs, runs, application):
     for run, attributes in runs.items():
         attributes = dict(attributes)
         end = attributes.pop("classes")
+        attributes.pop("kinds", None)
         runtime_deps = [name + "-test-classes"] + (application if attributes.pop("application", False) else [])
         classes = [src for src in srcs if src.endswith((end + ".java", end + ".kt"))]
         srcs = [src for src in srcs if src not in classes]
@@ -161,17 +167,34 @@ def modulith_app(
       test_runs: the test runs of each module. The key is the name of the run. The value has the
         attributes of its java_test, in `classes` the end of the names of its test classes, and
         `application = True` when they start the application. The other runs have only the modules
-        that their module uses. A class is in the first run that fits.
+        that their module uses. A class is in the first run that fits. `kinds` lists the ends of the
+        names of the kinds that the run takes, when they are longer than `classes`.
       application_runs: the test runs of the base package, in the same form as test_runs. Each has
         all of the application.
       visibility: the visibility of the application.
     """
     folder = base_package.replace(".", "/")
     maven_resources(name = "resources", kind = "main", resources = resources)
-    maven_resources(name = "test-resources", kind = "test", exclude = test_resources_exclude, testonly = True)
+    write_file(
+        name = "test-runs",
+        testonly = True,
+        out = "src/test/resources/build/modulith/test-runs.tsv",
+        content = [
+            "\t".join([place, run, attributes["classes"], " ".join(attributes.get("kinds", [attributes["classes"]]))])
+            for place, runs in [("module", test_runs), ("application", application_runs)]
+            for run, attributes in runs.items()
+        ] + [""],
+    )
+    maven_resources(
+        name = "test-resources",
+        kind = "test",
+        exclude = test_resources_exclude,
+        resources = [":test-runs"],
+        testonly = True,
+    )
     runtime_deps = runtime_deps + [":resources"]
     exposed = {module: "%s-%s" % (name, module) for module in modules}
-    all_test_deps = deps + test_deps
+    all_test_deps = deps + test_deps + ["//tools/build:modulith_test_support"]
     shared = name + "-shared-test-classes"
     shared_srcs = [
         src

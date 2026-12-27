@@ -3,8 +3,8 @@
 # How to write a test
 
 `viewer/src/test/rules/README.md` says how to write a business rule. `CodingRulesTest` and
-`TestKindsTest` check the test classes. `viewer/tests.bzl` gives the run, the size and the tags of a
-class from the end of its name.
+`TestKindsTest` check the test classes. `viewer/tests.bzl` gives the run, the size, the tags and the
+kind of a class from the end of its name.
 
 ## The kinds
 
