@@ -54,8 +54,11 @@ class TestKindsTest {
           "catalogue.web.ApiSlashCelexControllerIT",
           "comparison.web.ApiSlashCelexComparisonControllerIT");
 
-  /** The types of the application that a ModuleIT, an AdapterIT or an ApplicationIT can double. */
-  private static final Set<String> DOUBLES =
+  /**
+   * The types of the application that a ModuleIT, an AdapterIT or an ApplicationIT may replace with
+   * a Mockito mock or spy: the edges of the system.
+   */
+  private static final Set<String> MAY_BE_MOCKED =
       Set.of(
           "cellar.Sparql",
           "image.application.SourceFetcher",
@@ -75,11 +78,17 @@ class TestKindsTest {
           "ControllerIT",
           type -> has(type, "WebMvcTest") && !startsAContainer(type),
           "ApplicationIT",
-          type -> has(type, "SpringBootTest") && type.getPackageName().equals(ROOT));
+          type -> has(type, "SpringBootTest") && type.getPackageName().equals(ROOT),
+          "ApiDocumentationIT",
+          type -> has(type, "SpringBootTest") && has(type, "AutoConfigureMockMvc"));
 
   private static final List<String> RULES =
       List.of(
-          "oneKind", "kindAgrees", "noDoubles", "domainTestsStartNothing", "notNamedAfterARule");
+          "oneKind",
+          "kindAgrees",
+          "onlyEdgesMocked",
+          "domainTestsStartNothing",
+          "notNamedAfterARule");
 
   private static final List<String> LISTS = List.of("catalogue", "comparison", "others");
 
@@ -103,9 +112,9 @@ class TestKindsTest {
   }
 
   @Test
-  void noDoubles() {
+  void onlyEdgesMocked() {
     check(
-        "noDoubles",
+        "onlyEdgesMocked",
         testClasses()
             .filter(type -> Set.of("ModuleIT", "AdapterIT", "ApplicationIT").contains(kind(type))),
         type ->
@@ -113,7 +122,7 @@ class TestKindsTest {
                 .anyMatch(doubled ->
                     doubled.getName().startsWith(ROOT + ".")
                         && !TestClasses.tests().contain(doubled.getName())
-                        && !DOUBLES.contains(name(doubled))));
+                        && !MAY_BE_MOCKED.contains(name(doubled))));
   }
 
   @Test
