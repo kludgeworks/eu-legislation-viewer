@@ -2,8 +2,8 @@
 """How the tests of the viewer run, for modulith_app.
 
 A test class runs by the end of its name, and TestKindsTest checks the names. The classes of a
-module with the same end run in one JVM, for example :viewer-catalogue-unit. The runs of the base
-package are in BUILD.bazel, because modulith_app makes runs only for modules.
+module with the same end run in one JVM, for example :viewer-catalogue-unit. The classes of the
+base package run by APPLICATION_RUNS, for example :viewer-unit.
 """
 
 # Bazel keeps four cores for each of these tests. Tests that run together make each other slow.
@@ -76,4 +76,34 @@ TEST_RUNS = {
         "size": "large",
     },
     "unit": THREADS | {"classes": "Test"},
+}
+
+# The runs of the base package. Their classes test the whole application, also as one jar.
+APPLICATION_RUNS = {
+    "web": TEST_RUN | {"classes": "ControllerIT"},
+    "integration": TEST_RUN | {
+        "classes": "IT",
+        "data": TEST_RUN["data"] + [
+            ":migrations",
+            ":viewer-app",
+        ],
+        "jvm_flags": TEST_RUN["jvm_flags"] + ["-Dviewer.jar=$(rlocationpath :viewer-app)"],
+        "size": "large",
+        "tags": DOCKER,
+    },
+    "unit": {
+        "classes": "Test",
+        "data": [
+            ":viewer-all-test-classes",
+            ":viewer-app",
+        ],
+        "jvm_flags": [
+            # ArchUnit holds all classes: about 1 GB after a collection.
+            "-Xmx2g",
+            "-Dviewer.jar=$(rlocationpath :viewer-app)",
+            "-Dviewer.test-classes='$(rlocationpaths :viewer-all-test-classes)'",
+        ],
+        "size": "medium",
+        "tags": ["cpu:4"],
+    },
 }

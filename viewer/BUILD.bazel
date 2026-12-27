@@ -10,9 +10,10 @@ load("//tools/build:defs.bzl", "sparql_terms_test", "spring_boot_jar")
 load("//tools/bzl/rules:db.bzl", "expand_contract_test", "schema_docs", "schema_lint_test")
 load("//tools/bzl/rules:jooq_sources.bzl", "jooq_tables")
 load("//tools/bzl/rules:spring_modulith.bzl", "junit_run")
-load(":tests.bzl", "DOCKER", "TEST_RUN", "TEST_RUNS")
+load(":tests.bzl", "APPLICATION_RUNS", "TEST_RUNS")
 
-# The only BUILD file of the viewer. Its globs read the Maven layout of src/main and src/test.
+# The only BUILD file of the viewer. modulith_app reads the Maven layout, and the globs here read
+# the other files that the build uses.
 
 JAVA = "src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
 
@@ -33,6 +34,7 @@ npm_link_all_packages(name = "node_modules")
 # example :viewer-catalogue, and has its tests, for example :viewer-catalogue-unit.
 modulith_app(
     name = "viewer",
+    application_runs = APPLICATION_RUNS,
     generated_srcs = jooq_tables(
         name = "jooq",
         java = JAVA,
@@ -46,10 +48,13 @@ modulith_app(
         "//tools/build:nullaway",
         "//tools/build:picnic",
     ],
+    resources = [":build_info"],
     test_deps = [
         ":test-libraries",
         "@rules_java//java/runfiles",
     ],
+    # The formex extracts are data, not on the class path.
+    test_resources_exclude = ["formex/**"],
     test_runs = TEST_RUNS | {"unit": TEST_RUNS["unit"] | {
         "jvm_flags": TEST_RUNS["unit"]["jvm_flags"] + [
             "-Dviewer.comparison-packages=" + ",".join(COMPARISON_PACKAGES),
@@ -121,11 +126,10 @@ java_library(
     ],
 )
 
-# What the application has at run time only: its resources, the starters of Spring Boot and their like.
+# What the application has at run time only: the starters of Spring Boot and their like.
 java_library(
     name = "starters",
     runtime_deps = [
-        ":resources",
         "//libs/formex-converter:schema",
         "//libs/formex-converter:stylesheets",
         "@maven//:net_ttddyy_observation_datasource_micrometer_spring_boot",
@@ -227,12 +231,6 @@ genrule(
     stamp = -1,
 )
 
-java_library(
-    name = "resources",
-    resource_strip_prefix = "viewer/src/main/resources",
-    resources = glob(["src/main/resources/**"]) + [":build_info"],
-)
-
 # ViewerJarIT and the schema tests use the migrations as they are in the source.
 filegroup(
     name = "migrations",
@@ -315,77 +313,13 @@ java_library(
         "@maven//:org_testcontainers_testcontainers_grafana",
         "@maven//:org_testcontainers_testcontainers_postgresql",
     ],
-    runtime_deps = [
-        ":rules",
-        ":test-resources",
-    ],
-)
-
-# Cellar's answers, recorded byte for byte (see SOURCE), at /acts/ and /cellar/ on the classpath.
-# META-INF gives the module tests the modules without the test classes.
-java_library(
-    name = "test-resources",
-    testonly = True,
-    resource_strip_prefix = "viewer/src/test/resources",
-    resources = glob([
-        "src/test/resources/META-INF/**",
-        "src/test/resources/acts/**",
-        "src/test/resources/cellar/**",
-    ]) + glob(
-        ["src/test/resources/kinds/**"],
-        # The folder of the lists of the test kinds can be empty.
-        allow_empty = True,
-    ),
+    runtime_deps = [":rules"],
 )
 
 filegroup(
     name = "formex-extracts",
     testonly = True,
     srcs = glob(["src/test/resources/formex/**"]),
-)
-
-# The test classes of the base package test the whole application, also as one jar.
-junit_run(
-    name = "viewer-unit",
-    size = "medium",
-    srcs = glob([TEST + "*Test.java"]),
-    data = [
-        ":viewer-all-test-classes",
-        ":viewer-app",
-    ],
-    jvm_flags = [
-        # ArchUnit holds all classes: about 1 GB after a collection.
-        "-Xmx2g",
-        "-Dviewer.jar=$(rlocationpath :viewer-app)",
-        "-Dviewer.test-classes='$(rlocationpaths :viewer-all-test-classes)'",
-    ],
-    tags = ["cpu:4"],
-    runtime_deps = [":viewer-test-classes"],
-)
-
-junit_run(
-    name = "viewer-web",
-    size = "medium",
-    srcs = glob([TEST + "*ControllerIT.java"]),
-    data = TEST_RUN["data"],
-    jvm_flags = TEST_RUN["jvm_flags"],
-    runtime_deps = [":viewer-test-classes"],
-)
-
-junit_run(
-    name = "viewer-integration",
-    size = "large",
-    srcs = glob(
-        [TEST + "*IT.java"],
-        exclude = [TEST + "*ControllerIT.java"],
-    ),
-    data = TEST_RUN["data"] + [
-        ":migrations",
-        ":viewer-app",
-    ],
-    jvm_flags = TEST_RUN["jvm_flags"] + ["-Dviewer.jar=$(rlocationpath :viewer-app)"],
-    tags = DOCKER,
-    runtime_deps = [":viewer-test-classes"],
 )
 
 # Run it with --test_env=LEGAL_TEXT_DIR=<dir>.
