@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.TestClasses.HAVE_TEST_METHODS;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.TestClasses.RUN_BY_THEIR_OWN_TARGET;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.TestClasses.START_SPRING_OR_A_CONTAINER;
+import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClass;
@@ -22,8 +23,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -35,7 +40,8 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
  * <p>Each rule reads a legacy list of the classes that break it today: the lines {@code <rule>
  * <class below the root package>} of {@code /kinds/<module>.txt}, or of {@code others.txt} for a
  * module without a list. A class on the list passes. A line whose class does not break the rule
- * fails, so a line can go and a wrong line cannot stay. Do not add a line: change the class.
+ * fails, so a line can go and a wrong line cannot stay. Do not add a line: change the class. A
+ * failure has one line for each wrong class or list line: the class, what is wrong, what to do.
  */
 class TestKindsTest {
 
@@ -65,22 +71,34 @@ class TestKindsTest {
           "ingest.infra.FormexSource",
           "catalogue.Today");
 
-  /** What a class of each kind starts, and where it is. */
-  private static final Map<String, Predicate<JavaClass>> AGREES =
+  /** What a class of each kind starts, and where it is, with the words for it. */
+  private static final Map<String, Agreement> AGREES =
       Map.of(
           "ModuleIT",
-          type -> "ALL_DEPENDENCIES".equals(moduleMode(type)) && !has(type, "SpringBootTest"),
+          new Agreement(
+              "@ApplicationModuleTest(mode = ALL_DEPENDENCIES) and no @SpringBootTest",
+              type -> "ALL_DEPENDENCIES".equals(moduleMode(type)) && !has(type, "SpringBootTest")),
           "AdapterIT",
-          type ->
-              ("." + type.getPackageName() + ".").contains(".infra.")
-                  && startsAContainer(type)
-                  && !has(type, "WebMvcTest", "ApplicationModuleTest"),
+          new Agreement(
+              "a package infra, a container, and no @WebMvcTest or @ApplicationModuleTest",
+              type ->
+                  ("." + type.getPackageName() + ".").contains(".infra.")
+                      && startsAContainer(type)
+                      && !has(type, "WebMvcTest", "ApplicationModuleTest")),
           "ControllerIT",
-          type -> has(type, "WebMvcTest") && !startsAContainer(type),
+          new Agreement(
+              "@WebMvcTest and no container",
+              type -> has(type, "WebMvcTest") && !startsAContainer(type)),
           "ApplicationIT",
-          type -> has(type, "SpringBootTest") && type.getPackageName().equals(ROOT),
+          new Agreement(
+              "@SpringBootTest, in the root package",
+              type -> has(type, "SpringBootTest") && type.getPackageName().equals(ROOT)),
           "ApiDocumentationIT",
-          type -> has(type, "SpringBootTest") && has(type, "AutoConfigureMockMvc"));
+          new Agreement(
+              "@SpringBootTest and @AutoConfigureMockMvc",
+              type -> has(type, "SpringBootTest") && has(type, "AutoConfigureMockMvc")));
+
+  private record Agreement(String asks, Predicate<JavaClass> holds) {}
 
   private static final List<String> RULES =
       List.of(
@@ -100,15 +118,27 @@ class TestKindsTest {
             .filter(HAVE_TEST_METHODS)
             .filter(RUN_BY_THEIR_OWN_TARGET.negate())
             .filter(type -> !type.getSimpleName().equals(PACKAGED_JAR)),
-        type -> kind(type).isEmpty());
+        type ->
+            when(
+                kind(type).isEmpty(),
+                "%s has no kind: end its name in one of %s (see viewer/src/test/README.md)."
+                    .formatted(name(type), String.join(", ", KINDS))));
   }
 
   @Test
   void kindAgrees() {
     check(
         "kindAgrees",
-        testClasses().filter(type -> !REAL_SERVER.contains(name(type))),
-        type -> !AGREES.getOrDefault(kind(type), any -> true).test(type));
+        testClasses()
+            .filter(type -> !REAL_SERVER.contains(name(type)) && AGREES.containsKey(kind(type))),
+        type -> {
+          var agreement = Objects.requireNonNull(AGREES.get(kind(type)));
+          return when(
+              !agreement.holds().test(type),
+              ("%1$s is a %2$s but has %3$s: a %2$s has %4$s. Change the class, or give it the"
+                      + " name of the kind that it is.")
+                  .formatted(name(type), kind(type), what(type), agreement.asks()));
+        });
   }
 
   @Test
@@ -119,10 +149,24 @@ class TestKindsTest {
             .filter(type -> Set.of("ModuleIT", "AdapterIT", "ApplicationIT").contains(kind(type))),
         type ->
             doubles(type)
-                .anyMatch(doubled ->
+                .filter(doubled ->
                     doubled.getName().startsWith(ROOT + ".")
                         && !TestClasses.tests().contain(doubled.getName())
-                        && !MAY_BE_MOCKED.contains(name(doubled))));
+                        && !MAY_BE_MOCKED.contains(name(doubled)))
+                .map(TestKindsTest::name)
+                .distinct()
+                .map(doubled ->
+                    """
+                    %s mocks %s: a ModuleIT, AdapterIT or ApplicationIT \
+                    may mock only the edges of the system (%s). Use the real bean; if %s is a new \
+                    edge to an external system, add it to MAY_BE_MOCKED with the reason.\
+                    """
+                        .formatted(
+                            name(type),
+                            doubled,
+                            String.join(", ", new TreeSet<>(MAY_BE_MOCKED)),
+                            doubled))
+                .toList());
   }
 
   @Test
@@ -130,7 +174,12 @@ class TestKindsTest {
     check(
         "domainTestsStartNothing",
         testClasses().filter(HAVE_TEST_METHODS).filter(START_SPRING_OR_A_CONTAINER),
-        type -> !type.getSimpleName().endsWith("IT"));
+        type ->
+            when(
+                !type.getSimpleName().endsWith("IT"),
+                ("%s ends in Test but starts Spring or a container: a domain test starts nothing."
+                        + " Give it the name of the kind that it is, or remove what it starts.")
+                    .formatted(name(type))));
   }
 
   /** The examples of a feature test its rules, so no test class has the name of one. */
@@ -151,40 +200,84 @@ class TestKindsTest {
     check(
         "notNamedAfterARule",
         testClasses().filter(type -> type.getSimpleName().endsWith("Test")),
-        type -> names.contains(kebab(type.getSimpleName().replaceFirst("Test$", ""))));
+        type ->
+            when(
+                names.contains(kebab(type.getSimpleName().replaceFirst("Test$", ""))),
+                ("%s has the name of the rule or feature %s: a business rule"
+                        + " has its tests only in its feature. Move its checks to examples of the"
+                        + " feature, or give the class the name of what it tests.")
+                    .formatted(name(type), kebab(type.getSimpleName().replaceFirst("Test$", "")))));
   }
 
   @Test
   void theListsNameARuleAndAClass() {
-    assertThat(lines()).as("lines that are there two times").doesNotHaveDuplicates();
-    assertThat(lines())
-        .as("lines that name no rule, no test class, or a class of another list")
-        .filteredOn(line -> {
-          var parts = line.split(" ", -1);
-          return parts.length != 3
-              || !RULES.contains(parts[1])
-              || !TestClasses.tests().contain(ROOT + "." + parts[2])
-              || !parts[0].equals(listOf(parts[2]));
-        })
-        .isEmpty();
+    var lines = lines();
+    assertNone(
+        IntStream.range(0, lines.size())
+            .mapToObj(i -> {
+              var parts = lines.get(i).split(" ", -1);
+              var fault =
+                  lines.subList(0, i).contains(lines.get(i))
+                      ? "it is there two times; delete one of them"
+                      : parts.length != 3
+                          ? "it is not '<rule> <class>'; correct the line"
+                          : !RULES.contains(parts[1])
+                              ? "no such rule; delete the line"
+                              : !TestClasses.tests().contain(ROOT + "." + parts[2])
+                                  ? "no such class; delete the line"
+                                  : !parts[0].equals(listOf(parts[2]))
+                                      ? "move the line to kinds/" + listOf(parts[2]) + ".txt"
+                                      : "";
+              return fault.isEmpty() ? "" : listLine(lines.get(i)) + ": " + fault + ".";
+            })
+            .filter(not(String::isEmpty))
+            .toList());
   }
 
-  /** Compares the classes that break {@code rule} with the lines of the lists for it. */
-  private static void check(String rule, Stream<JavaClass> classes, Predicate<JavaClass> breaks) {
-    var broken = classes.filter(breaks).map(type -> rule + " " + name(type)).sorted().toList();
+  /** Compares the classes that break {@code rule}, which have faults, with the lines for it. */
+  private static void check(
+      String rule, Stream<JavaClass> classes, Function<JavaClass, List<String>> faults) {
+    var broken = new TreeMap<String, List<String>>();
+    classes.forEach(type -> broken.put(rule + " " + name(type), faults.apply(type)));
+    broken.values().removeIf(List::isEmpty);
     var listed =
-        lines().stream()
-            .map(line -> line.split(" ", 2)[1])
-            .filter(line -> line.startsWith(rule + " "))
-            .toList();
-    assertThat(listed)
-        .as("lines of /kinds/ whose class does not break the rule: delete them")
-        .filteredOn(line -> !broken.contains(line))
-        .isEmpty();
-    assertThat(broken)
-        .as("classes that break the rule: change them")
-        .filteredOn(line -> !listed.contains(line))
-        .isEmpty();
+        lines().stream().filter(line -> line.split(" ", 2)[1].startsWith(rule + " ")).toList();
+    var stale =
+        listed.stream()
+            .filter(line -> !broken.containsKey(line.split(" ", 2)[1]))
+            .map(line -> listLine(line) + ": the class no longer breaks the rule; delete the line.")
+            .collect(Collectors.toCollection(ArrayList::new));
+    listed.forEach(line -> broken.remove(line.split(" ", 2)[1]));
+    broken.values().forEach(stale::addAll);
+    assertNone(stale);
+  }
+
+  private static List<String> when(boolean breaks, String fault) {
+    return breaks ? List.of(fault) : List.of();
+  }
+
+  /** Fails with the faults, one on each line, and nothing before them. */
+  private static void assertNone(List<String> faults) {
+    assertThat(faults).withFailMessage("%s", String.join("\n", faults)).isEmpty();
+  }
+
+  private static String listLine(String line) {
+    var parts = line.split(" ", 2);
+    return "line '%s' in kinds/%s.txt".formatted(parts[1], parts[0]);
+  }
+
+  /** The annotations of the kinds that a class has, whether it starts a container, and where. */
+  private static String what(JavaClass type) {
+    var has =
+        Stream.of("SpringBootTest", "WebMvcTest", "AutoConfigureMockMvc")
+            .filter(annotation -> has(type, annotation))
+            .map(annotation -> "@" + annotation)
+            .collect(Collectors.toCollection(ArrayList::new));
+    if (has(type, "ApplicationModuleTest")) {
+      has.add("@ApplicationModuleTest(mode = %s)".formatted(moduleMode(type)));
+    }
+    has.add(startsAContainer(type) ? "a container" : "no container");
+    return String.join(", ", has) + ", in the package " + type.getPackageName();
   }
 
   /** Each line of the lists, after the name of its list: {@code catalogue oneKind catalogue.X}. */
