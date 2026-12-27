@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """How the tests of the viewer run, for modulith_app.
 
-A test class runs by the end of its name, and CodingRulesTest checks the names. The classes of a
+A test class runs by the end of its name, and TestKindsTest checks the names. The classes of a
 module with the same end run in one JVM, for example :viewer-catalogue-unit. The runs of the base
 package are in BUILD.bazel, because modulith_app makes runs only for modules.
 """
