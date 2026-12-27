@@ -567,12 +567,9 @@ java_library(
 java_library(
     name = "modulith_test_support",
     testonly = True,
-    srcs = [
-        "src/main/java/build/modulith/ProductionClasses.java",
-        "src/main/java/build/modulith/ProductionModules.java",
-    ],
+    srcs = glob(["src/main/java/build/modulith/Production*.java"]),
     resource_strip_prefix = "tools/build/src/main/resources",
-    resources = ["src/main/resources/META-INF/spring.factories"],
+    resources = glob(["src/main/resources/META-INF/**"]),
     deps = [
         "@maven//:com_tngtech_archunit_archunit",
         "@maven//:org_jspecify_jspecify",
