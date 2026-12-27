@@ -17,7 +17,7 @@ kind of a class from the end of its name.
 | Adapter | One store or infrastructure adapter | `*AdapterIT` | Spring Boot, Postgres or Valkey in containers | Cellar and `Clock` | `"integration"` |
 | Web | Routes, headers, status codes and responses of one controller | `*ControllerIT` | `@WebMvcTest`, no containers | Module APIs, `Clock` and `Release` | `"web"` |
 | API documentation | API responses and REST Docs snippets | `*ApiDocumentationIT` | Spring Boot with `MockMvc`, containers | Cellar and `Clock` | `"api-docs"` |
-| Application | Startup, HTTP server and flows across modules | `*ApplicationIT` | Spring Boot on a local port, containers | Cellar and `Clock` | `//viewer:viewer-integration` |
+| Application | Startup, HTTP server and flows across modules | `*ApplicationIT` | Spring Boot on a local port, containers | Cellar and `Clock` | `"integration"` |
 | Packaged jar | Startup and migrations of the shipped jar | `ViewerJarIT` | The jar as a process, real Postgres and Valkey | Nothing | Its own target |
 | Scripts | The scripts of the pages | `viewer/src/test/js/*.test.js` | Vitest with `happy-dom` | Browser globals and timers | `//viewer:js_tests` |
 | Stylesheets | The stylesheets | `viewer/src/test/css/*.test.js` | Vitest in Node | Nothing | `//viewer:css_tests` |

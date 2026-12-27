@@ -54,12 +54,6 @@ class TestKindsTest {
   private static final Set<String> OWN_TARGET =
       Set.of("ViewerJarIT", "content.model.VersionsRoundTrip");
 
-  /** They start a real server, because only a real Tomcat shows the encoded slash. */
-  private static final Set<String> REAL_SERVER =
-      Set.of(
-          "catalogue.web.ApiSlashCelexControllerIT",
-          "comparison.web.ApiSlashCelexComparisonControllerIT");
-
   /**
    * The types of the application that a ModuleIT, an AdapterIT or an ApplicationIT may replace with
    * a Mockito mock or spy: the edges of the system.
@@ -90,9 +84,7 @@ class TestKindsTest {
               "@WebMvcTest and no container",
               type -> has(type, "WebMvcTest") && !startsAContainer(type)),
           "ApplicationIT",
-          new Agreement(
-              "@SpringBootTest, in the root package",
-              type -> has(type, "SpringBootTest") && type.getPackageName().equals(ROOT)),
+          new Agreement("@SpringBootTest", type -> has(type, "SpringBootTest")),
           "ApiDocumentationIT",
           new Agreement(
               "@SpringBootTest and @AutoConfigureMockMvc",
@@ -140,8 +132,7 @@ class TestKindsTest {
             .toList());
     check(
         "kindAgrees",
-        testClasses()
-            .filter(type -> !REAL_SERVER.contains(name(type)) && AGREES.containsKey(kind(type))),
+        testClasses().filter(type -> AGREES.containsKey(kind(type))),
         type -> {
           var agreement = Objects.requireNonNull(AGREES.get(kind(type)));
           return when(
