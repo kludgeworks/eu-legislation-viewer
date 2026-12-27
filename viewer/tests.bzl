@@ -51,7 +51,7 @@ THREADS = TEST_RUN | {
 }
 
 # A test class is in the first run whose `classes` fits. Thus "integration", with IT, comes after the
-# runs with ControllerIT and ApiDocumentationIT.
+# runs with ControllerIT and ApiDocumentationIT, and takes each ModuleIT and AdapterIT also.
 TEST_RUNS = {
     "api-docs": TEST_RUN | {
         "application": True,
@@ -63,7 +63,8 @@ TEST_RUNS = {
     "integration": TEST_RUN | {
         "application": True,
         "classes": "IT",
-        # Each class starts its containers, one after the other.
+        # One Docker run for each module. Each class (a ModuleIT is an @ApplicationModuleTest) starts
+        # its containers, one after the other.
         "size": "large",
         "tags": DOCKER,
     },

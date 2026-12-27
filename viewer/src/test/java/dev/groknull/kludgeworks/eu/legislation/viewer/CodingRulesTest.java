@@ -21,6 +21,7 @@ import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.conditions.ArchConditions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ProductionClasses;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Path;

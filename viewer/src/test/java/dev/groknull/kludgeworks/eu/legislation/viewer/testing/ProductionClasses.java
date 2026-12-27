@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer;
+package dev.groknull.kludgeworks.eu.legislation.viewer.testing;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.core.importer.Location;
@@ -7,7 +7,7 @@ import com.tngtech.archunit.core.importer.Location;
 /**
  * Includes the viewer's own classes, not the classes of its tests, in Spring Modulith's model of
  * the modules. {@code ModularityTest}, {@code CodingRulesTest} and {@code ModuleDocumentation} use
- * it.
+ * it, and so does {@link ProductionModules} for the module tests.
  *
  * <p>ArchUnit's {@code DoNotIncludeTests} does the same for the output folders of Maven and Gradle.
  * This class does it for Bazel, which puts the classes of a test in a jar built from {@code

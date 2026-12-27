@@ -306,6 +306,7 @@ java_library(
         "@maven//:org_springframework_boot_spring_boot_webmvc_test",
         "@maven//:org_springframework_modulith_spring_modulith_core",
         "@maven//:org_springframework_modulith_spring_modulith_docs",
+        "@maven//:org_springframework_modulith_spring_modulith_test",
         "@maven//:org_springframework_restdocs_spring_restdocs_core",
         "@maven//:org_springframework_restdocs_spring_restdocs_mockmvc",
         "@maven//:org_springframework_spring_jdbc",
@@ -320,16 +321,21 @@ java_library(
     ],
 )
 
-# Cellar's answers, recorded byte for byte (see SOURCE). They are on the classpath at /acts/ and
-# /cellar/.
+# Cellar's answers, recorded byte for byte (see SOURCE), at /acts/ and /cellar/ on the classpath.
+# META-INF gives the module tests the modules without the test classes.
 java_library(
     name = "test-resources",
     testonly = True,
     resource_strip_prefix = "viewer/src/test/resources",
     resources = glob([
+        "src/test/resources/META-INF/**",
         "src/test/resources/acts/**",
         "src/test/resources/cellar/**",
-    ]),
+    ]) + glob(
+        ["src/test/resources/kinds/**"],
+        # The folder of the lists of the test kinds can be empty.
+        allow_empty = True,
+    ),
 )
 
 filegroup(
