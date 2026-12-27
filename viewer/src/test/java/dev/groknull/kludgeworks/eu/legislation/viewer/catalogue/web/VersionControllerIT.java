@@ -25,6 +25,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import jakarta.servlet.http.Cookie;
 import java.io.UnsupportedEncodingException;
 import java.time.Clock;
@@ -44,7 +45,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -59,7 +59,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * OneActCellar}, with nothing of it prepared yet. The tests also check the frame of the page: its
  * theme and assets. {@code VersionPagesIT} tests the pages as the whole app builds them.
  */
-@WebMvcTest(VersionController.class)
+@Kind.ControllerIT(VersionController.class)
 @Import({
   ControllerTesting.class,
   HistoryService.class,

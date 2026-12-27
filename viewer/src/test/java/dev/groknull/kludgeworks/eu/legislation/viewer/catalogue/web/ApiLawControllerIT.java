@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheLaw;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 import java.util.List;
@@ -22,7 +23,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * Tests the law of an act on a day in the API, with the catalogue mocked. The act is the act of
  * {@link OneActCellar}.
  */
-@WebMvcTest(ApiLawController.class)
+@Kind.ControllerIT(ApiLawController.class)
 @Import({
   ApiConfiguration.class,
   CataloguedTesting.class,

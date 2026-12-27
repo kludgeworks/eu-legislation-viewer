@@ -7,14 +7,11 @@ import static org.awaitility.Awaitility.await;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ApiSnippets;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.time.Duration;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -26,15 +23,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
  * store: the act 2015/1998 as the recorded Cellar has it, and its texts from the converter's
  * fixtures, the consolidations of 22 March and 1 October 2026 in English. See {@link ApiSnippets}.
  */
-@SpringBootTest
-@AutoConfigureMockMvc
-@Import({
-  TestcontainersConfiguration.class,
-  OneActCellar.class,
-  FormexFixturesConfiguration.class,
-  ApiSnippets.Configuration.class
-})
-@ExtendWith(ApiSnippets.class)
+@Kind.ApiDocumentationIT
+@Import({OneActCellar.class, FormexFixturesConfiguration.class})
 class ApiDocumentationIT {
   private static final String ACT = "/api/acts/32015R1998";
   private static final Pattern SETTLED = Pattern.compile("\"settledAt\" ?: ?\"");

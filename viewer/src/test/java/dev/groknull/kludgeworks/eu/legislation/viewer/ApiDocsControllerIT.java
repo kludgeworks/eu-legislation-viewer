@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiDocsTesting;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ControllerTesting;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ComparisonApiDocsTesting;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 import org.jsoup.Jsoup;
@@ -13,7 +14,6 @@ import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
@@ -22,7 +22,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * the catalogue's and the comparison's resources and problem types. The controller is
  * package-private, so the slice names {@link ApiDocsTesting}, which imports it.
  */
-@WebMvcTest(ApiDocsTesting.class)
+@Kind.ControllerIT(ApiDocsTesting.class)
 @Import({ControllerTesting.class, ApiDocsTesting.class, ComparisonApiDocsTesting.class})
 class ApiDocsControllerIT {
   @Autowired MockMvcTester mvc;

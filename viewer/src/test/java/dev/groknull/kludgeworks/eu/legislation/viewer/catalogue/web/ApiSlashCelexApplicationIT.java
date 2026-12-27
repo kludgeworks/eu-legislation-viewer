@@ -11,13 +11,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ActSource;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
@@ -36,10 +35,8 @@ import tools.jackson.databind.json.JsonMapper;
  * The act is 2015/1998 of the recorded Cellar with the CELEX number C/2025/03118 of the OJ C
  * series, and its texts are the converter's fixtures.
  */
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "server.address=127.0.0.1")
-@Import({TestcontainersConfiguration.class, FormexFixturesConfiguration.class})
+@Kind.ApplicationIT
+@Import(FormexFixturesConfiguration.class)
 public class ApiSlashCelexApplicationIT {
   private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
 

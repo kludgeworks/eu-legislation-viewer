@@ -4,19 +4,19 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /** Tests the About page, which the home page's footer links to by its sections. */
-@WebMvcTest(AboutController.class)
+@Kind.ControllerIT(AboutController.class)
 @Import({ControllerTesting.class, ApiDocsTesting.class})
 class AboutControllerIT {
   @Autowired MockMvcTester mvc;

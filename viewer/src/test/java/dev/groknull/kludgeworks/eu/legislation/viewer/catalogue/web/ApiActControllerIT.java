@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.util.List;
@@ -23,7 +24,6 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpHeaders;
@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * Tests an act in the API and its lookup, with the catalogue mocked. The act is the act of {@link
  * OneActCellar}, and today is 1 June 2021, when its consolidation of 15 March 2021 applies.
  */
-@WebMvcTest(ApiActController.class)
+@Kind.ControllerIT(ApiActController.class)
 @Import({
   ApiConfiguration.class,
   CataloguedTesting.class,

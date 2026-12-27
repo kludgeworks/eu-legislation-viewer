@@ -23,6 +23,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVer
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.time.LocalDate;
@@ -32,7 +33,6 @@ import org.jsoup.Jsoup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -46,7 +46,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * the act of {@link OneActCellar}. {@code DifferencesPagesIT} tests the fragments as the whole app
  * works them out.
  */
-@WebMvcTest(DifferenceController.class)
+@Kind.ControllerIT(DifferenceController.class)
 @Import(FragmentFixtures.Pages.class)
 class DifferenceControllerIT {
   private static final String ACT = "/eli/reg_impl/2015/1998/";

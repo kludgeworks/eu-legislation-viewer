@@ -6,11 +6,10 @@ import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiSlashCelexApplicationIT;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.net.URI;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.hateoas.MediaTypes;
@@ -25,14 +24,8 @@ import tools.jackson.databind.json.JsonMapper;
  * 2015/1998 of the recorded Cellar with the CELEX number C/2025/03118 of the OJ C series, compared
  * in English between the converter's fixtures of 22 March and 1 October 2026.
  */
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "server.address=127.0.0.1")
-@Import({
-  TestcontainersConfiguration.class,
-  FormexFixturesConfiguration.class,
-  ApiSlashCelexApplicationIT.SlashedCellar.class
-})
+@Kind.ApplicationIT
+@Import({FormexFixturesConfiguration.class, ApiSlashCelexApplicationIT.SlashedCellar.class})
 class ApiSlashCelexComparisonApplicationIT {
   @LocalServerPort int port;
 

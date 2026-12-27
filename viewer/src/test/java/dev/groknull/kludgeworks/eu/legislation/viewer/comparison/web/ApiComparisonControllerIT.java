@@ -29,7 +29,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
@@ -49,6 +48,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -60,7 +60,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.hateoas.EntityModel;
@@ -79,7 +78,7 @@ import tools.jackson.databind.json.JsonMapper;
  * they tell which text shows the law on a day, which acts are between the two texts, and who made
  * the difference.
  */
-@WebMvcTest(ApiComparisonController.class)
+@Kind.ControllerIT(ApiComparisonController.class)
 @Import({
   ApiConfiguration.class,
   ActComparisonLinks.class,
@@ -439,9 +438,12 @@ class ApiComparisonControllerIT {
     // As from 15 November 2015 to 1 January 2026: the later text keeps point 6.1.3, which
     // 2019/103 deleted, and has the point 6.1.3 that 2022/1174 inserted.
     textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
-    var deleted = pointSixOneThree(Kind.DELETED, new Tag("32019R0103", Modification.DELETED, null));
+    var deleted =
+        pointSixOneThree(
+            Difference.Kind.DELETED, new Tag("32019R0103", Modification.DELETED, null));
     var inserted =
-        pointSixOneThree(Kind.INSERTED, new Tag("32022R1174", Modification.INSERTED, null));
+        pointSixOneThree(
+            Difference.Kind.INSERTED, new Tag("32022R1174", Modification.INSERTED, null));
     var both = new Comparison(EARLIER, LATER, List.of(deleted, inserted), List.of(), null);
     when(comparisons.between(EARLIER, LATER)).thenReturn(Optional.of(both));
     when(comparisons.difference(EARLIER, LATER, DifferenceId.of(deleted)))
@@ -509,7 +511,7 @@ class ApiComparisonControllerIT {
             "t0-r3",
             null,
             Difference.CellChange.WHOLE_ROW,
-            Kind.INSERTED,
+            Difference.Kind.INSERTED,
             Attributed.Made.by(new MadeBy.NotSaid(Modification.INSERTED)));
 
     var model =
@@ -526,7 +528,7 @@ class ApiComparisonControllerIT {
     var tableDiff =
         new Difference(
             "anx_I",
-            Kind.CHANGED,
+            Difference.Kind.CHANGED,
             new Sibling("anx_I", "annex", "ANNEX I"),
             new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
             1,
@@ -542,13 +544,13 @@ class ApiComparisonControllerIT {
                     List.of(
                         new Difference.TableRow(
                             new Difference.Index(1, 1, -1),
-                            Kind.CHANGED,
+                            Difference.Kind.CHANGED,
                             List.of(),
                             List.of(),
                             List.of(
                                 new Difference.TableCell(
                                     new Difference.Index(1, 1, -1),
-                                    Kind.CHANGED,
+                                    Difference.Kind.CHANGED,
                                     Difference.CellChange.CELL,
                                     "Ethephon",
                                     List.of(new Tag("32019R0103", Modification.REPLACED, null)),
@@ -645,15 +647,15 @@ class ApiComparisonControllerIT {
   }
 
   /** Point 6.1.3 of the annex, of {@code kind}, with the tag {@code tag}. */
-  private static Difference pointSixOneThree(Kind kind, Tag tag) {
+  private static Difference pointSixOneThree(Difference.Kind kind, Tag tag) {
     var eId = "anx/pnt_6.1.3";
     return new Difference(
         eId,
         kind,
         new Sibling(eId, "point", "6.1.3"),
         new Element("occurrence", Map.of("eId", eId), List.of(), ""),
-        kind == Kind.INSERTED ? 5 : 0,
-        kind == Kind.DELETED ? 5 : 0,
+        kind == Difference.Kind.INSERTED ? 5 : 0,
+        kind == Difference.Kind.DELETED ? 5 : 0,
         new Difference.Where("anx/pnt_6.1", null, "anx/pnt_6.1", null),
         Difference.Before.nothing(),
         new Difference.Tags(List.of(tag), List.of()),

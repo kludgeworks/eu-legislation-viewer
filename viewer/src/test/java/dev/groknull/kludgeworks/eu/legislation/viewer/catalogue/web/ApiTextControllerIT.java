@@ -21,6 +21,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.time.Instant;
@@ -32,7 +33,6 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpHeaders;
@@ -49,7 +49,7 @@ import tools.jackson.databind.json.JsonMapper;
  * the content mocked. The act is the act of {@link OneActCellar}, and the text asked for is its
  * consolidation of 15 March 2021 in English.
  */
-@WebMvcTest(ApiTextController.class)
+@Kind.ControllerIT(ApiTextController.class)
 @Import({ApiConfiguration.class, CataloguedTesting.class, ApiActTesting.Assemblers.class})
 class ApiTextControllerIT {
   private static final String ACT = "http://localhost/api/acts/32015R1998";

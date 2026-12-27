@@ -13,11 +13,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * refuse. The act is the act of {@link OneActCellar}, with none of its texts built yet. {@code
  * DifferencesPagesIT} tests the views as the whole app works them out.
  */
-@WebMvcTest(ComparisonViewsController.class)
+@Kind.ControllerIT(ComparisonViewsController.class)
 @Import(FragmentFixtures.Pages.class)
 class ComparisonViewsControllerIT {
   private static final String ACT = "/eli/reg_impl/2015/1998/";

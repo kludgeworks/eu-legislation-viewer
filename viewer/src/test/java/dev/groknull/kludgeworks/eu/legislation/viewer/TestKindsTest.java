@@ -7,11 +7,11 @@ import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.domain.JavaEnumConstant;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.ReferencedClassObject;
 import com.tngtech.archunit.core.domain.properties.HasAnnotations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -19,13 +19,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -65,32 +63,16 @@ class TestKindsTest {
           "ingest.infra.FormexSource",
           "catalogue.Today");
 
-  /** What a class of each kind starts, and where it is, with the words for it. */
-  private static final Map<String, Agreement> AGREES =
-      Map.of(
-          "ModuleIT",
-          new Agreement(
-              "@ApplicationModuleTest(mode = ALL_DEPENDENCIES) and no @SpringBootTest",
-              type -> "ALL_DEPENDENCIES".equals(moduleMode(type)) && !has(type, "SpringBootTest")),
-          "AdapterIT",
-          new Agreement(
-              "a package infra, a container, and no @WebMvcTest or @ApplicationModuleTest",
-              type ->
-                  ("." + type.getPackageName() + ".").contains(".infra.")
-                      && startsAContainer(type)
-                      && !has(type, "WebMvcTest", "ApplicationModuleTest")),
-          "ControllerIT",
-          new Agreement(
-              "@WebMvcTest and no container",
-              type -> has(type, "WebMvcTest") && !startsAContainer(type)),
-          "ApplicationIT",
-          new Agreement("@SpringBootTest", type -> has(type, "SpringBootTest")),
-          "ApiDocumentationIT",
-          new Agreement(
-              "@SpringBootTest and @AutoConfigureMockMvc",
-              type -> has(type, "SpringBootTest") && has(type, "AutoConfigureMockMvc")));
+  /** The kinds that start Spring: each has an annotation in Kind that carries its setup. */
+  private static final Set<String> ANNOTATED =
+      Arrays.stream(Kind.class.getDeclaredClasses())
+          .filter(Class::isAnnotation)
+          .map(Class::getSimpleName)
+          .collect(Collectors.toUnmodifiableSet());
 
-  private record Agreement(String asks, Predicate<JavaClass> holds) {}
+  /** The Spring test annotations that the annotation of a kind carries. */
+  private static final List<String> SETUPS =
+      List.of("SpringBootTest", "WebMvcTest", "ApplicationModuleTest");
 
   private static final List<String> RULES =
       List.of(
@@ -122,24 +104,35 @@ class TestKindsTest {
   void kindAgrees() {
     var kinds = TestClasses.runs().stream().flatMap(run -> run.kinds().stream()).toList();
     assertNone(
-        AGREES.keySet().stream()
+        ANNOTATED.stream()
             .filter(not(kinds::contains))
             .sorted()
-            .map(key ->
-                ("AGREES has %s, which is no kind of /build/modulith/test-runs.json: delete the"
-                        + " entry, or add the kind to a run in viewer/tests.bzl.")
-                    .formatted(key))
+            .map(annotation ->
+                ("Kind has @Kind.%s, which is no kind of /build/modulith/test-runs.json: delete the"
+                        + " annotation, or add the kind to a run in viewer/tests.bzl.")
+                    .formatted(annotation))
             .toList());
     check(
         "kindAgrees",
-        testClasses().filter(type -> AGREES.containsKey(kind(type))),
+        testClasses().filter(type -> ANNOTATED.contains(kind(type))),
         type -> {
-          var agreement = Objects.requireNonNull(AGREES.get(kind(type)));
-          return when(
-              !agreement.holds().test(type),
-              ("%1$s is a %2$s but has %3$s: a %2$s has %4$s. Change the class, or give it the"
-                      + " name of the kind that it is.")
-                  .formatted(name(type), kind(type), what(type), agreement.asks()));
+          var kind = kind(type);
+          if (!type.isAnnotatedWith(Kind.class.getName() + "$" + kind)) {
+            return List.of(
+                ("%1$s is a %2$s but does not have @Kind.%2$s: the annotation starts what a %2$s"
+                        + " needs. Put @Kind.%2$s on the class and remove the Spring test"
+                        + " annotations that it replaces, or give the class the name of the kind"
+                        + " that it is.")
+                    .formatted(name(type), kind));
+          }
+          return SETUPS.stream()
+              .filter(setup -> has(type, setup))
+              .map(setup ->
+                  ("%1$s has @Kind.%2$s and also @%3$s: @%3$s on the class replaces what"
+                          + " @Kind.%2$s starts. Remove @%3$s; a property goes in"
+                          + " @TestPropertySource.")
+                      .formatted(name(type), kind, setup))
+              .toList();
         });
   }
 
@@ -268,20 +261,6 @@ class TestKindsTest {
     return "line '%s' in kinds/%s.txt".formatted(parts[1], parts[0]);
   }
 
-  /** The annotations of the kinds that a class has, whether it starts a container, and where. */
-  private static String what(JavaClass type) {
-    var has =
-        Stream.of("SpringBootTest", "WebMvcTest", "AutoConfigureMockMvc")
-            .filter(annotation -> has(type, annotation))
-            .map(annotation -> "@" + annotation)
-            .collect(Collectors.toCollection(ArrayList::new));
-    if (has(type, "ApplicationModuleTest")) {
-      has.add("@ApplicationModuleTest(mode = %s)".formatted(moduleMode(type)));
-    }
-    has.add(startsAContainer(type) ? "a container" : "no container");
-    return String.join(", ", has) + ", in the package " + type.getPackageName();
-  }
-
   /** Each line of the lists, after the name of its list: {@code catalogue oneKind catalogue.X}. */
   private static List<String> lines() {
     var lines = new ArrayList<String>();
@@ -329,16 +308,6 @@ class TestKindsTest {
     return TestClasses.runs().stream().filter(run -> run.place().equals(place));
   }
 
-  /** A class that uses Testcontainers, or the configurations of the tests that start containers. */
-  private static boolean startsAContainer(JavaClass type) {
-    return type.getDirectDependenciesFromSelf().stream()
-        .map(dependency -> dependency.getTargetClass().getName())
-        .anyMatch(name ->
-            name.startsWith("org.testcontainers")
-                || name.endsWith(".TestcontainersConfiguration")
-                || name.endsWith(".ObservabilityContainers"));
-  }
-
   /**
    * The types that a class or its nested classes replace with a Mockito double. A call to {@code
    * mock} or {@code spy} doubles the class literal on its line.
@@ -370,13 +339,6 @@ class TestKindsTest {
                     .filter(literal -> literal.getLineNumber() == call.getLineNumber()))
             .map(ReferencedClassObject::getRawType);
     return Stream.concat(fields, Stream.concat(annotations, calls));
-  }
-
-  private static String moduleMode(JavaClass type) {
-    return type.tryGetAnnotationOfType("org.springframework.modulith.test.ApplicationModuleTest")
-        .flatMap(annotation -> annotation.get("mode"))
-        .map(mode -> ((JavaEnumConstant) mode).name())
-        .orElse("");
   }
 
   /** Whether the class or field has one of the annotations, named without their package. */

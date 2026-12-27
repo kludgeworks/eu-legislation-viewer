@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.NamedActService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.util.List;
 import java.util.Objects;
@@ -26,7 +27,6 @@ import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -41,7 +41,7 @@ import org.springframework.web.client.ResourceAccessException;
  * a title list the acts that have them. The acts and the search results come from {@link
  * OneActCellar}: 2015/1998, and 2026/449, which amends it.
  */
-@WebMvcTest(HomeController.class)
+@Kind.ControllerIT(HomeController.class)
 @Import({ControllerTesting.class, NamedActService.class})
 class HomeControllerIT {
   private static final String READ = "/eli/reg_impl/2015/1998/eng";

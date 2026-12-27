@@ -17,6 +17,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 import java.util.List;
@@ -25,7 +26,6 @@ import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -34,7 +34,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * Tests what other acts did to the provisions of an act, in the API, with the catalogue mocked. The
  * act is the act of {@link OneActCellar}.
  */
-@WebMvcTest(ApiAmendmentsController.class)
+@Kind.ControllerIT(ApiAmendmentsController.class)
 @Import({
   ApiConfiguration.class,
   CataloguedTesting.class,

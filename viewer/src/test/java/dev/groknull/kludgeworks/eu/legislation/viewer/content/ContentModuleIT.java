@@ -12,7 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Outlines;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.OutlinesVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.TheTagsOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
@@ -23,17 +23,14 @@ import java.util.concurrent.CountDownLatch;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.modulith.test.ApplicationModuleTest;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Tests that legal texts are stored through the module's API in Postgres, in a container, and read
  * back. The context has the module content and the modules that it uses.
  */
-@ApplicationModuleTest(mode = ApplicationModuleTest.BootstrapMode.ALL_DEPENDENCIES)
-@Import(TestcontainersConfiguration.class)
+@Kind.ModuleIT
 class ContentModuleIT {
   private static final String CELEX = "02015R1998-20260322";
   private static final String SAMPLE = "06.02.1/02015R1998-20260322.xml";

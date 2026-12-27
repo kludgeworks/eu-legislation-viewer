@@ -13,14 +13,17 @@ kind of a class from the end of its name.
 | Feature | Business rules on recorded acts | `*Rules` | Cucumber and the rule book of the module | Nothing | `"rules"` |
 | Known bugs | Examples with `@known-bug` (fails when one passes) | `*KnownBugs` | As a feature | Nothing | `"known-bugs"` |
 | Domain | One type, service, parser, view or rule | `*Test` | Plain code, or the rule book of its module | Ports outside the unit | `"unit"` |
-| Module | One module through its API and its events | `*ModuleIT` | Spring Boot, Postgres and Valkey in containers | Cellar and `Clock` | `"integration"` |
-| Adapter | One store or infrastructure adapter | `*AdapterIT` | Spring Boot, Postgres or Valkey in containers | Cellar and `Clock` | `"integration"` |
-| Web | Routes, headers, status codes and responses of one controller | `*ControllerIT` | `@WebMvcTest`, no containers | Module APIs, `Clock` and `Release` | `"web"` |
-| API documentation | API responses and REST Docs snippets | `*ApiDocumentationIT` | Spring Boot with `MockMvc`, containers | Cellar and `Clock` | `"api-docs"` |
-| Application | Startup, HTTP server and flows across modules | `*ApplicationIT` | Spring Boot on a local port, containers | Cellar and `Clock` | `"integration"` |
+| Module | One module through its API and its events | `*ModuleIT` | `@Kind.ModuleIT`: Spring Modulith, Postgres and Valkey in containers | Cellar and `Clock` | `"integration"` |
+| Adapter | One store or infrastructure adapter | `*AdapterIT` | `@Kind.AdapterIT`: Spring Boot, Postgres and Valkey in containers | Cellar and `Clock` | `"integration"` |
+| Web | Routes, headers, status codes and responses of one controller | `*ControllerIT` | `@Kind.ControllerIT`: `@WebMvcTest`, no containers | Module APIs, `Clock` and `Release` | `"web"` |
+| API documentation | API responses and REST Docs snippets | `*ApiDocumentationIT` | `@Kind.ApiDocumentationIT`: Spring Boot with `MockMvc`, containers | Cellar and `Clock` | `"api-docs"` |
+| Application | Startup, HTTP server and flows across modules | `*ApplicationIT` | `@Kind.ApplicationIT`: Spring Boot on a local port, containers | Cellar and `Clock` | `"integration"` |
 | Packaged jar | Startup and migrations of the shipped jar | `ViewerJarIT` | The jar as a process, real Postgres and Valkey | Nothing | Its own target |
 | Scripts | The scripts of the pages | `viewer/src/test/js/*.test.js` | Vitest with `happy-dom` | Browser globals and timers | `//viewer:js_tests` |
 | Stylesheets | The stylesheets | `viewer/src/test/css/*.test.js` | Vitest in Node | Nothing | `//viewer:css_tests` |
+
+The annotations of the kinds are in `testing/Kind.java`. A test class does not write
+`@SpringBootTest`, `@WebMvcTest` or `@ApplicationModuleTest` itself.
 
 ## Rules
 
@@ -33,9 +36,9 @@ kind of a class from the end of its name.
   `test.each` in Vitest).
 - Test a view on recorded acts. Use made-up data only for a branch that no recorded act reaches.
 
-`TestKindsTest` checks that each class has one kind, that the kind agrees with what the class starts,
-that a module, adapter or application test mocks only the edges, that a domain test starts nothing,
-and that no `*Test` has the name of a rule.
+`TestKindsTest` checks that each class has one kind, that a class with the name of a kind has the
+annotation of the kind, that a module, adapter or application test mocks only the edges, that a
+domain test starts nothing, and that no `*Test` has the name of a rule.
 
 ## Reports
 

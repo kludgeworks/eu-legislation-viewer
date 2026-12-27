@@ -5,6 +5,7 @@ import build.modulith.ProductionClasses;
 import com.google.devtools.build.runfiles.AutoBazelRepository;
 import com.google.devtools.build.runfiles.Runfiles;
 import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaAnnotation;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -111,20 +112,27 @@ final class TestClasses {
                       method.isMetaAnnotatedWith(
                           "org.junit.platform.commons.annotation.Testable")));
 
+  private static final DescribedPredicate<JavaAnnotation<?>> SPRING_TEST_OR_TESTCONTAINERS =
+      DescribedPredicate.describe(
+          "an annotation of Spring's test packages or of Testcontainers",
+          annotation -> {
+            var name = annotation.getRawType().getPackageName();
+            return (name.startsWith("org.springframework.")
+                    && (name.contains(".test.") || name.endsWith(".test")))
+                || name.startsWith("org.testcontainers");
+          });
+
   /**
    * A class with an annotation of Spring's test packages (@SpringBootTest, @WebMvcTest …) or of
-   * Testcontainers, or that uses Testcontainers.
+   * Testcontainers, directly or through an annotation such as those of Kind, or that uses
+   * Testcontainers.
    */
   static final DescribedPredicate<JavaClass> START_SPRING_OR_A_CONTAINER =
       DescribedPredicate.describe(
           "use a Spring test annotation or Testcontainers",
           type ->
-              type.getAnnotations().stream()
-                      .map(annotation -> annotation.getRawType().getPackageName())
-                      .anyMatch(name ->
-                          (name.startsWith("org.springframework.")
-                                  && (name.contains(".test.") || name.endsWith(".test")))
-                              || name.startsWith("org.testcontainers"))
+              type.isAnnotatedWith(SPRING_TEST_OR_TESTCONTAINERS)
+                  || type.isMetaAnnotatedWith(SPRING_TEST_OR_TESTCONTAINERS)
                   || type.getDirectDependenciesFromSelf().stream()
                       .anyMatch(dependency ->
                           dependency
