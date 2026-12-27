@@ -15,8 +15,8 @@ modulith_app makes these targets, here for the application viewer and its module
   :viewer-unit                     a test run of the base package, from application_runs
   :resources, :test-resources      src/main/resources and src/test/resources, without a prefix,
                                    because the jar of the application names them from the package
-  :test-runs                       /build/modulith/test-runs.tsv in :test-resources: the place, the
-                                   run, `classes` and the kinds of each run, one line for each run
+  :test-runs                       /build/modulith/test-runs.json in :test-resources: a list with
+                                   the place, the name, `classes` and the kinds of each run
 Each test library has //tools/build:modulith_test_support, which gives a module test the model of
 the modules without the test classes.
 The modules and their dependencies come from the source code: see modulith_modules.bzl. The Kotlin
@@ -178,12 +178,17 @@ def modulith_app(
     write_file(
         name = "test-runs",
         testonly = True,
-        out = "src/test/resources/build/modulith/test-runs.tsv",
-        content = [
-            "\t".join([place, run, attributes["classes"], " ".join(attributes.get("kinds", [attributes["classes"]]))])
+        out = "src/test/resources/build/modulith/test-runs.json",
+        content = [json.encode([
+            {
+                "place": place,
+                "name": run,
+                "classes": attributes["classes"],
+                "kinds": attributes.get("kinds", [attributes["classes"]]),
+            }
             for place, runs in [("module", test_runs), ("application", application_runs)]
             for run, attributes in runs.items()
-        ] + [""],
+        ])],
     )
     maven_resources(
         name = "test-resources",

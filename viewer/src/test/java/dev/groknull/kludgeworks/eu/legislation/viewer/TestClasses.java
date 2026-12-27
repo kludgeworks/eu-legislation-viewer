@@ -12,12 +12,12 @@ import com.tngtech.archunit.core.importer.Location;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Pattern;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The classes that CodingRulesTest and TestKindsTest read, and what they ask of a test class. The
@@ -66,7 +66,7 @@ final class TestClasses {
   }
 
   /**
-   * The test runs, in the order of viewer/tests.bzl, from {@code /build/modulith/test-runs.tsv},
+   * The test runs, in the order of viewer/tests.bzl, from {@code /build/modulith/test-runs.json},
    * which modulith_app writes. A class is in the first run of its place whose end it has.
    */
   static List<Run> runs() {
@@ -74,7 +74,7 @@ final class TestClasses {
   }
 
   /**
-   * One line of the table.
+   * One run of the table.
    *
    * @param place {@code module} for the runs of each module, {@code application} for the runs of
    *     the base package
@@ -88,33 +88,16 @@ final class TestClasses {
   }
 
   private static final class Runs {
-    private static final Pattern LINE =
-        Pattern.compile("(?<place>[^\t]+)\t(?<name>[^\t]+)\t(?<classes>[^\t]+)\t(?<kinds>.+)");
-
     private static final List<Run> RUNS = read();
 
     private static List<Run> read() {
-      try (var in = TestClasses.class.getResourceAsStream("/build/modulith/test-runs.tsv")) {
-        return new String(
-                Objects.requireNonNull(in, "test-runs.tsv").readAllBytes(), StandardCharsets.UTF_8)
-            .lines()
-            .map(Runs::run)
-            .toList();
+      try (var in = TestClasses.class.getResourceAsStream("/build/modulith/test-runs.json")) {
+        return JsonMapper.shared()
+            .readValue(
+                Objects.requireNonNull(in, "test-runs.json"), new TypeReference<List<Run>>() {});
       } catch (IOException e) {
         throw new UncheckedIOException(e);
       }
-    }
-
-    private static Run run(String line) {
-      var field = LINE.matcher(line);
-      if (!field.matches()) {
-        throw new IllegalStateException("not a line of test-runs.tsv: " + line);
-      }
-      return new Run(
-          field.group("place"),
-          field.group("name"),
-          field.group("classes"),
-          List.of(field.group("kinds").split(" ")));
     }
   }
 
