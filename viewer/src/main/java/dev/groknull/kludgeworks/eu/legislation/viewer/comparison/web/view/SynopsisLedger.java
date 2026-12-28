@@ -14,7 +14,7 @@ import java.util.Map;
  * @param histories what last made each neighbour as it is, by eId
  * @param from the day of the earlier text, in the head of its column
  * @param to the day of the later text, in the head of its column
- * @param same the address from which a fold loads its rows, or empty when a fold does not open
+ * @param same the address from which a fold loads its rows
  */
 public record SynopsisLedger(
     Map<String, Element> neighbours,

@@ -5,7 +5,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Fold
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings
@@ -20,14 +19,8 @@ public fun neighbour(
     words: Words,
     occurrence: Difference.Sibling,
     element: Element,
-    history: SidenoteView.History?,
+    history: SidenoteView.History,
 ): String = written(words) { Neighbour(occurrence, element, history) }
-
-public fun ledgerFold(
-    words: Words,
-    fold: Fold,
-    same: String,
-): String = written(words) { LedgerFold(fold, same) }
 
 private fun written(
     words: Words,

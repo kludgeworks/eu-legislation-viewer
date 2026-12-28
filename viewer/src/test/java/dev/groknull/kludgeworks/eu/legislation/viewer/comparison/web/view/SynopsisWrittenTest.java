@@ -20,7 +20,6 @@ import java.util.Locale;
 import java.util.Map;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -44,15 +43,6 @@ class SynopsisWrittenTest {
       new History(Message.of("sidenote.history.original"), null);
 
   @Test
-  void aFoldThatDoesNotOpenIsOneCellWithNoAddress() {
-    var fold = Jsoup.parse(SynopsisWrittenComponents.ledgerFold(WORDS, FOLD, "")).body().child(0);
-
-    assertThat(fold.tagName() + "." + fold.className()).isEqualTo("div.ledger-fold");
-    assertThat(fold.children()).hasSize(1);
-    assertThat(fold.select("[hx-get]")).isEmpty();
-  }
-
-  @Test
   void aFoldWhoseNeighboursAreNotAllKnownIsOneFold() {
     var neighbours = Map.of("anx/pnt_a", text("Point a"));
     var rows = ledger(List.of(FOLD), neighbours).select("div.ledger > :not(.ledger-head)");
@@ -68,7 +58,6 @@ class SynopsisWrittenTest {
             Message.of("sidenote.history.original"),
             Message.of("sidenote.when.from").with("day", LocalDate.of(2026, 3, 22)));
 
-    assertThat(history(null)).isEmpty();
     assertThat(history(ORIGINAL)).isEqualTo("As in the original act");
     assertThat(history(applies)).isEqualTo("As in the original act · applies from 22 March 2026");
   }
@@ -124,7 +113,7 @@ class SynopsisWrittenTest {
                 + " (opens EUR-Lex)");
   }
 
-  private static String history(@Nullable History history) {
+  private static String history(History history) {
     return Jsoup.parse(
             SynopsisWrittenComponents.neighbour(WORDS, point("a"), text("Point a"), history))
         .expectFirst("div.ledger-row > div.history")

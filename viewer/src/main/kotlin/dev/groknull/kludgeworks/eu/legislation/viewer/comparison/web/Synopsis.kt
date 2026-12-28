@@ -100,7 +100,7 @@ private fun SynopsisFold(
     val beside = fold.beside()
     val between = fold.between()
     for (each in beside) {
-        Neighbour(each, ledger.neighbours().getValue(each.eId()), ledger.histories()[each.eId()])
+        Neighbour(each, ledger.neighbours().getValue(each.eId()), ledger.histories().getValue(each.eId()))
         if (between != null && each === beside.first()) LedgerFold(between, ledger.same())
     }
 }

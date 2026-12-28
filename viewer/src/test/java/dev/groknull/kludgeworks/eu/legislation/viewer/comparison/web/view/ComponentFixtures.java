@@ -224,7 +224,9 @@ final class ComponentFixtures {
         SIDENOTE,
         name,
         input,
-        words -> SidenoteComponents.sidenote(words, shown, view, null, named));
+        words ->
+            SidenoteComponents.sidenote(
+                words, shown, view, SidenotePieces.of(List.of(view)), named));
   }
 
   private static Attributed attributed(Kind kind, Attribution.Step step, Applicability applies) {

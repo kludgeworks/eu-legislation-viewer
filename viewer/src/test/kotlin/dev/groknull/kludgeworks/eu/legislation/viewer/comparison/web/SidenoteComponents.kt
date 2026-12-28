@@ -13,6 +13,6 @@ public fun sidenote(
     words: Words,
     shown: DifferencesView.Shown,
     sidenote: SidenoteView?,
-    pieces: SidenotePieces?,
+    pieces: SidenotePieces,
     named: Boolean,
 ): String = render(words) { Sidenote(shown, sidenote, pieces, named) }

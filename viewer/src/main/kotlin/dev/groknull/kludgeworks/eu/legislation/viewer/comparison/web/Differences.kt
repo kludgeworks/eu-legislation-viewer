@@ -32,7 +32,7 @@ import org.jetbrains.compose.web.dom.Text
 internal fun Difference(
     shown: DifferencesView.Shown,
     sidenote: SidenoteView?,
-    pieces: SidenotePieces?,
+    pieces: SidenotePieces,
     page: CompareAddress,
     occurrence: @Composable () -> Unit,
 ) {
