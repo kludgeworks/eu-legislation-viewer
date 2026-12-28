@@ -58,11 +58,10 @@ Feature: The history of an act
 
   Rule: the-order-of-the-amending-acts · The order of the amending acts
     # @start region="the-order-of-the-amending-acts"
-    The amending acts are in the order of their publication in the Official Journal, as the
-    consolidated text lists them. The oldest is first. Two acts of one day are in the order of their
-    CELEX numbers. The day from which an act applies does not change its position. Cellar gives no
-    day of publication for an act of accession. These acts are after the other amending acts, the
-    oldest first.
+    The amending acts are in the order of their publication in the Official Journal. The oldest is
+    first. Two acts of one day are in the order of their CELEX numbers. The day from which an act
+    applies does not change its position. Cellar gives no day of publication for an act of
+    accession. These acts are after the other amending acts, the oldest first.
     # @end
 
     Example: An act that applies later than an act with a later day of publication
