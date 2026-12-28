@@ -19,13 +19,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.web.client.RestClient;
 
 /**
- * Tests the compare page as a reader's browser loads it, on an empty store. The page comes at once.
- * Both texts are built in the background while the page shows their preparation. Then the page is
- * the act's page in Compare mode, with two slots that the comparison module fills: the acts between
- * the versions and the changes. These tests check the page and where its slots load from. The
- * comparison module's tests check what loads there. The data is the converter's fixtures: the
- * consolidations of 2015/1998 of 22 March and 1 October 2026, in English. {@code
- * CompareControllerIT} tests where the addresses lead, what they refuse and the site bar.
+ * Tests what the compare page shows in place of the changes, on the whole application, once the act
+ * is prepared. The data is the converter's fixtures: the consolidations of 2015/1998 of 22 March
+ * and 1 October 2026, in English. {@code CatalogueFlowsApplicationIT} tests the preparation and the
+ * slot, and {@code CompareControllerIT} the markup of one request.
  */
 // Bind to 127.0.0.1, where the test client calls. On the wildcard address, the port that the
 // system picks can be one that another program, such as an IDE, holds on 127.0.0.1.
@@ -43,53 +40,6 @@ class ComparePagesIT {
   @BeforeEach
   void client() {
     http = RestClient.create("http://localhost:" + port);
-  }
-
-  @Test
-  void showsTheTwoDaysAndLoadsTheComparisonIntoItsSlotOnceTheActIsPrepared() {
-    var first = get(PAGE);
-    // This is the preparing page, unless another test prepared the act first.
-    var preparing = first.selectFirst(".preparing");
-    if (preparing != null) {
-      assertThat(preparing.attr("hx-get")).isEqualTo(PAGE);
-    }
-
-    var page = prepared(PAGE, ACT + "eng/compare/differences?from=2026-03-22&to=2026-10-01");
-    assertThat(page.select("nav.mode a").eachAttr("href"))
-        .containsExactly(ACT + "eng/history?on=2026-10-01", ACT + "2026-10-01/eng");
-    assertThat(page.select("#compare-head").text()).isEqualTo("2015/1998 on two days");
-    assertThat(page.select("day-picker input[type=date]").eachAttr("value"))
-        .containsExactly("2026-03-22", "2026-10-01");
-    assertThat(page.select("section.period p").eachText().getFirst())
-        .startsWith("From 22 March 2026 to 1 October 2026.")
-        .contains("between these days");
-    // The page shows days only: no version, no timeline, no act filter.
-    assertThat(page.select(".timeline, .reading-card, #acts")).isEmpty();
-    var text = Objects.requireNonNull(page.getElementById("text"));
-    assertThat(text.attr("hx-trigger")).isEqualTo("load");
-    assertThat(text.select(".loading-part")).hasSize(1);
-  }
-
-  @Test
-  void passesTheViewAndTheDaysOnToItsSlot() {
-    prepared(
-        PAGE + "&view=whole",
-        ACT + "eng/compare/differences?from=2026-03-22&to=2026-10-01&view=whole");
-    // A day that is not the first day of its version goes to the slot beside that first day.
-    prepared(
-        ACT + "eng/compare?from=2026-03-22&to=2026-10-05",
-        ACT + "eng/compare/differences?from=2026-03-22&to=2026-10-01&toDay=2026-10-05");
-  }
-
-  @Test
-  void loadsTheWordingOfOneProvisionOnTheTwoDays() {
-    var page =
-        prepared(
-            PAGE + "&occurrence=anx",
-            ACT + "eng/compare/place?from=2026-03-22&to=2026-10-01&eId=anx&sides=true");
-    assertThat(page.select("#compare-head").text()).endsWith("of 2015/1998 on two days");
-    assertThat(page.select("day-picker input[name=occurrence]").attr("value")).isEqualTo("anx");
-    assertThat(page.select("section.period a[data-view=differences]").attr("href")).isEqualTo(PAGE);
   }
 
   @Test
