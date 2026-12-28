@@ -11,8 +11,12 @@ end
 local module = 'bazel_dep(name = "rules_java", version = "9.9.0")\n"com.uber.nullaway:nullaway:0.14.4",\n'
 
 -- fail: true fails each run; a string fails each run whose MODULE.bazel has it.
-local function fakes(fail)
+-- copied: the number of lock files that a failing run copies back before it fails.
+local function fakes(fail, copied)
   local f = { files = { ["MODULE.bazel"] = module }, runs = {}, warnings = {} }
+  for _, lock in ipairs(apply.LOCKS) do
+    f.files[lock] = "locks of the original"
+  end
   f.effects = {
     read = function(path)
       return f.files[path]
@@ -20,11 +24,19 @@ local function fakes(fail)
     write = function(path, text)
       f.files[path] = text
     end,
-    run = function(script, root, work)
-      f.runs[#f.runs + 1] = { script, root, work, f.files["MODULE.bazel"] }
+    run = function(script, root, work, locks)
+      local text = f.files["MODULE.bazel"]
+      f.runs[#f.runs + 1] = { script, root, work, text, locks }
+      local failing = fail == true or (fail and text:find(fail, 1, true))
+      for i, lock in ipairs(locks) do
+        if failing and i > (copied or 0) then
+          break
+        end
+        f.files[lock] = "locks of " .. text
+      end
       if fail == true then
         error("bazel failed", 0)
-      elseif fail and f.files["MODULE.bazel"]:find(fail, 1, true) then
+      elseif failing then
         error("repin: pinning Maven\nERROR: no compatibility_proxy\nFAILED: ", 0)
       end
     end,
@@ -53,6 +65,7 @@ check("one run", #f.runs, 1)
 check("run script", f.runs[1][1], "/plugins/bazel-deps/bin/repin.bash")
 check("run root", f.runs[1][2], "/project")
 check("run work", f.runs[1][3], "/tmp/work")
+check("run locks", f.runs[1][5], apply.LOCKS)
 
 f = fakes(true)
 ok, message = apply.apply({ changes = { change } }, f.effects)
@@ -73,9 +86,20 @@ ok, message = apply.apply({ changes = { change, breaking } }, f.effects)
 check("a failing last module is skipped", ok, true)
 check("the last repin that passed is kept", f.files["MODULE.bazel"], (module:gsub("0%.14%.4", "0.13.1")))
 
-f = fakes(true)
+local pinned = module:gsub("0%.14%.4", "0.13.1")
+f = fakes("10.0.0", 1)
+ok, message = apply.apply({ changes = { change, breaking } }, f.effects)
+check("a partial copy is skipped", ok, true)
+for _, lock in ipairs(apply.LOCKS) do
+  check("a partial copy restores " .. lock, f.files[lock], "locks of " .. pinned)
+end
+
+f = fakes(true, 1)
 ok, message = apply.apply({ changes = { breaking, change } }, f.effects)
 check("nothing pinned fails", ok, false)
+for _, lock in ipairs(apply.LOCKS) do
+  check("nothing pinned restores " .. lock, f.files[lock], "locks of the original")
+end
 check(
   "nothing pinned message",
   message,
@@ -107,6 +131,13 @@ package.loaded.cmd = {
 f = fakes(false)
 f.effects.run, f.effects.cwd = nil, nil
 check("default run succeeds", apply.apply({ changes = { change } }, f.effects), true)
-check("default run command", commands[2], "bash '/plugins/bazel-deps/bin/repin.bash' '/project' '/tmp/work' >&2")
+check(
+  "default run command",
+  commands[2],
+  (
+    "bash '/plugins/bazel-deps/bin/repin.bash' '/project' '/tmp/work' 'MODULE.bazel.lock'"
+    .. " 'tools/build/maven_install.json' 'tools/build/pmd_maven_install.json' >&2"
+  )
+)
 
 print("apply_test: ok")
