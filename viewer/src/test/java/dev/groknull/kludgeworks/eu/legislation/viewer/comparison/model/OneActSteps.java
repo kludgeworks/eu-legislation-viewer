@@ -173,7 +173,7 @@ public class OneActSteps {
             .differences();
   }
 
-  @When("the reader asks for the differences at a place of these provisions")
+  @When("the reader asks for the differences at the place of these provisions")
   public void differencesAtAPlaceOf(List<String> provisions) {
     var differences =
         Comparing.keptDifferences(differ, comparing.earlier(), comparing.later()).differences();

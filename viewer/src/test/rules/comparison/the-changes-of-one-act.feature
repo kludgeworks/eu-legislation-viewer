@@ -51,7 +51,7 @@ Feature: The changes of one act
 
     Example: A place of two provisions
       Given the comparison of the texts of 2018/1862 of 3 August 2021 and of 1 August 2022
-      When the reader asks for the differences at a place of these provisions
+      When the reader asks for the differences at the place of these provisions
         | article 3 point 8      |
         | article 20 paragraph 2 |
       Then they are the differences at these provisions
