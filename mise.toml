@@ -42,6 +42,7 @@ shellcheck = "0.12.0"
 stylua = "2.7.0"
 "aqua:Kampfkarren/selene/light" = "0.33.0"
 # node: the major of MODULE.bazel's node.toolchain; mise.lock holds the exact version
+# @types/node in viewer/package.json follows this major: lint:node-types checks it
 node = "24"
 prettier = "3.10.2"
 # the page scripts' linter (hk ox_lint): its JSDoc, unicorn, import and Vitest rules are built in
