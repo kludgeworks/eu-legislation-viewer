@@ -24,10 +24,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests the comparison of the consolidations of 2015/1998 of 22 March and 1 October 2026 on the
- * outline of the October text, made by {@link OutlineView}. The comparison has the six amendments
- * by 2026/449: the points (c), (e) and (g) of 8.1.2.3 and of 9.1.2.3. Their sections are 8.1.2 and
- * 9.1.2, both with the heading Screening. A section is the occurrence with a rank that a point is
- * in.
+ * outline of the October text, made by {@link OutlineView}. A section is the occurrence with a rank
+ * that a point is in.
  */
 class OutlineViewTest {
   private static final Differ DIFFER = ComparisonServices.get(Differ.class);

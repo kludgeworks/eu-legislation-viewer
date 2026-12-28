@@ -50,8 +50,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Tests comparisons through the module's API. The texts are stored by the content module, and the
  * comparisons are kept in Postgres in a container. The context has the module comparison and the
- * modules that it uses. The texts are the consolidations of 2015/1998 of 1 January, 22 March and 1
- * October 2026, and of 692/2008 of 31 July 2008, 19 June 2011 and 4 June 2012.
+ * modules that it uses.
  */
 @Kind.ModuleIT(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class ComparisonsModuleIT {

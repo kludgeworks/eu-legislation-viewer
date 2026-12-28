@@ -84,10 +84,7 @@ record RecordedComparison(
   private static final Laws LAWS = CatalogueApis.laws();
   private static final Map<String, RecordedComparison> MADE = new ConcurrentHashMap<>();
 
-  /**
-   * Returns the comparison of the texts of 2015/1998 of 22 March and of 1 October 2026: 2026/449
-   * changed the points (c), (e) and (g) of 8.1.2.3 and of 9.1.2.3.
-   */
+  /** Returns the comparison of the texts of 2015/1998 of 22 March and of 1 October 2026. */
   static RecordedComparison marchToOctober() {
     return of(AVSEC, "32015R1998", LocalDate.of(2026, 3, 22), LocalDate.of(2026, 10, 1));
   }

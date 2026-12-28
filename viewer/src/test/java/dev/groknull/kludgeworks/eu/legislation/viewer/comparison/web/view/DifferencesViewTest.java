@@ -36,8 +36,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests how the Differences view of {@link DifferencesView} shows the comparison of the
- * consolidations of 2015/1998 of 22 March and 1 October 2026. The differences are the points (c),
- * (e) and (g) of 8.1.2.3 and of 9.1.2.3, changed by 2026/449. The labels of the folds use the nums
+ * consolidations of 2015/1998 of 22 March and 1 October 2026. The labels of the folds use the nums
  * as the converter writes them.
  */
 class DifferencesViewTest {
