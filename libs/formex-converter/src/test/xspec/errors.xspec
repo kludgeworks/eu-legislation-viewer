@@ -16,11 +16,13 @@
   <x:scenario label="A document that is not a Formex act" catch="yes">
     <x:context><NOTICE/></x:context>
     <x:expect label="is refused as out of scope" test="$x:result?err?code = xs:QName('f:out-of-scope')" xmlns:xs="http://www.w3.org/2001/XMLSchema"/>
+    <x:expect label="names the document in the message" test="contains($x:result?err?description, 'NOTICE')"/>
   </x:scenario>
 
   <x:scenario label="An element the converter doesn't know" catch="yes">
     <x:context mode="block"><NOT.FORMEX/></x:context>
     <x:expect label="stops the transformation as unsupported Formex" test="$x:result?err?code = xs:QName('f:unknown')" xmlns:xs="http://www.w3.org/2001/XMLSchema"/>
+    <x:expect label="names the element in the message" test="contains($x:result?err?description, 'NOT.FORMEX')"/>
   </x:scenario>
 
   <x:scenario label="A list TYPE the converter doesn't know" catch="yes">
@@ -40,5 +42,14 @@
     <x:expect label="stops the transformation as unsupported Formex" test="$x:result?err?code = xs:QName('f:unknown')" xmlns:xs="http://www.w3.org/2001/XMLSchema"/>
   </x:scenario>
 
+  <x:scenario label="An unknown inline element" catch="yes">
+    <x:context mode="block"><P>a <NOT.FORMEX>x</NOT.FORMEX></P></x:context>
+    <x:expect label="stops the transformation" test="$x:result?err?code = xs:QName('f:unknown')" xmlns:xs="http://www.w3.org/2001/XMLSchema"/>
+  </x:scenario>
+
+  <x:scenario label="Transclusion of another Formex file (06.02.3)" catch="yes">
+    <x:context mode="block"><INCL.ELEMENT TYPE="FORMEX.DOC" FILEREF="L_202600781EN.003101.fmx.xml"/></x:context>
+    <x:expect label="is not supported yet, and fails loudly" test="exists($x:result?err)"/>
+  </x:scenario>
 
 </x:description>

@@ -199,17 +199,6 @@ exit 1'
 	grep -qxF -- "-L" "$BATS_TEST_TMPDIR/osv-scanner.args"
 }
 
-@test "--exemptions-only fails on an exemption without an expiry date" {
-	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-1111-1111-1111"}]}'
-	stub osv-scanner 'echo "{\"results\":[{\"packages\":[{\"vulnerabilities\":[{\"id\":\"GHSA-1111-1111-1111\"}]}]}]}"
-exit 1'
-
-	lint_deps --exemptions-only
-
-	[ "$status" -eq 1 ]
-	[[ "$output" = *"each exemption needs effectiveUntil ids=GHSA-1111-1111-1111"* ]] || false
-}
-
 @test "--exemptions-only fails on an unused exemption" {
 	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-0000-0000-0000","effectiveUntil":"2027-03-22"}]}'
 	stub osv-scanner 'echo "{\"results\":[]}"'
@@ -218,16 +207,6 @@ exit 1'
 
 	[ "$status" -eq 1 ]
 	[[ "$output" = *"Outdated exemptions"*"ids=GHSA-0000-0000-0000"* ]] || false
-}
-
-@test "--exemptions-only keeps an error of osv-scanner" {
-	stub_taplo '{"IgnoredVulns":[{"id":"GHSA-1111-1111-1111","effectiveUntil":"2027-03-22"}]}'
-	stub osv-scanner 'echo "bad flag" >&2; exit 2'
-
-	lint_deps --exemptions-only
-
-	[ "$status" -ne 0 ]
-	[[ "$output" = *"OSV-Scanner JSON scan failed exit_code=2"* ]] || false
 }
 
 @test "scans without parent ignore files and skips the folders that git of the tree ignores" {

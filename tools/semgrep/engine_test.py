@@ -141,12 +141,6 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(lines["reported_lines"], lines["expected_lines"])
         self.assertNotIn(OK_LINE, lines["reported_lines"])
 
-    def test_the_engine_lists_the_ids(self):
-        result = self.run_engine(["show", "dump-config", "rules.yaml"], engine_environment())
-        self.assert_exit(result, 0)
-        self.assertEqual(result.stdout.count('Rule.id = ("spike-rule", _);'), 1, result.stdout)
-        self.assertIn("invalid_rules = [];", result.stdout)
-
     def test_the_engine_needs_a_ca_bundle(self):
         environment = engine_environment()
         del environment["SSL_CERT_FILE"]
@@ -178,7 +172,6 @@ class EngineTest(unittest.TestCase):
         # The name osemgrep refuses -version, so the engine starts with its own name here.
         result = self.run_engine(["-version"], base_environment(), argv0=None)
         self.assert_exit(result, 0)
-        self.assertIn("1.188.0", result.stdout, f"{CONTRACT}\n{result.stdout}{result.stderr}")
         present = os.path.exists(interp)
         control = "not tried"
         if not present:

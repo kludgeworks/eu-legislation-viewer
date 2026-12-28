@@ -159,11 +159,4 @@
       <img src="figure1.tif" content="other"/><emphasis kind="i"><t v="Figure 1"/></emphasis>
     </x:expect>
   </x:scenario>
-
-  <x:scenario label="An unknown inline element" catch="yes">
-    <x:context mode="block" xmlns=""><P>a <NOT.FORMEX>x</NOT.FORMEX></P></x:context>
-    <x:expect label="stops the transformation" test="$x:result?err?code = xs:QName('f:unknown')"
-              xmlns:f="https://kludgeworks.groknull.dev/ns/formex-converter" xmlns:xs="http://www.w3.org/2001/XMLSchema"/>
-  </x:scenario>
-
 </x:description>

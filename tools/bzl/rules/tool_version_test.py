@@ -45,7 +45,7 @@ class Comparison(unittest.TestCase):
         self.assertEqual(mise_version(text, "pipx:semgrep"), "1.188.0")
 
 
-class Version(unittest.TestCase):
+class VersionTest(unittest.TestCase):
     def test_the_tool_has_the_version_of_mise_toml(self):
         key = os.environ["MISE_KEY"]
         expected = mise_version(Path(os.environ["MISE_TOML"]).read_text(), key)

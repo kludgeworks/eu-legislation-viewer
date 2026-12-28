@@ -4,14 +4,19 @@ package dev.groknull.kludgeworks.build;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class PmdCliTest {
 
@@ -66,38 +71,6 @@ class PmdCliTest {
   }
 
   @Test
-  void refusesSymlinkOutsideWorkspaceAndBazelOutputTree(@TempDir Path temp) throws IOException {
-    var workspace = Files.createDirectories(temp.resolve("workspace"));
-    var secret = writeFile(temp.resolve("outside/secret.env"), "SECRET=123");
-    var link = symlinkRelative(workspace, "secret.env", secret);
-    var runfiles = Files.createDirectories(temp.resolve("runfiles"));
-    symlinkRelative(runfiles, "secret.env", link);
-    var fileList = temp.resolve("srcs.txt");
-    Files.writeString(fileList, "secret.env", StandardCharsets.UTF_8);
-    var outTmp = Files.createDirectories(temp.resolve("tmp"));
-
-    assertThatThrownBy(() -> PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("outside workspace and Bazel output tree");
-  }
-
-  @Test
-  void refusesSymlinkPointingToDifferentFileInWorkspace(@TempDir Path temp) throws IOException {
-    var workspace = Files.createDirectories(temp.resolve("workspace"));
-    var envFile = writeFile(workspace.resolve("config/.env"), "SECRET=123");
-    var evilLink = symlinkRelative(workspace, "Evil.java", envFile);
-    var runfiles = Files.createDirectories(temp.resolve("runfiles"));
-    symlinkRelative(runfiles, "Evil.java", evilLink);
-    var fileList = temp.resolve("srcs.txt");
-    Files.writeString(fileList, "Evil.java", StandardCharsets.UTF_8);
-    var outTmp = Files.createDirectories(temp.resolve("tmp"));
-
-    assertThatThrownBy(() -> PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("redirects path");
-  }
-
-  @Test
   void derivesBazelOutRootAndRefusesExternalTarget(@TempDir Path temp) throws IOException {
     var bazelOut = Files.createDirectories(temp.resolve("bazel-out/bin"));
     var gen = writeFile(bazelOut.resolve("Gen.java"), "class Gen {}");
@@ -144,68 +117,6 @@ class PmdCliTest {
   }
 
   @Test
-  void refusesUnreadableResolvedFile(@TempDir Path temp) throws IOException {
-    var workspace = Files.createDirectories(temp.resolve("workspace"));
-    var unreadable = writeFile(workspace.resolve("a/Secret.java"), "class Secret {}");
-    var runfiles = Files.createDirectories(temp.resolve("runfiles"));
-    symlinkRelative(runfiles, "a/Secret.java", unreadable);
-    var fileList = temp.resolve("srcs.txt");
-    Files.writeString(fileList, "a/Secret.java", StandardCharsets.UTF_8);
-    var outTmp = Files.createDirectories(temp.resolve("tmp"));
-    assumeTrue(unreadable.toFile().setReadable(false));
-    assumeTrue(!Files.isReadable(unreadable));
-
-    assertThatThrownBy(() -> PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("Unreadable file")
-        .hasMessageContaining(unreadable.toRealPath().toString());
-    assertThat(unreadable.toFile().setReadable(true)).isTrue();
-  }
-
-  @Test
-  void refusesEmptyFileList(@TempDir Path temp) throws IOException {
-    var fileList = temp.resolve("empty.txt");
-    Files.writeString(fileList, "\n , \n", StandardCharsets.UTF_8);
-    var outTmp = Files.createDirectories(temp.resolve("tmp"));
-
-    assertThatThrownBy(() -> PmdCli.rewriteFileList(fileList, temp, List.of(temp), outTmp))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("Empty --file-list");
-  }
-
-  @Test
-  void refusesResolvedPathWithComma(@TempDir Path temp) throws IOException {
-    var workspace = Files.createDirectories(temp.resolve("work,space"));
-    var realFile = writeFile(workspace.resolve("a/Foo.java"), "class Foo {}");
-    var runfiles = Files.createDirectories(temp.resolve("runfiles"));
-    symlinkRelative(runfiles, "a/Foo.java", realFile);
-    var fileList = temp.resolve("srcs.txt");
-    Files.writeString(fileList, "a/Foo.java", StandardCharsets.UTF_8);
-    var outTmp = Files.createDirectories(temp.resolve("tmp"));
-
-    assertThatThrownBy(() -> PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("comma")
-        .hasMessageContaining(realFile.toRealPath().toString());
-  }
-
-  @Test
-  void refusesResolvedPathWithTrailingSpace(@TempDir Path temp) throws IOException {
-    var workspace = Files.createDirectories(temp.resolve("workspace"));
-    var realFile = writeFile(workspace.resolve("a/Foo.java "), "class Foo {}");
-    var runfiles = Files.createDirectories(temp.resolve("runfiles"));
-    symlinkRelative(runfiles, "a/Foo.java ", realFile);
-    var fileList = temp.resolve("srcs.txt");
-    Files.writeString(fileList, "a/Foo.java \n", StandardCharsets.UTF_8);
-    var outTmp = Files.createDirectories(temp.resolve("tmp"));
-
-    assertThatThrownBy(() -> PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp))
-        .isInstanceOf(IllegalArgumentException.class)
-        .hasMessageContaining("space at an end")
-        .hasMessageContaining(realFile.toRealPath().toString());
-  }
-
-  @Test
   void keepsPathWithSpaceInMiddleUnchanged(@TempDir Path temp) throws IOException {
     var workspace = Files.createDirectories(temp.resolve("my project"));
     var realFile = writeFile(workspace.resolve("a/Foo.java"), "class Foo {}");
@@ -218,6 +129,111 @@ class PmdCliTest {
     var rewrittenList = PmdCli.rewriteFileList(fileList, runfiles, List.of(workspace), outTmp);
 
     assertThat(Files.readAllLines(rewrittenList)).containsExactly(realFile.toRealPath().toString());
+  }
+
+  /** The input of a refusal: the file list, the runfiles and the root that the test gives. */
+  record Refusal(Path fileList, Path runfiles, Path root, List<String> message) {}
+
+  @FunctionalInterface
+  interface Input {
+    Refusal in(Path temp) throws IOException;
+  }
+
+  static Stream<Arguments> refusesThroughTheFileList() {
+    return Stream.of(
+        arguments(
+            "a symlink outside the workspace and the Bazel output tree",
+            (Input)
+                temp -> {
+                  var workspace = Files.createDirectories(temp.resolve("workspace"));
+                  var secret = writeFile(temp.resolve("outside/secret.env"), "SECRET=123");
+                  var link = symlinkRelative(workspace, "secret.env", secret);
+                  var runfiles = Files.createDirectories(temp.resolve("runfiles"));
+                  symlinkRelative(runfiles, "secret.env", link);
+                  return new Refusal(
+                      list(temp, "secret.env"),
+                      runfiles,
+                      workspace,
+                      List.of("outside workspace and Bazel output tree"));
+                }),
+        arguments(
+            "a symlink to a different file in the workspace",
+            (Input)
+                temp -> {
+                  var workspace = Files.createDirectories(temp.resolve("workspace"));
+                  var envFile = writeFile(workspace.resolve("config/.env"), "SECRET=123");
+                  var evilLink = symlinkRelative(workspace, "Evil.java", envFile);
+                  var runfiles = Files.createDirectories(temp.resolve("runfiles"));
+                  symlinkRelative(runfiles, "Evil.java", evilLink);
+                  return new Refusal(
+                      list(temp, "Evil.java"), runfiles, workspace, List.of("redirects path"));
+                }),
+        arguments(
+            "an unreadable resolved file",
+            (Input)
+                temp -> {
+                  var workspace = Files.createDirectories(temp.resolve("workspace"));
+                  var unreadable = writeFile(workspace.resolve("a/Secret.java"), "class Secret {}");
+                  var runfiles = Files.createDirectories(temp.resolve("runfiles"));
+                  symlinkRelative(runfiles, "a/Secret.java", unreadable);
+                  assumeTrue(unreadable.toFile().setReadable(false));
+                  assumeTrue(!Files.isReadable(unreadable));
+                  return new Refusal(
+                      list(temp, "a/Secret.java"),
+                      runfiles,
+                      workspace,
+                      List.of("Unreadable file", unreadable.toRealPath().toString()));
+                }),
+        arguments(
+            "an empty file list",
+            (Input)
+                temp ->
+                    new Refusal(list(temp, "\n , \n"), temp, temp, List.of("Empty --file-list"))),
+        arguments(
+            "a resolved path with a comma",
+            (Input)
+                temp -> {
+                  var workspace = Files.createDirectories(temp.resolve("work,space"));
+                  var realFile = writeFile(workspace.resolve("a/Foo.java"), "class Foo {}");
+                  var runfiles = Files.createDirectories(temp.resolve("runfiles"));
+                  symlinkRelative(runfiles, "a/Foo.java", realFile);
+                  return new Refusal(
+                      list(temp, "a/Foo.java"),
+                      runfiles,
+                      workspace,
+                      List.of("comma", realFile.toRealPath().toString()));
+                }),
+        arguments(
+            "a resolved path with a space at its end",
+            (Input)
+                temp -> {
+                  var workspace = Files.createDirectories(temp.resolve("workspace"));
+                  var realFile = writeFile(workspace.resolve("a/Foo.java "), "class Foo {}");
+                  var runfiles = Files.createDirectories(temp.resolve("runfiles"));
+                  symlinkRelative(runfiles, "a/Foo.java ", realFile);
+                  return new Refusal(
+                      list(temp, "a/Foo.java \n"),
+                      runfiles,
+                      workspace,
+                      List.of("space at an end", realFile.toRealPath().toString()));
+                }));
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @MethodSource
+  void refusesThroughTheFileList(String input, Input given, @TempDir Path temp) throws IOException {
+    var refusal = given.in(temp);
+    var outTmp = Files.createDirectories(temp.resolve("tmp"));
+
+    assertThatThrownBy(() ->
+            PmdCli.rewriteFileList(
+                refusal.fileList(), refusal.runfiles(), List.of(refusal.root()), outTmp))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContainingAll(refusal.message().toArray(String[]::new));
+  }
+
+  private static Path list(Path temp, String content) throws IOException {
+    return Files.writeString(temp.resolve("srcs.txt"), content, StandardCharsets.UTF_8);
   }
 
   private static Path symlinkRelative(Path root, String relativePath, Path target)

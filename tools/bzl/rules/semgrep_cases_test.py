@@ -28,62 +28,105 @@ def check(passed=True, **matches):
     return {"passed": passed, "matches": entries}
 
 
-class LacksTests(unittest.TestCase):
-    def test_empty_checks_give_each_id(self):
-        missing = cases.lacks(["a", "b"], {}, {}, [])
-        self.assertEqual(["a", "b"], list(missing))
-        self.assertEqual([cases.LACKS_CHECK, cases.LACKS_RULEID, cases.LACKS_OK], missing["a"])
-
-    def test_complete_rule(self):
-        checks = {"tested": check(**{"rules.py": ([3], [3])})}
-        self.assertEqual({}, cases.lacks(["tested"], checks, staged(**{"rules.py": PY}), []))
-
-    def test_passed_check_with_no_expected_line(self):
-        checks = {"tested": check(**{"rules.py": ([], [])})}
-        missing = cases.lacks(
-            ["tested"], checks, staged(**{"rules.py": "# ok: tested\ngood()\n"}), []
+class LacksTest(unittest.TestCase):
+    def test_lacks(self):
+        every = [cases.LACKS_CHECK, cases.LACKS_RULEID, cases.LACKS_OK]
+        reported = {"tested": check(**{"rules.py": ([2], [2])})}
+        placeholder = staged(
+            **{"rules.py": "# ruleid: tested\nbad()\n# ok: tested\n# placeholder\n"}
         )
-        self.assertEqual({"tested": [cases.LACKS_RULEID, cases.LACKS_OK]}, missing)
+        rows = [
+            ("empty checks give each id", ["a", "b"], {}, {}, [], {"a": every, "b": every}),
+            (
+                "a complete rule",
+                ["tested"],
+                {"tested": check(**{"rules.py": ([3], [3])})},
+                staged(**{"rules.py": PY}),
+                [],
+                {},
+            ),
+            (
+                "a passed check with no expected line",
+                ["tested"],
+                {"tested": check(**{"rules.py": ([], [])})},
+                staged(**{"rules.py": "# ok: tested\ngood()\n"}),
+                [],
+                {"tested": [cases.LACKS_RULEID, cases.LACKS_OK]},
+            ),
+            (
+                "ok on the last line",
+                ["tested"],
+                reported,
+                staged(**{"rules.py": "# ruleid: tested\nbad()\n# ok: tested\n"}),
+                [],
+                {"tested": [cases.LACKS_OK, "a target line for the annotation on rules.py line 3"]},
+            ),
+            (
+                "ok in a file where the rule reports nothing",
+                ["tested"],
+                {"tested": check(**{"rules.py": ([2], [2]), "rules.js": ([], [])})},
+                staged(
+                    **{
+                        "rules.py": "# ruleid: tested\nbad()\n",
+                        "rules.js": "// ok: tested\ngood();\n",
+                    }
+                ),
+                [],
+                {"tested": [cases.LACKS_OK]},
+            ),
+            (
+                "an ok target that the rule reports",
+                ["tested"],
+                reported,
+                {"rules.py": (["# case", "bad()"], [("ruleid", "tested", 2), ("ok", "tested", 2)])},
+                [],
+                {"tested": [cases.LACKS_OK]},
+            ),
+            (
+                "ok before a placeholder comment",
+                ["tested"],
+                reported,
+                placeholder,
+                [],
+                {"tested": [cases.LACKS_OK]},
+            ),
+            (
+                "ok before a placeholder comment of a text rule",
+                ["tested"],
+                reported,
+                placeholder,
+                ["tested"],
+                {},
+            ),
+            (
+                "ok before a ruleid of a text rule",
+                ["tested"],
+                {"tested": check(**{"rules.py": ([2, 5], [2, 5])})},
+                staged(
+                    **{
+                        "rules.py": "# ruleid: tested\nbad()\n# ok: tested\n# ruleid: tested\nbad()\n"
+                    }
+                ),
+                ["tested"],
+                {"tested": [cases.LACKS_OK]},
+            ),
+            (
+                "unknown ids are reported",
+                ["tested"],
+                {"tested": check(**{"rules.py": ([3], [3])}), "gone": check()},
+                staged(**{"rules.py": PY}),
+                ["other"],
+                {"gone": [cases.LACKS_RULE], "other": [cases.LACKS_RULE]},
+            ),
+        ]
+        for label, ids, checks, files, text_rules, expected in rows:
+            with self.subTest(label):
+                missing = cases.lacks(ids, checks, files, text_rules)
+                self.assertEqual(expected, missing)
+                self.assertEqual(list(expected), list(missing))
 
-    def test_ok_on_the_last_line(self):
-        text = "# ruleid: tested\nbad()\n# ok: tested\n"
-        checks = {"tested": check(**{"rules.py": ([2], [2])})}
-        missing = cases.lacks(["tested"], checks, staged(**{"rules.py": text}), [])
-        note = "a target line for the annotation on rules.py line 3"
-        self.assertEqual({"tested": [cases.LACKS_OK, note]}, missing)
 
-    def test_ok_in_a_file_where_the_rule_reports_nothing(self):
-        files = staged(
-            **{"rules.py": "# ruleid: tested\nbad()\n", "rules.js": "// ok: tested\ngood();\n"}
-        )
-        checks = {"tested": check(**{"rules.py": ([2], [2]), "rules.js": ([], [])})}
-        self.assertEqual({"tested": [cases.LACKS_OK]}, cases.lacks(["tested"], checks, files, []))
-
-    def test_ok_target_that_the_rule_reports(self):
-        files = {"rules.py": (["# case", "bad()"], [("ruleid", "tested", 2), ("ok", "tested", 2)])}
-        checks = {"tested": check(**{"rules.py": ([2], [2])})}
-        self.assertEqual({"tested": [cases.LACKS_OK]}, cases.lacks(["tested"], checks, files, []))
-
-    def test_ok_before_a_placeholder_comment(self):
-        files = staged(**{"rules.py": "# ruleid: tested\nbad()\n# ok: tested\n# placeholder\n"})
-        checks = {"tested": check(**{"rules.py": ([2], [2])})}
-        self.assertEqual({"tested": [cases.LACKS_OK]}, cases.lacks(["tested"], checks, files, []))
-        self.assertEqual({}, cases.lacks(["tested"], checks, files, ["tested"]))
-        files = staged(
-            **{"rules.py": "# ruleid: tested\nbad()\n# ok: tested\n# ruleid: tested\nbad()\n"}
-        )
-        checks = {"tested": check(**{"rules.py": ([2, 5], [2, 5])})}
-        self.assertEqual(
-            {"tested": [cases.LACKS_OK]}, cases.lacks(["tested"], checks, files, ["tested"])
-        )
-
-    def test_unknown_ids_are_reported(self):
-        checks = {"tested": check(**{"rules.py": ([3], [3])}), "gone": check()}
-        missing = cases.lacks(["tested"], checks, staged(**{"rules.py": PY}), ["other"])
-        self.assertEqual({"gone": [cases.LACKS_RULE], "other": [cases.LACKS_RULE]}, missing)
-
-
-class AnnotationTests(unittest.TestCase):
+class AnnotationTest(unittest.TestCase):
     def test_whole_word_and_target_line(self):
         self.assertEqual([("ok", "a-b", 3)], cases.annotations("x\n# ok: a-b\ny\n"))
 
@@ -97,7 +140,7 @@ class AnnotationTests(unittest.TestCase):
         self.assertFalse(cases.comment_only("x = 1  # y"))
 
 
-class RuleIdsTests(unittest.TestCase):
+class RuleIdsTest(unittest.TestCase):
     def test_no_invalid_rules(self):
         with self.assertRaises(ValueError):
             cases.rule_ids('{ Rule.id = ("a", ()); }')
@@ -111,7 +154,7 @@ class RuleIdsTests(unittest.TestCase):
         self.assertEqual(["zeta", "alpha"], cases.rule_ids(dump))
 
 
-class ResultOfTests(unittest.TestCase):
+class ResultOfTest(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.mkdtemp(dir=os.environ.get("TEST_TMPDIR"))
         for name in ("rules.yaml", "rules.py"):

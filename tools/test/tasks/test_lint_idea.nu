@@ -154,20 +154,19 @@ def codes [severity: string]: nothing -> list<int> {
     [error warning weak none] | each {|f| [{severity: $severity}] | exit-code $f }
 }
 
+# The codes are for --fail-on error, warning, weak and none.
 @test
-def "an error fails each --fail-on value but none" []: nothing -> nothing {
-    assert equal (codes ERROR) [1 1 1 0]
-}
-
-@test
-def "a warning fails --fail-on warning and weak" []: nothing -> nothing {
-    assert equal (codes WARNING) [0 1 1 0]
-}
-
-@test
-def "a weak warning fails --fail-on weak only, and another severity fails none" []: nothing -> nothing {
-    assert equal (codes "WEAK WARNING") [0 0 1 0]
-    assert equal (codes TYPO) [0 0 0 0]
+def "the severity of a problem decides the code of each --fail-on value" []: nothing -> nothing {
+    let rows = [
+        [severity, codes];
+        [ERROR, [1 1 1 0]]
+        [WARNING, [0 1 1 0]]
+        ["WEAK WARNING", [0 0 1 0]]
+        [TYPO, [0 0 0 0]]
+    ]
+    for row in $rows {
+        assert equal (codes $row.severity) $row.codes $row.severity
+    }
 }
 
 @test

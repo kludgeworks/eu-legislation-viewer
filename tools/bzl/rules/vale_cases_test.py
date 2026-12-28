@@ -25,7 +25,7 @@ def alert(rule):
     return f"1:1:{rule}:A message."
 
 
-class CasesOfTests(unittest.TestCase):
+class CasesOfTest(unittest.TestCase):
     def test_reads_each_case(self):
         text = SPDX + case("reports", alert("S.A")) + "\n# a note\n" + case("silent", view="G")
         cases = vc.cases_of(text + '- name: x\n  rule: ../../styles/S/A.yml\n  want: ""\n', "f")
@@ -46,7 +46,7 @@ class CasesOfTests(unittest.TestCase):
             self.assertEqual(str(raised.exception), f"S/A.test.yml:{line}: {words}")
 
 
-class RuleLacksTests(unittest.TestCase):
+class RuleLacksTest(unittest.TestCase):
     PATHS = (S + "S/A.yml", S + "S/B.yml", S + "S/C.yml", S + "S/sub/D.yml")
 
     def setUp(self):
@@ -81,7 +81,7 @@ class RuleLacksTests(unittest.TestCase):
         self.assertEqual(found, {name: [vc.NO_FILE] for name in self.names})
 
 
-class ViewLacksTests(unittest.TestCase):
+class ViewLacksTest(unittest.TestCase):
     PATHS = (S + "config/views/G.yml", S + "config/views/H.yml")
 
     def setUp(self):
@@ -101,7 +101,7 @@ class ViewLacksTests(unittest.TestCase):
         self.assertEqual(found, {"G": [vc.NO_FILE], "H": [vc.NO_FILE]})
 
 
-class OutputTests(unittest.TestCase):
+class OutputTest(unittest.TestCase):
     def test_grammar_missing(self):
         warning = (
             "W101 grammar \"java\" is not installed; add 'Grammars = java' to .vale.ini and run"

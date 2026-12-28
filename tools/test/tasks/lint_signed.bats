@@ -131,20 +131,14 @@ $(pushed feature)"
 	[[ "$output" != *"add b.txt"* ]] || false
 }
 
-@test "passes for a push that deletes a ref" {
+@test "passes for a push that deletes a ref and for a push of nothing" {
 	add_commit b.txt
+	local push
 
-	lint_signed "$(pushed "" origin/main)"
-
-	[ "$status" -eq 0 ]
-}
-
-@test "passes for a push of nothing" {
-	add_commit b.txt
-
-	lint_signed ""
-
-	[ "$status" -eq 0 ]
+	for push in "$(pushed "" origin/main)" ""; do
+		lint_signed "$push"
+		[ "$status" -eq 0 ]
+	done
 }
 
 @test "passes for good signatures when git is set to show the words of the verifier" {
