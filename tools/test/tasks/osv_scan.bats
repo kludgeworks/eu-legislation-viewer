@@ -32,18 +32,15 @@ osv_scan() {
 
 all_sources=(viewer/pnpm-lock.yaml .mise/locks/tool/uv.lock tools/build/maven_install.cdx.json)
 
-@test "passes on a full scan with no advisories" {
-	stub_scan 0 "${all_sources[@]}"
-	osv_scan
-	[ "$status" -eq 0 ]
-	[[ "$output" = *"Scan completed sources=3 packages=6 exit_code=0"* ]] || false
-}
-
-@test "passes on a full scan with advisories" {
-	stub_scan 1 "${all_sources[@]}"
-	osv_scan
-	[ "$status" -eq 0 ]
-	[[ "$output" = *"sources=3 packages=6 exit_code=1"* ]] || false
+# osv-scanner exits 0 for no advisories and 1 for advisories.
+@test "passes on a full scan with or without advisories" {
+	local code
+	for code in 0 1; do
+		stub_scan "$code" "${all_sources[@]}"
+		osv_scan
+		[ "$status" -eq 0 ]
+		[[ "$output" = *"Scan completed sources=3 packages=6 exit_code=$code"* ]] || false
+	done
 }
 
 @test "fails when osv-scanner exits 127" {

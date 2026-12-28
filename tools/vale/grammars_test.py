@@ -90,7 +90,7 @@ def outputs(command, run):
     )
 
 
-class Grammars(unittest.TestCase):
+class GrammarsTest(unittest.TestCase):
     def alerts(self, command, run):
         """Gives (check, line, column) of each alert, or fails when Vale did not run."""
         report = outputs(command, run)
