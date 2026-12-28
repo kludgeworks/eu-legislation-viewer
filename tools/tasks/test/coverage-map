@@ -10,27 +10,28 @@
 #USAGE
 #USAGE     The task runs the tests of each module two times, remotely (--config=remote). The second run uses a different order: JUnit in a random order with a fixed seed, Cucumber in the reverse order. Some tests reach a method only when they run first: the start of a Spring context, a fixture of a class or the state of a database gives the method to the first test. Thus a count can move between the two runs, and the report marks each count that moves.
 #USAGE
-#USAGE     For each module, the task writes <module>.md and <module>.json into the folder of --out, and prints the folder at the end.
+#USAGE     For each module, the task writes <module>.md and <module>.json into coverage-map/ at the root of the repository, or into the folder of --out. It replaces the files of that module, and prints the folder at the end.
 #USAGE
 #USAGE     Each module takes some minutes. Content takes about 2 minutes when its build is in the cache, and more when Bazel must build it first. The task is not in the build or in CI.
 #USAGE     """
 #USAGE arg "<module>..." help="A module of the viewer, for example content" {
 #USAGE     long_help "A module of the viewer, for example content or catalogue. The task runs the unit, rules, web, integration and api-docs tests of each module that you name."
 #USAGE }
-#USAGE flag "--out <folder>" help="The folder of the reports (default: a new temporary folder)" {
-#USAGE     long_help "The folder of the reports. The task writes <module>.md and <module>.json into it. Without --out, the task makes a new temporary folder. The task prints the folder at the end."
+#USAGE flag "--out <folder>" help="The folder of the reports (default: coverage-map/ at the repository root)" {
+#USAGE     long_help "The folder of the reports. The task writes <module>.md and <module>.json into it. Without --out, the folder is coverage-map/ at the root of the repository, which Git ignores. The task makes the folder if it is missing, replaces the files of each module that you name, and prints the folder at the end."
 #USAGE }
 #USAGE flag "--verify" help="Run the same order two times, and fail if a count is different" {
 #USAGE     long_help "Run the tests two times in the same order, and fail if a count is different. Use it to make sure that the report gives the same counts each time. Without --verify, the second run uses a different order and no count makes the task fail."
 #USAGE }
-#USAGE example "mise run test:coverage-map --out /tmp/coverage-map content" header="Map the tests of one module" help="Writes content.md and content.json into /tmp/coverage-map"
+#USAGE example "mise run test:coverage-map content" help="Writes coverage-map/content.md and coverage-map/content.json"
 set -euo pipefail
 
 read -ra modules <<<"${usage_module:?}"
 verify=${usage_verify:-false}
 root=$(git rev-parse --show-toplevel)
 cd "$root"
-out=${usage_out:-$(mktemp -d)}
+out=${usage_out:-$root/coverage-map}
+mkdir -p "$out"
 work=$(mktemp -d)
 # The outputs of some tests are read-only (api/snippets of the API documentation).
 trap 'chmod -R u+w "$work" && rm -rf "$work"' EXIT
