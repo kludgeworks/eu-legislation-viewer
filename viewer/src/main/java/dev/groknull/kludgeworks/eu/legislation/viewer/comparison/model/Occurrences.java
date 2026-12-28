@@ -198,7 +198,7 @@ public record Occurrences(
       Map<String, Occurrence> occurrences,
       Deque<Ranked> ranked,
       Map<String, Element> footnotes) {
-    if (element.name().equals("deleted") || block(element)) {
+    if (element.name().equals("deleted") || element.name().equals("footnotes") || block(element)) {
       return;
     }
     var eId = eId(element);
