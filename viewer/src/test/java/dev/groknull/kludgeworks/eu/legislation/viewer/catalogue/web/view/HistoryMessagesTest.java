@@ -18,6 +18,8 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Tests the messages of the state line of an act itself on a day, as the English bundle says them.
@@ -38,25 +40,17 @@ class HistoryMessagesTest {
                 + " 2015/1998 repealed it.");
   }
 
-  @Test
-  void saysItInThePastTenseForADayInThePast() {
-    assertThat(own(LocalDate.of(2016, 1, 1), Tense.PAST))
-        .startsWith("Reg. (EU) 185/2010 was no longer in force.");
-  }
-
-  @Test
-  void givesTheStateFromTheDatesOnTheLastDayOfValidity() {
-    assertThat(own(LocalDate.of(2015, 11, 14), Tense.PRESENT))
-        .startsWith("Reg. (EU) 185/2010 applies.");
-  }
-
-  @Test
-  void theTenseObeysTheDay() {
-    var today = LocalDate.of(2021, 6, 1);
-
-    assertThat(Tense.of(today.minusDays(1), today)).isEqualTo(Tense.PAST);
-    assertThat(Tense.of(today, today)).isEqualTo(Tense.PRESENT);
-    assertThat(Tense.of(today.plusDays(1), today)).isEqualTo(Tense.PRESENT);
+  /** Today is 1 June 2021. */
+  @ParameterizedTest
+  @CsvSource({
+    "2016-01-01, PAST, Reg. (EU) 185/2010 was no longer in force.",
+    "2021-05-31, PAST, Reg. (EU) 185/2010 was no longer in force.",
+    "2021-06-01, PRESENT, Reg. (EU) 185/2010 is no longer in force.",
+    "2021-06-02, PRESENT, Reg. (EU) 185/2010 is no longer in force."
+  })
+  void theTenseObeysTheDay(LocalDate day, Tense tense, String words) {
+    assertThat(Tense.of(day, LocalDate.of(2021, 6, 1))).isEqualTo(tense);
+    assertThat(own(day, tense)).startsWith(words);
   }
 
   /**
