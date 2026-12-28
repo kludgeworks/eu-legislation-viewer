@@ -38,6 +38,8 @@
     "org.flywaydb:flyway-core": 1866554074,
     "org.flywaydb:flyway-database-postgresql": 751277013,
     "org.hamcrest:hamcrest": -29695334,
+    "org.jacoco:org.jacoco.agent": -2069397525,
+    "org.jacoco:org.jacoco.core": -609665024,
     "org.jetbrains.compose.html.eap:html-core-eap-jvm": 1076242547,
     "org.jetbrains.compose.html.eap:html-svg-eap-jvm": -2001381334,
     "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable": -1791927592,
@@ -252,6 +254,8 @@
     "org.hamcrest:hamcrest": 1282317766,
     "org.hdrhistogram:HdrHistogram": 310945399,
     "org.hibernate.validator:hibernate-validator": 1428941957,
+    "org.jacoco:org.jacoco.agent:jar:runtime": -1188529840,
+    "org.jacoco:org.jacoco.core": -868631566,
     "org.jboss.logging:jboss-logging": 670094878,
     "org.jetbrains.compose.html.eap:html-core-eap-jvm": 1472847431,
     "org.jetbrains.compose.html.eap:html-svg-eap-jvm": -537453025,
@@ -1343,6 +1347,18 @@
         "jar": "cfd28c001c726db7a4ff68c25c8cfe4cf85af067cb068fca539c33d492339ff6"
       },
       "version": "9.1.6.Final"
+    },
+    "org.jacoco:org.jacoco.agent": {
+      "shasums": {
+        "runtime": "3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face"
+      },
+      "version": "0.8.14"
+    },
+    "org.jacoco:org.jacoco.core": {
+      "shasums": {
+        "jar": "28abbf0eea5a08e4f24097f2fbac663ca17c341c25c3a04d90d6cd325943c995"
+      },
+      "version": "0.8.14"
     },
     "org.jboss.logging:jboss-logging": {
       "shasums": {
@@ -2760,6 +2776,11 @@
       "com.fasterxml:classmate",
       "jakarta.validation:jakarta.validation-api",
       "org.jboss.logging:jboss-logging"
+    ],
+    "org.jacoco:org.jacoco.core": [
+      "org.ow2.asm:asm",
+      "org.ow2.asm:asm-commons",
+      "org.ow2.asm:asm-tree"
     ],
     "org.jetbrains.compose.html.eap:html-core-eap-jvm": [
       "androidx.compose.runtime:runtime-desktop",
@@ -5470,6 +5491,40 @@
       "org.hibernate.validator.spi.scripting",
       "org.hibernate.validator.spi.tracking"
     ],
+    "org.jacoco:org.jacoco.agent:jar:runtime": [
+      "com.vladium.emma.rt",
+      "org.jacoco.agent.rt",
+      "org.jacoco.agent.rt.internal_29a6edd",
+      "org.jacoco.agent.rt.internal_29a6edd.asm",
+      "org.jacoco.agent.rt.internal_29a6edd.asm.commons",
+      "org.jacoco.agent.rt.internal_29a6edd.asm.tree",
+      "org.jacoco.agent.rt.internal_29a6edd.core",
+      "org.jacoco.agent.rt.internal_29a6edd.core.analysis",
+      "org.jacoco.agent.rt.internal_29a6edd.core.data",
+      "org.jacoco.agent.rt.internal_29a6edd.core.instr",
+      "org.jacoco.agent.rt.internal_29a6edd.core.internal",
+      "org.jacoco.agent.rt.internal_29a6edd.core.internal.analysis",
+      "org.jacoco.agent.rt.internal_29a6edd.core.internal.analysis.filter",
+      "org.jacoco.agent.rt.internal_29a6edd.core.internal.data",
+      "org.jacoco.agent.rt.internal_29a6edd.core.internal.flow",
+      "org.jacoco.agent.rt.internal_29a6edd.core.internal.instr",
+      "org.jacoco.agent.rt.internal_29a6edd.core.runtime",
+      "org.jacoco.agent.rt.internal_29a6edd.output"
+    ],
+    "org.jacoco:org.jacoco.core": [
+      "org.jacoco.core",
+      "org.jacoco.core.analysis",
+      "org.jacoco.core.data",
+      "org.jacoco.core.instr",
+      "org.jacoco.core.internal",
+      "org.jacoco.core.internal.analysis",
+      "org.jacoco.core.internal.analysis.filter",
+      "org.jacoco.core.internal.data",
+      "org.jacoco.core.internal.flow",
+      "org.jacoco.core.internal.instr",
+      "org.jacoco.core.runtime",
+      "org.jacoco.core.tools"
+    ],
     "org.jboss.logging:jboss-logging": [
       "org.jboss.logging"
     ],
@@ -7735,6 +7790,8 @@
       "org.hamcrest:hamcrest",
       "org.hdrhistogram:HdrHistogram",
       "org.hibernate.validator:hibernate-validator",
+      "org.jacoco:org.jacoco.agent:jar:runtime",
+      "org.jacoco:org.jacoco.core",
       "org.jboss.logging:jboss-logging",
       "org.jetbrains.compose.html.eap:html-core-eap-jvm",
       "org.jetbrains.compose.html.eap:html-svg-eap-jvm",
@@ -8042,6 +8099,8 @@
       "org.hamcrest:hamcrest",
       "org.hdrhistogram:HdrHistogram",
       "org.hibernate.validator:hibernate-validator",
+      "org.jacoco:org.jacoco.agent:jar:runtime",
+      "org.jacoco:org.jacoco.core",
       "org.jboss.logging:jboss-logging",
       "org.jetbrains.compose.html.eap:html-core-eap-jvm",
       "org.jetbrains.compose.html.eap:html-svg-eap-jvm",
@@ -8349,6 +8408,8 @@
       "org.hamcrest:hamcrest",
       "org.hdrhistogram:HdrHistogram",
       "org.hibernate.validator:hibernate-validator",
+      "org.jacoco:org.jacoco.agent:jar:runtime",
+      "org.jacoco:org.jacoco.core",
       "org.jboss.logging:jboss-logging",
       "org.jetbrains.compose.html.eap:html-core-eap-jvm",
       "org.jetbrains.compose.html.eap:html-svg-eap-jvm",

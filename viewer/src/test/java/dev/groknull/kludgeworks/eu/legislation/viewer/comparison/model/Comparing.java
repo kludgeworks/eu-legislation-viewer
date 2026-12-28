@@ -137,6 +137,10 @@ public class Comparing {
    * content is a different key.
    */
   static Differ.Compared keptDifferences(Differ differ, Element from, Element to) {
+    // The run of tests per method (tools/testsperline) turns the memo off: each test runs its code.
+    if ("false".equals(System.getProperty("testsperline.memo"))) {
+      return differences(differ, from, to);
+    }
     return COMPARED.computeIfAbsent(
         new Pair(differ, from, to), pair -> differences(pair.differ(), pair.from(), pair.to()));
   }

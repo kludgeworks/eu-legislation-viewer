@@ -11,6 +11,7 @@ import org.junit.platform.engine.discovery.DiscoverySelectors;
 import org.junit.platform.launcher.EngineFilter;
 import org.junit.platform.launcher.TestExecutionListener;
 import org.junit.platform.launcher.TestIdentifier;
+import org.junit.platform.launcher.core.LauncherConfig;
 import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
 
@@ -70,7 +71,9 @@ public final class KnownBugs {
             .configurationParameter("cucumber.filter.tags", "@" + KNOWN_BUG)
             .configurationParameter("cucumber.plugin", RulesMessages.class.getName())
             .build();
-    LauncherFactory.create()
+    // A listener that the service loader finds belongs to the outer run, not to this one.
+    LauncherFactory.create(
+            LauncherConfig.builder().enableTestExecutionListenerAutoRegistration(false).build())
         .execute(
             request,
             new TestExecutionListener() {

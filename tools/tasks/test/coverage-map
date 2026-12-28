@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+#MISE description="Show which tests reach each method of viewer modules (a report, never a gate)"
+#USAGE long_about """
+#USAGE     Show which tests reach each method of viewer modules (a report, never a gate).
+#USAGE
+#USAGE     The report shows, for each method of the main code of a module, the tests that reach it. JaCoCo records the coverage of each test separately, and the report joins these records to the methods. It lists the methods with the most tests, the methods of the domain ring and of the rule records that no test reaches, the tests that reach no method of their own, and the JUnit tests whose lines the passing rule examples also reach.
+#USAGE
+#USAGE     The report is not a check. Without --verify, a number does not make the task fail. A test that fails does not stop the report: the report names the test. The task fails only when Bazel cannot build or run the tests.
+#USAGE
+#USAGE     The task runs the tests of each module two times, remotely (--config=remote). The second run uses a different order: JUnit in a random order with a fixed seed, Cucumber in the reverse order. Some tests reach a method only when they run first: the start of a Spring context, a fixture of a class or the state of a database gives the method to the first test. Thus a count can move between the two runs, and the report marks each count that moves.
+#USAGE
+#USAGE     For each module, the task writes <module>.md and <module>.json into coverage-map/ at the root of the repository, or into the folder of --out. It replaces the files of that module, and prints the folder at the end.
+#USAGE
+#USAGE     Each module takes some minutes. Content takes about 2 minutes when its build is in the cache, and more when Bazel must build it first. The task is not in the build or in CI.
+#USAGE     """
+#USAGE arg "<module>..." help="A module of the viewer, for example content" {
+#USAGE     long_help "A module of the viewer, for example content or catalogue. The task runs the unit, rules, web, integration and api-docs tests of each module that you name."
+#USAGE }
+#USAGE flag "--out <folder>" help="The folder of the reports (default: coverage-map/ at the repository root)" {
+#USAGE     long_help "The folder of the reports. The task writes <module>.md and <module>.json into it. Without --out, the folder is coverage-map/ at the root of the repository, which Git ignores. The task makes the folder if it is missing, replaces the files of each module that you name, and prints the folder at the end."
+#USAGE }
+#USAGE flag "--verify" help="Run the same order two times, and fail if a count is different" {
+#USAGE     long_help "Run the tests two times in the same order, and fail if a count is different. Use it to make sure that the report gives the same counts each time. Without --verify, the second run uses a different order and no count makes the task fail."
+#USAGE }
+#USAGE example "mise run test:coverage-map content" help="Writes coverage-map/content.md and coverage-map/content.json"
+set -euo pipefail
+
+read -ra modules <<<"${usage_module:?}"
+verify=${usage_verify:-false}
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+out=${usage_out:-$root/coverage-map}
+mkdir -p "$out"
+work=$(mktemp -d)
+# The outputs of some tests are read-only (api/snippets of the API documentation).
+trap 'chmod -R u+w "$work" && rm -rf "$work"' EXIT
+
+# The second order. The java launcher reads JDK_JAVA_OPTIONS, and a test variable does not change
+# the configuration, so the second run builds nothing again.
+second_order="-Djunit.jupiter.testmethod.order.default=org.junit.jupiter.api.MethodOrderer\$Random"
+second_order+=" -Djunit.jupiter.testclass.order.default=org.junit.jupiter.api.ClassOrderer\$Random"
+second_order+=" -Djunit.jupiter.execution.order.random.seed=7 -Dcucumber.execution.order=reverse"
+
+bazel build --config=remote --remote_download_outputs=toplevel //tools/testsperline:reader_deploy.jar
+reader=$(bazel cquery --config=remote --output=files //tools/testsperline:reader_deploy.jar 2>/dev/null)
+
+# Runs the tests $3... in the order $2 ("first" or "second"), and copies their outputs to $work/$1.
+run() {
+	local into=$1 order=$2 status=0
+	shift 2
+	local env=()
+	[[ $order == second ]] && env=("--test_env=JDK_JAVA_OPTIONS=$second_order")
+	bazel test --config=remote --config=tests-per-method --nocache_test_results --local_test_jobs=1 \
+		--test_timeout=900 --test_output=errors ${env[@]+"${env[@]}"} "$@" || status=$?
+	# 3: a test failed. Its sessions are still good, so the report is written and names the test.
+	((status == 0 || status == 3)) || exit "$status"
+	((status == 0)) || echo "test:coverage-map: a test failed in the $order order; the report names it" >&2
+	for target in "$@"; do
+		mkdir -p "$work/$into/${target#//viewer:}"
+		cp -R "bazel-testlogs/viewer/${target#//viewer:}/test.outputs/." "$work/$into/${target#//viewer:}/"
+	done
+}
+
+for module in "${modules[@]}"; do
+	targets=()
+	while IFS= read -r target; do targets+=("$target"); done < <(bazel query "tests(//viewer:all)" 2>/dev/null |
+		grep -E "^//viewer:viewer-$module-(unit|rules|web|integration|api-docs)\$")
+	((${#targets[@]})) || { echo "test:coverage-map: no tests for the module $module" >&2 && exit 2; }
+	run "$module-1" first "${targets[@]}"
+	if $verify; then run "$module-2" first "${targets[@]}"; else run "$module-2" second "${targets[@]}"; fi
+	bazel build --config=remote --remote_download_outputs=toplevel "//viewer:viewer-$module-internals"
+	jar=$(bazel cquery --config=remote --output=files "//viewer:viewer-$module-internals" 2>/dev/null |
+		grep -E -- "-internals\.jar\$" | grep -v -- "-src" | head -1)
+	args=(--module "$module" --package "dev/groknull/kludgeworks/eu/legislation/viewer/$module/"
+		--out "$out" --jar "$root/$jar" --sources "$root/viewer/src/main/java" "$root/viewer/src/main/kotlin")
+	$verify && args+=(--verify)
+	mise exec -- java -jar "$root/$reader" "${args[@]}" \
+		--first "$work/$module-1"/* --second "$work/$module-2"/*
+done
+echo "$out"

@@ -18,11 +18,13 @@
 
 # local tool configuration and output (dist/: release:artifact's JAR; formex-corpus/: corpus:fetch's
 # mirror of Cellar; text-compare/: text:compare's references and reports; ui-snapshots/:
-# gen:ui-snapshots's pages; viewer/spring-modulith-docs/: mise run gen:module-docs)
+# gen:ui-snapshots's pages; coverage-map/: test:coverage-map's reports;
+# viewer/spring-modulith-docs/: mise run gen:module-docs)
 /dist/
 formex-corpus/
 text-compare/
 ui-snapshots/
+/coverage-map/
 viewer/spring-modulith-docs/
 # the database's documentation and diagrams, written by mise run gen:db-diagram
 docs/database/
