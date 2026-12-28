@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ApiSnippets;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
@@ -21,11 +21,11 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Writes the comparison's examples for the API's documentation, from the whole app on an empty
- * store: 2015/1998 as the recorded Cellar has it, compared in English between its consolidations of
- * 22 March and 1 October 2026, the converter's fixtures. See {@link ApiSnippets}.
+ * store: the act 2015/1998 as Cellar has it ({@link RecordedCellar}), compared in English between
+ * two of its texts that the converter has as fixtures. See {@link ApiSnippets}.
  */
 @Kind.ApiDocumentationIT
-@Import({OneActCellar.class, FormexFixturesConfiguration.class})
+@Import({RecordedCellar.class, FormexFixturesConfiguration.class})
 class ApiDocumentationIT {
   private static final String ACT = "/api/acts/32015R1998";
   private static final String COMPARISON = ACT + "/comparisons/2026-03-22..2026-10-01/texts/eng";
