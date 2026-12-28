@@ -219,6 +219,9 @@ maven.install(
         "com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0",
         "com.mebigfatguy.sb-contrib:sb-contrib:7.7.4",
         "org.slf4j:slf4j-jdk14:2.0.20",
+        # JaCoCo, for the coverage of each test: the agent and the reader. 0.8.14 supports Java 25.
+        "org.jacoco:org.jacoco.agent:jar:runtime:0.8.14",
+        "org.jacoco:org.jacoco.core:0.8.14",
     ],
     boms = [
         "org.springframework.boot:spring-boot-dependencies:4.2.1",
