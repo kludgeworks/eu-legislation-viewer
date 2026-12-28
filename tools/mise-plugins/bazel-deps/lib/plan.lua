@@ -80,7 +80,9 @@ function M.plan(ctx, effects)
   local repositories = registry.repositories(lock)
   local context = {
     skips = skips,
-    lock_kotlin = lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"'),
+    -- Lock version 4 (rules_jvm_external 7.3) writes "group:artifact:version"; version 3 a map.
+    lock_kotlin = lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib:([^":@]+)')
+      or lock:match('"org%.jetbrains%.kotlin:kotlin%-stdlib"%s*:%s*{.-"version"%s*:%s*"([^"]+)"'),
   }
   local kotlins = {}
   function context.kotlin_of(v)

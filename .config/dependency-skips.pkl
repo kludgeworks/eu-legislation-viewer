@@ -11,4 +11,11 @@ class Skip {
   reason: String(!isEmpty)
 }
 
-skips: Listing<Skip> = new {}
+skips: Listing<Skip> = new {
+  new {
+    artifact = "androidx.compose.runtime:runtime-desktop"
+    versions { ">=1.13.0" }
+    reason =
+      "html-core-eap 0.0.2+dev8 calls the internal updatedStateOf, which runtime 1.13 renamed (its Kotlin module is now androidx.compose.runtime_runtime): NoSuchMethodError. Lift the hold together with an EAP built on runtime 1.13."
+  }
+}

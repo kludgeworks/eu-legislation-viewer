@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# repin.bash ROOT WORK: pins the lock files of WORK in a disposable copy of ROOT, and never writes ROOT.
+# repin.bash ROOT WORK LOCK...: pins the lock files of WORK in a disposable copy of ROOT, and never writes ROOT.
 set -euo pipefail
 root=$1 work=$2
-pinned=(MODULE.bazel.lock tools/build/maven_install.json tools/build/pmd_maven_install.json)
+pinned=("${@:3}")
 
 copy="" base=""
 cleanup() {

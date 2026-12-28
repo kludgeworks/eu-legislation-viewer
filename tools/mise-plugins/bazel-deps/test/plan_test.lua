@@ -32,6 +32,7 @@ local BODIES = {
 local LOCK = '{"artifacts": {"org.jetbrains.kotlin:kotlin-stdlib": {"version": "2.4.10"}}, "repositories": {"'
   .. MAVEN
   .. '": ["x"]}}'
+local lock = LOCK
 local OLD, YOUNG = "Mon, 16 Nov 2026 23:15:08 GMT", "Tue, 22 Dec 2026 10:00:00 GMT"
 local DATES = {
   ["https://bcr.bazel.build/modules/rules_java/9.10.0/source.json"] = OLD,
@@ -47,7 +48,7 @@ local function run(cutoff, module, dates, skips)
   local asked, notes = {}, {}
   local rows = plan.plan({ cutoff = cutoff }, {
     read = function(path)
-      return path == "MODULE.bazel" and (module or MODULE) or LOCK
+      return path == "MODULE.bazel" and (module or MODULE) or lock
     end,
     fetch = function(url)
       return BODIES[url]
@@ -121,6 +122,12 @@ check(
   true
 )
 check("Boot young: Kotlin of the lock", count(notes, "rules_kotlin@2.4.21: Spring Boot manages Kotlin 2.4.10"), 1)
+lock = '{"version": "4", "artifacts": [["org.jetbrains.kotlin:kotlin-stdlib:2.4.10", "00", 1]], "repositories": {"'
+  .. MAVEN
+  .. '": ["x"]}}'
+_, _, notes = run("2026-12-21T00:00:00.5Z")
+check("Kotlin of a lock of version 4", count(notes, "rules_kotlin@2.4.21: Spring Boot manages Kotlin 2.4.10"), 1)
+lock = LOCK
 check("no date", count(notes, "com.uber.nullaway:nullaway 0.15.0: no release date, not offered"), 1)
 check("BCR asked", asked:find(" https://bcr.bazel.build/modules/rules_java/9.10.0/source.json ", 1, true) ~= nil, true)
 check(
