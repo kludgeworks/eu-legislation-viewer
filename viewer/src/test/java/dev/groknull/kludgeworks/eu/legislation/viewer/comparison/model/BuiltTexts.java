@@ -96,28 +96,6 @@ final class BuiltTexts {
     return new Element("occurrence", Map.of("eId", eId, "kind", "point"), children, "");
   }
 
-  /** An annex {@code eId} with tag {@code act} and {@code modification}. */
-  static Element annexWithTags(
-      String eId,
-      String num,
-      String words,
-      String act,
-      String modification,
-      Element... occurrences) {
-    var children = new ArrayList<Element>();
-    if (act != null && modification != null) {
-      children.add(
-          new Element(
-              "tag", Map.of("amendingAct", act, "modification", modification), List.of(), ""));
-    }
-    children.add(block("num", num));
-    if (!words.isEmpty()) {
-      children.add(block("p", words));
-    }
-    children.addAll(List.of(occurrences));
-    return new Element("occurrence", Map.of("eId", eId, "kind", "annex"), children, "");
-  }
-
   /** An article with replaced tag and renumbered num. */
   static Element articleWithReplacedAndRenumbered(
       String eId,
@@ -164,14 +142,6 @@ final class BuiltTexts {
     }
     children.addAll(List.of(occurrences));
     return new Element("occurrence", Map.of("eId", eId, "kind", "paragraph"), children, "");
-  }
-
-  static Element numbered(String num, String heading) {
-    return new Element(
-        "occurrence",
-        Map.of("eId", "11.3", "kind", "level"),
-        List.of(block("num", num), block("heading", heading)),
-        "");
   }
 
   static Element block(String name, String words) {
@@ -242,40 +212,11 @@ final class BuiltTexts {
             paragraph("art_7/par_1", "1.", "Security provisions.")));
   }
 
-  /**
-   * A text with the occurrences {@code occurrences} in its body, and the footnotes {@code
-   * footnotes} at its end.
-   */
-  static Element withFootnotes(List<Element> occurrences, Element... footnotes) {
-    return new Element(
-        "legalText",
-        Map.of(),
-        List.of(
-            new Element("body", Map.of(), occurrences, ""),
-            new Element("footnotes", Map.of(), List.of(footnotes), "")),
-        "");
-  }
-
   static Element footnote(String eId, String words) {
     return new Element(
         "footnote",
         Map.of("eId", eId, "marker", eId.substring(eId.indexOf('_') + 1), "kind", "footnote"),
         List.of(block("p", words)),
-        "");
-  }
-
-  /** A block that says {@code words} and refers to the footnote {@code eId}. */
-  static Element cites(String words, String eId) {
-    return new Element(
-        "p",
-        Map.of(),
-        List.of(
-            new Element("t", Map.of("v", words), List.of(), ""),
-            new Element(
-                "footnoteRef",
-                Map.of("href", "#" + eId, "marker", eId.substring(5)),
-                List.of(),
-                "")),
         "");
   }
 
@@ -295,24 +236,6 @@ final class BuiltTexts {
     return new Element("tr", Map.of(), tds, "");
   }
 
-  /** A block that says "The rate is x + {@code n}", with x + n a formula. */
-  static Element formula(String n) {
-    var math =
-        new Element(
-            "math",
-            Map.of(),
-            List.of(
-                new Element("mi", Map.of(), List.of(), "x"),
-                new Element("mo", Map.of(), List.of(), "+"),
-                new Element("mn", Map.of(), List.of(), n)),
-            "");
-    return new Element(
-        "p",
-        Map.of(),
-        List.of(new Element("t", Map.of("v", "The rate is "), List.of(), ""), math),
-        "");
-  }
-
   static Difference find(List<Difference> differences, String eId) {
     return differences.stream().filter(d -> d.eId().equals(eId)).findFirst().orElseThrow();
   }
@@ -322,16 +245,6 @@ final class BuiltTexts {
     return compared.stream()
         .filter(each -> each.occurrence().eId().equals(eId) && each.earlier() == earlier)
         .findFirst()
-        .orElseThrow();
-  }
-
-  /** The one child of {@code occurrence} with the name {@code name}. */
-  static Element only(Element occurrence, String name) {
-    return occurrence.children().stream()
-        .filter(child -> child.name().equals(name))
-        .reduce((one, other) -> {
-          throw new AssertionError("More than one " + name + " in " + occurrence.attribute("eId"));
-        })
         .orElseThrow();
   }
 

@@ -31,15 +31,17 @@ import org.jspecify.annotations.Nullable;
 public class DifferenceSteps {
   private final Comparing comparing;
   private final Differ differ;
+  private final Wording wording;
   private Differ.@Nullable Compared compared;
   private @Nullable Difference difference;
 
   /** The words that the last step "it deletes" gave. */
   private @Nullable String deleted;
 
-  public DifferenceSteps(Comparing comparing, Differ differ) {
+  public DifferenceSteps(Comparing comparing, Differ differ, Wording wording) {
     this.comparing = comparing;
     this.differ = differ;
+    this.wording = wording;
   }
 
   @Given("the texts of {act} of {day} and of {day}")
@@ -189,6 +191,60 @@ public class DifferenceSteps {
         .anyMatch(run -> !run.mark().isEmpty());
   }
 
+  @Then("it shows footnote {int} below it, {word} whole")
+  public void footnoteWhole(int marker, String how) {
+    assertThat(footnote(marker).attribute("diff"))
+        .as("footnote %d", marker)
+        .isEqualTo(how.equals("inserted") ? "ins" : "del");
+  }
+
+  @Then("it shows footnote {int} below it with its edits, not inserted or deleted whole")
+  public void footnoteEdited(int marker) {
+    var footnote = footnote(marker);
+    assertThat(footnote.attribute("diff")).as("footnote %d", marker).isNull();
+    assertThat(runs(footnote)).as("its edits").anyMatch(run -> !run.mark().isEmpty());
+  }
+
+  @Then("it marks the reference to footnote {int} inserted")
+  public void referenceInserted(int marker) {
+    assertThat(reference(marker).attribute("diff")).as("the reference").isEqualTo("ins");
+  }
+
+  @Then("it does not mark the reference to footnote {int}")
+  public void referenceNotMarked(int marker) {
+    assertThat(reference(marker).attribute("diff")).as("the reference").isNull();
+  }
+
+  /** Returns the footnote with {@code marker} that the difference shows below it. */
+  private Element footnote(int marker) {
+    return difference().shown().children().stream()
+        .filter(child -> child.name().equals("footnotes"))
+        .flatMap(footnotes -> footnotes.children().stream())
+        .filter(child -> String.valueOf(marker).equals(child.attribute("marker")))
+        .findFirst()
+        .orElseThrow(() -> new AssertionError("No footnote " + marker + " below it"));
+  }
+
+  /**
+   * Returns the reference to the footnote with {@code marker} in the own words of the difference.
+   */
+  private Element reference(int marker) {
+    return difference().shown().children().stream()
+        .filter(child -> !child.name().equals("footnotes"))
+        .flatMap(child -> descendants(child).stream())
+        .filter(each -> each.name().equals("footnoteRef"))
+        .filter(each -> String.valueOf(marker).equals(each.attribute("marker")))
+        .findFirst()
+        .orElseThrow(() -> new AssertionError("No reference to footnote " + marker));
+  }
+
+  private static List<Element> descendants(Element element) {
+    var all = new ArrayList<Element>();
+    all.add(element);
+    element.children().forEach(child -> all.addAll(descendants(child)));
+    return all;
+  }
+
   @Then("its footnote is footnote {int} in the earlier text and footnote {int} in the later text")
   public void footnoteNumbers(int before, int after) {
     var place = Objects.requireNonNull(shownAt, "no place given");
@@ -264,6 +320,19 @@ public class DifferenceSteps {
   public void placedAsAnOpening(Place place) {
     assertThat(placedIn(context -> context.opening() != null))
         .contains(Comparing.eId(place, Comparing.occurrences(comparing.later())));
+  }
+
+  @Then("the opening of {place} shows {string} and {string}")
+  public void opening(Place place, String num, String words) {
+    var eId = Comparing.eId(place, Comparing.occurrences(comparing.later()));
+    var lead =
+        compared().differences().stream()
+            .filter(each -> eId.equals(each.where().parent()))
+            .map(each -> each.before().lead())
+            .filter(Objects::nonNull)
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("No opening of " + eId));
+    assertThat(lead.children()).extracting(wording::joined).containsExactly(num, words);
   }
 
   @Then("the Differences view places {place} in a fold")
@@ -342,6 +411,13 @@ public class DifferenceSteps {
   @Then("it inserts a formula whole")
   public void formula() {
     assertThat(wholeFormulas(difference().shown())).as("the formulas inserted whole").isPositive();
+  }
+
+  @Then("it replaces a formula whole")
+  public void formulaReplaced() {
+    assertThat(runs(difference().shown()))
+        .as("a formula deleted whole, then a formula inserted whole")
+        .containsSequence(new Run(DELETED, "[formula]"), new Run(INSERTED, "[formula]"));
   }
 
   private @Nullable Element earlierArticle;

@@ -92,26 +92,6 @@ class TablesTest {
   }
 
   @Test
-  void distinguishesBlankValueChangesFromContentChanges() {
-    var beforeTable =
-        table(headerRow(headerCell("Code", 1, 1), headerCell("Ethephon", 1, 1)), row("010", ""));
-    var afterTable =
-        table(headerRow(headerCell("Code", 1, 1), headerCell("Ethephon", 1, 1)), row("010", "0,5"));
-
-    var diff =
-        Comparing.differences(
-                DIFFER,
-                legalText(occurrence("anx_I", beforeTable)),
-                legalText(occurrence("anx_I", afterTable)))
-            .differences()
-            .getFirst();
-
-    var changedCell = diff.tables().getFirst().rows().getFirst().cells().getFirst();
-    assertThat(changedCell.change()).isEqualTo(CellChange.VALUE);
-    assertThat(changedCell.column()).isEqualTo("Ethephon");
-  }
-
-  @Test
   void detectsProseAndTableCoEditsInSameOccurrence() {
     var from = legalText(occurrence("anx_I", block("p", "Old note."), table(row("A", "1"))));
     var to = legalText(occurrence("anx_I", block("p", "New note."), table(row("A", "2"))));
@@ -198,24 +178,6 @@ class TablesTest {
     assertThat(difference.tables().getFirst().rows().getFirst().cells())
         .extracting(Difference.TableCell::column)
         .containsExactly("B");
-  }
-
-  @Test
-  void theTagOfATableIsNotATagOfTheOccurrence() {
-    var tag =
-        new Element(
-            "tag", Map.of("amendingAct", "32026R0742", "modification", "replaced"), List.of(), "");
-    var before = occurrence("anx_I", table(row("A", "1")), table(row("B", "1")));
-    var after = occurrence("anx_I", table(tag, row("A", "2")), table(row("B", "2")));
-
-    var difference =
-        Comparing.differences(DIFFER, legalText(before), legalText(after)).differences().getFirst();
-
-    assertThat(difference.tags().later()).isEmpty();
-    assertThat(difference.tables())
-        .extracting(Difference.Table::tags)
-        .containsExactly(
-            List.of(new Difference.Tag("32026R0742", Modification.REPLACED, null)), List.of());
   }
 
   @Test

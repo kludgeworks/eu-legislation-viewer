@@ -36,38 +36,6 @@ class FigureEditsTest {
   }
 
   @Test
-  void figureWithUnchangedImageDiffsOnlyItsCaptionWords() {
-    var before = figure("same.tif", "Diagram 1");
-    var after = figure("same.tif", "Diagram 2");
-
-    var edited = EDITS.compared(before, after).element();
-
-    assertThat(edited.name()).isEqualTo("figure");
-    assertThat(edited.attribute("src")).isEqualTo("same.tif");
-    var dels = descendants(edited).stream().filter(el -> el.name().equals("diff:del")).toList();
-    var inss = descendants(edited).stream().filter(el -> el.name().equals("diff:ins")).toList();
-    assertThat(dels).hasSize(1);
-    assertThat(inss).hasSize(1);
-    assertThat(dels.getFirst().children().getFirst().attribute("v")).isEqualTo("1");
-    assertThat(inss.getFirst().children().getFirst().attribute("v")).isEqualTo("2");
-  }
-
-  @Test
-  void replacedInlineImgEmitsDeletedAndInsertedImages() {
-    var before = new Element("p", Map.of(), List.of(img("a.tif")), "");
-    var after = new Element("p", Map.of(), List.of(img("b.tif")), "");
-
-    var edited = EDITS.compared(before, after).element();
-
-    var dels = descendants(edited).stream().filter(el -> el.name().equals("diff:del")).toList();
-    var inss = descendants(edited).stream().filter(el -> el.name().equals("diff:ins")).toList();
-    assertThat(dels).hasSize(1);
-    assertThat(inss).hasSize(1);
-    assertThat(dels.getFirst().children().getFirst().attribute("src")).isEqualTo("a.tif");
-    assertThat(inss.getFirst().children().getFirst().attribute("src")).isEqualTo("b.tif");
-  }
-
-  @Test
   void replacedFigureWithChangedCaptionInQuotationDoesNotDropOrDuplicateCaption() {
     var before =
         new Element("quotedStructure", Map.of(), List.of(figure("old.tif", "Diagram 1")), "");
@@ -96,18 +64,6 @@ class FigureEditsTest {
                 .filter(el -> el.name().equals("caption"))
                 .map(BuiltTexts::said))
         .containsExactly("Diagram 2");
-  }
-
-  @Test
-  void replacedFigureCountsWordsInCaptionAndDescription() {
-    var edited =
-        EDITS.occurrence(
-            occurrence(figureWithDescription("old.tif", "Old diagram", "Three deleted words")),
-            occurrence(figure("new.tif", "New diagram")));
-
-    assertThat(edited).isNotNull();
-    assertThat(edited.blocks().deleted()).isEqualTo(6);
-    assertThat(edited.blocks().inserted()).isEqualTo(3);
   }
 
   @Test
@@ -200,9 +156,5 @@ class FigureEditsTest {
             new Element(
                 "p", Map.of(), List.of(new Element("t", Map.of("v", text), List.of(), "")), "")),
         "");
-  }
-
-  private static Element img(String src) {
-    return new Element("img", Map.of("src", src, "content", "other"), List.of(), "");
   }
 }

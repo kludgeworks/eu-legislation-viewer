@@ -149,6 +149,10 @@ Feature: What counts as a difference, and how its edits show
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
       Then annex I appendix 3 point 0.1 is not different
 
+    Example: A form blank in a field that only the earlier text prints
+      Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
+      Then annex I appendix 3 point 2.17.1 is not different
+
     @known-bug @ISS-273
     Example: A form blank at the end of a table cell
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
@@ -183,6 +187,33 @@ Feature: What counts as a difference, and how its edits show
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       Then point 6.8.1.1 point (b) is not different, though its footnote has a different number
       And its footnote is footnote 5 in the earlier text and footnote 7 in the later text
+
+    Example: A footnote that only the later text has, and the reference to it
+      Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
+      When the reader reads the difference at the changed point 6.3.1.5
+      Then it shows footnote 6 below it, inserted whole
+      And it marks the reference to footnote 6 inserted
+
+    Example: The footnote of an inserted point
+      Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
+      When the reader reads the difference at the inserted point 6.0.4
+      Then it shows footnote 4 below it, inserted whole
+
+    Example: A footnote that only the earlier text has
+      Given the texts of Decision 2022/2319 of 16 December 2024 and of 26 March 2025
+      When the reader reads the difference at the changed article 1 paragraph 1
+      Then it shows footnote 1 below it, deleted whole
+
+    Example: An occurrence with a change only in the words of its footnote
+      Given the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      When the reader reads the difference at the changed annex I appendix 3 point 3.2.1.8
+      Then it shows footnote 20 below it with its edits, not inserted or deleted whole
+      And it does not mark the reference to footnote 20
+
+    Example: A footnote at the end of the annex of the act as adopted
+      Given the texts of 2015/1998 as adopted and of 29 February 2016
+      Then point 1.0.5 is not different, though its footnote has a different number
+      And its footnote is footnote 2 in the earlier text and footnote 5 in the later text
 
     @known-bug @ISS-271
     Example: The indents of a footnote with a changed number
@@ -278,6 +309,11 @@ Feature: What counts as a difference, and how its edits show
       Given the texts of Decision 2005/7 as adopted and of 15 October 2013
       When the reader reads the difference at the changed article 2
       Then it inserts a formula whole
+
+    Example: A formula replaced in a point
+      Given the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      When the reader reads the difference at the changed annex I point 3.1.2.2
+      Then it replaces a formula whole
 
   Rule: image-is-one-piece · An image is one piece
     # @start region="image-is-one-piece"
