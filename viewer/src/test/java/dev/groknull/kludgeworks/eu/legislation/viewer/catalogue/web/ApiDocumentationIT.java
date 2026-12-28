@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ApiSnippets;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
@@ -21,11 +21,11 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /**
  * Writes the catalogue's examples for the API's documentation, from the whole app on an empty
- * store: the act 2015/1998 as the recorded Cellar has it, and its texts from the converter's
- * fixtures, the consolidations of 22 March and 1 October 2026 in English. See {@link ApiSnippets}.
+ * store: the act 2015/1998 as Cellar has it ({@link RecordedCellar}), and its texts in English
+ * where the converter has a fixture. See {@link ApiSnippets}.
  */
 @Kind.ApiDocumentationIT
-@Import({OneActCellar.class, FormexFixturesConfiguration.class})
+@Import({RecordedCellar.class, FormexFixturesConfiguration.class})
 class ApiDocumentationIT {
   private static final String ACT = "/api/acts/32015R1998";
   private static final Pattern SETTLED = Pattern.compile("\"settledAt\" ?: ?\"");
