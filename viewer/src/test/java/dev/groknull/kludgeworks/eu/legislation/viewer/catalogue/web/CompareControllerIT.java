@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Comp
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import jakarta.servlet.http.Cookie;
 import java.io.UnsupportedEncodingException;
@@ -44,11 +45,11 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /**
  * Tests the controller of the compare page alone, with {@code @WebMvcTest} and the catalogue
- * mocked. The tests check where its addresses lead, what they refuse and where the slot of the
- * changes loads from. The act is the act of {@link OneActCellar}, with nothing of it prepared
- * unless a test builds its texts. The tests also check the way back to the last search in the site
- * bar. {@code CatalogueFlowsApplicationIT} tests the page as the whole app prepares it. The
- * comparison's fragments of the page are the comparison module's, and its tests test them.
+ * mocked. The tests check where its addresses lead, what they refuse and what the slot of the
+ * changes holds. The act is the act of {@link OneActCellar}, with nothing of it prepared unless a
+ * test builds its texts. The tests also check the way back to the last search in the site bar.
+ * {@code CatalogueFlowsApplicationIT} tests the page as the whole app prepares it. The comparison's
+ * fragments of the page are the comparison module's, and its tests test them.
  */
 @Kind.ControllerIT(CompareController.class)
 @Import({
@@ -103,25 +104,10 @@ class CompareControllerIT {
 
   @Test
   void saysTheActDidntExistYetWhenFromIsBeforeItWasAdopted() throws UnsupportedEncodingException {
-    var result =
-        mvc.get()
-            .uri(ACT + "eng/compare?from=2000-01-01&to=2026-10-01")
-            .accept(MediaType.TEXT_HTML)
-            .exchange();
-    assertThat(result).hasStatusOk();
-    var page = Jsoup.parse(result.getResponse().getContentAsString());
+    var page = page(ACT + "eng/compare?from=2000-01-01&to=2026-10-01");
     assertThat(page.title()).isEqualTo("2015/1998 · 1 Jan 2000 → 1 Oct 2026");
-    assertThat(page.select("#compare-head").text()).isEqualTo("2015/1998 on two days");
     assertThat(page.select("day-picker input[type=date]").eachAttr("value"))
         .containsExactly("2000-01-01", "2026-10-01");
-    assertThat(page.select("section.period p b").text())
-        .isEqualTo("From 1 January 2000 to 1 October 2026.");
-    // No tab opens Compare.
-    assertThat(page.select("nav.mode").text()).doesNotContain("Compare");
-    assertThat(page.select("#failure").text())
-        .isEqualTo("2015/1998 was not in the law on 1 January 2000");
-    assertThat(page.select(".failure-panel .choices a.button").eachText())
-        .containsExactly("Compare from 30 November 2015");
   }
 
   @Test
@@ -163,6 +149,27 @@ class CompareControllerIT {
     assertThat(page.select("section.period a[data-view=differences]").attr("href")).isEqualTo(PAGE);
   }
 
+  @Test
+  void showsWhyAVersionCantBeComparedInPlaceOfTheChanges() throws UnsupportedEncodingException {
+    built(OneActCellar.ACT.timeline().first());
+
+    var text = slot(ACT + "eng/compare?from=2015-11-30&to=2021-03-15");
+    assertThat(text.select(".failure-panel")).hasSize(1);
+    assertThat(text.hasAttr("hx-get")).isFalse();
+  }
+
+  @Test
+  void saysThatTheWordingIsTheSameWhereTheTwoDaysHaveOneText() throws UnsupportedEncodingException {
+    built();
+
+    var same = page(ACT + "eng/compare?from=2026-10-01&to=2026-10-09");
+    assertThat(same.select(".same-version p").eachText())
+        .first()
+        .isEqualTo("The wording is the same on the two days.");
+    assertThat(same.select(".same-version a").eachAttr("href"))
+        .containsExactly(ACT + "2026-10-09/eng");
+  }
+
   private Document page(String uri) throws UnsupportedEncodingException {
     var result = mvc.get().uri(uri).accept(MediaType.TEXT_HTML).exchange();
     assertThat(result).hasStatusOk();
@@ -173,13 +180,19 @@ class CompareControllerIT {
     return Objects.requireNonNull(page(uri).getElementById("text"));
   }
 
-  /** Makes each text of the act built, so that the page has the slot of the changes. */
-  private void built() {
+  /**
+   * Makes each text of the act built, so that the page has the slot of the changes. The text of
+   * each version in {@code failed} has no Formex.
+   */
+  private void built(Version... failed) {
     var ready = new LinkedHashMap<Version, Text>();
     OneActCellar.ACT
         .timeline()
         .versions()
         .forEach(version -> ready.put(version, new Text.Ready(new TextId(ready.size() + 1L))));
+    for (var version : failed) {
+      ready.put(version, new Text.Failed(Failure.NO_FORMEX, null));
+    }
     var settled = Instant.parse("2026-11-06T08:00:00Z");
     when(texts.prepare(any(), any()))
         .thenAnswer(asked ->

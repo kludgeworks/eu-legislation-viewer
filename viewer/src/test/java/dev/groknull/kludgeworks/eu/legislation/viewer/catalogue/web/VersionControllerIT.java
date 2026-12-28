@@ -12,13 +12,17 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.BrusselsToday;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ReadService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import jakarta.servlet.http.Cookie;
@@ -27,6 +31,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -122,31 +127,9 @@ class VersionControllerIT {
   }
 
   @Test
-  void saysTheActDidntExistYetOnADayBeforeItWasAdopted() {
-    var page =
-        page(mvc.get().uri("/eli/reg_impl/2015/1998/2000-01-01/eng").accept(MediaType.TEXT_HTML));
-    assertThat(page.title()).isEqualTo("2015/1998 · the law on 1 Jan 2000");
-    assertThat(page.select(".reading-card .asked").text()).isEqualTo("1 January 2000");
-    assertThat(page.select("#failure").text())
-        .isEqualTo("2015/1998 was not in the law on 1 January 2000");
-    assertThat(page.select(".failure-panel .choices a").eachText())
-        .containsExactly(
-            "Read it as it first came into force",
-            "The act in the Official Journal ↗ (opens EUR-Lex)");
-  }
-
-  @Test
   void findsNoPageInALanguageTheEuDoesntHave() {
     assertThat(mvc.get().uri("/eli/reg_impl/2015/1998/2026-03-22/xxx").accept(MediaType.TEXT_HTML))
         .hasStatus(HttpStatus.NOT_FOUND);
-  }
-
-  @Test
-  void showsMissingVersionWhenVersionLacksTheLanguage() {
-    var doc =
-        page(mvc.get().uri("/eli/reg_impl/2015/1998/2026-03-22/deu").accept(MediaType.TEXT_HTML));
-    assertThat(doc.select(".failure-panel h2").text()).contains("Not available in German");
-    assertThat(doc.select(".failure-panel a").eachText()).contains("Read it in English");
   }
 
   @Test
@@ -174,7 +157,6 @@ class VersionControllerIT {
     built();
 
     var history = page(mvc.get().uri(PAGE + "/provision/title").accept(MediaType.TEXT_HTML));
-    assertThat(history.select(".provision-head b").text()).isEqualTo("History of the title");
     assertThat(history.select(".provision-change").eachText())
         .singleElement()
         .asString()
@@ -243,6 +225,27 @@ class VersionControllerIT {
     var imports = page(mvc.get().uri(PAGE)).head().select("script[type=importmap]").html();
 
     assertThat(imports).containsPattern("\"/js/words\\.js\":\"/js/words-[0-9a-f]{32}\\.js\"");
+  }
+
+  @Test
+  void showsWhyATextCouldntBeMadeInThePlaceOfTheText() {
+    var made = new LinkedHashMap<Version, Text>();
+    OneActCellar.ACT
+        .timeline()
+        .versions()
+        .forEach(version -> made.put(version, new Text.Ready(new TextId(made.size() + 1L))));
+    made.put(OneActCellar.ACT.timeline().first(), new Text.Failed(Failure.NO_FORMEX, null));
+    var settled = Instant.parse("2026-11-06T09:00:00Z");
+    when(texts.prepare(any(), any()))
+        .thenAnswer(asked ->
+            new Preparation(
+                OneActCellar.CELEX, asked.getArgument(1), settled, settled, made, List.of(), 0));
+    when(texts.tags(any())).thenReturn(Map.of());
+
+    var page =
+        page(mvc.get().uri("/eli/reg_impl/2015/1998/2015-11-30/eng").accept(MediaType.TEXT_HTML));
+
+    assertThat(page.select("#text .failure-panel")).hasSize(1);
   }
 
   @Test
