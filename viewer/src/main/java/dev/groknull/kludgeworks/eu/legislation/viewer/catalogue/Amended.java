@@ -40,7 +40,9 @@ public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
    * <ul>
    *   <li>The amendments at the occurrence itself.
    *   <li>The amendments at an occurrence that contains it. For example, an article replaced whole
-   *       is an amendment of its paragraph.
+   *       is an amendment of its paragraph. For a point numbered under a point that legal-text
+   *       keeps beside it, an amendment of the words of that point is not one of its amendments
+   *       ({@link Location#isWordsOfItsOccurrence}).
    *   <li>If {@code withItsOccurrences} is true, the amendments at an occurrence in it. Use this
    *       for an occurrence inserted or deleted whole, with its occurrences.
    * </ul>
@@ -49,9 +51,13 @@ public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
     var found = new LinkedHashSet<Amendment>();
     byOccurrence.forEach((occurrence, amendments) -> {
       if (occurrence.equals(eId)
-          || in(eId, occurrence)
+          || eId.startsWith(occurrence + "/")
           || (withItsOccurrences && in(occurrence, eId))) {
         found.addAll(amendments);
+      } else if (in(eId, occurrence)) {
+        amendments.stream()
+            .filter(amendment -> !amendment.location().isWordsOfItsOccurrence())
+            .forEach(found::add);
       }
     });
     return List.copyOf(found);
