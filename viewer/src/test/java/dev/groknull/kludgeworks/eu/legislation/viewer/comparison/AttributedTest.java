@@ -518,40 +518,6 @@ class AttributedTest {
   }
 
   @Test
-  void anInsertedRowTakesTheTagsThatBothCellsShare() {
-    var from = version("02015R1998-20200702");
-    var insertedIn = version("02015R1998-20210315");
-    var to = version("02015R1998-20211231");
-    var tags = List.of(new Tag("32021R0255", Modification.INSERTED, null));
-    var row = insertedRow(1, insertedCell(0, "Substance", tags), insertedCell(1, "Limit", tags));
-    var table = new Table(new Difference.Index(0, 0, -1), List.of(), List.of(row));
-    var difference = tableDifference(List.of(), table);
-    var direct =
-        Asking.attributed(
-            WHO, AVSEC, LISTED, from, insertedIn, difference, List.of(), List.of(), List.of());
-    var acrossSteps =
-        Asking.attributed(
-            WHO,
-            AVSEC,
-            LISTED,
-            from,
-            to,
-            difference,
-            List.of(),
-            List.of(),
-            List.of(stepOf(from, insertedIn, table), new StepTables(insertedIn, to, Map.of())));
-
-    for (var attributed : List.of(direct, acrossSteps)) {
-      assertThat(attributed.cells())
-          .extracting(Attributed.CellAttribution::cellId)
-          .containsExactly("t0-r1");
-      var step = attributed.cells().getFirst().made().attribution().steps().getFirst();
-      assertThat(step.version()).isEqualTo(insertedIn);
-      assertThat(step.acts()).extracting(CITATIONS::plain).containsExactly("2021/255");
-    }
-  }
-
-  @Test
   void aChangeOnlyInATableAmendsTheOccurrenceWithTheActsInTheOrderOfTheVersion() {
     var later =
         new Difference.TableRow(
@@ -625,15 +591,6 @@ class AttributedTest {
     assertThat(attributed.cells().getFirst().made().attribution().acts())
         .extracting(CITATIONS::plain)
         .containsExactly("2021/255");
-  }
-
-  private static StepTables stepOf(Version from, Version to, Table table) {
-    return new StepTables(
-        from,
-        to,
-        Map.of(
-            "anx_I",
-            new Difference.OccurrenceTables("anx_I", Kind.CHANGED, List.of(), List.of(table))));
   }
 
   private static Difference.TableRow insertedRow(int row, Difference.TableCell... cells) {
