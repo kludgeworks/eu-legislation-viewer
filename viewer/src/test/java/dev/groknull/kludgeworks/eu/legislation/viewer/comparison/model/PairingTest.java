@@ -5,27 +5,23 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.pointWithNum;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Tests {@link Pairing}: which occurrence of the later text is which occurrence of the earlier
- * text. The tests cover the shapes that no example of the rules covers
- * (how-two-texts-pair.feature): renumbered occurrences with occurrences in them, a sibling with
- * alike words, another language, weak evidence, tags left from an earlier renumbering, and moves of
- * a holder by its words.
+ * text. The tests cover the shapes that no example of the rules (how-two-texts-pair.feature)
+ * covers.
  */
 class PairingTest {
   private static final PairsOfTwoTexts PAIRS = ComparisonServices.get(PairsOfTwoTexts.class);
@@ -80,185 +76,95 @@ class PairingTest {
     assertThat(was(earlier, later, "1/pnt_c/sub_1")).hasValue("1/pnt_b/sub_1");
   }
 
+  /**
+   * A row of the table gives the earlier points, the later points, the pairs (later=earlier), the
+   * later points without a pair and the earlier points without a pair.
+   */
   @ParameterizedTest(name = "{0}")
-  @MethodSource("renumberedPointsWithAlikeWords")
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          in a language with letters that are not ASCII | a (α) A replaced Έλεγχος ασφαλείας επιβατών με ανιχνευτή μετάλλων | a (α) B inserted Νέο στοιχείο για τους ελέγχους; b (β) B renumbered Έλεγχος ασφαλείας επιβατών με ανιχνευτή μετάλλων και εκρηκτικών | b=a | a |
+          a deleted point before it has some of its words | a (a) A replaced The competent authority shall maintain records of all inspections.; b (b) A replaced The competent authority shall conduct security screening and inspections.; c (c) A replaced The competent authority shall verify compliance with safety standards. | a (a) A replaced The competent authority shall maintain records of all inspections.; b (b) B renumbered The competent authority shall verify compliance with safety standards and rules. | b=c | | b
+          less than half of the words are in the two | a (a) A replaced The competent authority shall maintain records of all inspections.; b (b) A replaced Security rules for maritime ports and terminal facilities. | a (a) A replaced The competent authority shall maintain records of all inspections.; b (b) B renumbered Civil aviation operations conducted by licensed commercial air carriers. | | b | b
+          """)
   void pairsARenumberedPointByAlikeWords(
       String name,
-      Element earlier,
-      Element later,
-      Map<String, String> pairs,
-      List<String> laterWithoutAPair,
-      List<String> earlierWithoutAPair) {
-    pairs.forEach((laterEId, earlierEId) ->
-        assertThat(was(earlier, later, laterEId)).as(laterEId).hasValue(earlierEId));
-    laterWithoutAPair.forEach(
-        laterEId -> assertThat(was(earlier, later, laterEId)).as(laterEId).isEmpty());
-    earlierWithoutAPair.forEach(
-        earlierEId -> assertThat(is(earlier, later, earlierEId)).as(earlierEId).isEmpty());
-  }
-
-  private static Stream<Arguments> renumberedPointsWithAlikeWords() {
-    return Stream.of(
-        arguments(
-            "in a language with letters that are not ASCII",
-            points(
-                lettered(
-                    "a",
-                    "(α)",
-                    "Έλεγχος ασφαλείας επιβατών με ανιχνευτή μετάλλων",
-                    "A",
-                    "replaced")),
-            points(
-                lettered("a", "(α)", "Νέο στοιχείο για τους ελέγχους", "B", "inserted"),
-                lettered(
-                    "b",
-                    "(β)",
-                    "Έλεγχος ασφαλείας επιβατών με ανιχνευτή μετάλλων και εκρηκτικών",
-                    "B",
-                    "renumbered")),
-            Map.of("1/pnt_b", "1/pnt_a"),
-            List.of("1/pnt_a"),
-            List.of()),
-        arguments(
-            "a deleted point before it has some of its words",
-            points(
-                lettered(
-                    "a",
-                    "(a)",
-                    "The competent authority shall maintain records of all inspections.",
-                    "A",
-                    "replaced"),
-                lettered(
-                    "b",
-                    "(b)",
-                    "The competent authority shall conduct security screening and inspections.",
-                    "A",
-                    "replaced"),
-                lettered(
-                    "c",
-                    "(c)",
-                    "The competent authority shall verify compliance with safety standards.",
-                    "A",
-                    "replaced")),
-            points(
-                lettered(
-                    "a",
-                    "(a)",
-                    "The competent authority shall maintain records of all inspections.",
-                    "A",
-                    "replaced"),
-                lettered(
-                    "b",
-                    "(b)",
-                    "The competent authority shall verify compliance with safety standards and"
-                        + " rules.",
-                    "B",
-                    "renumbered")),
-            Map.of("1/pnt_b", "1/pnt_c"),
-            List.of(),
-            List.of("1/pnt_b")),
-        arguments(
-            "less than half of the words are in the two",
-            points(
-                lettered(
-                    "a",
-                    "(a)",
-                    "The competent authority shall maintain records of all inspections.",
-                    "A",
-                    "replaced"),
-                lettered(
-                    "b",
-                    "(b)",
-                    "Security rules for maritime ports and terminal facilities.",
-                    "A",
-                    "replaced")),
-            points(
-                lettered(
-                    "a",
-                    "(a)",
-                    "The competent authority shall maintain records of all inspections.",
-                    "A",
-                    "replaced"),
-                lettered(
-                    "b",
-                    "(b)",
-                    "Civil aviation operations conducted by licensed commercial air carriers.",
-                    "B",
-                    "renumbered")),
-            Map.of(),
-            List.of("1/pnt_b"),
-            List.of("1/pnt_b")));
-  }
-
-  /** The point 1/pnt_{@code letter}, with the num {@code num} and a tag of {@code act}. */
-  private static Element lettered(
-      String letter, String num, String words, String act, String modification) {
-    return pointWithNum("1/pnt_" + letter, num, words, act, modification);
+      String earlier,
+      String later,
+      @Nullable String pairs,
+      @Nullable String laterWithoutAPair,
+      @Nullable String earlierWithoutAPair) {
+    assertPairs(points(earlier), points(later), pairs, laterWithoutAPair, earlierWithoutAPair);
   }
 
   @ParameterizedTest(name = "{0}")
-  @MethodSource("tagsLeftFromAnEarlierRenumbering")
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          another act renumbers a point that an earlier act renumbered | 12 12. ActW replaced Old point twelve wording.; 13 13. ActX renumbered Point thirteen wording. | 13 13. ActY renumbered Old point twelve wording. | 13=12 | | 13
+          the same act renumbers again, with another tag id | 12 12. ActX/M001 replaced Old point twelve wording.; 13 13. ActX/M001 renumbered Point thirteen wording. | 13 13. ActX/M002 renumbered Old point twelve wording. | 13=12 | | 13
+          both texts have the same tags | 12 12. ActW replaced Point twelve wording.; 13 13. ActX renumbered Point thirteen wording. | 12 12. ActW replaced Point twelve wording.; 13 13. ActX renumbered Point thirteen wording. | 12=12 13=13 | |
+          both texts have the same tag, and the words change | 13 13. ActX renumbered Point thirteen old text. | 13 13. ActX renumbered Point thirteen new text. | 13=13 | |
+          """)
   void pairsAPointWithATagLeftFromAnEarlierRenumbering(
       String name,
+      String earlier,
+      String later,
+      @Nullable String pairs,
+      @Nullable String laterWithoutAPair,
+      @Nullable String earlierWithoutAPair) {
+    assertPairs(points(earlier), points(later), pairs, laterWithoutAPair, earlierWithoutAPair);
+  }
+
+  private static void assertPairs(
       Element earlier,
       Element later,
-      Map<String, String> pairs,
-      List<String> earlierWithoutAPair) {
-    pairs.forEach((laterEId, earlierEId) ->
-        assertThat(was(earlier, later, laterEId)).as(laterEId).hasValue(earlierEId));
-    earlierWithoutAPair.forEach(
-        earlierEId -> assertThat(is(earlier, later, earlierEId)).as(earlierEId).isEmpty());
+      @Nullable String pairs,
+      @Nullable String laterWithoutAPair,
+      @Nullable String earlierWithoutAPair) {
+    for (var pair : ends(pairs)) {
+      var eIds = pair.split("=", -1);
+      assertThat(was(earlier, later, eId(eIds[0]))).as(pair).hasValue(eId(eIds[1]));
+    }
+    for (var point : ends(laterWithoutAPair)) {
+      assertThat(was(earlier, later, eId(point))).as(point).isEmpty();
+    }
+    for (var point : ends(earlierWithoutAPair)) {
+      assertThat(is(earlier, later, eId(point))).as(point).isEmpty();
+    }
   }
 
-  private static Stream<Arguments> tagsLeftFromAnEarlierRenumbering() {
-    return Stream.of(
-        arguments(
-            "another act renumbers a point that an earlier act renumbered",
-            points(
-                point("12", "Old point twelve wording.", "ActW", "replaced"),
-                point("13", "Point thirteen wording.", "ActX", "renumbered")),
-            points(point("13", "Old point twelve wording.", "ActY", "renumbered")),
-            Map.of("1/pnt_13", "1/pnt_12"),
-            List.of("1/pnt_13")),
-        arguments(
-            "the same act renumbers again, with another tag id",
-            points(
-                point("12", "Old point twelve wording.", "ActX", "M001", "replaced"),
-                point("13", "Point thirteen wording.", "ActX", "M001", "renumbered")),
-            points(point("13", "Old point twelve wording.", "ActX", "M002", "renumbered")),
-            Map.of("1/pnt_13", "1/pnt_12"),
-            List.of("1/pnt_13")),
-        arguments(
-            "both texts have the same tags",
-            points(
-                point("12", "Point twelve wording.", "ActW", "replaced"),
-                point("13", "Point thirteen wording.", "ActX", "renumbered")),
-            points(
-                point("12", "Point twelve wording.", "ActW", "replaced"),
-                point("13", "Point thirteen wording.", "ActX", "renumbered")),
-            Map.of("1/pnt_12", "1/pnt_12", "1/pnt_13", "1/pnt_13"),
-            List.of()),
-        arguments(
-            "both texts have the same tag, and the words change",
-            points(point("13", "Point thirteen old text.", "ActX", "renumbered")),
-            points(point("13", "Point thirteen new text.", "ActX", "renumbered")),
-            Map.of("1/pnt_13", "1/pnt_13"),
-            List.of()));
+  /**
+   * The text of the points that {@code row} gives, separated by ";". Each point is the end of its
+   * eId, its num, the act of its tag (with "/" and the tag id, if it has one), its modification and
+   * its words.
+   */
+  private static Element points(String row) {
+    return text(
+        Arrays.stream(row.split(";", -1))
+            .map(point -> point.strip().split(" ", 5))
+            .map(point -> {
+              var tag = point[2].split("/", -1);
+              return pointWithNum(
+                  eId(point[0]),
+                  point[1],
+                  point[4],
+                  tag[0],
+                  tag.length > 1 ? tag[1] : "",
+                  point[3]);
+            })
+            .toArray(Element[]::new));
   }
 
-  /** The point 1/pnt_{@code number}, with a tag of {@code act}. */
-  private static Element point(String number, String words, String act, String modification) {
-    return pointWithNum("1/pnt_" + number, number + ".", words, act, modification);
+  private static List<String> ends(@Nullable String cell) {
+    return cell == null ? List.of() : List.of(cell.split(" ", -1));
   }
 
-  /** The point 1/pnt_{@code number}, with the tag {@code tag} of {@code act}. */
-  private static Element point(
-      String number, String words, String act, String tag, String modification) {
-    return pointWithNum("1/pnt_" + number, number + ".", words, act, tag, modification);
-  }
-
-  private static Element points(Element... points) {
-    return text(points);
+  private static String eId(String end) {
+    return "1/pnt_" + end;
   }
 
   /**
