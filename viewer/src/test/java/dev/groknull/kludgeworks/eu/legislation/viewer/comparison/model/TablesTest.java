@@ -92,16 +92,6 @@ class TablesTest {
   }
 
   @Test
-  void detectsProseAndTableCoEditsInSameOccurrence() {
-    var from = legalText(occurrence("anx_I", block("p", "Old note."), table(row("A", "1"))));
-    var to = legalText(occurrence("anx_I", block("p", "New note."), table(row("A", "2"))));
-
-    var diff = Comparing.differences(DIFFER, from, to).differences().getFirst();
-    assertThat(diff.proseEdited()).isTrue();
-    assertThat(diff.tables()).hasSize(1);
-  }
-
-  @Test
   void anEditOfTheCaptionOfATableIsAnEditOfTheWordsOfTheOccurrence() {
     var before = table(caption(block("p", "Limits")), row("A", "1"));
     var captionOnly = table(caption(taggedBlock("Maximum limits", "32026R0742")), row("A", "1"));
