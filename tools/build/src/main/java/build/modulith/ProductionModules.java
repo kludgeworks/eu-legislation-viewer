@@ -24,8 +24,14 @@ import org.springframework.modulith.core.ApplicationModulesFactory;
 @NullMarked
 public final class ProductionModules implements ApplicationModulesFactory {
 
+  /**
+   * One instance for all calls. Spring Modulith keeps each model by its filter for the life of the
+   * JVM, so a new filter for each call reads all the classes again and keeps one more model.
+   */
+  private static final ProductionClasses PRODUCTION_CLASSES = new ProductionClasses();
+
   @Override
   public ApplicationModules of(Class<?> application) {
-    return ApplicationModules.of(application, new ProductionClasses());
+    return ApplicationModules.of(application, PRODUCTION_CLASSES);
   }
 }
