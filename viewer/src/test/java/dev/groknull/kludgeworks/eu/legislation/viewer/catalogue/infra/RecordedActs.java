@@ -21,10 +21,11 @@ import java.util.Objects;
  * (31993R0752), 920/2005 (32005R0920), 331/2005 (32005R0331), 318/2007 (32007R0318), Directive
  * 2002/53 (32002L0053), 958/2006 (32006R0958), 20/2010 (32010R0020), Decision 2015/435
  * (32015D0435), 2017/894 (32017R0894), Decision 2020/348 (32020D0348), Directive 73/358
- * (31973L0358), the work 31968R5759 and the agreements 22026A00184, 22021A0430(01), 22002A1230(01),
- * 22014A0611(01), 21999A1204(02) and 22005A0210(01). This class reads them as {@link CellarActs}
- * reads Cellar's live answers, with the answer to {@code publications-of.rq} where an act sets a
- * day of a date (2018/1862, 767/2008 and the agreements).
+ * (31973L0358), 6/2002 (32002R0006), the work 31968R5759 and the agreements 22026A00184,
+ * 22021A0430(01), 22002A1230(01), 22014A0611(01), 21999A1204(02) and 22005A0210(01). This class
+ * reads them as {@link CellarActs} reads Cellar's live answers, with the answer to {@code
+ * publications-of.rq} where an act sets a day of a date (2018/1862, 767/2008, 6/2002 and the
+ * agreements).
  */
 public final class RecordedActs {
   private RecordedActs() {}

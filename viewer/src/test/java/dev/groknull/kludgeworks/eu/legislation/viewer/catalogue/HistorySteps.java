@@ -55,6 +55,21 @@ public class HistorySteps {
     assertThat(the.amendingActs(language)).containsExactlyElementsOf(acts);
   }
 
+  @Then("Cellar gives no day of publication for these acts, by their CELEX numbers:")
+  public void notPublished(List<String> celexes) {
+    assertThat(celexes)
+        .allSatisfy(celex ->
+            assertThat(TheHistoryOfAnAct.published(the.act(), new ActIdentifier(celex))).isEmpty());
+  }
+
+  @Then("the last amending acts of the act in {language} are, by their CELEX numbers:")
+  public void lastAmendingActs(Language language, List<String> celexes) {
+    var acts = the.amendingActs(language);
+    assertThat(acts).hasSizeGreaterThan(celexes.size());
+    assertThat(acts.subList(acts.size() - celexes.size(), acts.size()))
+        .containsExactlyElementsOf(celexes.stream().map(ActIdentifier::new).toList());
+  }
+
   @Then("{act} is an amending act of the act in {language}")
   public void amending(ActIdentifier act, Language language) {
     assertThat(the.amendingActs(language)).contains(act);
