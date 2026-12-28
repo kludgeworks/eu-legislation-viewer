@@ -517,8 +517,14 @@ final class CellarDates {
             if (next != null && isNumber(last, next)) {
               provisions.add(new Provision(last, next));
               i++;
-            } else {
+            } else if (!isDashAndNumber(last, tokens, i + 1)) {
               provisions.add(new Provision(last, null));
+            }
+          }
+          case "-" -> {
+            if (next != null && last != null && isNumber(last, next)) {
+              provisions.add(new Provision(last, next));
+              i++;
             }
           }
           case "ET" -> {
@@ -537,6 +543,10 @@ final class CellarDates {
         }
       }
       return new ReadClause(from, days, provisions, named);
+    }
+
+    private static boolean isDashAndNumber(Provision.Type type, String[] tokens, int at) {
+      return at + 1 < tokens.length && tokens[at].equals("-") && isNumber(type, tokens[at + 1]);
     }
 
     /**
