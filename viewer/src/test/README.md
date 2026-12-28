@@ -45,3 +45,24 @@ domain test starts nothing, and that no `*Test` has the name of a rule.
 The Cucumber plugin `RulesMessages` (`tools/build`) runs with the `"rules"` suites and writes
 `rules.ndjson` and `rules-applied.json` to the test outputs for the wiki. `RulesCheckTest`, not this
 plugin, checks that rules and records match.
+
+## Tests outside the viewer
+
+The converter (`libs/formex-converter`), the build tools (`tools/build`, `tools/bzl`) and the task
+scripts (`tools/test/tasks`, `tools/mise-plugins`) use the kinds of the first table. They add no kind.
+
+| Kind | What it checks | Name | What it starts |
+| --- | --- | --- | --- |
+| Rule | The examples of a linter rule or of a Schematron rule | `*.test.yml` (Vale), `*.case` (Semgrep), `LegalTextRulesTest` | The linter only |
+| Domain | One function, template or class, in memory or on temporary files | `*Test` (for example `StylesheetTest`, `PmdCliTest`, and `RuleDocsTest`, `RulesAppliedTest` and `RulesWikiTest` in the rules package), `*_test.py`, `*_test.lua`, `*.xspec` | Nothing |
+| Module | One use case through its entry: one task script, or the conversion of real files | `*.bats`, `test_lint_idea.nu`, `FormexConverterFixturesTest`, `RefusedDocumentsTest` | Real git or the real stylesheet. Doubles only for GitHub, the registries and the scanners |
+| Adapter | Code against the real database or the real tool | `ExpandContractTest`, `PendingMigrationsTest`, `JooqCodegenTest`, `semgrep_rule_test.py`, `vale_rule_test.py` | Postgres, or the tool |
+| Application | All of the converter on the corpus | `CorpusTests` | The corpus mirror (`mise run corpus:test`) |
+
+- `ExpandContractTest`, `PendingMigrationsTest` and `JooqCodegenTest` start Postgres, but keep the
+  end `Test`. They are exceptions: `TestKindsTest` reads only the viewer, so no check refuses their
+  names.
+- Write copies that differ only in their data as one table (`@ParameterizedTest`, `subTest`). XSpec
+  has no table: keep one scenario for each shape of input.
+- Put each scenario where the converter refuses its input in `errors.xspec`. A scenario that needs a
+  full `ACT` with its CELEX stays in its file, because `errors.xspec` sets a blank CELEX.
