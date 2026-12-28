@@ -215,7 +215,6 @@ Feature: What counts as a difference, and how its edits show
       Then point 1.0.5 is not different, though its footnote has a different number
       And its footnote is footnote 2 in the earlier text and footnote 5 in the later text
 
-    @known-bug @ISS-271
     Example: The indents of a footnote with a changed number
       Given the texts of 692/2008 of 19 March 2013 and of 1 July 2013
       Then no indent of a footnote is a difference of its own
