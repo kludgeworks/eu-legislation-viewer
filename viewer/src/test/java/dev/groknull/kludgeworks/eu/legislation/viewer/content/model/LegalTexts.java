@@ -74,6 +74,10 @@ public final class LegalTexts {
    * JSON and decoded. For example, {@code 02015R1998-20260322}. It is read one time in a run.
    */
   public static Element stored(String name) {
+    // The run of tests per method (tools/testsperline) turns the memo off: each test runs its code.
+    if ("false".equals(System.getProperty("testsperline.memo"))) {
+      return read(name);
+    }
     return STORED.computeIfAbsent(name, LegalTexts::read);
   }
 

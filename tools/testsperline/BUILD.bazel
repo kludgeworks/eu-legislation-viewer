@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: MIT
+# Tests per method (mise run test:per-method). With --config=tests-per-method, junit_run
+# (tools/bzl/rules/spring_modulith.bzl) starts each test JVM with the agent and the listener.
+
+load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library", "java_test_suite")
+
+package(default_visibility = ["//visibility:public"])
+
+MAIN = "src/main/java/dev/groknull/kludgeworks/testsperline/"
+
+LISTENER = [
+    MAIN + "PerTestListener.java",
+    MAIN + "package-info.java",
+]
+
+config_setting(
+    name = "on",
+    define_values = {"testsperline": "on"},
+)
+
+# ServiceLoader finds the listener in each JUnit run. It reaches the agent by reflection.
+java_library(
+    name = "listener",
+    srcs = LISTENER,
+    resource_strip_prefix = "tools/testsperline/src/main/resources",
+    resources = glob(["src/main/resources/**"]),
+    deps = [
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_platform_junit_platform_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+    ],
+)
+
+java_library(
+    name = "reader_lib",
+    srcs = glob(
+        [MAIN + "*.java"],
+        exclude = LISTENER,
+    ),
+    deps = [
+        ":listener",
+        "@maven//:io_cucumber_messages",
+        "@maven//:io_cucumber_messages_ndjson",
+        "@maven//:org_jacoco_org_jacoco_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_ow2_asm_asm",
+        "@maven//:tools_jackson_core_jackson_databind",
+    ],
+)
+
+# The task runs its deploy jar with the JDK of mise: a remote build makes it for Linux.
+java_binary(
+    name = "reader",
+    main_class = "dev.groknull.kludgeworks.testsperline.TestsPerMethod",
+    runtime_deps = [":reader_lib"],
+)
+
+java_test_suite(
+    name = "tests",
+    size = "small",
+    srcs = glob(["src/test/java/**/*.java"]),
+    runner = "junit5",
+    test_suffixes = ["Test.java"],
+    runtime_deps = [
+        "@maven//:org_junit_jupiter_junit_jupiter_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
+        "@maven//:org_junit_platform_junit_platform_reporting",
+    ],
+    deps = [
+        ":listener",
+        ":reader_lib",
+        "@maven//:org_assertj_assertj_core",
+        "@maven//:org_jacoco_org_jacoco_core",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_junit_jupiter_junit_jupiter_api",
+    ],
+)

@@ -33,7 +33,11 @@ public final class SampleTexts {
       if (version.date().equals(except)) {
         continue;
       }
-      TAGS.computeIfAbsent(version.celex(), SampleTexts::tags)
+      // The run of tests per method (tools/testsperline) turns the memo off: each test runs its
+      // code.
+      ("false".equals(System.getProperty("testsperline.memo"))
+              ? tags(version.celex())
+              : TAGS.computeIfAbsent(version.celex(), SampleTexts::tags))
           .ifPresent(tags -> texts.put(version, tags));
     }
     return texts;

@@ -107,9 +107,22 @@ def junit_run(name, srcs, runtime_deps, **kwargs):
         args = [src.split("/", 3)[3].rpartition(".")[0].replace("/", ".") for src in srcs],
         main_class = "build.tests.SuiteRunner",
         use_testrunner = False,
-        runtime_deps = runtime_deps + ["//tools/build:suite_runner"],
+        runtime_deps = runtime_deps + ["//tools/build:suite_runner"] + _per_method(["//tools/testsperline:listener"]),
+        data = kwargs.pop("data", []) + _per_method(["@maven//:org_jacoco_org_jacoco_agent_runtime"]),
+        # The last -D of a property wins, so these come after the flags of the run.
+        jvm_flags = kwargs.pop("jvm_flags", []) + _per_method([
+            "-javaagent:$(rootpath @maven//:org_jacoco_org_jacoco_agent_runtime)=output=none,sessionid=start,includes=dev.groknull.kludgeworks.eu.legislation.*",
+            "-Dtestsperline.memo=false",
+        ] + ["-D%s.execution.parallel.enabled=false" % engine for engine in ["cucumber", "junit.jupiter"]]),
         **kwargs
     )
+
+def _per_method(values):
+    """The values only in the run of tests per method (--config=tests-per-method, tools/testsperline)."""
+    return select({
+        "//tools/testsperline:on": values,
+        "//conditions:default": [],
+    })
 
 def _runs(name, srcs, runs, application):
     for run, attributes in runs.items():
