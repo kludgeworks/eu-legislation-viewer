@@ -69,6 +69,7 @@ Feature: When an act applies
     - ART and a number: an article. ANN: an annex. The number of an annex is in digits or in Roman
       numerals.
     - ET and a number: one more provision of the same type.
+    - A dash and a number: one more provision of the same type.
     - ET and a CELEX number: a later act.
     - V: "see". It does not change what sets the date.
     # @end
@@ -90,10 +91,10 @@ Feature: When an act applies
       Given the act 767/2008 as Cellar has it
       Then a date of 610/2013 names "Annex I"
 
-    @known-bug @ISS-313
-    Example: A range of provisions
+    Example: Provisions that Cellar separates with dashes
       Given the act 767/2008 as Cellar has it
       Then a date of 610/2013 names "Annex II"
+      And a date of 610/2013 names "Article 3"
 
   # Cellar's comment on an end of validity marks an end for a part with a code of the authority
   # table fd_330: FIN/VAL/PART ("Partial end of validity") or REMPLPART ("Partial replacement").
