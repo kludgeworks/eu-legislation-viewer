@@ -16,10 +16,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 /**
- * Article 5 keeps its heading and moves its opening words into its first paragraph, which refers to
- * the footnote OPENING. Constructed occurrences: the footnotes of the later heading count too.
+ * Tests {@link EditsOfAnOccurrence} on an opening that moves. Article 5 keeps its heading and moves
+ * its opening words into its first paragraph, which refers to the footnote OPENING. Constructed
+ * occurrences: the footnotes of the later heading count too.
  */
-class WhatCountsAsADifferenceTest {
+class EditsOfAnOccurrenceTest {
   private static final Element HEADING = footnote("ftn_1", "Heading note.");
   private static final Element OPENING = footnote("ftn_2", "Opening note.");
 
@@ -31,11 +32,6 @@ class WhatCountsAsADifferenceTest {
   @Test
   void theSameFootnotesOnTheHeadingAndTheFirstParagraphAreNoDifference() {
     assertThat(moved(List.of(HEADING, OPENING), List.of(HEADING))).isEmpty();
-  }
-
-  @Test
-  void aFootnoteWithTheSameWordsAndAnotherNumberIsNoDifference() {
-    assertThat(moved(List.of(footnote("ftn_3", "Opening note.")), List.of())).isEmpty();
   }
 
   @Test

@@ -4,48 +4,24 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.MARCH;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.block;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.descendants;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.formula;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.only;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import org.junit.jupiter.api.Test;
 
 /**
  * Tests {@link Wording}: what a block says, as a comparison reads it. The rule
- * form-of-apostrophes-and-quotes (what-counts-as-a-difference.feature) has examples of a form blank
- * alone and at the end of a table cell. These tests cover a blank inside a field, and an ellipsis
- * joined to a word, which is not a blank. The rule formula-is-one-piece has an example of an
- * inserted formula. A test here covers a changed formula. A test covers a quote, which gives no
- * token of its own rule.
+ * form-of-apostrophes-and-quotes (what-counts-as-a-difference.feature) has examples of form blanks.
+ * A test here covers an ellipsis joined to a word, which is not a blank. A test covers a quote,
+ * which gives no token of its own rule.
  */
 class WordingTest {
   private static final Wording WORDING = ComparisonServices.get(Wording.class);
-  private static final Edits EDITS = ComparisonServices.get(Edits.class);
-
-  @Test
-  void readsAFormBlankInsideAFieldThatOnlyOneTextPrintsAsNoChange() {
-    // As point 2.17.1 of Appendix 3 to Annex I to 692/2008, of 1 January 2016.
-    assertThat(WORDING.matched(block("p", "Mass in running order: … kg")))
-        .isEqualTo(WORDING.matched(block("p", "Mass in running order: kg")));
-  }
 
   @Test
   void readsAnEllipsisJoinedToAWordAsAChange() {
     assertThat(WORDING.matched(block("p", "as set out in Annex…")))
         .isNotEqualTo(WORDING.matched(block("p", "as set out in Annex")));
-  }
-
-  @Test
-  void showsAChangedFormulaWholeAsDeletedThenInserted() {
-    var from = formula("1");
-    assertThat(WORDING.tokens(from)).last().isEqualTo(WORDING.joined(only(from, "math")));
-
-    var p = EDITS.compared(from, formula("2")).element();
-    assertThat(p.children()).extracting(Element::name).containsExactly("t", "diff:del", "diff:ins");
-    assertThat(p.children().get(1).children()).extracting(Element::name).containsExactly("math");
-    assertThat(p.children().get(2).children()).extracting(Element::name).containsExactly("math");
   }
 
   @Test

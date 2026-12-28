@@ -106,6 +106,11 @@ Feature: What the summary and the legend of a comparison say
       And the Differences view places point 1.2.2.2 point (a) in a fold
       And the Differences view places point 1.2.2.1 in a fold
 
+    Example: The opening of the point that holds the first difference
+      Given the comparison of the texts of 2015/1998 of 22 March 2026 and of 1 October 2026
+      Then the Differences view places point 8.1.2.3 as the opening of an occurrence
+      And the opening of point 8.1.2.3 shows "8.1.2.3" and "The following means or method of screening, either individually or in combination, shall be applied:"
+
     Example: The text of 1 October 2026 against the text of 22 March 2026
       Given the comparison of the texts of 2015/1998 of 22 March 2026 and of 1 October 2026
       Then the Differences view places each occurrence of the later text one time, in the order of the text

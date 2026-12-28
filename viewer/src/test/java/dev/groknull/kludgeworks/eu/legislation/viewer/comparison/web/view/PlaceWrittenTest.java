@@ -2,11 +2,12 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.DifferenceViews;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.DifferencesWrittenComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Shown;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBinding;
@@ -17,10 +18,15 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Tests the wording at one place of a comparison and the wording of one provision on the two days,
@@ -39,24 +45,38 @@ class PlaceWrittenTest {
   private static final List<Shown> ALL =
       List.of(shown(Kind.INSERTED), shown(Kind.DELETED), shown(Kind.CHANGED));
 
-  @Test
-  void aPlaceWithNoDifferenceSaysSo() {
-    var place = place(List.of(), null);
+  /** Article 1 of 2015/1998 is the same in its texts of 22 March and of 1 October 2026. */
+  @ParameterizedTest
+  @CsvSource({"false, place.same", "true, sides.same"})
+  void saysThatAPlaceWithNoDifferenceHasTheSameWordingInBothTexts(boolean sides, String key) {
+    var avsec = RecordedComparison.marchToOctober();
+    var place = sides ? avsec.sides("art_1") : avsec.place("art_1", null);
 
     assertThat(place.body().children()).hasSize(1);
-    assertThat(place.expectFirst("p.hint").text()).isEqualTo(WORDS.text("place.same"));
+    assertThat(place.expectFirst("p.hint").text()).isEqualTo(WORDS.text(key));
+  }
+
+  /**
+   * 2019/413 changed points of Attachment 5-A, which the text of 15 March 2021 tags at chapter 5.
+   */
+  @Test
+  void aLeadSaysWhichActTheTextTagsAtThePlaceOfItsChanges() {
+    var avsec =
+        RecordedComparison.of(
+            RecordedComparison.AVSEC,
+            "32015R1998",
+            LocalDate.of(2020, 7, 2),
+            LocalDate.of(2021, 3, 15));
+
+    assertThat(
+            avsec.place("anx/pnt_5", new ActIdentifier("32019R0413")).expectFirst("p.hint").text())
+        .isEqualTo(WORDS.text(Message.of("place.tagged").with("act", "2019/413")));
+    assertThat(RecordedComparison.marchToOctober().place("anx/pnt_8.1.2.3", null).select("p.hint"))
+        .isEmpty();
   }
 
   @Test
-  void aLeadSaysItsWordsInAHint() {
-    var lead = Message.of("place.tagged").with("act", "2026/449");
-
-    assertThat(place(ALL, lead).expectFirst("p.hint").text()).isEqualTo(WORDS.text(lead));
-    assertThat(place(ALL, null).select("p.hint")).isEmpty();
-  }
-
-  @Test
-  void eachDifferenceOfAPlaceHasTheClassOfItsKind() {
+  void aPlaceWithAnInsertionADeletionAndAChangeGivesEachTheClassOfItsKind() {
     assertThat(place(ALL, null).select("div.book > div.place-difference").eachAttr("class"))
         .containsExactly(
             "place-difference difference-inserted",
@@ -64,33 +84,56 @@ class PlaceWrittenTest {
             "place-difference difference-changed");
   }
 
-  @Test
-  void sidesWithNoDifferenceSaySo() {
-    var sides = sides(List.of());
+  static Stream<Arguments> absent() {
+    return Stream.of(
+        // 2024/1619 inserted paragraph 3 of Article 100 of 2013/36.
+        arguments(
+            RecordedComparison.of(
+                "/eli/dir/2013/36/eng/compare",
+                "32013L0036",
+                LocalDate.of(2025, 1, 17),
+                LocalDate.of(2026, 1, 11)),
+            "art_100/par_3",
+            "from"),
+        // 2017/815 deleted point 12.7.1.4 of the annex of 2015/1998.
+        arguments(
+            RecordedComparison.of(
+                RecordedComparison.AVSEC,
+                "32015R1998",
+                LocalDate.of(2016, 2, 29),
+                LocalDate.of(2017, 6, 7)),
+            "anx/pnt_12.7.1.4",
+            "to"));
+  }
 
-    assertThat(sides.body().children()).hasSize(1);
-    assertThat(sides.expectFirst("p.hint").text()).isEqualTo(WORDS.text("sides.same"));
+  @ParameterizedTest
+  @MethodSource("absent")
+  void theTextWithoutTheProvisionSaysThatItIsAbsentInTheSidesAndInTheSynopsis(
+      RecordedComparison comparison, String eId, String without) {
+    var with = without.equals("from") ? "to" : "from";
+    var number =
+        comparison.shown().stream()
+            .filter(each -> each.difference().eId().equals(eId))
+            .findFirst()
+            .orElseThrow()
+            .number();
+
+    var side = comparison.sides(eId).expectFirst("div.ledger-row");
+    var row = comparison.synopsisView().expectFirst("div.ledger-row#difference-" + number);
+    for (var each : List.of(side, row)) {
+      assertThat(each.select("> div." + without + " > p.absent")).hasSize(1);
+      assertThat(each.select("> div." + with + " > p.absent")).isEmpty();
+    }
   }
 
   @Test
-  void aSideWithoutTheProvisionSaysSo() {
-    var rows = sides(ALL).select("div.ledger-row");
+  void theHeadOfTheSidesNamesTheTwoDays() {
+    var days =
+        RecordedComparison.marchToOctober()
+            .sides("anx/pnt_8.1.2.3/pnt_c")
+            .select("div.ledger-head > div.column > span.day");
 
-    assertThat(rows.eachAttr("data-kind")).containsExactly("inserted", "deleted", "changed");
-    assertThat(rows.stream().map(row -> row.select("> div.from > p.absent").size()))
-        .containsExactly(1, 0, 0);
-    assertThat(rows.stream().map(row -> row.select("> div.to > p.absent").size()))
-        .containsExactly(0, 1, 0);
-  }
-
-  @Test
-  void theHeadNamesTheTwoDays() {
-    var days = sides(ALL).select("div.ledger-head > div.column > span.day");
-
-    assertThat(days.eachText())
-        .containsExactly(
-            WORDS.text(Message.of("date.plain").with("day", PAGE.earlier())),
-            WORDS.text(Message.of("date.plain").with("day", PAGE.later())));
+    assertThat(days.eachText()).containsExactly("22 March 2026", "1 October 2026");
   }
 
   @Test
@@ -122,10 +165,7 @@ class PlaceWrittenTest {
   }
 
   private static Document place(List<Shown> shown, @Nullable Message lead) {
-    return Jsoup.parse(DifferencesWrittenComponents.place(WORDS, shown, PAGE, lead));
-  }
-
-  private static Document sides(List<Shown> shown) {
-    return Jsoup.parse(DifferencesWrittenComponents.sides(WORDS, shown, PAGE));
+    return Jsoup.parse(
+        DifferenceViews.place(WORDS, shown, PAGE, lead, new ImageBindings(null, null)));
   }
 }

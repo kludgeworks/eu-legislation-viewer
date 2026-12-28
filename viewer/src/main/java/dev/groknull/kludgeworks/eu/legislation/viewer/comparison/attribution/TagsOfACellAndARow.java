@@ -32,19 +32,13 @@ record TagsOfACellAndARow(
     if (!row.isEmpty()) {
       return row;
     }
-    var common = common();
-    if (!common.isEmpty()) {
-      return common;
+    var tagged = cells.stream().filter(tags -> !tags.isEmpty()).toList();
+    if (tagged.size() == 1) {
+      return tagged.getFirst();
     }
     if (!table.isEmpty()) {
       return table;
     }
     return occurrence;
-  }
-
-  /** Returns the tags of the tagged cells of the row if all of them have the same tags. */
-  private List<Tag> common() {
-    var tagged = cells.stream().filter(tags -> !tags.isEmpty()).distinct().toList();
-    return tagged.size() == 1 ? tagged.getFirst() : List.of();
   }
 }

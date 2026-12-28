@@ -10,7 +10,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.RowFolds;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
@@ -75,7 +74,6 @@ class DifferenceController {
   private final Content content;
   private final Fragments fragments;
   private final Histories histories;
-  private final WhoMadeIt who;
 
   DifferenceController(
       ComparedTexts compared,
@@ -83,11 +81,9 @@ class DifferenceController {
       Content content,
       LegalImages images,
       Release release,
-      Histories histories,
-      WhoMadeIt who) {
+      Histories histories) {
     this.compared = compared;
     this.histories = histories;
-    this.who = who;
     this.comparisons = comparisons;
     this.content = content;
     this.fragments = new Fragments(compared, release, images);
@@ -160,12 +156,7 @@ class DifferenceController {
     var deleted = difference.kind() == Kind.DELETED;
     if (table == null && rows == null) {
       var html =
-          fragments.render(
-              DifferencesView.Shown.alone(
-                      difference, who.modificationWithoutAnAct(difference.kind()))
-                  .folded(page),
-              pair,
-              deleted);
+          fragments.render(DifferencesView.Shown.alone(difference).folded(page), pair, deleted);
       LOG.info(
           "Difference of {} from {} to {} in {}{} at {}, in {} ms",
           ends.act().id(),
@@ -246,11 +237,7 @@ class DifferenceController {
       return null;
     }
     var found = compared.at(ends, eIds).orElseThrow(Requests::notFound);
-    var shown =
-        found.differences().stream()
-            .map(each ->
-                DifferencesView.Shown.alone(each, who.modificationWithoutAnAct(each.kind())))
-            .toList();
+    var shown = found.differences().stream().map(DifferencesView.Shown::alone).toList();
     var images = fragments.images(pair);
     String rendered;
     if (sides) {

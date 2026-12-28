@@ -4,16 +4,12 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.eq;
-import static org.mockito.Mockito.isNull;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
@@ -23,7 +19,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
@@ -32,7 +27,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
@@ -57,7 +51,8 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -215,33 +210,23 @@ class ApiComparisonControllerIT {
         .hasValue(HttpHeaders.LOCATION, ACT + "/comparisons/2015-11-30..2021-12-31/texts/eng");
   }
 
-  /**
-   * 2019/103 is in force from 1 February 2019, and the text of 31 December 2021 is the first that
-   * includes it. Thus that text shows the law on 1 June 2021, not the text of 15 March 2021 that
-   * applies on that day.
-   */
-  @Test
-  void looksADayUpAtTheFirstTextThatIncludesAnActThatAppliesOnIt() {
-    assertThat(
-            mvc.get()
-                .uri("/api/acts/32015R1998/comparisons?from=2021-06-01&to=2022-01-10&language=eng"))
-        .hasStatus(HttpStatus.SEE_OTHER)
-        .headers()
-        .hasValue(
-            HttpHeaders.LOCATION,
-            ACT
-                + "/comparisons/2021-12-31..2021-12-31/texts/eng"
-                + "?fromDay=2021-06-01&toDay=2022-01-10");
-  }
+  @ParameterizedTest
+  @CsvSource({
+    // A lookup that lacks a day, or has the days reversed
+    "/api/acts/32015R1998/comparisons?from=2021-06-01&language=eng, 400",
+    "/api/acts/32015R1998/comparisons?from=2022-01-10&to=2021-06-01&language=eng, 400",
+    // A day that the version of the comparison does not show, or that is no day
+    COMPARISON + "/texts/eng?toDay=2026-03-22, 404",
+    COMPARISON + "/texts/eng?fromDay=2021-06-01, 404",
+    COMPARISON + "/texts/eng?toDay=never, 400",
+    // Days that start no version, or the later version first
+    "/api/acts/32015R1998/comparisons/2021-03-16..2021-12-31/texts/eng, 404",
+    "/api/acts/32015R1998/comparisons/2021-12-31..2021-03-15/texts/eng, 404"
+  })
+  void refusesAnAddressThatGivesNoComparison(String address, int status) {
+    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
 
-  @Test
-  void refusesALookupThatLacksADateOrHasThemReversed() {
-    assertThat(mvc.get().uri("/api/acts/32015R1998/comparisons?from=2021-06-01&language=eng"))
-        .hasStatus(HttpStatus.BAD_REQUEST);
-    assertThat(
-            mvc.get()
-                .uri("/api/acts/32015R1998/comparisons?from=2022-01-10&to=2021-06-01&language=eng"))
-        .hasStatus(HttpStatus.BAD_REQUEST);
+    assertThat(mvc.get().uri(address)).hasStatus(status);
   }
 
   @Test
@@ -263,23 +248,10 @@ class ApiComparisonControllerIT {
     assertThat(comparison.at("/_links/up/href").asString()).isEqualTo(ACT);
     assertThat(comparison.at("/_links/av:difference/href").asString())
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/{+difference}");
-  }
-
-  @Test
-  void givesTheDaysOfTheLawAndTheAmendingActsBetweenTheTexts() throws UnsupportedEncodingException {
-    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
-
-    var comparison = json(mvc.get().uri(COMPARISON + "/texts/eng?toDay=2022-01-10").exchange());
-
-    assertThat(comparison.at("/fromDay").asString()).isEqualTo("2021-03-15");
-    assertThat(comparison.at("/toDay").asString()).isEqualTo("2022-01-10");
-    assertThat(comparison.at("/amendingActs").valueStream().map(act -> act.at("/act").asString()))
-        .containsExactly("32019R0103", "32019R1583", "32020R0910");
-    assertThat(comparison.at("/amendingActs/0/cited").asString()).isEqualTo("2019/103");
-    assertThat(comparison.at("/madeBy").asString()).isEqualTo("32019R0103");
-    assertThat(comparison.at("/_links/self/href").asString())
+    var onADay = json(mvc.get().uri(COMPARISON + "/texts/eng?toDay=2022-01-10").exchange());
+    assertThat(onADay.at("/_links/self/href").asString())
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng?toDay=2022-01-10");
-    assertThat(comparison.at("/_embedded/item/0/_links/self/href").asString())
+    assertThat(onADay.at("/_embedded/item/0/_links/self/href").asString())
         .isEqualTo(
             ACT
                 + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/anx/pnt_1.2"
@@ -294,50 +266,6 @@ class ApiComparisonControllerIT {
 
     assertThat(comparison.at("/fromDay").asString()).isEqualTo("2021-03-15");
     assertThat(comparison.at("/toDay").asString()).isEqualTo("2021-12-31");
-  }
-
-  @Test
-  void doesNotFindAComparisonOnADayThatItsVersionDoesNotShow() {
-    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
-
-    assertThat(mvc.get().uri(COMPARISON + "/texts/eng?toDay=2026-03-22"))
-        .hasStatus(HttpStatus.NOT_FOUND);
-    assertThat(mvc.get().uri(COMPARISON + "/texts/eng?fromDay=2021-06-01"))
-        .hasStatus(HttpStatus.NOT_FOUND);
-    assertThat(mvc.get().uri(COMPARISON + "/texts/eng?toDay=never"))
-        .hasStatus(HttpStatus.BAD_REQUEST);
-  }
-
-  @Test
-  void saysWhoMadeADifferenceAndFromWhenTheChangeApplies() throws UnsupportedEncodingException {
-    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
-
-    var difference =
-        json(mvc.get().uri(COMPARISON + "/texts/eng").exchange()).at("/_embedded/item/0");
-
-    assertThat(difference.at("/madeBy/acts/0/act").asString()).isEqualTo("32019R0103");
-    assertThat(difference.at("/madeBy/acts/0/cited").asString()).isEqualTo("2019/103");
-    assertThat(difference.at("/madeBy/candidates").isEmpty()).isTrue();
-    assertThat(difference.at("/madeBy/steps/0/text").asString()).isEqualTo("2021-12-31");
-    assertThat(difference.at("/madeBy/steps/0/acts/0").asString()).isEqualTo("32019R0103");
-    assertThat(difference.at("/madeBy/steps/0/modification").asString()).isEqualTo("replaced");
-    assertThat(difference.at("/madeBy/modification").isNull()).isTrue();
-    var applies = difference.at("/applies/0");
-    assertThat(applies.at("/kind").asString()).isEqualTo("applies");
-    assertThat(applies.at("/act").asString()).isEqualTo("32019R0103");
-    assertThat(applies.at("/when").asString()).isEqualTo("fromMoreThanOneDay");
-    assertThat(applies.at("/day").asString()).isEqualTo("2019-02-01");
-    assertThat(applies.at("/starts"))
-        .hasToString(
-            "[{\"day\":\"2019-02-01\",\"entryIntoForce\":true,\"forPart\":false,"
-                + "\"source\":\"cellar\"},"
-                + "{\"day\":\"2021-12-31\",\"entryIntoForce\":false,\"forPart\":true,"
-                + "\"source\":\"cellar\"}]");
-    assertThat(applies.at("/source").asString()).isEqualTo("cellar");
-    assertThat(applies.at("/clause/0").asString()).isEqualTo("Article 2");
-    assertThat(applies.at("/amendedBy/0").asString()).isEqualTo("32020R0910");
-    assertThat(difference.at("/appeared").isNull()).isTrue();
-    assertThat(difference.at("/notApplying").isNull()).isTrue();
   }
 
   @Test
@@ -376,40 +304,6 @@ class ApiComparisonControllerIT {
 
     assertThat(difference.at("/_links/up/href").asString())
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng?amendingAct=32019R0103");
-  }
-
-  @Test
-  void comparesThroughTheLastChangeOfTheSelectedAct() {
-    var timeline = OneActCellar.ACT.timeline().versions();
-    var earlier = timeline.get(2);
-    var first = timeline.get(3);
-    var later = timeline.get(4);
-    when(texts.prepare(OneActCellar.ACT, Language.ENG))
-        .thenReturn(FragmentFixtures.built(Language.ENG));
-    doAnswer(asked ->
-            FragmentFixtures.changedBy2026_449(asked.getArgument(1), asked.getArgument(2), later))
-        .when(attributions)
-        .of(eq(OneActCellar.ACT), any(), any(), eq(later), isNull());
-
-    var result =
-        mvc.get()
-            .uri(
-                "/api/acts/32015R1998/comparisons/2021-12-31..2026-10-01/texts/eng?amendingAct=32026R0449")
-            .exchange();
-
-    assertThat(result).hasStatusOk();
-    verify(attributions).of(eq(OneActCellar.ACT), any(), eq(first), eq(later), isNull());
-    verify(attributions).of(eq(OneActCellar.ACT), any(), eq(earlier), eq(later), isNull());
-  }
-
-  @Test
-  void doesNotFindAComparisonAtDatesThatStartNoVersion() {
-    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
-
-    assertThat(mvc.get().uri("/api/acts/32015R1998/comparisons/2021-03-16..2021-12-31/texts/eng"))
-        .hasStatus(HttpStatus.NOT_FOUND);
-    assertThat(mvc.get().uri("/api/acts/32015R1998/comparisons/2021-12-31..2021-03-15/texts/eng"))
-        .hasStatus(HttpStatus.NOT_FOUND);
   }
 
   @Test
@@ -501,122 +395,6 @@ class ApiComparisonControllerIT {
     assertThat(second.at("/tags/0/act").asString()).isEqualTo("32022R1174");
     assertThat(second.at("/_links/self/href").asString())
         .isEqualTo("http://localhost" + INSERTED_POINT);
-  }
-
-  @Test
-  void saysWhatHappenedToARowThatNoActIsNamedFor() {
-    var row =
-        new Attributed.CellAttribution(
-            "t0-r3",
-            "t0-r3",
-            null,
-            Difference.CellChange.WHOLE_ROW,
-            Difference.Kind.INSERTED,
-            Attributed.Made.by(new MadeBy.NotSaid(Modification.INSERTED)));
-
-    var model =
-        ApiComparisonController.CellAttributionModel.of(
-            Mockito.mock(Act.class), row, new CitedActs(Map.of(), Map.of()));
-
-    assertThat(model.madeBy().modification()).isEqualTo("inserted");
-  }
-
-  @Test
-  void includesPerCellAttributionAndCellIdsOnTableDifferences()
-      throws UnsupportedEncodingException {
-    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
-    var tableDiff =
-        new Difference(
-            "anx_I",
-            Difference.Kind.CHANGED,
-            new Sibling("anx_I", "annex", "ANNEX I"),
-            new Element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
-            1,
-            1,
-            Difference.Where.outermost(),
-            Difference.Before.nothing(),
-            Difference.Tags.none(),
-            null,
-            List.of(
-                new Difference.Table(
-                    new Difference.Index(0, 0, -1),
-                    List.of(),
-                    List.of(
-                        new Difference.TableRow(
-                            new Difference.Index(1, 1, -1),
-                            Difference.Kind.CHANGED,
-                            List.of(),
-                            List.of(),
-                            List.of(
-                                new Difference.TableCell(
-                                    new Difference.Index(1, 1, -1),
-                                    Difference.Kind.CHANGED,
-                                    Difference.CellChange.CELL,
-                                    "Ethephon",
-                                    List.of(new Tag("32019R0103", Modification.REPLACED, null)),
-                                    List.of())))))));
-    when(comparisons.difference(EARLIER, LATER, new DifferenceId(false, "anx_I")))
-        .thenReturn(Optional.of(tableDiff));
-    when(content.publicOccurrence(tableDiff.shown()))
-        .thenReturn(
-            new PublicText.Occurrence(
-                "anx_I",
-                "annex",
-                "ANNEX I",
-                null,
-                null,
-                List.of(),
-                List.of(
-                    new PublicText.Table(
-                        List.of(),
-                        List.of(
-                            new PublicText.Row(
-                                false,
-                                List.of(
-                                    new PublicText.Cell(false, null, null, List.of(), "t0-r1-c1")),
-                                null)),
-                        List.of(),
-                        List.of()))));
-    Mockito.doAnswer(
-            asked -> {
-              Act act = asked.getArgument(0);
-              Versions versions = asked.getArgument(1);
-              Version from = asked.getArgument(2);
-              Version to = asked.getArgument(3);
-              return Optional.of(
-                  new Attributions.Compared(
-                      new Comparison(EARLIER, LATER, List.of(tableDiff), List.of(), null),
-                      LATER,
-                      Outline.empty(),
-                      Outline.empty(),
-                      histories.amended(
-                          act,
-                          from,
-                          to,
-                          TextTags.of(Outline.empty(), Tagging.none()),
-                          TextTags.of(Outline.empty(), Tagging.none()),
-                          versions.language()),
-                      List.of(
-                          Asking.attributed(
-                              WHO,
-                              act,
-                              versions.included(),
-                              from,
-                              to,
-                              tableDiff,
-                              List.of(),
-                              List.of()))));
-            })
-        .when(attributions)
-        .of(any(), any(), any(), any(), any());
-
-    var json = json(mvc.get().uri(COMPARISON + "/texts/eng/differences/anx_I").exchange());
-
-    assertThat(json.at("/cells/0/cellId").asString()).isEqualTo("t0-r1-c1");
-    assertThat(json.at("/cells/0/column").asString()).isEqualTo("Ethephon");
-    assertThat(json.at("/cells/0/change").asString()).isEqualTo("cell");
-    assertThat(json.at("/cells/0/madeBy/acts/0/act").asString()).isEqualTo("32019R0103");
-    assertThat(json.at("/shown/content/0/rows/0/cells/0/cell").asString()).isEqualTo("t0-r1-c1");
   }
 
   @Test

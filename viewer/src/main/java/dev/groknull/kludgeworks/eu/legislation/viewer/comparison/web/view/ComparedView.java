@@ -4,7 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import java.util.List;
 import java.util.Map;
-import org.jspecify.annotations.Nullable;
+import java.util.Objects;
 
 /**
  * What the three views of a comparison (Differences, Whole text and Synopsis) have in common: the
@@ -33,8 +33,8 @@ public record ComparedView(
     return differences.numbers().size();
   }
 
-  /** Returns the sidenote of the difference {@code shown}, if it has one. */
-  public @Nullable SidenoteView sidenote(DifferencesView.Shown shown) {
-    return sidenotes.get(shown.number());
+  /** Returns the sidenote of the difference {@code shown}. Each difference has one. */
+  public SidenoteView sidenote(DifferencesView.Shown shown) {
+    return Objects.requireNonNull(sidenotes.get(shown.number()));
   }
 }

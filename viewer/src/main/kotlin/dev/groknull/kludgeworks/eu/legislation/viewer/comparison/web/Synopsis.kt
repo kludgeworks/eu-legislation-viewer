@@ -100,7 +100,7 @@ private fun SynopsisFold(
     val beside = fold.beside()
     val between = fold.between()
     for (each in beside) {
-        Neighbour(each, ledger.neighbours().getValue(each.eId()), ledger.histories()[each.eId()])
+        Neighbour(each, ledger.neighbours().getValue(each.eId()), ledger.histories().getValue(each.eId()))
         if (between != null && each === beside.first()) LedgerFold(between, ledger.same())
     }
 }
@@ -134,7 +134,7 @@ private fun SynopsisShown(
     val total = view.total()
     Div(attrs = {
         classes("ledger-row")
-        if (sidenote != null && sidenote.attribution().corrected()) classes("corrected")
+        if (sidenote.attribution().corrected()) classes("corrected")
         data("kind", shown.kind())
         role("row")
         id("difference-${shown.number()}")

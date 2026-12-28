@@ -19,7 +19,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.hxTrigger
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.role
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.P
-import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
 /**
@@ -31,7 +30,7 @@ import org.jetbrains.compose.web.dom.Text
 internal fun Neighbour(
     occurrence: Difference.Sibling,
     element: Element,
-    history: SidenoteView.History?,
+    history: SidenoteView.History,
 ) {
     Div(attrs = {
         classes("ledger-row")
@@ -41,7 +40,7 @@ internal fun Neighbour(
         LedgerCell("provision") { Text(DifferencesView.cited(occurrence)) }
         LedgerCell("from") { LegalElement(element) }
         LedgerCell("to") { LegalElement(element) }
-        LedgerCell("history") { if (history != null) History(history) }
+        LedgerCell("history") { History(history) }
     }
 }
 
@@ -55,23 +54,13 @@ internal fun Neighbours(rows: List<NeighbourView>) {
 
 /**
  * Writes a fold of the Synopsis. A fold of occurrences that are the same in both texts opens in
- * place: htmx loads its rows from [same], followed by the query of the fold. Where [same] is empty,
- * the fold does not open: an act filter leaves out occurrences that are different in the two texts.
+ * place: htmx loads its rows from [same], followed by the query of the fold.
  */
 @Composable
 internal fun LedgerFold(
     fold: DifferencesView.Fold,
     same: String,
 ) {
-    if (same.isEmpty()) {
-        Div(attrs = {
-            classes("ledger-fold")
-            role("row")
-        }) {
-            Span(attrs = { role("cell") }) { Say(fold.said()) }
-        }
-        return
-    }
     Details(attrs = {
         classes("ledger-fold")
         role("row")

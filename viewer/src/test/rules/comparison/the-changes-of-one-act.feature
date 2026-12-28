@@ -49,6 +49,15 @@ Feature: The changes of one act
       When the reader asks for the differences at article 22b paragraph 18
       Then they are the difference at chapter IIIa
 
+    Example: A place of two provisions
+      Given the comparison of the texts of 2018/1862 of 3 August 2021 and of 1 August 2022
+      When the reader asks for the differences at the place of these provisions
+        | article 3 point 8      |
+        | article 20 paragraph 2 |
+      Then they are the differences at these provisions
+        | article 3 point 8                |
+        | article 20 paragraph 2 point (b) |
+
   Rule: the-later-text-of-an-amending-act · The later text of an amending act
     # @start region="the-later-text-of-an-amending-act"
     The later text of an amending act is the last text with a difference that the amending act made
@@ -84,6 +93,16 @@ Feature: The changes of one act
       Given the comparison history of 2023/2713
       And the comparison uses the sample texts
       Then the changes of 2025/2526 show between the act as adopted and the text of 1 May 2026
+
+    Example: Texts with changes of other acts come between the first text and the later text
+      Given the comparison history of 2015/1998
+      And the comparison uses the sample texts
+      Then the changes of 2019/103 show between the texts of 6 February 2018 and of 31 December 2021
+
+    Example: Two texts after the first text have changes of the act
+      Given the comparison history of 2015/1998
+      And the comparison uses the sample texts
+      Then the changes of 2021/255 show between the texts of 2 July 2020 and of 1 January 2026
 
   # The decisions of the viewer
 

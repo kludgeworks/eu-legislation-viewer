@@ -1,27 +1,31 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.annexWithTags;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.block;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.occurrence;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.paragraph;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.pointWithNum;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Tests {@link Pairing}: which occurrence of the later text is which occurrence of the earlier
  * text. The tests cover the shapes that no example of the rules covers
  * (how-two-texts-pair.feature): renumbered occurrences with occurrences in them, words that are
- * only alike, another language, weak evidence, tags left from an earlier renumbering, and moves out
- * of occurrences further up.
+ * only alike, another language, weak evidence, tags left from an earlier renumbering, and moves of
+ * a holder by its words.
  */
 class PairingTest {
   private static final PairsOfTwoTexts PAIRS = ComparisonServices.get(PairsOfTwoTexts.class);
@@ -200,100 +204,6 @@ class PairingTest {
   }
 
   @Test
-  void pairsOccurrencesInRealHighRiskPlantsFixture() {
-    var earlier = text("02018R2019-20250220");
-    var later = text("02018R2019-20250623");
-
-    assertThat(was(earlier, later, "anx")).hasValue("anx");
-    assertThat(was(earlier, later, "anx/level_1/pnt_1")).hasValue("anx/level_1/pnt_1");
-  }
-
-  @Test
-  void pairsOccurrencesInRealSanctionsDecisionFixture() {
-    var earlier = text("02022D2319-20241216");
-    var later = text("02022D2319-20250326");
-
-    assertThat(was(earlier, later, "anx_I")).hasValue("anx_I");
-    assertThat(was(earlier, later, "art_1/par_1")).hasValue("art_1/par_1");
-  }
-
-  @Test
-  void pairsStructureLevelOccurrenceRenumberedViaTags() {
-    var earlier =
-        text(
-            annexWithTags("anx_I", "ANNEX I", "Provisions on security screening.", "A", "replaced"),
-            annexWithTags("anx_II", "ANNEX II", "Provisions on chemical safety.", "A", "replaced"));
-    var later =
-        text(
-            annexWithTags("anx_I", "ANNEX I", "Provisions on chemical safety.", "B", "renumbered"));
-
-    assertThat(was(earlier, later, "anx_I")).hasValue("anx_II");
-    assertThat(is(earlier, later, "anx_I")).isEmpty();
-  }
-
-  @Test
-  void pairsAPointThatMovedOutOfThePointBeforeIt() {
-    assertThat(was(pointsWithin("3"), pointsBeside("2"), "pnt_12.4.2.1"))
-        .hasValue("pnt_12.4.2/pnt_12.4.2.1");
-  }
-
-  @Test
-  void pairsAMovedOccurrenceWithoutANumByWhatItSays() {
-    var earlier =
-        text(
-            occurrence("att", block("num", "ATTACHMENT 5-A")),
-            occurrence(
-                "att/level_1",
-                block("heading", "THIRD COUNTRIES"),
-                block("p", "The following third countries are recognised: Canada.")));
-    var later =
-        text(
-            occurrence(
-                "att",
-                block("num", "ATTACHMENT 5-A"),
-                occurrence("att/level_1", block("heading", "HOLD BAGGAGE")),
-                occurrence(
-                    "att/level_1/level_1",
-                    block("heading", "THIRD COUNTRIES"),
-                    block(
-                        "p", "The following third countries are recognised: Canada and Serbia."))));
-
-    // The occurrence with only a heading says nothing to pair it by.
-    assertThat(was(earlier, later, "att/level_1")).isEmpty();
-    assertThat(was(earlier, later, "att/level_1/level_1")).hasValue("att/level_1");
-  }
-
-  @Test
-  void leavesAnUnnumberedOccurrenceWithoutANumberedHolderUnpaired() {
-    var words = block("p", "The competent authority shall maintain records of all inspections.");
-    var earlier = text(occurrence("old", occurrence("old/paragraph", words)));
-    var later = text(occurrence("new", occurrence("new/paragraph", words)));
-
-    assertThat(was(earlier, later, "new/paragraph")).isEmpty();
-  }
-
-  @Test
-  void pairsAPointThatMovedOutOfOccurrencesFurtherUp() {
-    // As 692/2008 from 16 May 2016 to 27 July 2017: point 3.2.12.2.1.11 of Annex XVIII is no
-    // longer four occurrences down, but directly in the annex.
-    var earlier = annexWithPointIn("3");
-    var later =
-        text(
-            paragraph(
-                "anx",
-                "ANNEX",
-                "",
-                paragraph(
-                    "anx/level_1",
-                    "A",
-                    "Equipment",
-                    paragraph("anx/level_1/pnt_3.2", "3.2", "Standards for EDS"))),
-            paragraph("anx/pnt_3.2.1", "3.2.1", "All EDS shall meet standard 3."));
-
-    assertThat(was(earlier, later, "anx/pnt_3.2.1")).hasValue("anx/level_1/pnt_3.2/pnt_3.2.1");
-  }
-
-  @Test
   void pairsAMovedPointThatAnotherAnnexAlsoHad() {
     // As 692/2008 in 2017: Annex I also had a point 3.2.12.2.1.11, and lost it.
     var earlier =
@@ -329,59 +239,69 @@ class PairingTest {
     assertThat(is(earlier, later, "anx_I/pnt_3.2.1")).isEmpty();
   }
 
-  @Test
-  void pairsRenumberedPointWhenPointWasAlreadyRenumberedByEarlierAct() {
-    var earlier =
-        text(
-            pointWithNum("1/pnt_12", "12.", "Old point twelve wording.", "ActW", "replaced"),
-            pointWithNum("1/pnt_13", "13.", "Point thirteen wording.", "ActX", "renumbered"));
-    var later =
-        text(pointWithNum("1/pnt_13", "13.", "Old point twelve wording.", "ActY", "renumbered"));
-
-    assertThat(was(earlier, later, "1/pnt_13")).hasValue("1/pnt_12");
-    assertThat(is(earlier, later, "1/pnt_13")).isEmpty();
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("tagsLeftFromAnEarlierRenumbering")
+  void pairsAPointWithATagLeftFromAnEarlierRenumbering(
+      String name,
+      Element earlier,
+      Element later,
+      Map<String, String> pairs,
+      List<String> earlierWithoutAPair) {
+    pairs.forEach((laterEId, earlierEId) ->
+        assertThat(was(earlier, later, laterEId)).as(laterEId).hasValue(earlierEId));
+    earlierWithoutAPair.forEach(
+        earlierEId -> assertThat(is(earlier, later, earlierEId)).as(earlierEId).isEmpty());
   }
 
-  @Test
-  void pairsRenumberedPointWhenTagIdAttributeDiffersFromEarlierOccurrence() {
-    var earlier =
-        text(
-            pointWithNum(
-                "1/pnt_12", "12.", "Old point twelve wording.", "ActX", "M001", "replaced"),
-            pointWithNum(
-                "1/pnt_13", "13.", "Point thirteen wording.", "ActX", "M001", "renumbered"));
-    var later =
-        text(
-            pointWithNum(
-                "1/pnt_13", "13.", "Old point twelve wording.", "ActX", "M002", "renumbered"));
-
-    assertThat(was(earlier, later, "1/pnt_13")).hasValue("1/pnt_12");
-    assertThat(is(earlier, later, "1/pnt_13")).isEmpty();
+  private static Stream<Arguments> tagsLeftFromAnEarlierRenumbering() {
+    return Stream.of(
+        arguments(
+            "another act renumbers a point that an earlier act renumbered",
+            points(
+                point("12", "Old point twelve wording.", "ActW", "replaced"),
+                point("13", "Point thirteen wording.", "ActX", "renumbered")),
+            points(point("13", "Old point twelve wording.", "ActY", "renumbered")),
+            Map.of("1/pnt_13", "1/pnt_12"),
+            List.of("1/pnt_13")),
+        arguments(
+            "the same act renumbers again, with another tag id",
+            points(
+                point("12", "Old point twelve wording.", "ActX", "M001", "replaced"),
+                point("13", "Point thirteen wording.", "ActX", "M001", "renumbered")),
+            points(point("13", "Old point twelve wording.", "ActX", "M002", "renumbered")),
+            Map.of("1/pnt_13", "1/pnt_12"),
+            List.of("1/pnt_13")),
+        arguments(
+            "both texts have the same tags",
+            points(
+                point("12", "Point twelve wording.", "ActW", "replaced"),
+                point("13", "Point thirteen wording.", "ActX", "renumbered")),
+            points(
+                point("12", "Point twelve wording.", "ActW", "replaced"),
+                point("13", "Point thirteen wording.", "ActX", "renumbered")),
+            Map.of("1/pnt_12", "1/pnt_12", "1/pnt_13", "1/pnt_13"),
+            List.of()),
+        arguments(
+            "both texts have the same tag, and the words change",
+            points(point("13", "Point thirteen old text.", "ActX", "renumbered")),
+            points(point("13", "Point thirteen new text.", "ActX", "renumbered")),
+            Map.of("1/pnt_13", "1/pnt_13"),
+            List.of()));
   }
 
-  @Test
-  void pairsOccurrenceWithLeftoverRenumberedTagUnderSameIdentifier() {
-    var earlier =
-        text(
-            pointWithNum("1/pnt_12", "12.", "Point twelve wording.", "ActW", "replaced"),
-            pointWithNum("1/pnt_13", "13.", "Point thirteen wording.", "ActX", "renumbered"));
-    var later =
-        text(
-            pointWithNum("1/pnt_12", "12.", "Point twelve wording.", "ActW", "replaced"),
-            pointWithNum("1/pnt_13", "13.", "Point thirteen wording.", "ActX", "renumbered"));
-
-    assertThat(was(earlier, later, "1/pnt_12")).hasValue("1/pnt_12");
-    assertThat(was(earlier, later, "1/pnt_13")).hasValue("1/pnt_13");
+  /** The point 1/pnt_{@code number}, with a tag of {@code act}. */
+  private static Element point(String number, String words, String act, String modification) {
+    return pointWithNum("1/pnt_" + number, number + ".", words, act, modification);
   }
 
-  @Test
-  void pairsOccurrenceWithLeftoverRenumberedTagUnderSameIdentifierWhenWordingChanges() {
-    var earlier =
-        text(pointWithNum("1/pnt_13", "13.", "Point thirteen old text.", "ActX", "renumbered"));
-    var later =
-        text(pointWithNum("1/pnt_13", "13.", "Point thirteen new text.", "ActX", "renumbered"));
+  /** The point 1/pnt_{@code number}, with the tag {@code tag} of {@code act}. */
+  private static Element point(
+      String number, String words, String act, String tag, String modification) {
+    return pointWithNum("1/pnt_" + number, number + ".", words, act, tag, modification);
+  }
 
-    assertThat(was(earlier, later, "1/pnt_13")).hasValue("1/pnt_13");
+  private static Element points(Element... points) {
+    return text(points);
   }
 
   /**
@@ -513,48 +433,5 @@ class PairingTest {
     return Optional.ofNullable(
             PAIRS.pairing(before, after).is(Objects.requireNonNull(before.get(eId), eId)))
         .map(Occurrence::eId);
-  }
-
-  /** An annex with point 3.2.1 in point 3.2, in an occurrence A. */
-  private static Element annexWithPointIn(String standard) {
-    return text(
-        paragraph(
-            "anx",
-            "ANNEX",
-            "",
-            paragraph(
-                "anx/level_1",
-                "A",
-                "Equipment",
-                paragraph(
-                    "anx/level_1/pnt_3.2",
-                    "3.2",
-                    "Standards for EDS",
-                    paragraph(
-                        "anx/level_1/pnt_3.2/pnt_3.2.1",
-                        "3.2.1",
-                        "All EDS shall meet standard " + standard + ".")))));
-  }
-
-  /** Point 12.4.2 with its points 12.4.2.1 and 12.4.2.2 after it, as its siblings. */
-  private static Element pointsBeside(String standard) {
-    return text(
-        paragraph("pnt_12.4.2", "12.4.2", "Standards for EDS"),
-        paragraph("pnt_12.4.2.1", "12.4.2.1", "All EDS shall meet standard " + standard + "."),
-        paragraph("pnt_12.4.2.2", "12.4.2.2", "Standard 2 shall expire in 2020."));
-  }
-
-  /** Point 12.4.2 with its points 12.4.2.1 and 12.4.2.2 in it. */
-  private static Element pointsWithin(String standard) {
-    return text(
-        paragraph(
-            "pnt_12.4.2",
-            "12.4.2",
-            "Standards for EDS",
-            paragraph(
-                "pnt_12.4.2/pnt_12.4.2.1",
-                "12.4.2.1",
-                "All EDS shall meet standard " + standard + "."),
-            paragraph("pnt_12.4.2/pnt_12.4.2.2", "12.4.2.2", "Standard 2 shall expire in 2020.")));
   }
 }

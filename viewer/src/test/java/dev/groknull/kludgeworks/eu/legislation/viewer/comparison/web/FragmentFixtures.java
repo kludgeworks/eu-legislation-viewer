@@ -19,18 +19,22 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparedTextService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Comparing;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
 import java.time.Instant;
@@ -220,6 +224,66 @@ final class FragmentFixtures {
                     difference,
                     List.of(),
                     List.of()))));
+  }
+
+  /**
+   * The comparison of the sample texts of the act of {@link OneActCellar}: the text of 22 March
+   * 2026 as text 1, and of 1 October 2026 as text 2.
+   */
+  static Comparison sample() {
+    return Sample.COMPARISON;
+  }
+
+  /** The difference of {@link #sample} that {@code id} identifies, if it has one. */
+  static Optional<Difference> sampleDifference(DifferenceId id) {
+    return sample().differences().stream().filter(id::identifies).findFirst();
+  }
+
+  /** The outline of the later text of {@link #sample}. */
+  static Outline outline() {
+    return LegalTexts.outline(Sample.LATER);
+  }
+
+  /** The differences of {@link #sample}, each with who made it. */
+  static Optional<Attributions.Compared> attributed(Versions versions, Version from, Version to) {
+    var who = ComparisonServices.get(WhoMadeIt.class);
+    var comparison = sample();
+    return Optional.of(
+        new Attributions.Compared(
+            comparison,
+            comparison.to(),
+            LegalTexts.outline(Sample.EARLIER),
+            outline(),
+            new Amended(Map.of(), 0),
+            comparison.differences().stream()
+                .map(each ->
+                    Asking.attributed(
+                        who,
+                        OneActCellar.ACT,
+                        versions.included(),
+                        from,
+                        to,
+                        each,
+                        List.of(),
+                        List.of()))
+                .toList()));
+  }
+
+  /** The texts of {@link #sample}, compared one time. */
+  private static final class Sample {
+    static final Element EARLIER = LegalTexts.stored("02015R1998-20260322");
+    static final Element LATER = LegalTexts.stored("02015R1998-20261001");
+    static final Comparison COMPARISON = compare();
+
+    private static Comparison compare() {
+      var compared = Comparing.differences(ComparisonServices.get(Differ.class), EARLIER, LATER);
+      return new Comparison(
+          new TextId(1),
+          new TextId(2),
+          compared.differences(),
+          compared.closing(),
+          compared.withoutPreamble());
+    }
   }
 
   /** Links to an act, as the catalogue gives them. */

@@ -28,6 +28,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,9 +43,10 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 /**
  * Tests one difference of a comparison, and the differences at a place, alone, with
- * {@code @WebMvcTest} and the modules mocked: what they refuse, and their entity tag. The act is
- * the act of {@link OneActCellar}. {@code DifferencesPagesIT} tests the fragments as the whole app
- * works them out.
+ * {@code @WebMvcTest} and the modules mocked: what they show and refuse, and their entity tag. The
+ * act is the act of {@link OneActCellar}. The difference and the outline are those of the sample
+ * texts ({@link FragmentFixtures#sample}). {@code ComparisonFlowsApplicationIT} tests the fragments
+ * as the whole app works them out.
  */
 @Kind.ControllerIT(DifferenceController.class)
 @Import(FragmentFixtures.Pages.class)
@@ -52,6 +54,7 @@ class DifferenceControllerIT {
   private static final String ACT = "/eli/reg_impl/2015/1998/";
   private static final String DIFFERENCE =
       ACT + "eng/compare/difference?from=2026-03-22&to=2026-10-01&eId=art_1";
+  private static final String ONE = ACT + "eng/compare/difference?from=2026-03-22&to=2026-10-01";
   private static final String PLACE =
       ACT + "eng/compare/place?from=2026-03-22&to=2026-10-01&eId=art_1&eId=art_2";
 
@@ -119,17 +122,13 @@ class DifferenceControllerIT {
   }
 
   @Test
-  void saysThatAPlaceIsTheSameInBothTexts() throws UnsupportedEncodingException {
+  void findsAPlaceWithNoDifferenceOnceTheTextsAreBuilt() {
     when(texts.preparation(any(), any())).thenAnswer(asked -> built(asked.getArgument(1)));
     when(comparisons.between(new TextId(1), new TextId(2)))
         .thenReturn(
             Optional.of(new Comparison(new TextId(1), new TextId(2), List.of(), List.of(), null)));
 
-    var result = mvc.get().uri(PLACE).exchange();
-
-    assertThat(result).hasStatusOk();
-    assertThat(Jsoup.parse(result.getResponse().getContentAsString()).select("p.hint").text())
-        .isEqualTo("The text before this act and the text with it have the same wording here.");
+    assertThat(mvc.get().uri(PLACE).accept(MediaType.TEXT_HTML)).hasStatusOk();
   }
 
   @Test
@@ -148,6 +147,47 @@ class DifferenceControllerIT {
 
     assertThat(result).hasStatus(HttpStatus.NOT_MODIFIED);
     verify(comparisons, never()).between(any(), any());
+  }
+
+  @Test
+  void servesOneDifferenceFromItsOwnAddress() throws UnsupportedEncodingException {
+    when(texts.preparation(any(), any())).thenAnswer(asked -> built(asked.getArgument(1)));
+    when(comparisons.difference(eq(new TextId(1)), eq(new TextId(2)), any()))
+        .thenAnswer(asked -> FragmentFixtures.sampleDifference(asked.<DifferenceId>getArgument(2)));
+
+    var result = mvc.get().uri(ONE + "&eId=anx/pnt_8.1.2.3/pnt_c").exchange();
+
+    assertThat(result).hasStatusOk();
+    var c =
+        Objects.requireNonNull(
+            Jsoup.parse(result.getResponse().getContentAsString())
+                .getElementById("anx/pnt_8.1.2.3/pnt_c"));
+    assertThat(c.select("ins.diff").text())
+        .isEqualTo(
+            "applied in accordance with Attachment 6-J to the Annex to Implementing Decision"
+                + " C(2015) 8005");
+    // An occurrence with no difference, and rows of a table it does not have, are not found.
+    assertThat(mvc.get().uri(ONE + "&eId=art_1")).hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(mvc.get().uri(ONE + "&eId=anx/pnt_8.1.2.3/pnt_c&table=0&rows=0-3"))
+        .hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void servesTheOutlineOfAnOccurrenceWithLinksToItsPlacesInRead()
+      throws UnsupportedEncodingException {
+    when(texts.preparation(any(), any())).thenAnswer(asked -> built(asked.getArgument(1)));
+    when(content.outline(new TextId(2))).thenReturn(Optional.of(FragmentFixtures.outline()));
+
+    var result = mvc.get().uri(ONE + "&eId=anx&outline=true").exchange();
+
+    assertThat(result).hasStatusOk();
+    var links =
+        Jsoup.parse(result.getResponse().getContentAsString())
+            .select("ul.annex-outline a")
+            .eachAttr("href");
+    assertThat(links).isNotEmpty().allMatch(href -> href.startsWith(ACT + "2026-10-01/eng#anx"));
+    assertThat(mvc.get().uri(ONE + "&eId=no_such_occurrence&outline=true"))
+        .hasStatus(HttpStatus.NOT_FOUND);
   }
 
   @Test

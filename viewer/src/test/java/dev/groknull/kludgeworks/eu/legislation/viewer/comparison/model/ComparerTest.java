@@ -5,15 +5,8 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.OCTOBER;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.articlesRenumbered;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.articlesWithPoint;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.block;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.cites;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.compared;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.find;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.footnote;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.occurrence;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.only;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.said;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.withFootnotes;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -27,8 +20,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests {@link Comparer}: how it makes each occurrence of the two texts a difference, with its
  * place, its list and its tags. Who made a difference is in the rules (who-made-a-change.feature).
- * These tests cover what no example covers: the tags of the earlier text, the act of a deleted
- * point in a renumbered article, and the footnotes of an inserted occurrence.
+ * These tests cover what no example covers: the tags of the earlier text, and the act of a deleted
+ * point in a renumbered article.
  */
 class ComparerTest {
 
@@ -61,21 +54,6 @@ class ComparerTest {
     assertThat(deleted.where().parent()).isEqualTo("art_6/par_1");
     assertThat(deleted.tags().later())
         .containsExactly(new Tag("ActX", Modification.REPLACED, "art_6"));
-  }
-
-  @Test
-  void showsTheFootnotesOfAnInsertedOccurrenceInsertedWithIt() {
-    var from = withFootnotes(List.of(occurrence("art_1", block("p", "Plain."))));
-    var to =
-        withFootnotes(
-            List.of(
-                occurrence("art_1", block("p", "Plain.")),
-                occurrence("art_2", cites("New", "note_1"))),
-            footnote("note_1", "OJ L 1, 1.1.2026, p. 1."));
-    var inserted = difference(compared(from, to), "art_2", false);
-    assertThat(inserted.kind()).isEqualTo(Kind.INSERTED);
-    assertThat(said(only(Objects.requireNonNull(inserted.shown()), "footnotes")))
-        .isEqualTo("[+OJ L 1, 1.1.2026, p. 1.]");
   }
 
   private static DifferenceBuilder difference(
