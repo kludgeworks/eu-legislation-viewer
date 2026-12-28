@@ -198,8 +198,6 @@ public record Occurrences(
       Map<String, Occurrence> occurrences,
       Deque<Ranked> ranked,
       Map<String, Element> footnotes) {
-    // The occurrences in a footnote are not occurrences of the text: their eIds start with the
-    // place of the footnote, note_N, which changes when a footnote before it comes or goes.
     if (element.name().equals("deleted") || element.name().equals("footnotes") || block(element)) {
       return;
     }
