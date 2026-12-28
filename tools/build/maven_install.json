@@ -285,9 +285,9 @@
 
     ["org.hibernate.validator:hibernate-validator:9.1.6.Final","cfd28c001c726db7a4ff68c25c8cfe4cf85af067cb068fca539c33d492339ff6",896809488],
 
-    ["org.jacoco:org.jacoco.agent:0.8.14:runtime","3fb76eea65f81bd9415202bab34b6571728841dff1ab8e6bbe81adc2e299face",-2035878749,{"requests":[{"classifier":"runtime","packaging":"jar"}]}],
+    ["org.jacoco:org.jacoco.agent:0.8.16:runtime","37ae2f374ad77e85c59c6e5b46565226c3ac3cb460ac19de0bcb844ac2f43e33",-526637712,{"requests":[{"classifier":"runtime","packaging":"jar"}]}],
 
-    ["org.jacoco:org.jacoco.core:0.8.14","28abbf0eea5a08e4f24097f2fbac663ca17c341c25c3a04d90d6cd325943c995",2073413056,{"requests":[{}]}],
+    ["org.jacoco:org.jacoco.core:0.8.16","5d2db23c5d698e5645f47f07d1b6019ccd03e15cc933d60d1d4e798ac6bd1f84",-114843009,{"requests":[{}]}],
 
     ["org.jboss.logging:jboss-logging:3.6.3.Final","7c12ee575508f81e22b1db9334b969d0ec54ef0fd1dcba24eeab1a44235fc366",-1480930064],
 
@@ -369,9 +369,9 @@
 
     ["org.ow2.asm:asm-analysis:9.11","a1421c20978ca0a330f241b17923a751a23fb1c9423fda1aba7591bb086b01d8",1711815340],
 
-    ["org.ow2.asm:asm-commons:9.11","fcff37e6a0227a9f5ee81a7c07f51249307fa15889b56a359ae6f773c164c22b",-281061373],
+    ["org.ow2.asm:asm-commons:9.11.1","6a5095ec53726156a78b2cd2efd45bc4e877754eca7c234f61224a53d6bfa661",-1556759222],
 
-    ["org.ow2.asm:asm-tree:9.11","da8ad24d0bf7efb0674a906f59a7d441692b641718371f3bce6762b191a169fd",785934269],
+    ["org.ow2.asm:asm-tree:9.11.1","2b15c3c1b288a9fad3bb2cd6d988ba9521554914ed1f2a2029141fa3f483154a",450078117],
 
     ["org.ow2.asm:asm-util:9.11","d5a23a677f31b8a7d2419895906e1fcbd9ac995beffb20944c8610c1bc377609",1848120767],
 
@@ -593,7 +593,7 @@
 
     ["org.xmlresolver:xmlresolver:6.1.0:data","1d6e4db99401ae8ba3c390ab7cb4d794a46084e1a36bdcafae91e2338e7c5b0d",1670461028],
 
-    ["org.xmlunit:xmlunit-assertj3:2.14.0","c33513f85d702e8576cf589269b85e9b5b7f8e3732fb0bdb9d87a933a05d5550",-564243204,{"requests":[{}]}],
+    ["org.xmlunit:xmlunit-assertj3:2.14.1","7a84d817bef1f28234277de36420bb074fee80f21d1ac67642ee4ca35e00f12a",354646342,{"requests":[{}]}],
 
     ["org.xmlunit:xmlunit-core:2.14.0","93f975e2bb1e35db5a88c687e7899fd850e7c6d883a2afa011adcd7a671eb724",1373639959],
 
