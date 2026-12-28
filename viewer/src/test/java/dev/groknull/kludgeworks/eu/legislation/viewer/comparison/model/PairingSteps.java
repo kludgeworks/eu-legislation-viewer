@@ -26,8 +26,7 @@ import org.jspecify.annotations.Nullable;
  * The steps of the rules about how the occurrences of two texts pair, and how a difference shows
  * the rows of a table. The texts are the converter's sample texts of the comparison ({@link
  * Comparing}), or of the Council Resolution on a Model Agreement for setting up a Joint
- * Investigation Team, which has no number. The steps reach the comparison's domain only: {@link
- * PairsOfTwoTexts}, {@link Differ} and {@link Occurrences}.
+ * Investigation Team, which has no number. The steps reach the comparison's domain only.
  */
 public class PairingSteps {
   /** The CELEX of the Council Resolution on a Model Agreement for a Joint Investigation Team. */

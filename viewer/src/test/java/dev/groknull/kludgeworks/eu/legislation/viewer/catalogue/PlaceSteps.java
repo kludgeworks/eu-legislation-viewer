@@ -10,7 +10,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Then;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -54,7 +53,7 @@ public class PlaceSteps {
   @Then("in the text of {day}, the change of {act} at {place} is the deleted {place}")
   public void isTheKeptDeletion(LocalDate day, ActIdentifier act, Place place, Place occurrence) {
     var eId = eId(text(day), occurrence);
-    assertThat(tags(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
+    assertThat(the.text(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
     assertThat(placesOf(day, act, place))
         .as("%s at %s in the text of %s", citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId), false, Set.of(eId))));
@@ -64,7 +63,7 @@ public class PlaceSteps {
   public void isTheKeptDeletion(
       LocalDate day, Amendment.Role role, ActIdentifier act, Place place, Place occurrence) {
     var eId = eId(text(day), occurrence);
-    assertThat(tags(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
+    assertThat(the.text(day).keeps(eId)).as("the text keeps %s", occurrence.words()).isTrue();
     assertThat(placesOf(day, role, act, place))
         .as("the %s of %s at %s in the text of %s", role, citations.cited(act), place.words(), day)
         .containsOnly(Optional.of(new Found(List.of(eId), false, Set.of(eId))));
@@ -82,7 +81,7 @@ public class PlaceSteps {
       "in the text of {day}, the change of {act} at {place} is each occurrence from {place} to"
           + " {place}")
   public void range(LocalDate day, ActIdentifier act, Place place, Place first, Place last) {
-    var eIds = tags(day).eIds();
+    var eIds = the.text(day).eIds();
     var text = TextOccurrences.of(eIds);
     var from = eIds.indexOf(eId(text, first));
     var to = eIds.indexOf(eId(text, last));
@@ -136,7 +135,7 @@ public class PlaceSteps {
    * the rules of places, with the tags of the text ({@link PlacesOfAText#place}).
    */
   private List<Optional<Found>> placesOf(LocalDate day, ActIdentifier act, Place place) {
-    var tags = tags(day);
+    var tags = the.text(day);
     var text = TextOccurrences.of(tags.eIds());
     var changes =
         the.changes(act, Language.ENG).stream()
@@ -154,7 +153,7 @@ public class PlaceSteps {
    */
   private List<Optional<Found>> placesOf(
       LocalDate day, Amendment.Role role, ActIdentifier act, Place place) {
-    var tags = tags(day);
+    var tags = the.text(day);
     var text = TextOccurrences.of(tags.eIds());
     var changes =
         the.changes(act, Language.ENG).stream()
@@ -189,19 +188,6 @@ public class PlaceSteps {
 
   /** Returns the occurrences of the built text of the version that starts on {@code day}. */
   private TextOccurrences text(LocalDate day) {
-    return TextOccurrences.of(tags(day).eIds());
-  }
-
-  /** Returns the tags of the built text of the version that starts on {@code day}. */
-  private TextTags tags(LocalDate day) {
-    return Objects.requireNonNull(the.texts().get(version(day)), "No built text of " + day);
-  }
-
-  /** Returns the one version of the act that starts on {@code day}. */
-  private Version version(LocalDate day) {
-    var found =
-        the.act().timeline().versions().stream().filter(each -> each.date().equals(day)).toList();
-    assertThat(found).as("the versions of %s", day).hasSize(1);
-    return found.getFirst();
+    return TextOccurrences.of(the.text(day).eIds());
   }
 }

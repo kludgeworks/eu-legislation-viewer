@@ -4,21 +4,15 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActTesting.ACT;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActTesting.json;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,21 +38,14 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
   ApiActTesting.Assemblers.class
 })
 class ApiActControllerIT {
-  /** A document of the OJ C series, whose CELEX number has a {@code /}. */
-  private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
-
   @Autowired MockMvcTester mvc;
   @MockitoBean Acts acts;
   @MockitoBean Texts texts;
 
   @BeforeEach
   void act() {
-    when(acts.find(any(ActIdentifier.class))).thenReturn(Optional.empty());
-    when(acts.find(any(Eli.class))).thenReturn(Optional.empty());
-    when(acts.findByVersion(any())).thenReturn(Optional.empty());
-    when(acts.find(OneActCellar.CELEX)).thenReturn(Optional.of(OneActCellar.ACT));
-    when(acts.find(OneActCellar.ELI)).thenReturn(Optional.of(OneActCellar.ACT));
-    when(acts.find(SLASHED)).thenReturn(Optional.of(slashed()));
+    ActsStubs.oneAct(acts);
+    when(acts.find(SlashedAct.CELEX)).thenReturn(Optional.of(SlashedAct.act()));
   }
 
   @Test
@@ -159,22 +146,5 @@ class ApiActControllerIT {
 
     assertThat(mvc.get().uri("/api/acts/32015R1998").header(HttpHeaders.IF_NONE_MATCH, tag))
         .hasStatus(HttpStatus.NOT_MODIFIED);
-  }
-
-  private static Act slashed() {
-    var act = OneActCellar.ACT;
-    return new Act(
-        SLASHED,
-        null,
-        act.type(),
-        act.titles(),
-        act.dateOfDocument(),
-        act.inForce(),
-        act.endOfValidity(),
-        List.of(),
-        act.timeline(),
-        new ActDates(SLASHED, act.dates().own(), act.dates().amending()),
-        act.amendments(),
-        act.publications());
   }
 }

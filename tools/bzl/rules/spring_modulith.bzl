@@ -184,7 +184,8 @@ def modulith_app(
         names of the kinds that the run takes, when they are longer than `classes`.
       application_runs: the test runs of the base package, in the same form as test_runs. Each has
         all of the application.
-      visibility: the visibility of the application.
+      visibility: the visibility of the application. The filegroup of all test classes has it also,
+        so that the check of copies (//tools/build:cpd) can read them.
     """
     folder = base_package.replace(".", "/")
     maven_resources(name = "resources", kind = "main", resources = resources)
@@ -289,4 +290,5 @@ def modulith_app(
         name = name + "-all-test-classes",
         testonly = True,
         srcs = [shared] + [target + "-test-classes" for target in [name] + exposed.values()],
+        visibility = visibility,
     )

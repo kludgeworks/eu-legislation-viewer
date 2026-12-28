@@ -2,21 +2,17 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiSlashCelexApplicationIT;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ReadyResources;
 import java.net.URI;
-import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
-import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.RestClient;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Tests the links of a comparison of an act whose CELEX number has a {@code /}, as a client gets
@@ -35,7 +31,7 @@ class ApiSlashCelexComparisonApplicationIT {
     var address = act + "/comparisons/2026-03-22..2026-10-01/texts/eng";
     var http = RestClient.create();
 
-    var comparison = get(http, address);
+    var comparison = ReadyResources.get(http, address);
 
     assertThat(comparison.at("/_links/self/href").asString()).isEqualTo(address);
     assertThat(comparison.at("/_links/av:difference/href").asString())
@@ -44,20 +40,5 @@ class ApiSlashCelexComparisonApplicationIT {
         .isEqualTo("%s/differences/anx/pnt_8.1.2.3/pnt_c", address);
     var followed = http.get().uri(URI.create(address)).retrieve().toBodilessEntity();
     assertThat(followed.getStatusCode()).isEqualTo(HttpStatus.OK);
-  }
-
-  /**
-   * Returns the resource when it is ready: the viewer reads the act and compares its texts first.
-   */
-  private static JsonNode get(RestClient http, String address) {
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .ignoreExceptions()
-        .until(() -> request(http, address).toBodilessEntity().getStatusCode() == HttpStatus.OK);
-    return JsonMapper.shared().readTree(request(http, address).body(String.class));
-  }
-
-  private static RestClient.ResponseSpec request(RestClient http, String address) {
-    return http.get().uri(URI.create(address)).accept(MediaTypes.HAL_JSON).retrieve();
   }
 }

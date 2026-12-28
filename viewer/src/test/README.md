@@ -33,7 +33,8 @@ The annotations of the kinds are in `testing/Kind.java`. A test class does not w
 - A domain test gets a domain service from the helper of its module, for example
   `CatalogueServices`. A test names only the rule book of its own module.
 - Write copies that differ only in their data as one parametrised test (`@ParameterizedTest`, or
-  `test.each` in Vitest).
+  `test.each` in Vitest). The build refuses a copy of 100 tokens or more in the Java test code of
+  the viewer (`//tools/build:cpd`).
 - Test a view on recorded acts. Use made-up data only for a branch that no recorded act reaches.
 
 `TestKindsTest` checks that each class has one kind, that a class with the name of a kind has the
@@ -54,7 +55,7 @@ scripts (`tools/test/tasks`, `tools/mise-plugins`) use the kinds of the first ta
 | Kind | What it checks | Name | What it starts |
 | --- | --- | --- | --- |
 | Rule | The examples of a linter rule or of a Schematron rule | `*.test.yml` (Vale), `*.case` (Semgrep), `LegalTextRulesTest` | The linter only |
-| Domain | One function, template or class, in memory or on temporary files | `*Test` (for example `StylesheetTest`, `PmdCliTest`, and `RuleDocsTest`, `RulesAppliedTest` and `RulesWikiTest` in the rules package), `*_test.py`, `*_test.lua`, `*.xspec` | Nothing |
+| Domain | One function, template or class, in memory or on temporary files | `*Test` (for example `StylesheetTest`), `*_test.py`, `*_test.lua`, `*.xspec` | Nothing |
 | Module | One use case through its entry: one task script, or the conversion of real files | `*.bats`, `test_lint_idea.nu`, `FormexConverterFixturesTest`, `RefusedDocumentsTest` | Real git or the real stylesheet. Doubles only for GitHub, the registries and the scanners |
 | Adapter | Code against the real database or the real tool | `ExpandContractTest`, `PendingMigrationsTest`, `JooqCodegenTest`, `semgrep_rule_test.py`, `vale_rule_test.py` | Postgres, or the tool |
 | Application | All of the converter on the corpus | `CorpusTests` | The corpus mirror (`mise run corpus:test`) |
