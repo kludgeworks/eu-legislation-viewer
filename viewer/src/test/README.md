@@ -33,7 +33,8 @@ The annotations of the kinds are in `testing/Kind.java`. A test class does not w
 - A domain test gets a domain service from the helper of its module, for example
   `CatalogueServices`. A test names only the rule book of its own module.
 - Write copies that differ only in their data as one parametrised test (`@ParameterizedTest`, or
-  `test.each` in Vitest).
+  `test.each` in Vitest). The build refuses a copy of 100 tokens or more in the Java test code of
+  the viewer (`//tools/build:cpd`).
 - Test a view on recorded acts. Use made-up data only for a branch that no recorded act reaches.
 
 `TestKindsTest` checks that each class has one kind, that a class with the name of a kind has the

@@ -78,6 +78,19 @@ public class TheAct {
     return texts;
   }
 
+  /** The tags of the built text of the version that starts on {@code day}. */
+  public TextTags text(LocalDate day) {
+    return Objects.requireNonNull(texts.get(version(day)), "No built text of " + day);
+  }
+
+  /** The one version of the act that starts on {@code day}. */
+  public Version version(LocalDate day) {
+    var found =
+        act().timeline().versions().stream().filter(each -> each.date().equals(day)).toList();
+    assertThat(found).as("the versions of %s", day).hasSize(1);
+    return found.getFirst();
+  }
+
   /** What the dates of {@code id} tell: the act of the scenario, or an act that amends it. */
   public DatedAct dated(ActIdentifier id) {
     return dates.of(act(), id);

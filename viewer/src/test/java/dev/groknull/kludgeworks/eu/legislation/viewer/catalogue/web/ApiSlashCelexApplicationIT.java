@@ -2,19 +2,15 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ActSource;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ReadyResources;
 import java.net.URI;
-import java.time.Duration;
-import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -22,11 +18,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
-import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.RestClient;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Tests the links of an act whose CELEX number has a {@code /}, as a client gets them from Tomcat,
@@ -38,15 +31,13 @@ import tools.jackson.databind.json.JsonMapper;
 @Kind.ApplicationIT
 @Import(FormexFixturesConfiguration.class)
 public class ApiSlashCelexApplicationIT {
-  private static final ActIdentifier SLASHED = new ActIdentifier("C/2025/03118");
-
   /** Cellar, which knows only the act with the slash. The comparison's test uses it also. */
   @TestConfiguration(proxyBeanMethods = false)
   public static class SlashedCellar {
     @Bean
     @Primary
     ActSource slashedCellar() {
-      var act = slashed();
+      var act = SlashedAct.act();
       return new ActSource() {
         @Override
         public Optional<Act> find(ActIdentifier id) {
@@ -75,7 +66,7 @@ public class ApiSlashCelexApplicationIT {
     var base = "http://127.0.0.1:" + port + "/api/acts/C%2F2025%2F03118";
     var http = RestClient.create();
 
-    var act = get(http, base);
+    var act = ReadyResources.get(http, base);
 
     assertThat(act.at("/_links/self/href").asString()).isEqualTo(base);
     assertThat(act.at("/_links/version-history/href").asString()).isEqualTo("%s/versions", base);
@@ -94,41 +85,11 @@ public class ApiSlashCelexApplicationIT {
     var address = version + "/texts/eng";
     var http = RestClient.create();
 
-    var text = get(http, address);
+    var text = ReadyResources.get(http, address);
 
     assertThat(text.at("/_links/self/href").asString()).isEqualTo(address);
     assertThat(text.at("/_links/up/href").asString()).isEqualTo(version);
     assertThat(text.at("/_links/alternate/href").asString()).isEqualTo("%s/texts/fra", version);
     assertThat(text.at("/_links/av:outline/href").asString()).isEqualTo("%s/outline", address);
-  }
-
-  /** Returns the resource when it is ready: the viewer reads the act and its text first. */
-  private static JsonNode get(RestClient http, String address) {
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .ignoreExceptions()
-        .until(() -> request(http, address).toBodilessEntity().getStatusCode() == HttpStatus.OK);
-    return JsonMapper.shared().readTree(request(http, address).body(String.class));
-  }
-
-  private static RestClient.ResponseSpec request(RestClient http, String address) {
-    return http.get().uri(URI.create(address)).accept(MediaTypes.HAL_JSON).retrieve();
-  }
-
-  private static Act slashed() {
-    var act = OneActCellar.ACT;
-    return new Act(
-        SLASHED,
-        null,
-        act.type(),
-        act.titles(),
-        act.dateOfDocument(),
-        act.inForce(),
-        act.endOfValidity(),
-        List.of(),
-        act.timeline(),
-        new ActDates(SLASHED, act.dates().own(), act.dates().amending()),
-        act.amendments(),
-        act.publications());
   }
 }

@@ -22,13 +22,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryCo
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.HistoryModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiHistoryController.ProvisionHistoryModel;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.time.LocalDate;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
@@ -36,7 +34,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -107,7 +104,7 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("histories")
   void theApiGivesEachFactOfTheHistory(History history) {
-    var given = values(JsonMapper.shared().valueToTree(HistoryModel.of(history)));
+    var given = FactRows.values(JsonMapper.shared().valueToTree(HistoryModel.of(history)));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -118,7 +115,7 @@ class HistoryParityTest {
   @ParameterizedTest
   @MethodSource("histories")
   void givesThePlacesThatEachCorrigendumCorrects(History history) {
-    var given = values(JsonMapper.shared().valueToTree(HistoryModel.of(history)));
+    var given = FactRows.values(JsonMapper.shared().valueToTree(HistoryModel.of(history)));
     var places =
         history.corrigenda().stream()
             .flatMap(corrigendum -> corrigendum.changes().stream())
@@ -163,7 +160,8 @@ class HistoryParityTest {
   @MethodSource("amendingHistories")
   void theApiGivesEachFactOfAnAmendingActInTheHistory(AmendingHistory history) {
     var given =
-        values(JsonMapper.shared().valueToTree(AmendingHistoryModel.of(history, cited(history))));
+        FactRows.values(
+            JsonMapper.shared().valueToTree(AmendingHistoryModel.of(history, cited(history))));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -259,7 +257,8 @@ class HistoryParityTest {
   @MethodSource("provisionHistories")
   void theApiGivesEachFactOfTheHistoryOfAProvision(ProvisionOnADay history) {
     var given =
-        values(JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history, cited(history))));
+        FactRows.values(
+            JsonMapper.shared().valueToTree(ProvisionHistoryModel.of(history, cited(history))));
     var facts = new TreeSet<String>();
     facts(history, facts);
 
@@ -299,49 +298,27 @@ class HistoryParityTest {
    * Adds each fact of {@code value}, a part of a history, to {@code facts}, as the API writes it.
    */
   private static void facts(Object value, Set<String> facts) {
-    switch (value) {
-      case ActIdentifier act -> facts.add(act.celex());
-      case Language language -> facts.add(ApiActResources.code(language.code()));
-      case Enum<?> code -> facts.add(ApiActResources.code(code.name()));
-      case String text -> {
-        if (!text.isEmpty()) {
-          facts.add(text);
-        }
-      }
-      case LocalDate day -> facts.add(day.toString());
-      case URI address -> facts.add(address.toString());
-      case Integer number -> facts.add(number.toString());
-      case Collection<?> each -> each.forEach(one -> facts(one, facts));
-      case Record part -> {
-        var skipped = NOT_AS_THEY_ARE.getOrDefault(part.getClass(), Set.of());
-        for (var component : part.getClass().getRecordComponents()) {
-          var type = component.getType();
-          if (skipped.contains(component.getName()) || type == int.class || type == boolean.class) {
-            continue;
-          }
-          try {
-            var held = component.getAccessor().invoke(part);
-            if (held != null) {
-              facts(held, facts);
-            }
-          } catch (IllegalAccessException | InvocationTargetException e) {
-            throw new IllegalStateException(e);
-          }
-        }
-      }
-      default -> throw new IllegalStateException("A fact of an unknown type: " + value.getClass());
-    }
+    FactRows.facts(
+        value,
+        facts,
+        HistoryParityTest::written,
+        (part, component) ->
+            NOT_AS_THEY_ARE.getOrDefault(part.getClass(), Set.of()).contains(component.getName())
+                || component.getType() == int.class
+                || component.getType() == boolean.class);
   }
 
-  /** Returns each value in {@code answer}, as text. */
-  private static Set<String> values(JsonNode answer) {
-    var values = new HashSet<String>();
-    if (answer.isContainer()) {
-      answer.forEach(each -> values.addAll(values(each)));
-    } else if (!answer.isNull()) {
-      values.add(answer.asString());
-    }
-    return values;
+  private static Optional<List<String>> written(Object value) {
+    return switch (value) {
+      case ActIdentifier act -> Optional.of(List.of(act.celex()));
+      case Language language -> Optional.of(List.of(ApiActResources.code(language.code())));
+      case Enum<?> code -> Optional.of(List.of(ApiActResources.code(code.name())));
+      case String text -> Optional.of(text.isEmpty() ? List.of() : List.of(text));
+      case LocalDate day -> Optional.of(List.of(day.toString()));
+      case URI address -> Optional.of(List.of(address.toString()));
+      case Integer number -> Optional.of(List.of(number.toString()));
+      default -> Optional.empty();
+    };
   }
 
   /** Returns how the history of an amending act cites the acts that it names. */

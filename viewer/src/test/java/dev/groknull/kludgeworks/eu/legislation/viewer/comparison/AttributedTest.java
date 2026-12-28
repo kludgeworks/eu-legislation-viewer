@@ -176,6 +176,7 @@ class AttributedTest {
     var s1 = version("02015R1998-20210701");
     var s2 = version("02015R1998-20211231");
 
+    // Row inserted above at row 1, shifting old row 2 -> row 3.
     var endpointTable =
         new Table(
             new Difference.Index(0, 0, -1),
@@ -244,42 +245,7 @@ class AttributedTest {
             Map.of(
                 "anx_I",
                 new Difference.OccurrenceTables(
-                    "anx_I",
-                    Kind.CHANGED,
-                    List.of(),
-                    List.of(
-                        new Table(
-                            new Difference.Index(0, 0, -1),
-                            List.of(),
-                            List.of(
-                                // Row inserted above at row 1, shifting old row 2 -> row 3.
-                                new Difference.TableRow(
-                                    new Difference.Index(1, -1, -1),
-                                    Kind.INSERTED,
-                                    List.of(),
-                                    List.of(),
-                                    List.of()),
-                                new Difference.TableRow(
-                                    new Difference.Index(3, 2, -1),
-                                    Kind.CHANGED,
-                                    List.of(),
-                                    List.of(),
-                                    List.of(
-                                        new Difference.TableCell(
-                                            new Difference.Index(1, 1, -1),
-                                            Kind.CHANGED,
-                                            Difference.CellChange.CELL,
-                                            "Ethephon",
-                                            List.of(
-                                                new Tag("32019R1583", Modification.REPLACED, null)),
-                                            List.of()),
-                                        new Difference.TableCell(
-                                            new Difference.Index(2, 2, -1),
-                                            Kind.CHANGED,
-                                            Difference.CellChange.VALUE,
-                                            "Picloram",
-                                            List.of(),
-                                            List.of())))))))));
+                    "anx_I", Kind.CHANGED, List.of(), List.of(endpointTable))));
 
     var tableDiff =
         new Difference(

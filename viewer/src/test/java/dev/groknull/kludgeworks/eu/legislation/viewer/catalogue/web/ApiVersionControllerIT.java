@@ -5,18 +5,13 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiAc
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActTesting.json;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActTesting.texts;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,11 +38,7 @@ class ApiVersionControllerIT {
 
   @BeforeEach
   void act() {
-    when(acts.find(any(ActIdentifier.class))).thenReturn(Optional.empty());
-    when(acts.find(any(Eli.class))).thenReturn(Optional.empty());
-    when(acts.findByVersion(any())).thenReturn(Optional.empty());
-    when(acts.find(OneActCellar.CELEX)).thenReturn(Optional.of(OneActCellar.ACT));
-    when(acts.find(OneActCellar.ELI)).thenReturn(Optional.of(OneActCellar.ACT));
+    ActsStubs.oneAct(acts);
   }
 
   @Test
