@@ -37,6 +37,7 @@ HELPERS = [
             "//tools/tasks:lint/deps.bash",
             "//tools/tasks:lint/maven-sbom.jq",
         ],
+        "lint_node_types": ["//tools/tasks:lint/node-types.bash"],
         "lint_signed": ["//tools/tasks:lint/signed.bash"],
         "osv_scan": ["//tools/build:osv-scan.bash"],
         "release": [
