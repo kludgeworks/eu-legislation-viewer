@@ -2,9 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.descendants;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.row;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.said;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.table;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
@@ -88,6 +86,14 @@ class EditsTest {
             table(row("A", "1"), row("B", "20")),
             "B",
             List.of("B", "[-2][+20]")));
+  }
+
+  private static Element table(Element... rows) {
+    return BuiltTexts.table(rows);
+  }
+
+  private static Element row(String... cells) {
+    return BuiltTexts.row(cells);
   }
 
   /** The table in the own blocks of the occurrence {@code eId} of {@code text}. */
