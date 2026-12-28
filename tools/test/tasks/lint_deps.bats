@@ -171,6 +171,17 @@ echo "No issues found"'
 	jq -e '.components == [{"type":"library","group":"com.example","name":"deps","version":"2.0","purl":"pkg:maven/com.example/deps@2.0"}]' "$BATS_TEST_TMPDIR/sboms/maven_install.cdx.json"
 }
 
+@test "reads a lock of version 4: one component for the files of an artifact" {
+	stub_taplo '{}'
+	stub_sbom_scan
+	write "tools/build/maven_install.json" '{"version":"4","artifacts":[["org.x:res:6.1.0","a",1],["org.x:res:6.1.0:data","b",2],["com.example:deps:2.0@pom","c",3]]}'
+
+	lint_deps
+
+	[ "$status" -eq 0 ]
+	jq -e '[.components[].purl] == ["pkg:maven/com.example/deps@2.0","pkg:maven/org.x/res@6.1.0"]' "$BATS_TEST_TMPDIR/sboms/maven_install.cdx.json"
+}
+
 @test "fails with its path when the PMD lock is missing" {
 	stub_taplo '{}'
 	stub_sbom_scan
