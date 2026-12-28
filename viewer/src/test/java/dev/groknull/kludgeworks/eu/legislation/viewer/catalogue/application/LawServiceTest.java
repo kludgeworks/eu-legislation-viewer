@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
@@ -20,10 +19,12 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Tests giving the law of an act over time and on a day through {@link LawService}. */
+/**
+ * Tests that {@link LawService} gives no law on a day that no version covers. CatalogueModuleIT
+ * tests the other answers through the API of the module.
+ */
 class LawServiceTest {
 
   private final FakeTexts texts = new FakeTexts();
@@ -39,34 +40,6 @@ class LawServiceTest {
     var law = service.on(OneActCellar.ACT, LocalDate.of(2015, 11, 10));
 
     assertThat(law).isEmpty();
-  }
-
-  @Test
-  void answersTheLawOnADayWithApplyingVersionsAndUntil() {
-    var day = LocalDate.of(2022, 2, 14);
-
-    var law = service.on(OneActCellar.ACT, day);
-
-    assertThat(law).isPresent();
-    assertThat(law.orElseThrow().day()).isEqualTo(day);
-    assertThat(law.orElseThrow().until()).isEqualTo(LocalDate.of(2026, 3, 22));
-    assertThat(law.orElseThrow().applying()).isNotEmpty();
-    assertThat(law.orElseThrow().deferred()).isNull();
-  }
-
-  @Test
-  void asksTheDomainServicesForAComparison() {
-    var act = OneActCellar.ACT;
-    var day = LocalDate.of(2022, 2, 14);
-    var law = CatalogueServices.get(TheLawOfAnAct.class).of(act, Language.ENG, Map.of());
-    var version = act.timeline().versions().getLast();
-    var changes = Set.of(new ChangeOfAnAct(act.id(), Set.of()));
-
-    assertThat(service.onADay(law, day)).isEqualTo(CatalogueApis.laws().onADay(law, day));
-    assertThat(service.notApplyingYet(law, version, day, List.of("art_1")))
-        .isEqualTo(CatalogueApis.laws().notApplyingYet(law, version, day, List.of("art_1")));
-    assertThat(service.applying(act, changes))
-        .isEqualTo(CatalogueApis.laws().applying(act, changes));
   }
 
   private static final class FakeTexts implements Texts {

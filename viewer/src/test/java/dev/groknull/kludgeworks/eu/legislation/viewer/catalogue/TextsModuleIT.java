@@ -4,24 +4,25 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.TextProgressStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.TextConverted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -36,18 +37,18 @@ import org.springframework.transaction.support.TransactionTemplate;
  * </ul>
  *
  * <p>The texts are kept as the events say, in any order the events arrive. When a version and the
- * one before it are both built, they are compared before a reader asks.
+ * one before it are both built, the module publishes {@link ConsecutiveTextsBuilt}.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@Import({TestcontainersConfiguration.class, OneActCellar.class, FormexFixturesConfiguration.class})
-class TextsIT {
+@Kind.ModuleIT(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@Import({OneActCellar.class, FormexFixturesConfiguration.class, TextsModuleIT.Heard.class})
+class TextsModuleIT {
   @Autowired Acts acts;
   @Autowired Texts texts;
-  @Autowired TextProgressStore progress;
   @Autowired Content content;
   @Autowired JdbcClient jdbc;
   @Autowired ApplicationEventPublisher events;
   @Autowired TransactionTemplate transaction;
+  @Autowired Heard heard;
 
   @Test
   void preparesEveryVersionOfAnActInTheLanguageAtOnceAndKeepsThem() {
@@ -92,7 +93,7 @@ class TextsIT {
   }
 
   @Test
-  void comparesAVersionWithTheOneBeforeOnceBothAreBuilt() {
+  void saysThatAVersionAndTheOneBeforeAreBuiltOnceBothAreBuilt() {
     var versions = timeline().versions();
     var earlier = versions.get(1);
     var later = versions.get(2);
@@ -110,7 +111,7 @@ class TextsIT {
             "test",
             LegalTexts.sample("06.02.1/02015R1998-20260322.xml"));
 
-    // The later text is built first. It is kept with no text before it. It is compared when the
+    // The later text is built first. It is kept with no text before it. The event comes when the
     // earlier text is kept.
     built(later);
     await().until(() -> kept(later.celex()), kept -> kept == 1);
@@ -118,7 +119,8 @@ class TextsIT {
 
     await()
         .atMost(Duration.ofMinutes(1))
-        .until(() -> compared(before, after), compared -> compared == 1);
+        .until(
+            () -> heard.consecutive, all -> all.contains(new ConsecutiveTextsBuilt(before, after)));
   }
 
   @Test
@@ -181,41 +183,6 @@ class TextsIT {
             failed -> assertThat(failed.failure()).isEqualTo(Failure.OUT_OF_SCOPE));
   }
 
-  @Test
-  void movesATextOnOnlyAsItsEventsArriveInAnyOrder() {
-    var celex = timeline().versions().get(1).celex();
-    // No other test prepares this language.
-    var language = Language.DEU;
-    progress.queue(List.of(celex), language);
-
-    assertThat(progress.start(celex, language, 1)).isTrue();
-    assertThat(progress.defer(celex, language, 1)).isTrue();
-    // The start of the first attempt arrives again, late.
-    assertThat(progress.start(celex, language, 1)).isFalse();
-    assertThat(text(celex, language)).isEqualTo(new Text.Waiting(1));
-    // The deferral of the second attempt arrives before its start.
-    assertThat(progress.defer(celex, language, 2)).isTrue();
-    assertThat(progress.start(celex, language, 2)).isFalse();
-    assertThat(progress.start(celex, language, 3)).isTrue();
-    assertThat(text(celex, language)).isEqualTo(new Text.Converting(3));
-
-    var stored =
-        content.store(
-            celex, language, "test", LegalTexts.sample("06.02.1/02015R1998-20260322.xml"));
-    assertThat(progress.keep(celex, language)).isTrue();
-    assertThat(progress.keep(celex, language)).isFalse();
-    assertThat(progress.defer(celex, language, 3)).isFalse();
-    assertThat(progress.start(celex, language, 4)).isFalse();
-    assertThat(progress.fail(celex, language, Failure.ERROR, null)).isFalse();
-    assertThat(text(celex, language)).isEqualTo(new Text.Ready(stored));
-  }
-
-  private Text text(String celex, Language language) {
-    var celexes = List.of(celex);
-    return Objects.requireNonNull(
-        progress.texts(celexes, language, content.texts(celexes, language)).get(celex));
-  }
-
   private Act act() {
     return acts.find(OneActCellar.CELEX).orElseThrow();
   }
@@ -233,14 +200,6 @@ class TextsIT {
         status -> events.publishEvent(new TextConverted(version.celex(), Language.ENG)));
   }
 
-  private long compared(TextId from, TextId to) {
-    return jdbc.sql("select count(*) from text_comparison where from_text = ? and to_text = ?")
-        .param(from.value())
-        .param(to.value())
-        .query(Long.class)
-        .single();
-  }
-
   /** How many texts in English of {@code celex} are kept as built. */
   private long kept(String celex) {
     return jdbc.sql(
@@ -249,5 +208,16 @@ class TextsIT {
         .param(celex)
         .query(Long.class)
         .single();
+  }
+
+  /** Keeps each {@link ConsecutiveTextsBuilt} that the module publishes. */
+  @TestConfiguration(proxyBeanMethods = false)
+  static class Heard {
+    final List<ConsecutiveTextsBuilt> consecutive = new CopyOnWriteArrayList<>();
+
+    @EventListener
+    void on(ConsecutiveTextsBuilt event) {
+      consecutive.add(event);
+    }
   }
 }
