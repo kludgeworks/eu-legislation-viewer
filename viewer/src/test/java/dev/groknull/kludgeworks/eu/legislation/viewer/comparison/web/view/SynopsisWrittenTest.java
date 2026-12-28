@@ -4,14 +4,14 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ComparisonViews;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.SynopsisWrittenComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Fold;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Passage;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Shown;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.SidenoteView.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
@@ -53,25 +53,6 @@ class SynopsisWrittenTest {
   }
 
   @Test
-  void aFoldThatOpensAsksForItsRowsAtItsAddress() {
-    var fold = Jsoup.parse(SynopsisWrittenComponents.ledgerFold(WORDS, FOLD, SAME)).body().child(0);
-
-    assertThat(fold.tagName() + "." + fold.className()).isEqualTo("details.ledger-fold");
-    assertThat(fold.attr("hx-get")).isEqualTo("%s&%s", SAME, FOLD.query());
-  }
-
-  @Test
-  void aFoldWhoseNeighboursAreKnownShowsThemWithTheFoldBetweenAfterTheFirst() {
-    var neighbours = Map.of("anx/pnt_a", text("Point a"), "anx/pnt_d", text("Point d"));
-    var rows = ledger(List.of(FOLD), neighbours).select("div.ledger > :not(.ledger-head)");
-
-    assertThat(rows.eachAttr("class")).containsExactly("ledger-row", "ledger-fold", "ledger-row");
-    var between = new Fold(Message.of("fold.show"), POINTS.subList(1, 3));
-    assertThat(rows.get(1).attr("hx-get")).isEqualTo("%s&%s", SAME, between.query());
-    assertThat(rows.get(2).text()).contains("Point d");
-  }
-
-  @Test
   void aFoldWhoseNeighboursAreNotAllKnownIsOneFold() {
     var neighbours = Map.of("anx/pnt_a", text("Point a"));
     var rows = ledger(List.of(FOLD), neighbours).select("div.ledger > :not(.ledger-head)");
@@ -93,35 +74,54 @@ class SynopsisWrittenTest {
   }
 
   @Test
-  void onlyTheFirstDifferenceHasNoMoveUpAndOnlyTheLastNoMoveDown() {
-    var moves =
-        ledger(List.of(shown(1, Kind.CHANGED), shown(2, Kind.CHANGED)), Map.of())
-            .select("nav.moves");
+  void alignsTheTwoTextsByProvisionWithTheNeighboursOfEachDifference() {
+    var synopsis = RecordedComparison.marchToOctober().synopsisView();
 
-    assertThat(moves.getFirst().child(0).hasClass("none")).isTrue();
-    assertThat(moves.getFirst().child(1).tagName()).isEqualTo("a");
-    assertThat(moves.get(1).child(0).tagName()).isEqualTo("a");
-    assertThat(moves.get(1).child(1).hasClass("none")).isTrue();
-  }
+    assertThat(synopsis.select("nav.views [aria-current]").eachText()).containsExactly("Synopsis");
+    assertThat(synopsis.select(".ledger-head .day").eachText())
+        .containsExactly("the law on 22 March 2026", "the law on 1 October 2026");
+    assertThat(synopsis.select(".ledger-row[id^=difference-]")).hasSize(6);
+    var first = synopsis.expectFirst("#difference-1");
+    var provision = first.expectFirst(".provision");
+    assertThat(provision.ownText()).isEqualTo("8.1.2.3(c)");
+    assertThat(provision.select(".n").text()).isEqualTo("difference 1 of 6");
+    assertThat(first.select(".from ins.diff").text())
+        .isEqualTo(first.select(".to ins.diff").text())
+        .isNotEmpty();
+    assertThat(first.select(".what .made").text()).isEqualTo("Replaced by 2026/449");
+    var moves = first.expectFirst(".what nav.moves");
+    assertThat(moves.child(0).hasClass("none")).isTrue();
+    assertThat(moves.select("a").eachAttr("href")).containsExactly("#difference-2");
+    var last = synopsis.expectFirst("#difference-6 .what nav.moves");
+    assertThat(last.child(0).tagName()).isEqualTo("a");
+    assertThat(last.child(1).hasClass("none")).isTrue();
 
-  @Test
-  void theTextWithoutTheProvisionSaysThatItIsAbsent() {
-    var rows =
-        ledger(List.of(shown(1, Kind.INSERTED), shown(2, Kind.DELETED)), Map.of())
-            .select("div.ledger-row[id^=difference-]");
-
-    assertThat(rows.getFirst().select("> div.from > p.absent")).hasSize(1);
-    assertThat(rows.getFirst().select("> div.to > p.absent")).isEmpty();
-    assertThat(rows.get(1).select("> div.to > p.absent")).hasSize(1);
-    assertThat(rows.get(1).select("> div.from > p.absent")).isEmpty();
-  }
-
-  @Test
-  void theSidenoteDoesNotNameTheProvisionThatItsRowNames() {
-    var what = ledger(List.of(shown(1, Kind.CHANGED)), Map.of()).expectFirst("div.what");
-
-    assertThat(what.select("aside.sidenote")).hasSize(1);
-    assertThat(what.select("span.named")).isEmpty();
+    var rows = synopsis.select("div.ledger > :not(.ledger-head)");
+    var fold = rows.indexOf(synopsis.expectFirst("details.ledger-fold"));
+    assertThat(rows.get(fold - 1).select(".provision").text()).isEqualTo("1.");
+    assertThat(rows.get(fold + 1).select(".provision").text()).isEqualTo("8.1.2.2");
+    assertThat(synopsis.select(".ledger-fold > summary").eachText())
+        .containsExactly(
+            "Points 1.0 to 8.1.2.1 (427 provisions) — no differences · show",
+            "Points 8.1.3 to 9.1.2.1 — no differences · show",
+            "Point 9.1.3 to attachment 12-O — no differences · show");
+    assertThat(synopsis.select("details.ledger-fold").eachAttr("hx-get").getFirst())
+        .isEqualTo(
+            "/eli/reg_impl/2015/1998/eng/compare/same?from=2026-03-22&to=2026-10-01"
+                + "&first=anx%2Fpnt_1.0&last=anx%2Fpnt_8.1.2.1");
+    var same = synopsis.select(".ledger-row[data-kind=same]");
+    assertThat(same.select(".provision").eachText())
+        .containsSubsequence("8.1.2.2", "8.1.2.3(a)", "8.1.2.3(b)", "8.1.2.3(d)", "8.1.2.3(f)");
+    var a =
+        same.stream()
+            .filter(row -> row.select(".provision").text().equals("8.1.2.3(a)"))
+            .findFirst()
+            .orElseThrow();
+    assertThat(a.select(".from").text()).isEqualTo(a.select(".to").text());
+    assertThat(a.select(".history").text())
+        .isEqualTo(
+            "As in the original act · applies from 1 February 2016 · Article 2 of 2015/1998 ↗"
+                + " (opens EUR-Lex)");
   }
 
   private static String history(@Nullable History history) {
@@ -145,12 +145,8 @@ class SynopsisWrittenTest {
     var ledger =
         new SynopsisLedger(
             neighbours, Map.of(), LocalDate.of(2026, 3, 22), LocalDate.of(2026, 10, 1), SAME);
-    return Jsoup.parse(SynopsisWrittenComponents.synopsis(WORDS, view, ledger));
-  }
-
-  private static Shown shown(int number, Kind kind) {
-    var difference = ComponentFixtures.difference(kind, "Point words");
-    return new Shown(number, difference, ComponentFixtures.label(difference));
+    return Jsoup.parse(
+        ComparisonViews.synopsis(WORDS, view, ledger, new ImageBindings(null, null)));
   }
 
   private static Sibling point(String letter) {

@@ -41,21 +41,4 @@ class ComponentsTest {
 
     assertThat(found.letters()).as("the letters without a mark in: %s", found.text()).isEmpty();
   }
-
-  @Test
-  void theSidenoteHasTheKindOfItsDifferenceAndTheToneOfAChangeThatDidNotApplyYet() {
-    var written =
-        fixtures()
-            .filter(fixture -> fixture.name().startsWith("A change that did not apply"))
-            .findFirst()
-            .map(fixture -> Jsoup.parse(fixture.written(Words.in(Locale.UK))))
-            .orElseThrow();
-
-    var sidenote = written.selectFirst("aside.sidenote");
-    assertThat(sidenote).isNotNull();
-    assertThat(sidenote.attr("data-kind")).isEqualTo("changed");
-    assertThat(sidenote.attr("data-tone")).isEqualTo("warn");
-    assertThat(sidenote.select(".prospective").text())
-        .isEqualTo("2026/449 did not apply yet on 1 October 2026");
-  }
 }

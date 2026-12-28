@@ -189,4 +189,70 @@ class OutlineViewTest {
     assertThat(text(OutlineView.shortened("ANNEX"))).isEqualTo("Anx");
     assertThat(text(OutlineView.shortened("PREAMBLE"))).isEqualTo("PREA.");
   }
+
+  @Test
+  void writesTheHeadTheRailAndTheEntriesOfTheOutlineOfTheComparison() {
+    var outline =
+        RecordedComparison.marchToOctober()
+            .differencesView()
+            .expectFirst("div.outlined > act-outline > nav.outline.counted");
+
+    var follow = outline.expectFirst("> div.outline-top > p.outline-follow");
+    assertThat(follow.attr("data-total")).isEqualTo("6");
+    assertThat(follow.expectFirst("span.where").text()).isEqualTo("6 differences");
+    var rail = outline.expectFirst("> div.rail-map");
+    assertThat(rail.expectFirst("> span.rail-total").text()).isEqualTo("6");
+    var stops = rail.select("> a.stop");
+    assertThat(stops.eachAttr("href")).containsExactly("#difference-1", "#difference-4");
+    assertThat(stops.eachAttr("data-first")).containsExactly("1", "4");
+    assertThat(stops.eachAttr("title"))
+        .containsExactly(
+            "8. IN-FLIGHT SUPPLIES · 3 differences", "9. AIRPORT SUPPLIES · 3 differences");
+    assertThat(stops.select("span").eachText()).containsExactly("8.", "9.");
+    assertThat(stops.select("b.stop-count").eachText()).containsExactly("3", "3");
+
+    var supplies = entry(outline, "8. IN-FLIGHT SUPPLIES");
+    assertThat(supplies.hasClass("branch")).isTrue();
+    var link = supplies.expectFirst("> a.goto.has");
+    assertThat(link.attr("href")).isEqualTo("#difference-1");
+    assertThat(link.expectFirst("span.bar > i.fill").attr("style")).isEqualTo("width: 50%");
+    assertThat(link.expectFirst("span.n").text()).isEqualTo("3");
+    assertThat(supplies.expectFirst("> details.subdivisions").hasAttr("open")).isTrue();
+
+    var general =
+        entry(outline, "8.1.1 Security controls — general provisions").expectFirst("> a.goto");
+    assertThat(general.hasClass("has")).isFalse();
+    assertThat(general.hasAttr("href")).isFalse();
+    assertThat(general.select("span.bar")).isEmpty();
+    assertThat(general.child(1).tagName()).isEqualTo("span");
+    assertThat(general.child(1).attributes().size()).isZero();
+    assertThat(general.child(1).childNodeSize()).isZero();
+    assertThat(general.expectFirst("span.n").childNodeSize()).isZero();
+
+    var closed = entry(outline, "1. AIRPORT SECURITY").expectFirst("> details.subdivisions");
+    assertThat(closed.hasAttr("open")).isFalse();
+    assertThat(closed.expectFirst("> summary.toggle > span.visually-hidden").text())
+        .isEqualTo(text(Message.of("outline.subdivisions").with("name", "1. AIRPORT SECURITY")));
+
+    var screening = entry(outline, "8.1.2 Screening");
+    assertThat(screening.hasClass("branch")).isFalse();
+    assertThat(screening.select("details")).isEmpty();
+    var rows = screening.select("> ul.entries.rows > li.entry > a.goto");
+    assertThat(rows.eachAttr("href"))
+        .containsExactly("#difference-1", "#difference-2", "#difference-3");
+    assertThat(rows.eachAttr("aria-label"))
+        .containsExactly(
+            "Difference 1, point (c)", "Difference 2, point (e)", "Difference 3, point (g)");
+    assertThat(rows.select("span.label").eachText()).containsExactly("(c)", "(e)", "(g)");
+    assertThat(rows.select("span.n").eachText()).containsExactly("1", "2", "3");
+    assertThat(entry(outline, "8.1 SECURITY CONTROLS").select("> ul.rows")).isEmpty();
+  }
+
+  /** Returns the entry of {@code outline} whose link starts with {@code label}. */
+  private static org.jsoup.nodes.Element entry(org.jsoup.nodes.Element outline, String label) {
+    return outline.select("li.entry").stream()
+        .filter(each -> each.expectFirst("> a.goto").text().startsWith(label))
+        .findFirst()
+        .orElseThrow(() -> new AssertionError("No entry " + label));
+  }
 }

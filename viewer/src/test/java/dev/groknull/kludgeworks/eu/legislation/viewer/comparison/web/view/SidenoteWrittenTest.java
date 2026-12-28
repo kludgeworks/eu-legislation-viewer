@@ -29,19 +29,6 @@ class SidenoteWrittenTest {
   private static final SidenoteView NOTE = note(MADE, null, null, 1);
 
   @Test
-  void onlyASidenoteThatWarnsHasTheAmberTone() {
-    assertThat(plain(note(MADE, null, LATER, 1)).attr("data-tone")).isEqualTo("warn");
-    assertThat(plain(NOTE).hasAttr("data-tone")).isFalse();
-  }
-
-  @Test
-  void theOccurrenceIsNamedOnlyWhereAskedAndWhereItHasANumber() {
-    assertThat(plain(NOTE).expectFirst("span.named").text()).isEqualTo("Annex II");
-    assertThat(sidenote(shown("ANNEX II"), NOTE, null, false).select("span.named")).isEmpty();
-    assertThat(sidenote(shown(""), NOTE, null, true).select("span.named")).isEmpty();
-  }
-
-  @Test
   void whoMadeItIsAMadeByWithPiecesASpanWithItsTitleWithoutAndNoTitleWithoutAHover() {
     var made = shared(note(MADE, HOVER, null, 1)).expectFirst("> made-by.made");
     assertThat(made.attr("data-published")).isEqualTo("published-1");
@@ -60,20 +47,6 @@ class SidenoteWrittenTest {
     assertThat(nobody.expectFirst("> span.label").text()).isEqualTo("Inserted");
     assertThat(plain(NOTE).select("span.label")).isEmpty();
     assertThat(plain(cells).select("span.label")).isEmpty();
-  }
-
-  @Test
-  void aChangeThatDoesNotApplyYetSaysSo() {
-    var later = plain(note(MADE, null, LATER, 1));
-    assertThat(later.expectFirst("> span.prospective").text()).isEqualTo(WORDS.text(LATER));
-    assertThat(plain(NOTE).select("span.prospective")).isEmpty();
-  }
-
-  @Test
-  void fewerThanSixDatesShowEachAsItIs() {
-    var five = plain(note(MADE, null, null, 5));
-    assertThat(five.select("> span.applies").eachText()).containsExactlyElementsOf(days(5));
-    assertThat(five.select("details, shared-dates")).isEmpty();
   }
 
   @Test

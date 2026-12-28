@@ -162,7 +162,7 @@ class SidenoteViewTest {
   }
 
   @Test
-  void datesAChangeFromOneDayWithTheClauseThatSetsIt() {
+  void datesAChangeFromTheDayThatItsClauseOrAnotherActSets() {
     var sidenote =
         sidenote(
             step(Modification.REPLACED, A2017_815),
@@ -174,34 +174,28 @@ class SidenoteViewTest {
         .extracting(SidenoteViewTest::text)
         .isEqualTo(
             "2017/815 · OJ L 122, 13.5.2017 · applies from 1 June 2017 · Article 2 of 2017/815");
-  }
 
-  @Test
-  void datesAnActFromItsEntryIntoForceWithTheActsThatMovedItsDate() {
-    var sidenote =
+    var moved =
         sidenote(
             step(Modification.INSERTED, A2019_1583),
             from(A2019_1583, LocalDate.of(2021, 12, 31), true, List.of(A2020_910)));
-
-    assertThat(text(sidenote.made())).isEqualTo("Inserted by 2019/1583");
-    var line = sidenote.dates().getFirst();
-    assertThat(text(line))
+    assertThat(text(moved.made())).isEqualTo("Inserted by 2019/1583");
+    var movedLine = moved.dates().getFirst();
+    assertThat(text(movedLine))
         .isEqualTo(
             "2019/1583 · OJ L 246, 26.9.2019 · applies from 31 December 2021, its entry into"
                 + " force · Article 2 of 2019/1583, as amended by 2020/910");
-    var amendedBy = links(line).getLast();
+    var amendedBy = links(movedLine).getLast();
     assertThat(amendedBy.attr("href"))
         .isEqualTo("https://eur-lex.europa.eu/eli/reg_impl/2020/910/oj/eng");
     assertThat(amendedBy.attr("title"))
         .startsWith("2020/910: Commission Implementing Regulation (EU) 2020/910");
-  }
 
-  @Test
-  void namesTheActThatSetTheDayThatTheClauseLeftToItWithItsCitationOnTheHover() {
+    // The clause leaves the day to a later act, which the line names with its citation.
     var sis = RecordedActs.act(new ActIdentifier("32018R1862"));
     var amending = new ActIdentifier("32022R1190");
     var decision = new ActIdentifier("32026D2284");
-    var setBy =
+    var setByDecision =
         new Applicability.Applies(
             amending,
             new Applying.From(LocalDate.of(2026, 10, 15), false, List.of()),
@@ -217,7 +211,7 @@ class SidenoteViewTest {
                     Attributed.Made.by(
                         new MadeBy.BySteps(
                             Attribution.inSteps(List.of(step(Modification.REPLACED, amending))),
-                            List.of(setBy))),
+                            List.of(setByDecision))),
                     List.of()),
                 null,
                 TODAY,
@@ -225,7 +219,6 @@ class SidenoteViewTest {
                 CatalogueApis.histories().cited(sis, Language.ENG, List.of())::cite)
             .dates()
             .getFirst();
-
     assertThat(text(line))
         .isEqualTo(
             "2022/1190 · OJ L 185, 12.7.2022 · applies from 15 October 2026 · Article 2 of"
@@ -234,23 +227,18 @@ class SidenoteViewTest {
         .startsWith("2026/2284: Commission Implementing Decision (EU) 2026/2284 of 15")
         .contains("setting the date from which Member States")
         .contains(" · OJ L");
-  }
 
-  @Test
-  void pointsToTheClauseThatSetsTheDay() {
     var setBy =
         new Applicability.Applies(
             A2019_413, new Applying.SetBy(List.of()), List.of(article("3")), List.of(), List.of());
-
-    var line = sidenote(step(Modification.REPLACED, A2019_413), setBy).dates().getFirst();
-
-    assertThat(text(line))
+    var clauseLine = sidenote(step(Modification.REPLACED, A2019_413), setBy).dates().getFirst();
+    assertThat(text(clauseLine))
         .isEqualTo(
             "2019/413 · OJ L 73, 15.3.2019 · applies from a date set in Article 3 of 2019/413");
   }
 
   @Test
-  void chainsTheStepsOldestFirst() {
+  void namesTheActsOfEachStepAndChainsTheStepsOldestFirst() {
     var attribution =
         Attribution.inSteps(
             List.of(
@@ -260,30 +248,21 @@ class SidenoteViewTest {
 
     assertThat(text(sidenote(attribution, null).made()))
         .isEqualTo("Inserted by 2019/413, then amended by 2022/421, then amended by 2025/920");
-  }
 
-  @Test
-  void namesTheActsOfOneStepTogether() {
-    var attribution =
-        Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_103, A2019_1583)));
-
-    assertThat(text(sidenote(attribution, null).made()))
+    var together = Attribution.inSteps(List.of(step(Modification.REPLACED, A2019_103, A2019_1583)));
+    assertThat(text(sidenote(together, null).made()))
         .isEqualTo("Replaced by 2019/103 and 2019/1583 together");
-    assertThat(text(sidenote(attribution, A2019_1583).made()))
+    assertThat(text(sidenote(together, A2019_1583).made()))
         .isEqualTo("Replaced by 2019/1583, together with 2019/103");
-  }
 
-  @Test
-  void listsThreeActsOrMore() {
-    var attribution =
+    var three =
         Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815, A2019_103, A2019_1583)));
-
-    assertThat(text(sidenote(attribution, null).made()))
+    assertThat(text(sidenote(three, null).made()))
         .isEqualTo("Replaced by 2017/815, 2019/103 and 2019/1583 together");
   }
 
   @Test
-  void saysThatTheDataNamesNoAct() {
+  void saysThatTheDataNamesNoActWithTheCandidatesOrTheTextWhereTheChangeAppears() {
     var sidenote =
         SidenoteView.of(
             AVSEC,
@@ -299,11 +278,8 @@ class SidenoteViewTest {
     // The line is never empty. It says that no act is named.
     assertThat(text(sidenote.made())).isEqualTo("The data does not say which act amended this.");
     assertThat(sidenote.dates()).isEmpty();
-  }
 
-  @Test
-  void namesTheActsOneOfWhichMadeIt() {
-    var sidenote =
+    var candidates =
         SidenoteView.of(
             AVSEC,
             new Attributed(
@@ -319,14 +295,11 @@ class SidenoteViewTest {
             Language.ENG,
             CITE);
 
-    assertThat(text(sidenote.made()))
+    assertThat(text(candidates.made()))
         .isEqualTo(
             "The data does not say which act amended this. It was 2019/103, 2019/1583 or"
                 + " 2020/910.");
-  }
 
-  @Test
-  void namesTheTextWhereAChangeFirstAppearsAndWhatItConsolidates() {
     var appeared =
         new Attributed(
             difference(Kind.DELETED),
@@ -337,18 +310,14 @@ class SidenoteViewTest {
                     Modification.DELETED)),
             List.of());
 
-    var sidenote = SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG, CITE);
-
-    assertThat(text(sidenote.made()))
+    var first = SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG, CITE);
+    assertThat(text(first.made()))
         .isEqualTo(
             "Deleted in the text of 22 March 2026, which consolidates 2026/449 and Corrigendum 1"
                 + " to 2026/449");
-    assertThat(sidenote.dates()).isEmpty();
-  }
+    assertThat(first.dates()).isEmpty();
 
-  @Test
-  void namesOnlyTheTextWhereItConsolidatesNoAct() {
-    var appeared =
+    var consolidatesNoAct =
         new Attributed(
             difference(Kind.CHANGED),
             Attributed.Made.by(
@@ -356,7 +325,8 @@ class SidenoteViewTest {
                     version("02015R1998-20260322"), List.of(), Modification.AMENDED)),
             List.of());
 
-    assertThat(text(SidenoteView.of(AVSEC, appeared, null, TODAY, Language.ENG, CITE).made()))
+    assertThat(
+            text(SidenoteView.of(AVSEC, consolidatesNoAct, null, TODAY, Language.ENG, CITE).made()))
         .isEqualTo("Amended in the text of 22 March 2026");
   }
 
@@ -598,7 +568,7 @@ class SidenoteViewTest {
   }
 
   @Test
-  void oneLineCountsTheRowsThatTheSameActsMade() {
+  void oneLineNamesOrCountsTheCellsAndTheRowsThatTheSameActsMade() {
     var replaced = Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815)));
     var sidenote =
         tableSidenote(
@@ -618,11 +588,7 @@ class SidenoteViewTest {
     assertThat(sidenote.cells().getFirst().cellIds()).containsExactly("t0-r1", "t0-r2", "t0-r3");
     assertThat(text(sidenote.cells().getFirst().made()))
         .isEqualTo("2 rows deleted, 1 row inserted · 2017/815");
-  }
 
-  @Test
-  void oneLineNamesTheColumnsOfUpToThreeCellsAndCountsMore() {
-    var replaced = Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815)));
     var a = place("t0-r1-c1", "A", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of());
     var b = place("t0-r1-c2", "B", Difference.CellChange.CELL, Kind.INSERTED, replaced, List.of());
     var c = place("t0-r2-c3", "C", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of());
@@ -632,17 +598,12 @@ class SidenoteViewTest {
         .isEqualTo("A, B, C · 2017/815");
     assertThat(text(tableSidenote(a, b, c, d).cells().getFirst().made()))
         .isEqualTo("3 cells changed, 1 cell inserted · 2017/815");
-  }
 
-  @Test
-  void cellsOfTheSameColumnAreCountedNotNamed() {
-    var replaced = Attribution.inSteps(List.of(step(Modification.REPLACED, A2017_815)));
-    var sidenote =
+    var sameColumn =
         tableSidenote(
             place("t0-r1-c1", "A", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of()),
             place("t0-r2-c1", "A", Difference.CellChange.CELL, Kind.CHANGED, replaced, List.of()));
-
-    assertThat(text(sidenote.cells().getFirst().made())).isEqualTo("2 cells changed · 2017/815");
+    assertThat(text(sameColumn.cells().getFirst().made())).isEqualTo("2 cells changed · 2017/815");
   }
 
   @Test
@@ -689,6 +650,51 @@ class SidenoteViewTest {
     assertThat(sidenote.cells().getFirst().prospective()).isNull();
     assertThat(text(sidenote.cells().get(1).prospective()))
         .isEqualTo("2026/449 does not apply yet on 1 December 2026");
+  }
+
+  @Test
+  void warnsOfAChangeThatDidNotApplyYetOnTheLaterDay() {
+    var sidenote =
+        RecordedComparison.of(
+                "/eli/reg/2018/1862/eng/compare",
+                "32018R1862",
+                LocalDate.of(2021, 8, 3),
+                LocalDate.of(2022, 8, 1))
+            .differencesView()
+            .expectFirst("#difference-6 > aside.sidenote");
+    var applying =
+        RecordedComparison.marchToOctober()
+            .differencesView()
+            .expectFirst("#difference-1 > aside.sidenote");
+
+    assertThat(sidenote.expectFirst("span.named").text()).isEqualTo("Paragraph 1");
+    assertThat(sidenote.attr("data-kind")).isEqualTo("changed");
+    assertThat(sidenote.attr("data-tone")).isEqualTo("warn");
+    assertThat(sidenote.select("> span.prospective").eachText())
+        .containsExactly("2022/1190 did not apply yet on 1 August 2022");
+    assertThat(applying.hasAttr("data-tone")).isFalse();
+    assertThat(applying.select("span.prospective")).isEmpty();
+  }
+
+  @Test
+  void namesTheOccurrenceOnlyWhereItHasANumberAndNotInTheSynopsis() {
+    var avsec = RecordedComparison.marchToOctober();
+    var deletedSubparagraph =
+        RecordedComparison.of(
+                "/eli/dir/2013/36/eng/compare",
+                "32013L0036",
+                LocalDate.of(2025, 1, 17),
+                LocalDate.of(2026, 1, 11))
+            .differencesView()
+            .expectFirst("#difference-89 > aside.sidenote");
+    var synopsis = avsec.synopsisView().expectFirst("#difference-1 > div.what");
+
+    assertThat(avsec.differencesView().select("#difference-1 > aside.sidenote span.named").text())
+        .isEqualTo("Point 8.1.2.3(c)");
+    assertThat(synopsis.select("aside.sidenote")).hasSize(1);
+    assertThat(synopsis.select("span.named")).isEmpty();
+    assertThat(deletedSubparagraph.text()).contains("Deleted by 2024/1619");
+    assertThat(deletedSubparagraph.select("span.named")).isEmpty();
   }
 
   /** Returns the sidenote of a difference that changed only in a table, in {@code places}. */

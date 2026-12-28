@@ -3,13 +3,18 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Comparing;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.ComparisonViews;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Fold;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Lead;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.DifferencesView.Passage;
@@ -17,13 +22,17 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.Differ
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import org.jsoup.Jsoup;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -126,10 +135,7 @@ class DifferencesViewTest {
                     new Sibling("anx/lvl_1", "level", ""),
                     new Sibling("anx/pnt_1.1", "point", "1.1"))))
         .isEqualTo("Points 1. to 1.1 (3 provisions)");
-  }
 
-  @Test
-  void takesTheWordOfANameFromTheBundleAndNotFromTheLegalText() {
     var first = new Sibling("anx_I", "annex", "ANHANG I");
     var second = new Sibling("anx_II", "annex", "ANHANG II");
     var third = new Sibling("anx_III", "annex", "ANHANG III");
@@ -138,21 +144,17 @@ class DifferencesViewTest {
     assertThat(fold(List.of(first, second, third))).isEqualTo("Annexes I to III");
     assertThat(span(List.of(first, new Sibling("anx_I/pnt_1", "point", "1."), third)))
         .isEqualTo("Annexes I to III (3 provisions)");
-  }
 
-  @Test
-  void keepsTheWordOfTheLegalTextWhereTheEIdHasNoCodeForIt() {
-    var first = new Sibling("anx/level_ATTACHMENT-1-A", "level", "ATTACHMENT 1-A");
-    var second = new Sibling("anx/level_ATTACHMENT-1-B", "level", "ATTACHMENT 1-B");
-    var third = new Sibling("anx/level_ATTACHMENT-1-C", "level", "ATTACHMENT 1-C");
+    // The eId has no code for an attachment, so the name keeps the word of the legal text.
+    var attachmentA = new Sibling("anx/level_ATTACHMENT-1-A", "level", "ATTACHMENT 1-A");
+    var attachmentB = new Sibling("anx/level_ATTACHMENT-1-B", "level", "ATTACHMENT 1-B");
+    var attachmentC = new Sibling("anx/level_ATTACHMENT-1-C", "level", "ATTACHMENT 1-C");
+    assertThat(fold(List.of(attachmentA))).isEqualTo("ATTACHMENT 1-A");
+    assertThat(fold(List.of(attachmentA, attachmentB)))
+        .isEqualTo("Attachment 1-A and Attachment 1-B");
+    assertThat(fold(List.of(attachmentA, attachmentB, attachmentC)))
+        .isEqualTo("Attachment 1-A to Attachment 1-C");
 
-    assertThat(fold(List.of(first))).isEqualTo("ATTACHMENT 1-A");
-    assertThat(fold(List.of(first, second))).isEqualTo("Attachment 1-A and Attachment 1-B");
-    assertThat(fold(List.of(first, second, third))).isEqualTo("Attachment 1-A to Attachment 1-C");
-  }
-
-  @Test
-  void namesAFoldAcrossOccurrencesByItsFirstAndLastNumsCitingAPointsWithItsPoint() {
     assertThat(
             span(
                 List.of(
@@ -162,10 +164,7 @@ class DifferencesViewTest {
                     new Sibling("anx/pnt_11.2.7/pnt_b", "point", "(b)"))))
         .isEqualTo("Points 11.1.3 to 11.2.7(b) (4 provisions)");
     assertThat(span(siblings("indent", "—", "—"))).isEqualTo("2 provisions");
-  }
 
-  @Test
-  void namesEachEndOfAFoldOfDifferentSortsByItsOwn() {
     var attachment = new Sibling("anx/level_ATTACHMENT-1-A", "level", "ATTACHMENT 1-A");
     var point = new Sibling("anx/pnt_6.1.2", "level", "6.1.2");
     var nameless = new Sibling("anx/level_ATTACHMENT-1-A/level_1", "level", "");
@@ -267,5 +266,185 @@ class DifferencesViewTest {
     assertThat(text(DifferencesView.within("art_5/unp_1"))).isEqualTo("In Article 5");
     assertThat(text(DifferencesView.within("anx/level_2"))).isEqualTo("In the annex");
     assertThat(text(DifferencesView.within("pbl"))).isEqualTo("A provision with no number");
+  }
+
+  /** The comparison that the views of the page show, on the outline of the October text. */
+  static final RecordedComparison RECORDED = RecordedComparison.marchToOctober();
+
+  private static final String PAGE = RecordedComparison.AVSEC + "?from=2026-03-22&to=2026-10-01";
+
+  @Test
+  void writesTheControlsAndEachDifferenceWithItsEditsAndItsSidenote() {
+    var differences = RECORDED.differencesView();
+
+    assertThat(differences.select(".controls b").text()).isEqualTo("6 provisions are different");
+    assertThat(differences.select(".controls .by").text()).isEqualTo("by 2026/449");
+    assertThat(differences.select(".controls .legend").text())
+        .contains("inserted")
+        .doesNotContain("corrigendum");
+    assertThat(differences.select("nav.views .view").eachText())
+        .containsExactly("Differences", "Whole text", "Synopsis");
+    assertThat(differences.select("nav.views a.view").eachAttr("href"))
+        .containsExactly(PAGE, PAGE + "&view=whole", PAGE + "&view=synopsis");
+    assertThat(differences.select("nav.views [aria-current]").eachText())
+        .containsExactly("Differences");
+    assertThat(differences.select("section.difference").eachAttr("id"))
+        .containsExactly(
+            "difference-1",
+            "difference-2",
+            "difference-3",
+            "difference-4",
+            "difference-5",
+            "difference-6");
+    var c = Objects.requireNonNull(differences.getElementById("anx/pnt_8.1.2.3/pnt_c"));
+    assertThat(Objects.requireNonNull(c.parent()).classNames()).contains("list");
+    assertThat(c.select("ins.diff").text())
+        .isEqualTo(
+            "applied in accordance with Attachment 6-J to the Annex to Implementing Decision"
+                + " C(2015) 8005");
+    var sidenote = differences.expectFirst("#difference-1 .sidenote");
+    assertThat(sidenote.select(".made").text()).isEqualTo("Replaced by 2026/449");
+    assertThat(sidenote.select("> span.applies").eachText())
+        .containsExactly(
+            "2026/449 · OJ L, 2026/449, 2.3.2026 · applies from 1 October 2026 · Article 2 of"
+                + " 2026/449 ↗ (opens EUR-Lex)");
+    assertThat(sidenote.select(".applies a").attr("href"))
+        .startsWith("https://eur-lex.europa.eu/")
+        .endsWith("#art_2");
+    assertThat(sidenote.select(".before, details, shared-dates")).isEmpty();
+  }
+
+  @Test
+  void foldsTheOccurrencesThatAreTheSameAndLeadsEachOccurrenceThatHoldsADifference() {
+    var book = RECORDED.differencesView().expectFirst("div.differences > div.book");
+
+    assertThat(book.select("> details.fold > summary").eachText())
+        .containsExactly(
+            "Articles 1 to 3 — no differences · show",
+            "Points 1. to 8.1.2.2 (429 provisions) — no differences · show",
+            "Points (a) and (b) — no differences · show",
+            "Point (d) — no differences · show",
+            "Point (f) — no differences · show",
+            "Points 8.1.2.4 to 9.1.2.2 — no differences · show",
+            "Points (a) and (b) — no differences · show",
+            "Point (d) — no differences · show",
+            "Point (f) — no differences · show",
+            "Point 9.1.2.4 to attachment 12-P — no differences · show");
+    assertThat(book.select("> details.fold").get(2).attr("hx-get"))
+        .isEqualTo(
+            "/content/2/occurrences?first=anx%2Fpnt_8.1.2.3%2Fpnt_a&last=anx%2Fpnt_8.1.2.3%2Fpnt_b");
+    assertThat(book.select("> div.lead")).hasSize(3);
+    assertThat(book.select("nav.pager")).isEmpty();
+  }
+
+  @Test
+  void writesADeletedDifferenceAndNamesNoActInTheControlsWhereSeveralActsMadeTheDifferences() {
+    var differences =
+        RecordedComparison.of(
+                RecordedComparison.AVSEC,
+                "32015R1998",
+                LocalDate.of(2016, 2, 29),
+                LocalDate.of(2017, 6, 7))
+            .differencesView();
+
+    var deleted = differences.expectFirst("div.book > section.difference#difference-134");
+    assertThat(deleted.attr("data-kind")).isEqualTo("deleted");
+    assertThat(deleted.getElementById("anx/pnt_12.7.1.4")).isNotNull();
+    assertThat(differences.select(".controls .by")).isEmpty();
+  }
+
+  @Test
+  void writesAnAnnexThatAnActInsertedWholeAsABoxThatLoadsItsOutlineOrItsText() {
+    var vis =
+        RecordedComparison.of(
+            "/eli/reg/2008/767/eng/compare",
+            "32008R0767",
+            LocalDate.of(2017, 12, 29),
+            LocalDate.of(2025, 10, 12));
+    var annex =
+        vis.shown().stream()
+            .filter(shown -> shown.difference().eId().equals("anx_II"))
+            .findFirst()
+            .orElseThrow();
+    var page = vis.address(ComparisonView.DIFFERENCES);
+
+    var section = vis.differencesView().expectFirst("#difference-" + annex.number());
+    assertThat(section.select("> div.annex-fold")).hasSize(1);
+    assertThat(section.select("[id^='anx_II/']")).isEmpty();
+    assertThat(
+            section.select("div.annex-fold button[hx-target='next .fold-text']").eachAttr("hx-get"))
+        .containsExactly(page.outline("anx_II"), annex.fragment(page));
+  }
+
+  @Test
+  void aComparisonOfATextWithItselfHasNoLineThatFollowsTheReaderAndNoPieces() {
+    var same =
+        RecordedComparison.of(
+                RecordedComparison.AVSEC,
+                "32015R1998",
+                LocalDate.of(2026, 3, 22),
+                LocalDate.of(2026, 3, 22))
+            .differencesView();
+
+    var outline = same.expectFirst("div.outlined > act-outline > nav.outline.counted");
+    assertThat(outline.attr("aria-label"))
+        .isEqualTo(RecordedComparison.WORDS.text("outline.label"));
+    assertThat(outline.select("> div.outline-top > p.outline-head")).hasSize(1);
+    assertThat(outline.select("div.outline-top button.outline-rail[aria-pressed=false]"))
+        .hasSize(1);
+    assertThat(outline.select("p.outline-follow")).isEmpty();
+    assertThat(outline.select("> div.rail-map > span.rail-total").text()).isEqualTo("0");
+    var view = same.expectFirst("div.outlined > div.differences");
+    assertThat(view.attr("data-view")).isEqualTo("differences");
+    var children = view.children();
+    assertThat(children.stream().map(each -> each.tagName() + "." + each.className()))
+        .containsExactly(
+            "template.", "div.controls", "div.book legal-text legal-text-consolidated");
+    assertThat(children.getFirst().id()).isEqualTo("sidenote-pieces");
+    assertThat(children.getFirst().childNodes()).isEmpty();
+    assertThat(view.select("> div.controls b").text()).isEqualTo("No provisions are different");
+  }
+
+  @Test
+  void aDifferenceIsCorrectedOnlyWhenCorrigendaAloneMadeIt() {
+    assertThat(written(sidenote(List.of(CORRIGENDUM))).hasClass("corrected")).isTrue();
+    assertThat(written(sidenote(List.of(CORRIGENDUM, A2026_449))).hasClass("corrected")).isFalse();
+    assertThat(written(null).hasClass("corrected")).isFalse();
+  }
+
+  private static final ActIdentifier CORRIGENDUM = new ActIdentifier("32015R1998R(01)");
+  private static final ActIdentifier A2026_449 = new ActIdentifier("32026R0449");
+
+  /**
+   * Returns a constructed changed difference with {@code sidenote}, as the Differences view writes
+   * it.
+   */
+  private static org.jsoup.nodes.Element written(@Nullable SidenoteView sidenote) {
+    var changed = ComponentFixtures.difference(Kind.CHANGED, "Changed words");
+    var shown = new Shown(3, changed, ComponentFixtures.label(changed));
+    var page = RECORDED.address(ComparisonView.DIFFERENCES);
+    var view =
+        new ComparedView(
+            new DifferencesView(
+                Message.of("differences.count").with("count", 1), List.of(shown), List.of(3)),
+            new OutlineView(List.of()),
+            sidenote == null ? Map.of() : Map.of(3, sidenote),
+            SidenotePieces.of(List.of()),
+            page,
+            ControlsView.views(page, ComparisonView.DIFFERENCES),
+            new ControlsView.Legend(false, false, false, null));
+    return Jsoup.parse(
+            ComparisonViews.differences(
+                RecordedComparison.WORDS, view, "", new ImageBindings(null, null)))
+        .expectFirst("section.difference");
+  }
+
+  private static SidenoteView sidenote(List<ActIdentifier> acts) {
+    return new SidenoteView(
+        null,
+        ComparisonServices.get(WhoMadeIt.class).withCorrection(Attribution.madeBy(acts)),
+        List.of(),
+        null,
+        null);
   }
 }
