@@ -11,7 +11,7 @@ import java.util.Set;
 
 /**
  * Writes the report of tests per method of one module from the runs of its tests, for {@code mise
- * run test:per-method}.
+ * run test:coverage-map}.
  *
  * <pre>
  * TestsPerMethod --module NAME --package FOLDER --jar JAR... --sources FOLDER... --out FOLDER

@@ -76,7 +76,7 @@ common:remote --test_env=PATH=/opt/tools/bin:/usr/local/bin:/usr/bin:/bin
 # The Testcontainers tests (tag requires-docker) use a Docker daemon on the worker at this address.
 common:remote --test_env=DOCKER_HOST=tcp://127.0.0.1:2375
 
-# Tests per method (mise run test:per-method, tools/testsperline). A remote run downloads the
+# The coverage map (mise run test:coverage-map, tools/testsperline). A remote run downloads the
 # undeclared outputs of the tests (the sessions of JaCoCo) only with this regex.
 test:tests-per-method --define=testsperline=on
 test:tests-per-method --remote_download_regex=.*/testlogs/.*

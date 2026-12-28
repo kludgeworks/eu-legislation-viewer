@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# Tests per method (mise run test:per-method). With --config=tests-per-method, junit_run
+# The coverage map (mise run test:coverage-map). With --config=tests-per-method, junit_run
 # (tools/bzl/rules/spring_modulith.bzl) starts each test JVM with the agent and the listener.
 
 load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library", "java_test_suite")
