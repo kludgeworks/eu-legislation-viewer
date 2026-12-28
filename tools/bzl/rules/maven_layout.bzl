@@ -32,5 +32,5 @@ def maven_resources(name, kind, exclude = [], resources = [], **kwargs):
             exclude = [folder + "/" + pattern for pattern in exclude],
             allow_empty = True,
         ) + resources,
-        **kwargs
+        **kwargs,
     )
