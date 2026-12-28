@@ -27,6 +27,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
@@ -340,10 +341,39 @@ class CompareParityTest {
     var cell = given.cells().getFirst();
     var expected = attributed.cells().getFirst();
     assertThat(cell.rowId()).isEqualTo(expected.rowId());
-    assertThat(cell.cellId()).isEqualTo(expected.cellId());
+    assertThat(cell.cellId()).isEqualTo(expected.cellId()).isEqualTo("t0-r2-c1");
     assertThat(cell.column()).isEqualTo("Ethephon");
     assertThat(cell.change()).isEqualTo("value");
     assertThat(cell.madeBy().acts()).containsExactly(ActModel.of(AVSEC, act, CITATIONS));
+    var wholeCell =
+        new Attributed.CellAttribution(
+            expected.rowId(),
+            expected.cellId(),
+            expected.column(),
+            Difference.CellChange.CELL,
+            expected.kind(),
+            expected.made());
+    assertThat(
+            ApiComparisonController.CellAttributionModel.of(AVSEC, wholeCell, CITATIONS).change())
+        .isEqualTo("cell");
+  }
+
+  @Test
+  void saysWhatHappenedToARowThatNoActIsNamedFor() {
+    var row =
+        new Attributed.CellAttribution(
+            "t0-r3",
+            "t0-r3",
+            null,
+            Difference.CellChange.WHOLE_ROW,
+            Kind.INSERTED,
+            Attributed.Made.by(new MadeBy.NotSaid(Modification.INSERTED)));
+
+    var given = ApiComparisonController.CellAttributionModel.of(AVSEC, row, CITATIONS);
+
+    assertThat(given.change()).isEqualTo("wholeRow");
+    assertThat(given.madeBy().acts()).isEmpty();
+    assertThat(given.madeBy().modification()).isEqualTo("inserted");
   }
 
   private static DifferenceSummary model(Made made) {

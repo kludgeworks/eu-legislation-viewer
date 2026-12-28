@@ -20,7 +20,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
@@ -45,9 +44,9 @@ import java.util.SequencedMap;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests how {@link AttributionService} finds who made each difference of a comparison of 2015/1998,
- * from 22 March 2026 to 1 October 2026. The comparison, the outlines and the tags are given. The
- * versions, dates and amendments are Cellar's, recorded.
+ * Tests what {@code ComparisonsModuleIT} cannot show of {@link AttributionService}: how many times
+ * it asks the catalogue, and two unnamed changes at one eId, which no recorded comparison has. The
+ * comparison is given. The versions, dates and amendments are Cellar's, recorded.
  */
 class AttributionServiceTest {
   static final Act AVSEC = RecordedActs.act(new ActIdentifier("32015R1998"));
@@ -75,28 +74,6 @@ class AttributionServiceTest {
           comparisons, mock(), mock(), laws, histories, ComparisonServices.get(WhoMadeIt.class));
 
   @Test
-  void namesTheActsOfEachDifferenceAndTheTextWhereAnUnnamedChangeFirstAppears() {
-    when(comparisons.between(EARLIER, LATER))
-        .thenReturn(
-            Optional.of(new Comparison(EARLIER, LATER, List.of(NAMED, UNNAMED), List.of(), null)));
-    when(comparisons.appeared(any(), any(), any(), any(), any()))
-        .thenReturn(Map.of(DifferenceId.of(UNNAMED), TO));
-
-    var compared = service.of(AVSEC, versions(built()), FROM, TO, null).orElseThrow();
-
-    var named = compared.of(NAMED);
-    assertThat(named.made().attribution().acts()).containsExactly(new ActIdentifier("32026R0449"));
-    assertThat(named.made().applies()).isNotEmpty();
-    assertThat(named.made().appeared()).isNull();
-    var unnamed = compared.of(UNNAMED);
-    assertThat(unnamed.made().attribution()).isEqualTo(Attribution.NONE);
-    var appeared = Objects.requireNonNull(unnamed.made().appeared());
-    assertThat(appeared.version()).isEqualTo(TO);
-    assertThat(appeared.consolidates()).containsExactlyElementsOf(LISTED.of(TO));
-    assertThat(compared.each()).extracting(each -> each.made().notApplying()).containsOnlyNulls();
-  }
-
-  @Test
   void asksTheCatalogueOneTimeForTheActsBetweenAndWhenTheChangesApply() {
     when(comparisons.between(EARLIER, LATER))
         .thenReturn(
@@ -105,37 +82,6 @@ class AttributionServiceTest {
     assertThat(service.of(AVSEC, versions(built()), FROM, TO, null)).isPresent();
     verify(histories).actsBetween(any(), anyCollection());
     verify(laws).applying(any(), anySet());
-  }
-
-  @Test
-  void findsWhoMadeEachOfTwoDifferencesAtOneEIdApart() {
-    // From 15 November 2015 to 1 January 2026, the later text keeps point 6.1.3, which 2019/103
-    // deleted, and has the point 6.1.3 that 2022/1174 inserted.
-    var from = version("32015R1998");
-    var to = version("02015R1998-20260101");
-    var deleted =
-        of(
-            "anx/pnt_6.1.3",
-            Kind.DELETED,
-            List.of(new Tag("32019R0103", Modification.DELETED, null)));
-    var inserted =
-        of(
-            "anx/pnt_6.1.3",
-            Kind.INSERTED,
-            List.of(new Tag("32022R1174", Modification.INSERTED, null)));
-    when(comparisons.between(EARLIER, LATER))
-        .thenReturn(
-            Optional.of(
-                new Comparison(EARLIER, LATER, List.of(deleted, inserted), List.of(), null)));
-
-    var compared = service.of(AVSEC, versions(built(from, to)), from, to, null).orElseThrow();
-
-    assertThat(compared.of(deleted).difference()).isSameAs(deleted);
-    assertThat(compared.of(deleted).made().attribution().acts())
-        .containsExactly(new ActIdentifier("32019R0103"));
-    assertThat(compared.of(inserted).difference()).isSameAs(inserted);
-    assertThat(compared.of(inserted).made().attribution().acts())
-        .containsExactly(new ActIdentifier("32022R1174"));
   }
 
   @Test
@@ -160,14 +106,6 @@ class AttributionServiceTest {
         .isEqualTo(deletedIn);
     assertThat(Objects.requireNonNull(compared.of(inserted).made().appeared()).version())
         .isEqualTo(insertedIn);
-  }
-
-  @Test
-  void findsNothingWhileATextIsNotBuilt() {
-    var waiting = new LinkedHashMap<>(built().texts());
-    waiting.put(TO, new Text.Waiting(0));
-
-    assertThat(service.of(AVSEC, versions(preparation(waiting)), FROM, TO, null)).isEmpty();
   }
 
   /** The versions of 2015/1998 in English, with the texts of {@code preparation}. */

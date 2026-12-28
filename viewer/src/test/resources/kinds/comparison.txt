@@ -1,4 +1,2 @@
 # SPDX-License-Identifier: MIT
-oneKind comparison.ComparisonsBurstIT
-oneKind comparison.ComparisonsIT
 oneKind comparison.web.DifferencesPagesIT

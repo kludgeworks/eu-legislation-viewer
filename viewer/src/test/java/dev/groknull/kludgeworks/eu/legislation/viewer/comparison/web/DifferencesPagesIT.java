@@ -29,7 +29,8 @@ import org.springframework.web.client.RestClient;
  * each view, with the act that made each difference, and the acts between the versions with their
  * counts. The data is the converter's fixtures: the consolidations of 2015/1998 of 22 March and 1
  * October 2026, in English. {@code ComparisonViewsControllerIT} and {@code DifferenceControllerIT}
- * test what the fragments refuse.
+ * test the fragments alone, on the same comparison: what they show and what they refuse. A fold of
+ * the differences loads its occurrences from the content module, so its test stays here.
  */
 // Bind to 127.0.0.1, where the test client calls. On the wildcard address, the port that the
 // system picks can be one that another program, such as an IDE, holds on 127.0.0.1.
@@ -42,8 +43,6 @@ class DifferencesPagesIT {
   private static final String PAGE = ACT + "eng/compare?from=2026-03-22&to=2026-10-01";
   private static final String DIFFERENCES =
       ACT + "eng/compare/differences?from=2026-03-22&to=2026-10-01";
-  private static final String DIFFERENCE =
-      ACT + "eng/compare/difference?from=2026-03-22&to=2026-10-01";
 
   @LocalServerPort int port;
   RestClient http;
@@ -125,16 +124,6 @@ class DifferencesPagesIT {
             "#difference-4",
             "#difference-5",
             "#difference-6");
-  }
-
-  @Test
-  void doesNotLimitTheComparisonToTheChangesOfOneAct() {
-    prepared();
-    // Compare has no act filter. An old address with an act shows the changes of all acts.
-    var differences = get(DIFFERENCES + "&act=32026R0449");
-    assertThat(differences.select(".controls .only")).isEmpty();
-    assertThat(differences.select(".controls b").text()).isEqualTo("6 provisions are different");
-    assertThat(differences.select("section.difference.unknown")).isEmpty();
   }
 
   @Test
@@ -232,33 +221,6 @@ class DifferencesPagesIT {
                 http.get().uri(URI.create(fold.attr("hx-get"))).retrieve().body(String.class)));
     assertThat(occurrences.select("div.occurrence").eachAttr("id"))
         .containsExactly("anx/pnt_8.1.2.3/pnt_a", "anx/pnt_8.1.2.3/pnt_b");
-  }
-
-  @Test
-  void servesOneDifferenceFromItsOwnAddress() {
-    prepared();
-    var difference = get(DIFFERENCE + "&eId=anx/pnt_8.1.2.3/pnt_c");
-    var c = Objects.requireNonNull(difference.getElementById("anx/pnt_8.1.2.3/pnt_c"));
-    assertThat(c.select("ins.diff").text())
-        .isEqualTo(
-            "applied in accordance with Attachment 6-J to the Annex to Implementing Decision"
-                + " C(2015) 8005");
-    // An occurrence with no difference, and rows of a table it does not have, are not found.
-    assertThat(status(DIFFERENCE + "&eId=art_1")).isEqualTo(404);
-    assertThat(status(DIFFERENCE + "&eId=anx/pnt_8.1.2.3/pnt_c&table=0&rows=0-3")).isEqualTo(404);
-  }
-
-  @Test
-  void servesTheOutlineOfAnOccurrenceWithLinksToItsPlacesInRead() {
-    prepared();
-    var outline = get(DIFFERENCE + "&eId=anx&outline=true");
-    var links = outline.select("ul.annex-outline a").eachAttr("href");
-    assertThat(links).isNotEmpty().allMatch(href -> href.startsWith(ACT + "2026-10-01/eng#anx"));
-    assertThat(status(DIFFERENCE + "&eId=no_such_occurrence&outline=true")).isEqualTo(404);
-  }
-
-  private int status(String uri) {
-    return http.get().uri(uri).exchange((request, response) -> response.getStatusCode().value());
   }
 
   private Document get(String uri) {
