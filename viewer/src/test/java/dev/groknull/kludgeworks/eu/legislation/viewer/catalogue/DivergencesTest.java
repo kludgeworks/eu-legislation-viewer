@@ -9,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -19,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import org.assertj.core.groups.Tuple;
 import org.jspecify.annotations.Nullable;
@@ -27,14 +25,13 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests the rule that compares the date of each changed provision with the first version that tags
- * it. Some tests use 2015/1998, 2018/1862 and 185/2010 as Cellar has them. The other tests use a
- * made-up act: a base act with an annex, and one amending act that replaces point 1.1. No real act
- * of the samples has their cases.
+ * it. One test uses 2015/1998 as Cellar has it. The other tests use a made-up act: a base act with
+ * an annex, and one amending act that replaces point 1.1. No real act of the samples has their
+ * cases.
  */
 class DivergencesTest {
   private static final TheLawOfAnAct LAW = CatalogueServices.get(TheLawOfAnAct.class);
   private static final PlacesOfAText PLACES = CatalogueServices.get(PlacesOfAText.class);
-  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
   private static final Act ACT_1998 = RecordedActs.act(new ActIdentifier("32015R1998"));
   private static final ActIdentifier BASE = new ActIdentifier("32015R1998");
   private static final ActIdentifier AMENDING = new ActIdentifier("32017R0815");
@@ -44,16 +41,6 @@ class DivergencesTest {
   private final List<Planned> planned = new ArrayList<>();
   private final Map<ActIdentifier, List<ActDate>> dates = new HashMap<>();
   private @Nullable LocalDate placeDate;
-  private Set<Language> changedLanguages = Set.of();
-
-  @Test
-  void aPlaceDateThatIsNotADateOfTheActIsRejected() {
-    // 2015/1998: Cellar gives 31 December 2020 for 2019/1583 at annex point 11.1.2. The act enters
-    // into force on 31 December 2021.
-    assertThat(real(ACT_1998).divergences())
-        .extracting(Divergence::act)
-        .doesNotContain(new ActIdentifier("32019R1583"));
-  }
 
   @Test
   void theVersionOnThePlaceDateIsTheVersionDateIfItNewlyTagsTheProvision() {
@@ -101,21 +88,6 @@ class DivergencesTest {
   }
 
   @Test
-  void anActThatChangesOnlyOtherLanguagesIsNoPendingAmendment() {
-    application("2017-06-01");
-    place("2017-06-01");
-    version("2016-02-29", false);
-    version("2017-06-07", true, POINT);
-    changedLanguages = Set.of(Language.SWE, Language.POL);
-
-    assertThat(divergences()).isEmpty();
-
-    changedLanguages = Set.of(Language.SWE, Language.ENG);
-
-    assertThat(divergences()).extracting(Divergence::kind).containsExactly(Divergence.Kind.PENDING);
-  }
-
-  @Test
   void aPendingAmendmentIsAtItsOccurrenceInTheTextOrTheOccurrenceThatHoldsIt() {
     // 2015/1998: 2017/815 inserted annex point 4.1.3.4. The text of 29 February 2016 does not
     // have it, and the text of 7 June 2017 has it.
@@ -147,51 +119,8 @@ class DivergencesTest {
         .toList();
   }
 
-  @Test
-  void theTextForADayWithAnAmendmentThatNoVersionIncludesIsTheVersionOfTheDay() {
-    // 2018/1862: no version includes 2021/1133.
-    var act = RecordedActs.act(new ActIdentifier("32018R1862"));
-    var day = LocalDate.of(2022, 1, 1);
-
-    assertThat(real(act).divergences())
-        .extracting(Divergence::act, Divergence::included)
-        .contains(tuple(new ActIdentifier("32021R1133"), null));
-    assertThat(shown(act, day)).isEqualTo(VERSIONS.applicableOn(act.timeline(), day, Language.ENG));
-  }
-
-  @Test
-  void theTextForADayWithAPendingAmendmentIsTheFirstTextThatIncludesIt() {
-    // 2015/1998: 2017/815 applies from 1 June 2017. The version of 7 June 2017 includes it.
-    assertThat(shown(ACT_1998, LocalDate.of(2017, 6, 3)))
-        .map(Version::date)
-        .hasValue(LocalDate.of(2017, 6, 7));
-  }
-
-  @Test
-  void theTextForADayWithTwoPendingAmendmentsIsTheLatestOfTheirTexts() {
-    // 185/2010: 1103/2013 applies from 8 November 2013 and the version of 9 April 2014 includes
-    // it. 1116/2013 applies from 29 November 2013 and the version of 31 January 2014 includes it.
-    var act = RecordedActs.act(new ActIdentifier("32010R0185"));
-
-    assertThat(shown(act, LocalDate.of(2013, 12, 1)))
-        .map(Version::date)
-        .hasValue(LocalDate.of(2014, 4, 9));
-  }
-
-  @Test
-  void theTextForADayWithNoPendingAmendmentIsTheVersionThatApplies() {
-    assertThat(shown(ACT_1998, LocalDate.of(2016, 3, 1)))
-        .map(Version::date)
-        .hasValue(LocalDate.of(2016, 2, 29));
-    assertThat(shown(ACT_1998, LocalDate.of(2015, 11, 14))).isEmpty();
-  }
-
   private static LawOverTime real(Act act) {
     return LAW.of(act, Language.ENG, SampleTexts.of(act, null));
-  }
-
-  private static Optional<Version> shown(Act act, LocalDate day) {
-    return Optional.ofNullable(LAW.on(real(act), day).shown());
   }
 
   // ------------------------------------------------------------------------------------ helpers
@@ -295,7 +224,7 @@ class DivergencesTest {
                 Role.REPLACEMENT,
                 placeDate,
                 null,
-                changedLanguages)),
+                Set.of())),
         Map.of());
   }
 

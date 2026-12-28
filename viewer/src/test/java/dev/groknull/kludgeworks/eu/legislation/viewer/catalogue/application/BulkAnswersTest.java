@@ -121,17 +121,4 @@ class BulkAnswersTest {
                 act, Language.ENG, all.get(1).date(), all.get(2).date(), null, Map.of()))
         .hasValueSatisfying(each -> assertThat(each.one()).isNull());
   }
-
-  @Test
-  void theVersionsComparedAreNoneForAnActThatIsNotBetweenThem() {
-    assertThat(
-            HISTORY.versionsCompared(
-                act,
-                Language.ENG,
-                all.get(1).date(),
-                all.get(2).date(),
-                NOT_ASKED.celex(),
-                Map.of()))
-        .isEmpty();
-  }
 }

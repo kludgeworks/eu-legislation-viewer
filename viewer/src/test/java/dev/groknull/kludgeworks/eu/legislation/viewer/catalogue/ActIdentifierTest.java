@@ -25,16 +25,6 @@ class ActIdentifierTest {
   }
 
   @Test
-  void numbersAnActAsTheOfficialJournalCitesIt() {
-    assertThat(citations.number(new ActIdentifier("32015R1998"), "")).hasValue("2015/1998");
-    assertThat(citations.number(new ActIdentifier("32019R0103"), "")).hasValue("2019/103");
-    assertThat(citations.number(new ActIdentifier("32010R0185"), "")).hasValue("185/2010");
-    assertThat(citations.number(new ActIdentifier("32008L0050"), "")).hasValue("2008/50");
-    assertThat(citations.number(new ActIdentifier("32015R1998R(01)"), "")).isEmpty();
-    assertThat(citations.number(new ActIdentifier("12003T/ACT"), "")).isEmpty();
-  }
-
-  @Test
   void numbersAndCitesOtherNumberedActsWithTheYearFirst() {
     var frameworkDecision = new ActIdentifier("32002F0584");
     assertThat(citations.number(frameworkDecision, "")).hasValue("2002/584");
@@ -60,17 +50,6 @@ class ActIdentifierTest {
     assertThat(new ActIdentifier("62014CJ0362").covered()).as("a judgment").isFalse();
     assertThat(new ActIdentifier("52020PC0825").covered()).as("a proposal").isFalse();
     assertThat(new ActIdentifier("22021A0430(01)").covered()).as("an agreement").isFalse();
-  }
-
-  @Test
-  void isCitedByItsNumberAndACorrigendumByTheActsToo() {
-    assertThat(citations.cited(new ActIdentifier("32017R0815"))).isEqualTo("2017/815");
-    assertThat(citations.cited(new ActIdentifier("31998R2531"))).isEqualTo("2531/98");
-    assertThat(citations.cited(new ActIdentifier("32019R0103R(01)")))
-        .isEqualTo("Corrigendum 1 to 2019/103");
-    assertThat(citations.cited(new ActIdentifier("12003T/ACT"))).isEqualTo("12003T/ACT");
-    assertThat(new ActIdentifier("32019R0103R(01)").corrigendum()).isTrue();
-    assertThat(new ActIdentifier("32019R0103").corrigendum()).isFalse();
   }
 
   @Test

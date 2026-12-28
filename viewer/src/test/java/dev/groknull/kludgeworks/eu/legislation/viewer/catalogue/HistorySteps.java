@@ -205,21 +205,47 @@ public class HistorySteps {
     assertThat(of).isEqualTo(act);
     var pair = textsOf(act).orElseThrow();
     var first = text(pair.first().date());
+    assertThat(occurrencesOf(act, place)).containsExactlyElementsOf(eIds(occurrence, first));
+  }
+
+  @Then(
+      "the occurrences of the change of {act} at {place} are {place} of the text before the first"
+          + " text of {act}")
+  public void occurrencesBefore(
+      ActIdentifier act, Place place, Place occurrence, ActIdentifier of) {
+    assertThat(of).isEqualTo(act);
+    var pair = textsOf(act).orElseThrow();
+    var first = text(pair.first().date());
+    var earlier = text(Objects.requireNonNull(pair.earlier()).date());
+    assertThat(places.in(PlaceWords.location(place), TextOccurrences.of(first.eIds())))
+        .as("%s in the first text", place.words())
+        .isEmpty();
+    assertThat(occurrencesOf(act, place)).containsExactlyElementsOf(eIds(occurrence, earlier));
+  }
+
+  @Then("the change of {act} at {place} has no occurrences")
+  public void noOccurrences(ActIdentifier act, Place place) {
+    assertThat(occurrencesOf(act, place)).isEmpty();
+  }
+
+  /** Returns the occurrences of the one change of {@code act} at {@code place}. */
+  private List<String> occurrencesOf(ActIdentifier act, Place place) {
+    var pair = textsOf(act).orElseThrow();
+    var first = text(pair.first().date());
     var earlier = text(Objects.requireNonNull(pair.earlier()).date());
     var changes =
         the.changes(act, Language.ENG).stream()
             .filter(each -> each.place().words().equals(place.words()))
             .toList();
     assertThat(changes).as("%s at %s", citations.cited(act), place.words()).hasSize(1);
-    var change = changes.getFirst();
-    var found = the.history().occurrencesOf(change, first, earlier);
-    var expected =
-        places
-            .in(PlaceWords.location(occurrence), TextOccurrences.of(first.eIds()))
-            .orElseThrow(() ->
-                new AssertionError("No " + occurrence.words() + " in the first text: " + found))
-            .eIds();
-    assertThat(found).containsExactlyElementsOf(expected);
+    return the.history().occurrencesOf(changes.getFirst(), first, earlier);
+  }
+
+  private List<String> eIds(Place occurrence, TextTags text) {
+    return places
+        .in(PlaceWords.location(occurrence), TextOccurrences.of(text.eIds()))
+        .orElseThrow(() -> new AssertionError("No " + occurrence.words() + " in the text"))
+        .eIds();
   }
 
   @Then("the other acts of the first version with {act} are {acts}")

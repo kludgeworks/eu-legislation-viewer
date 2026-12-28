@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDate.Provision;
@@ -19,7 +20,11 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.web.client.ResourceAccessException;
 
 /**
@@ -43,88 +48,81 @@ class EnactedDatesTest {
         .hasValue("L_2020208EN.01004301.xml");
   }
 
-  @Test
-  void classifiesDayOfPublication() {
-    var xml =
-        enactingArticle(
+  /** Each case: the article, its text, the kind of the date, the provision cited and the answer. */
+  static Stream<Arguments> formulas() {
+    return Stream.of(
+        arguments(
+            "day of publication",
             "4",
             "This Regulation shall enter into force on the day of its publication in the"
-                + " <HT TYPE=\"ITALIC\">Official Journal of the European Union</HT>.");
-
-    assertThat(classify(xml, Kind.ENTRY_INTO_FORCE, List.of(article("4"))))
-        .isEqualTo(new EnactedDate.OnPublication(0));
-  }
-
-  @Test
-  void classifiesDayFollowingPublication() {
-    var xml =
-        enactingArticle(
+                + " <HT TYPE=\"ITALIC\">Official Journal of the European Union</HT>.",
+            Kind.ENTRY_INTO_FORCE,
+            "4",
+            new EnactedDate.OnPublication(0)),
+        arguments(
+            "day following publication",
             "5",
             "This Regulation shall enter into force the day following that of its publication in"
-                + " the Official Journal of the European Union.");
-
-    assertThat(classify(xml, Kind.ENTRY_INTO_FORCE, List.of(article("5"))))
-        .isEqualTo(new EnactedDate.OnPublication(1));
-  }
-
-  @Test
-  void classifiesNthDayFollowingPublication() {
-    var xml =
-        enactingArticle(
+                + " the Official Journal of the European Union.",
+            Kind.ENTRY_INTO_FORCE,
+            "5",
+            new EnactedDate.OnPublication(1)),
+        arguments(
+            "nth day following publication",
             "6",
             "This Regulation shall enter into force on the twentieth day following that of its"
-                + " publication in the Official Journal of the European Union.");
-
-    assertThat(classify(xml, Kind.ENTRY_INTO_FORCE, List.of(article("6"))))
-        .isEqualTo(new EnactedDate.OnPublication(20));
-  }
-
-  @Test
-  void classifiesFixedDate() {
-    var xml =
-        enactingArticle(
+                + " publication in the Official Journal of the European Union.",
+            Kind.ENTRY_INTO_FORCE,
+            "6",
+            new EnactedDate.OnPublication(20)),
+        arguments(
+            "fixed date in a paragraph",
             "6",
             "<PARAG IDENTIFIER=\"006.002\"><NO.PARAG>2.</NO.PARAG><ALINEA>It shall apply from"
-                + " <DATE ISO=\"20210401\">1 April 2021</DATE>.</ALINEA></PARAG>");
-
-    assertThat(classify(xml, Kind.APPLICATION, List.of(article("6(2)"))))
-        .isEqualTo(new EnactedDate.Fixed(LocalDate.of(2021, 4, 1)));
-  }
-
-  @Test
-  void classifiesRetroactiveDate() {
-    var xml =
-        enactingArticle(
+                + " <DATE ISO=\"20210401\">1 April 2021</DATE>.</ALINEA></PARAG>",
+            Kind.APPLICATION,
+            "6(2)",
+            new EnactedDate.Fixed(LocalDate.of(2021, 4, 1))),
+        arguments(
+            "retroactive date",
             "2",
             "This Regulation shall enter into force with retroactive effect as from"
-                + " <DATE ISO=\"20170218\">18 February 2017</DATE>.");
-
-    assertThat(classify(xml, Kind.ENTRY_INTO_FORCE, List.of(article("2"))))
-        .isEqualTo(new EnactedDate.Fixed(LocalDate.of(2017, 2, 18)));
-  }
-
-  @Test
-  void returnsUnknownForSentenceWithPublicationAndADate() {
-    var xml =
-        enactingArticle(
+                + " <DATE ISO=\"20170218\">18 February 2017</DATE>.",
+            Kind.ENTRY_INTO_FORCE,
+            "2",
+            new EnactedDate.Fixed(LocalDate.of(2017, 2, 18))),
+        arguments(
+            "publication and a date in one sentence",
             "2",
             "This Regulation shall enter into force on <DATE ISO=\"20210401\">1 April 2021</DATE>"
-                + " following publication.");
-
-    assertThat(classify(xml, Kind.ENTRY_INTO_FORCE, List.of(article("2"))))
-        .isEqualTo(new EnactedDate.Unknown());
-  }
-
-  @Test
-  void returnsUnknownWhenDateBelongsToAnotherEventInTheSentence() {
-    var xml =
-        enactingArticle(
+                + " following publication.",
+            Kind.ENTRY_INTO_FORCE,
+            "2",
+            new EnactedDate.Unknown()),
+        arguments(
+            "a date of another event",
             "2",
             "This Regulation shall enter into force on the date of entry into force of the"
-                + " Agreement signed on <DATE ISO=\"20190505\">5 May 2019</DATE>.");
+                + " Agreement signed on <DATE ISO=\"20190505\">5 May 2019</DATE>.",
+            Kind.ENTRY_INTO_FORCE,
+            "2",
+            new EnactedDate.Unknown()),
+        arguments(
+            "present tense of applies",
+            "6",
+            "This Regulation applies from the day following that of its publication in the Official"
+                + " Journal of the European Union.",
+            Kind.APPLICATION,
+            "6",
+            new EnactedDate.OnPublication(1)));
+  }
 
-    assertThat(classify(xml, Kind.ENTRY_INTO_FORCE, List.of(article("2"))))
-        .isEqualTo(new EnactedDate.Unknown());
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("formulas")
+  void classifiesTheFormulaOfADate(
+      String formula, String number, String body, Kind kind, String cited, EnactedDate expected) {
+    assertThat(classify(enactingArticle(number, body), kind, List.of(article(cited))))
+        .isEqualTo(expected);
   }
 
   @Test
@@ -209,18 +207,6 @@ class EnactedDatesTest {
     assertThat(classify(numberedParagraphs, Kind.APPLICATION, List.of(article("6(3)")), true))
         .isEqualTo(new EnactedDate.Unknown());
     assertThat(classify(unnumberedAlinea, Kind.ENTRY_INTO_FORCE, List.of(article("6(1)")), false))
-        .isEqualTo(new EnactedDate.OnPublication(1));
-  }
-
-  @Test
-  void classifiesPresentTenseAppliesFormula() {
-    var xml =
-        enactingArticle(
-            "6",
-            "This Regulation applies from the day following that of its publication in the Official"
-                + " Journal of the European Union.");
-
-    assertThat(classify(xml, Kind.APPLICATION, List.of(article("6")), false))
         .isEqualTo(new EnactedDate.OnPublication(1));
   }
 

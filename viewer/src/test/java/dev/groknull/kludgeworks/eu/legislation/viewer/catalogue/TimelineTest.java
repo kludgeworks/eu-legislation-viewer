@@ -25,14 +25,6 @@ class TimelineTest {
   static final Timeline TIMELINE = new Timeline(List.of(ORIGINAL, FIRST, INTERIM));
 
   @Test
-  void aVersionAppliesFromItsDateUntilTheNextOnes() {
-    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2015, 11, 15))).hasValue(ORIGINAL);
-    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2016, 2, 28))).hasValue(ORIGINAL);
-    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2016, 2, 29))).hasValue(FIRST);
-    assertThat(VERSIONS.applicableOn(TIMELINE, LocalDate.of(2026, 9, 30))).hasValue(FIRST);
-  }
-
-  @Test
   void tellsEveryVersionThatAppliesOnADayAndTheDayTheyApplyUntil() {
     assertThat(VERSIONS.allApplicableOn(TIMELINE, LocalDate.of(2015, 11, 14))).isEmpty();
     assertThat(VERSIONS.allApplicableOn(TIMELINE, LocalDate.of(2016, 2, 28)))
@@ -99,22 +91,6 @@ class TimelineTest {
   }
 
   @Test
-  void allowsSameDayOriginalAndConsolidationWithDisjointLanguages() {
-    // 295/2008: the original text and the consolidation of 29 April 2008, in Czech only.
-    var timeline = RecordedActs.act(new ActIdentifier("32008R0295")).timeline();
-    var day = LocalDate.of(2008, 4, 29);
-    var sameDay = timeline.versions().stream().filter(v -> v.date().equals(day)).toList();
-
-    assertThat(sameDay)
-        .extracting(Version::kind)
-        .containsExactly(Version.Kind.ORIGINAL, Version.Kind.CONSOLIDATED);
-    assertThat(sameDay.getFirst().languages())
-        .doesNotContainAnyElementsOf(sameDay.get(1).languages());
-    assertThat(VERSIONS.startingOn(timeline, day, Language.ENG)).hasValue(sameDay.getFirst());
-    assertThat(VERSIONS.startingOn(timeline, day, Language.CES)).hasValue(sameDay.get(1));
-  }
-
-  @Test
   void allowsSameDayVersionWhenLanguagesAreEmptyWhileFetching() {
     var sameDayOriginal =
         new Version(
@@ -165,23 +141,6 @@ class TimelineTest {
   }
 
   @Test
-  void applicableOnDateReturnsVersionEvenWhenItLacksTheLanguage() {
-    var withoutIrish =
-        new Version(
-            Version.Kind.CONSOLIDATED,
-            LocalDate.of(2020, 1, 1),
-            "02015R1998-20200101",
-            false,
-            List.of(),
-            EnumSet.of(Language.ENG),
-            Map.of());
-    var timeline = new Timeline(List.of(ORIGINAL, withoutIrish, INTERIM));
-
-    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2020, 6, 1), Language.GLE))
-        .hasValue(withoutIrish);
-  }
-
-  @Test
   void refusesTheNeighboursOfAnotherActsVersion() {
     var other = consolidated("2020-01-01", false);
 
@@ -192,27 +151,6 @@ class TimelineTest {
   void aVersionIsFoundByTheDayItStartsOnOnly() {
     assertThat(TIMELINE.startingOn(LocalDate.of(2016, 2, 29))).hasValue(FIRST);
     assertThat(TIMELINE.startingOn(LocalDate.of(2016, 3, 1))).isEmpty();
-  }
-
-  @Test
-  void theVersionsInALanguagePassOverThoseWithoutIt() {
-    var withoutIrish =
-        new Version(
-            Version.Kind.CONSOLIDATED,
-            LocalDate.of(2020, 1, 1),
-            "02015R1998-20200101",
-            false,
-            List.of(),
-            EnumSet.of(Language.ENG),
-            Map.of());
-    var timeline = new Timeline(List.of(ORIGINAL, withoutIrish, INTERIM));
-
-    var irish = VERSIONS.in(timeline, Language.GLE).orElseThrow();
-
-    assertThat(irish.versions()).containsExactly(ORIGINAL, INTERIM);
-    assertThat(irish.successor(ORIGINAL)).hasValue(INTERIM);
-    assertThat(VERSIONS.in(timeline, Language.ENG)).hasValue(timeline);
-    assertThat(VERSIONS.in(new Timeline(List.of(withoutIrish)), Language.GLE)).isEmpty();
   }
 
   private static Version consolidated(String date, boolean interim) {

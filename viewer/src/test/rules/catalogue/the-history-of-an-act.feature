@@ -194,9 +194,12 @@ Feature: The history of an act
 
   Rule: the-occurrences-of-a-change · The occurrences of a change
     # @start region="the-occurrences-of-a-change"
-    The occurrences of a change are those of the first text of its amending act, if that text has
-    the place itself. If that text and the text before it do not have the place itself, they are the
-    occurrences that the place is in.
+    The occurrences of a change are the occurrences of its place in the first text of its amending
+    act. If that text does not have the place, they are the occurrences of the place in the text
+    before it. A part that the text does not number, such as a sentence, is in the occurrence that
+    holds it (a-place-is-the-occurrences-it-names). If the two texts do not have the place, the
+    change has no occurrences, also if an occurrence of the text holds the place
+    (a-place-the-text-does-not-have).
     # @end
 
     Example: The first text of the act has the place
@@ -209,6 +212,19 @@ Feature: The history of an act
       And the viewer makes its texts where the converter has a sample
       Then the first text of 810/2009 is the text of 5 April 2010
       And the occurrences of the change of 810/2009 at article 9.4 are article 9 point 4 of the first text of 810/2009
+
+    # The text of 3 August 2021 has two annexes. The text of 11 June 2019 has one.
+    Example: The first text of the act does not have the place, and the text before it has it
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the first text of 2021/1152 is the text of 3 August 2021
+      And the occurrences of the change of 2021/1152 at annex are annex of the text before the first text of 2021/1152
+
+    Example: An article that an act inserts, which the two texts do not have
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the first text of 2021/1134 is the text of 3 August 2021
+      And the change of 2021/1134 at article 9a has no occurrences
 
   Rule: the-other-acts-of-its-version · A change that one of two acts made
     # @start region="the-other-acts-of-its-version"

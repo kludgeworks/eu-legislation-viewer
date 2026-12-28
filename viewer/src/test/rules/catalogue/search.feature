@@ -29,6 +29,7 @@ Feature: Search
         | 32015R0001 | Commission Delegated Regulation (EU) 2015/1 of 30 September 2014         | 2015/1    |
         | 32015R1998 | Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015     | 2015/1998 |
         | 32016L0680 | Directive (EU) 2016/680 of the European Parliament and of the Council    | 2016/680  |
+        | 32019R0103 |                                                                           | 2019/103  |
 
     Example: A regulation from 1999 to 2014
       Then the Official Journal writes the numbers of these acts:
@@ -51,6 +52,7 @@ Feature: Search
         | 31999D0001 | 1999/1/EC: Commission Decision of 14 December 1998          | 1999/1   |
         | 32010D0185 | 2010/185/CFSP: Political and Security Committee Decision Atalanta/2/2010 | 2010/185 |
         | 32014L0001 | Commission Delegated Directive 2014/1/EU of 18 October 2013 | 2014/1   |
+        | 32008L0050 |                                                             | 2008/50  |
 
     Example: A directive or a decision until 1998
       Then the Official Journal writes the numbers of these acts:
@@ -271,3 +273,8 @@ Feature: Search
         | 32015R1998  | Commission Implementing Regulation (EU) 2015/1998 of 5 November 2015                                        | 2015/1998   |
         | 32012D0827  | 2012/827/EU: Council Decision of 18 December 2012                                                           | 2012/827    |
         | 22026A00184 | Interim Agreement on Trade between the European Union, of the one part, and the Common Market of the South | 22026A00184 |
+
+    Example: A framework decision without a title
+      Then a page cites these acts:
+        | act        | citation |
+        | 32002F0584 | 2002/584 |

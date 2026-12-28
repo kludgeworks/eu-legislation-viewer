@@ -50,6 +50,25 @@ Feature: The versions of an act
       And in English, the first version is the original text of 17 December 2014
       And the next version is the consolidation of 7 August 2017
 
+    # Cellar has a consolidation of 27 November 2013, the day of the entry into force, in each
+    # language of the act.
+    Example: A consolidation on the day of the entry into force, in each language
+      Given the act 1073/2013 as Cellar has it
+      Then the act has no original text
+      And in English, the first version is the consolidation of 27 November 2013
+
+    # The date of document is 18 December 2012.
+    Example: A consolidation before the date of document
+      Given the act Decision 2012/827 as Cellar has it
+      Then the act has no original text
+      And in English, the first version is the consolidation of 3 December 2012
+
+    # Cellar gives 6 July 2020 for the entry into force. The check against the text corrects it.
+    Example: An entry into force that the check against the text corrects
+      Given the act 2020/910 as Cellar has it
+      Then 2020/910 enters into force on 2 July 2020
+      And in English, the first version is the original text of 2 July 2020
+
   # Reason: each language version of an act is authentic by itself. So the text in one language is
   # not the text in another language.
   Rule: no-other-language-replaces-it · No other language replaces a missing language
@@ -57,7 +76,9 @@ Feature: The versions of an act
     A version is in a language only if Cellar has the Formex of the version in that language. If
     Cellar has no Formex of a version in the language of the reader, the viewer has no text of that
     version in that language. The viewer does not show the text in a different language. In that
-    language, the reader goes from the version before it to the version after it.
+    language, the reader goes from the version before it to the version after it. On a day of a
+    version that is not in the language of the reader, the reader gets that version without its
+    text.
     # @end
 
     Example: An act without Irish
@@ -68,6 +89,11 @@ Feature: The versions of an act
       Given the act 185/2010 as Cellar has it
       Then in Croatian, the first version is the original text of 25 March 2010
       And the next version is the consolidation of 1 March 2015
+
+    Example: A day of a consolidation without Croatian
+      Given the act 185/2010 as Cellar has it
+      Then in Croatian, on 1 June 2012 the reader gets the consolidation of 21 March 2012
+      And that version has no Croatian text
 
   Rule: today-is-the-day-in-brussels · Today is the day in Brussels
     # @start region="today-is-the-day-in-brussels"
@@ -114,3 +140,8 @@ Feature: The versions of an act
       Given the act 22005A0210(01) as Cellar has it
       Then on 1 May 2004, 22005A0210(01) applies provisionally
       And the original text of 1 May 2004 tells no day from which the act applies
+
+    Example: An act that applies in part from a day after the first day of its original text
+      Given the act 2023/2713 as Cellar has it
+      Then in English, the first version is the original text of 9 December 2023
+      And the original text of 9 December 2023 tells that the act applies in part from 1 October 2024

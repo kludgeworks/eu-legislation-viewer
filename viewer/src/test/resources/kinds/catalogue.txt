@@ -6,6 +6,3 @@ oneKind catalogue.TextsIT
 oneKind catalogue.infra.SearchIndexIT
 oneKind catalogue.web.ComparePagesIT
 oneKind catalogue.web.VersionPagesIT
-notNamedAfterARule catalogue.SearchTest
-notNamedAfterARule catalogue.TheHistoryOfAnActTest
-notNamedAfterARule catalogue.TheOriginalTextOfAnActTest

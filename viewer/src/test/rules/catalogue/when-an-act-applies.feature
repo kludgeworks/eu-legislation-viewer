@@ -302,6 +302,7 @@ Feature: When an act applies
       And the change of 1335/2008 at article 2 applies from 1 January 2009
       And the date of the change of 1335/2008 at article 2 has no clause
       And on 1 January 2009, the change of 1335/2008 at article 2 applies
+      But a change of 1335/2008 with the days 1 January 2009 and 2 January 2009 at its place has no day from which it applies
 
     Example: Case 1: a clause sets the day
       Given the act 2015/1998 as Cellar has it
@@ -343,6 +344,11 @@ Feature: When an act applies
     - If the text names a different date or offset, the date comes from the text.
     - If no rule matches or no text is available, keep Cellar's date and mark it as "not confirmed".
     # @end
+
+    # The entry into force of 2015/1998: the Official Journal published it on 14 November 2015.
+    Example: Cellar's date agrees with the publication and the clause
+      Given Cellar gives 15 November 2015 for 1 day after publication on 14 November 2015
+      Then the date stays 15 November 2015 from cellar, and the viewer does not read the enacted text
 
     Example: Text agrees with the publication clause
       Given Cellar gives 6 July 2020 for 1 day after publication on 1 July 2020
