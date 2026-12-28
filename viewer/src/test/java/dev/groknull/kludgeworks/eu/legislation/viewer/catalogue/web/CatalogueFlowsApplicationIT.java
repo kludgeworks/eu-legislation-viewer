@@ -28,9 +28,9 @@ import org.springframework.web.client.RestClient;
 
 /**
  * Tests the pages of an act as a reader's browser loads them, on an empty store: the page waits
- * until the act is prepared, then the test follows the address that the page gave. The data is the
- * converter's fixtures: the consolidations of 2015/1998 of 22 March and 1 October 2026, in English.
- * {@code VersionControllerIT} and {@code CompareControllerIT} test the markup of one request.
+ * until the act is prepared, then the test follows the address that the page gave. The texts are
+ * the converter's fixtures ({@code FormexFixtures}). {@code VersionControllerIT} and {@code
+ * CompareControllerIT} test the markup of one request.
  */
 @Kind.ApplicationIT
 @Import({OneActCellar.class, FormexFixturesConfiguration.class})

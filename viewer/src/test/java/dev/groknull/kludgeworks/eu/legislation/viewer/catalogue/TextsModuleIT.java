@@ -28,13 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Tests the texts of versions through the module's API. The tests prepare a whole act. The ingest
- * module builds its versions in the background on the converter's fixtures, {@code FormexFixtures}:
- *
- * <ul>
- *   <li>In English, the consolidations of 2015/1998 of 22 March and 1 October 2026.
- *   <li>No Formex of the other versions.
- *   <li>In French, a document that is not a legal act.
- * </ul>
+ * module builds its versions in the background on the converter's fixtures, {@code FormexFixtures}.
  *
  * <p>The texts are kept as the events say, in any order the events arrive. When a version and the
  * one before it are both built, the module publishes {@link ConsecutiveTextsBuilt}.
