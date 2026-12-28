@@ -2,7 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.ConversionException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.OutOfScopeException;
@@ -10,8 +11,13 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.UnsupportedFo
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.stream.Stream;
 import net.sf.saxon.s9api.Processor;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Tests {@link FormexConverter}, the adapter on the stylesheet. The tests check that:
@@ -53,46 +59,6 @@ class FormexConverterTest {
   }
 
   @Test
-  void refusesADocumentThatIsNotALegalAct() {
-    assertThatExceptionOfType(OutOfScopeException.class)
-        .isThrownBy(() -> CONVERTER.convert(formex("<JUDGMENT/>"), null))
-        .withMessageContaining("JUDGMENT");
-  }
-
-  @Test
-  void refusesAPackageThatDoesNotSayWhichDocumentIsTheText() {
-    // Cellar files all of OJ C 326/2012 under the Treaty on European Union. The package has no
-    // descriptor. It has three acts: the TEU, the TFEU and a third one. It also has the protocols.
-    assertThatExceptionOfType(OutOfScopeException.class)
-        .isThrownBy(() ->
-            CONVERTER.convert(
-                List.of(
-                    file("C_2012326EN.01001301.xml", act("<ENACTING.TERMS/>")),
-                    file("C_2012326EN.01004701.xml", act("<ENACTING.TERMS/>")),
-                    file("C_2012326EN.01020101.xml", "<GENERAL/>"),
-                    file("C_2012326EN.01034001.xml", act("<ENACTING.TERMS/>"))),
-                "12012M/TXT"))
-        .withMessageContaining("4 XML files");
-  }
-
-  @Test
-  void reportsFormexItDoesNotHandle() {
-    assertThatExceptionOfType(UnsupportedFormexException.class)
-        .isThrownBy(() ->
-            CONVERTER.convert(
-                formex(act("<ENACTING.TERMS><NOT.FORMEX/></ENACTING.TERMS>")), "32026R0449"))
-        .withMessageContaining("NOT.FORMEX");
-  }
-
-  @Test
-  void needsTheCelexOfAnOjAct() {
-    assertThatExceptionOfType(ConversionException.class)
-        .isThrownBy(() -> CONVERTER.convert(formex(act("<ENACTING.TERMS/>")), null))
-        .isExactlyInstanceOf(ConversionException.class)
-        .withMessageContaining("celex");
-  }
-
-  @Test
   void convertsAPackageWithAFileThatIsNotXmlButIsNeverRead() {
     var legalText =
         CONVERTER.convert(
@@ -103,30 +69,56 @@ class FormexConverterTest {
     assertThat(legalText.toString()).contains("act=\"32026R0449\"");
   }
 
-  @Test
-  void failsWhereTheDocumentRefersToAFileThePackageHasNot() {
-    assertThatExceptionOfType(ConversionException.class)
-        .isThrownBy(() ->
-            CONVERTER.convert(
-                List.of(file("package.doc.xml", descriptor("act.xml"))), "32026R0449"))
-        .withMessageContaining("The package has no file act.xml");
+  /**
+   * Each row is a package that the adapter refuses, with the CELEX number given, the exception and
+   * a part of its message. Cellar files all of OJ C 326/2012 under the Treaty on European Union:
+   * that package has no descriptor, three acts and the protocols.
+   */
+  @ParameterizedTest
+  @MethodSource("refused")
+  void refusesWhatItCannotOrWillNotConvert(
+      List<FormexConverter.Document> files,
+      @Nullable String celex,
+      Class<? extends ConversionException> exception,
+      String message) {
+    assertThatThrownBy(() -> CONVERTER.convert(files, celex))
+        .isExactlyInstanceOf(exception)
+        .hasMessageContaining(message);
   }
 
-  @Test
-  void failsWhereAFileTheDocumentRefersToIsNotXml() {
-    assertThatExceptionOfType(ConversionException.class)
-        .isThrownBy(() ->
-            CONVERTER.convert(
-                List.of(file("package.doc.xml", descriptor("act.xml")), file("act.xml", "<ACT>")),
-                "32026R0449"))
-        .withMessageContaining("act.xml isn't XML");
-  }
-
-  @Test
-  void failsWhereNoFileOfThePackageIsXml() {
-    assertThatExceptionOfType(ConversionException.class)
-        .isThrownBy(() -> CONVERTER.convert(List.of(file("act.xml", "<ACT>")), null))
-        .withMessageContaining("No file of the package is XML");
+  static Stream<Arguments> refused() {
+    return Stream.of(
+        arguments(formex("<JUDGMENT/>"), null, OutOfScopeException.class, "JUDGMENT"),
+        arguments(
+            List.of(
+                file("C_2012326EN.01001301.xml", act("<ENACTING.TERMS/>")),
+                file("C_2012326EN.01004701.xml", act("<ENACTING.TERMS/>")),
+                file("C_2012326EN.01020101.xml", "<GENERAL/>"),
+                file("C_2012326EN.01034001.xml", act("<ENACTING.TERMS/>"))),
+            "12012M/TXT",
+            OutOfScopeException.class,
+            "4 XML files"),
+        arguments(
+            formex(act("<ENACTING.TERMS><NOT.FORMEX/></ENACTING.TERMS>")),
+            "32026R0449",
+            UnsupportedFormexException.class,
+            "NOT.FORMEX"),
+        arguments(formex(act("<ENACTING.TERMS/>")), null, ConversionException.class, "celex"),
+        arguments(
+            List.of(file("package.doc.xml", descriptor("act.xml"))),
+            "32026R0449",
+            ConversionException.class,
+            "The package has no file act.xml"),
+        arguments(
+            List.of(file("package.doc.xml", descriptor("act.xml")), file("act.xml", "<ACT>")),
+            "32026R0449",
+            ConversionException.class,
+            "act.xml isn't XML"),
+        arguments(
+            List.of(file("act.xml", "<ACT>")),
+            null,
+            ConversionException.class,
+            "No file of the package is XML"));
   }
 
   private static String descriptor(String act) {

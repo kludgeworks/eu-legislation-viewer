@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.cellar;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchRuntimeException;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withException;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withResourceNotFound;
@@ -15,10 +16,14 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.SocketTimeoutException;
 import java.net.URI;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.client.ResponseCreator;
 
 /**
  * Tests which failures of the module {@link CellarFailures} counts as Cellar not answering. The
@@ -31,51 +36,60 @@ class CellarFailuresTest {
   static final MediaType FORMEX = MediaType.parseMediaType("application/xml;type=fmx4");
   static final MediaType RESULTS = MediaType.parseMediaType("application/sparql-results+json");
 
-  @Test
-  void isCellarNotAnsweringWhenItIsBusyOrDown() {
-    var mock = Recorded.Mock.of();
-    mock.server()
-        .expect(requestTo(Recorded.SPARQL))
-        .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
-    mock.server().expect(requestTo(ITEM)).andRespond(withServiceUnavailable());
+  /**
+   * Each row is a request, the answer of Cellar, and whether the failure counts as Cellar not
+   * answering. A limit of rows of 4 makes the recorded answer as long as the limit, so it can be
+   * cut off.
+   */
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("failures")
+  void isCellarNotAnsweringOnlyWhenItIsBusyDownTooSlowOrBreaksOff(
+      String answer, URI request, ResponseCreator response, int maxRows, boolean unavailable) {
+    var mock = Recorded.Mock.of(Recorded.properties(maxRows));
+    mock.server().expect(requestTo(request)).andRespond(response);
 
-    assertThat(CellarFailures.unavailable(catchRuntimeException(() -> mock.sparql().select("{}"))))
-        .isTrue();
-    assertThat(CellarFailures.unavailable(catchRuntimeException(() -> read(mock)))).isTrue();
+    var failure =
+        catchRuntimeException(() -> {
+          if (request.equals(ITEM)) {
+            read(mock);
+          } else {
+            mock.sparql().select("{}");
+          }
+        });
+
+    assertThat(CellarFailures.unavailable(failure)).isEqualTo(unavailable);
   }
 
-  @Test
-  void isCellarNotAnsweringWhenItIsTooSlowOrItsAnswerBreaksOff() {
-    var mock = Recorded.Mock.of();
-    mock.server()
-        .expect(requestTo(Recorded.SPARQL))
-        .andRespond(withException(new SocketTimeoutException("Read timed out")));
-    mock.server()
-        .expect(requestTo(Recorded.SPARQL))
-        .andRespond(withSuccess(new InputStreamResource(new Broken()), RESULTS));
-    mock.server()
-        .expect(requestTo(ITEM))
-        .andRespond(withSuccess(new InputStreamResource(new Broken()), FORMEX));
-
-    assertThat(CellarFailures.unavailable(catchRuntimeException(() -> mock.sparql().select("{}"))))
-        .isTrue();
-    assertThat(CellarFailures.unavailable(catchRuntimeException(() -> mock.sparql().select("{}"))))
-        .isTrue();
-    assertThat(CellarFailures.unavailable(catchRuntimeException(() -> read(mock)))).isTrue();
-  }
-
-  @Test
-  void isntCellarNotAnsweringWhenItRefusesOrAnswersWhatCantBeUsed() {
-    var mock = Recorded.Mock.of(Recorded.properties(4));
-    mock.server().expect(requestTo(ITEM)).andRespond(withResourceNotFound());
-    mock.server()
-        .expect(requestTo(Recorded.SPARQL))
-        .andRespond(withSuccess(Recorded.bytes("sparql-32009D0959.json"), RESULTS));
-
-    assertThat(CellarFailures.unavailable(catchRuntimeException(() -> read(mock)))).isFalse();
-    // The answer has as many rows as the limit of the endpoint, so it can be cut off.
-    assertThat(CellarFailures.unavailable(catchRuntimeException(() -> mock.sparql().select("{}"))))
-        .isFalse();
+  static Stream<Arguments> failures() {
+    var all = 1_000_000;
+    return Stream.of(
+        arguments("busy", Recorded.SPARQL, withStatus(HttpStatus.TOO_MANY_REQUESTS), all, true),
+        arguments("down", ITEM, withServiceUnavailable(), all, true),
+        arguments(
+            "too slow",
+            Recorded.SPARQL,
+            withException(new SocketTimeoutException("Read timed out")),
+            all,
+            true),
+        arguments(
+            "breaks off",
+            Recorded.SPARQL,
+            withSuccess(new InputStreamResource(new Broken()), RESULTS),
+            all,
+            true),
+        arguments(
+            "breaks off",
+            ITEM,
+            withSuccess(new InputStreamResource(new Broken()), FORMEX),
+            all,
+            true),
+        arguments("refuses", ITEM, withResourceNotFound(), 4, false),
+        arguments(
+            "can be cut off",
+            Recorded.SPARQL,
+            withSuccess(Recorded.bytes("sparql-32009D0959.json"), RESULTS),
+            4,
+            false));
   }
 
   private static byte[] read(Recorded.Mock mock) {

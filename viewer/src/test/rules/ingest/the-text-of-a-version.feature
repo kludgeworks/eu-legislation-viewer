@@ -21,3 +21,11 @@ Feature: The text of a version
     Example: A corrigendum with the number of a consolidated version
       Given Cellar files the English Formex of a corrigendum from the Official Journal with the number 01997L0024-20131211
       Then the viewer refuses it as the Formex of a different document
+
+    Example: The Formex of a consolidated version with its own number
+      Given Cellar files the English Formex of the consolidated text of 22 March 2026 with the number 02015R1998-20260322
+      Then the viewer accepts it
+
+    Example: The Formex of an act from the Official Journal with its own number
+      Given Cellar files the English Formex of an act from the Official Journal with the number 32024R2867
+      Then the viewer accepts it

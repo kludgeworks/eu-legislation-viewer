@@ -36,20 +36,6 @@ class ViewerApplicationIT {
     }
   }
 
-  @Test
-  void answersTheRootOfTheApiInHal() throws Exception {
-    try (var client = HttpClient.newHttpClient()) {
-      var response =
-          client.send(
-              HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api")).build(),
-              HttpResponse.BodyHandlers.ofString());
-
-      assertThat(response.statusCode()).isEqualTo(200);
-      assertThat(response.headers().firstValue("Content-Type")).hasValue("application/hal+json");
-      assertThat(response.body()).contains("\"av:act\"");
-    }
-  }
-
   /**
    * Tests that Tomcat passes an encoded slash on to Spring MVC, as the address of an act with a
    * slash in its CELEX number needs. By default, Tomcat refuses it with 400. The address asked

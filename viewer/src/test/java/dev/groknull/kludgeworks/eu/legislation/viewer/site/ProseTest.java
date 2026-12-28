@@ -3,10 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import java.util.Locale;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /** One run of the prose of the API documentation, from inline Markdown to the page's HTML. */
@@ -17,51 +20,14 @@ class ProseTest {
     return ProseFixture.prose(WORDS, markdown);
   }
 
-  @Test
-  void writesPlainText() {
-    assertThat(html("The act and its texts.")).isEqualTo("The act and its texts.");
+  /** Each row is inline Markdown and the HTML that the prose writes for it. */
+  @ParameterizedTest
+  @MethodSource("written")
+  void writesTheHtmlOfInlineMarkdown(String markdown, String expected) {
+    assertThat(html(markdown)).isEqualTo(expected);
   }
 
-  @Test
-  void writesACodeSpanInMonospace() {
-    assertThat(html("The `href` of a link."))
-        .isEqualTo("The <span class=\"mono\">href</span> of a link.");
-  }
-
-  @Test
-  void writesALinkAsTheCaptureOfMainHasIt() {
-    assertThat(html("See the [versions](#version)."))
-        .isEqualTo("See the <a href=\"#version\">versions</a>.");
-  }
-
-  @Test
-  void writesALinkAroundOneCodeSpanAsAMonospaceLink() {
-    assertThat(html("[`av:events`](#events)"))
-        .isEqualTo("<a href=\"#events\" class=\"mono\">av:events</a>");
-  }
-
-  @Test
-  void writesTheTextAndTheCodeSpanInsideALink() {
-    assertThat(html("[the `self` link](#links)"))
-        .isEqualTo("<a href=\"#links\">the <span class=\"mono\">self</span> link</a>");
-  }
-
-  @Test
-  void keepsTheTextOfCodeSpansLiteral() {
-    assertThat(html("`_links`, `\"templated\" : true`, `{name}`, `art_6/par_2` and `#`"))
-        .isEqualTo(
-            "<span class=\"mono\">_links</span>, <span class=\"mono\">\"templated\" :"
-                + " true</span>, <span class=\"mono\">{name}</span>, <span"
-                + " class=\"mono\">art_6/par_2</span> and <span class=\"mono\">#</span>");
-  }
-
-  @Test
-  void escapesTheTextOnce() {
-    assertThat(html("a < b & c")).isEqualTo("a &lt; b &amp; c");
-  }
-
-  @Test
-  void writesAMultilineStringAsTheSameWordsOnOneLine() {
+  static Stream<Arguments> written() {
     var multiline =
         """
 
@@ -71,26 +37,28 @@ class ProseTest {
                 its `href`](#links).
         \s\s\s\s\
         """;
-    assertThat(html(multiline))
-        .isEqualTo(html("The `self link` of each [resource and its `href`](#links)."));
-  }
-
-  @Test
-  void keepsOneSpaceAtAnEdgeWithNoLineBreak() {
-    assertThat(html(" of the text.")).isEqualTo(" of the text.");
-    assertThat(html("The link ")).isEqualTo("The link ");
-  }
-
-  @Test
-  void addsNoSpaceForANoBreakSpaceAtAnEdge() {
-    assertThat(html("\u00a0x")).isEqualTo("\u00a0x");
-  }
-
-  @Test
-  void writesAListMarkerAtTheStartOfALineAsText() {
-    assertThat(html("- one")).isEqualTo("- one");
-    assertThat(html("1. one")).isEqualTo("1. one");
-    assertThat(html("one\n- two\n1. three")).isEqualTo("one - two 1. three");
+    return Stream.of(
+        arguments("The act and its texts.", "The act and its texts."),
+        arguments("The `href` of a link.", "The <span class=\"mono\">href</span> of a link."),
+        arguments("See the [versions](#version).", "See the <a href=\"#version\">versions</a>."),
+        arguments("[`av:events`](#events)", "<a href=\"#events\" class=\"mono\">av:events</a>"),
+        arguments(
+            "[the `self` link](#links)",
+            "<a href=\"#links\">the <span class=\"mono\">self</span> link</a>"),
+        arguments(
+            "`_links`, `\"templated\" : true`, `{name}`, `art_6/par_2` and `#`",
+            "<span class=\"mono\">_links</span>, <span class=\"mono\">\"templated\" :"
+                + " true</span>, <span class=\"mono\">{name}</span>, <span"
+                + " class=\"mono\">art_6/par_2</span> and <span class=\"mono\">#</span>"),
+        arguments("a < b & c", "a &lt; b &amp; c"),
+        // A multiline string gives the same words on one line.
+        arguments(multiline, html("The `self link` of each [resource and its `href`](#links).")),
+        arguments(" of the text.", " of the text."),
+        arguments("The link ", "The link "),
+        arguments("\u00a0x", "\u00a0x"),
+        arguments("- one", "- one"),
+        arguments("1. one", "1. one"),
+        arguments("one\n- two\n1. three", "one - two 1. three"));
   }
 
   @ParameterizedTest

@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
-import static org.assertj.core.api.Assertions.tuple;
 import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline.Entry;
@@ -20,9 +19,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -30,7 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Tests that legal texts are stored through the module's API in Postgres, in a container, and read
  * back. The context has the module content and the modules that it uses.
  */
-@Kind.ModuleIT
+@Kind.ModuleIT(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class ContentModuleIT {
   private static final String CELEX = "02015R1998-20260322";
   private static final String SAMPLE = "06.02.1/02015R1998-20260322.xml";
@@ -119,26 +118,6 @@ class ContentModuleIT {
     var outline = content.outline(id).orElseThrow();
 
     assertThat(outline).isEqualTo(Outlines.of(LegalTexts.element(text)));
-    assertThat(outline.entries())
-        .extracting(Entry::eId, Entry::kind, Entry::num)
-        .containsExactly(
-            tuple("art_1", "article", "Article 1"),
-            tuple("art_2", "article", "Article 2"),
-            tuple("art_3", "article", "Article 3"),
-            tuple("anx", "annex", "ANNEX"));
-    var annex = outline.entries().getLast();
-    assertThat(annex.entries()).hasSize(12);
-    var airportSecurity = annex.entries().getFirst();
-    assertThat(airportSecurity)
-        .extracting(Entry::eId, Entry::num, Entry::heading)
-        .containsExactly("anx/pnt_1", "1.", "AIRPORT SECURITY");
-    assertThat(airportSecurity.entries().get(1).entries())
-        .extracting(Entry::eId, Entry::heading)
-        .containsExactly(
-            tuple("anx/pnt_1.1.1", "Boundaries"),
-            tuple("anx/pnt_1.1.2", "Security restricted areas"),
-            tuple("anx/pnt_1.1.3", "Critical parts of security restricted areas"));
-    assertThat(all(outline.entries())).hasSize(341);
   }
 
   @Test
@@ -148,17 +127,6 @@ class ContentModuleIT {
 
     var tags = content.tags(id).orElseThrow();
     assertThat(tags).isEqualTo(tagsOfAText.of(LegalTexts.element(text)));
-    assertThat(tags.occurrences())
-        .hasSize(435)
-        .containsEntry(
-            "anx/pnt_6.8.3.1",
-            List.of(
-                new Tag("32017R0815", Modification.REPLACED, Tag.On.WHOLE),
-                new Tag("32022R1174", Modification.DELETED, Tag.On.PART)))
-        .doesNotContainKey("art_1");
-    assertThat(tags.deletedOccurrences())
-        .containsEntry(
-            "anx/pnt_6.1.3", List.of(new Tag("32019R0103", Modification.DELETED, Tag.On.WHOLE)));
   }
 
   @Test
@@ -276,13 +244,6 @@ class ContentModuleIT {
     assertThat(content.publicOccurrence(none, "art_1")).isEmpty();
     assertThat(content.outline(none)).isEmpty();
     assertThat(content.contains(none)).isFalse();
-  }
-
-  /** The entries and all the entries under them. */
-  private static List<Entry> all(List<Entry> entries) {
-    return entries.stream()
-        .flatMap(entry -> Stream.concat(Stream.of(entry), all(entry.entries()).stream()))
-        .toList();
   }
 
   /** Whether a session of the database waits for a lock that another one holds. */

@@ -6,9 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextRemoved;
-import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextReplaced;
-import dev.groknull.kludgeworks.eu.legislation.viewer.image.ImageGoneException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.ImageUnavailableException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images.Rendition;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images.Source;
@@ -16,7 +13,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images.Variant;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.application.ImageProperties.Cache;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.application.ImageRenderer.Rendered;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.model.ImageSource;
-import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.micrometer.observation.ObservationRegistry;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -30,7 +26,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
@@ -39,246 +34,13 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Tests {@link ImageService} coalescing, digest checks, remembered permanent failures, and text
- * removal listeners.
+ * Tests the limits of {@link ImageService} that need a conversion that does not end. ImagesModuleIT
+ * tests the other behaviour with the real store and renderer.
  */
 class ImageServiceTest {
   private static final TextId TEXT = new TextId(11);
   private static final String FILE = "fig_1.tif";
   private static final URI ITEM = URI.create("http://cellar/item/fig_1");
-
-  @Test
-  void coalescesConcurrentCacheMissesIntoOneFetch() throws Exception {
-    var store = new InMemoryStore();
-    var secondText = new TextId(12);
-    store.replaceSources(
-        TEXT,
-        URI.create("http://cellar/manifest"),
-        List.of(new Source(FILE, ITEM, "image/tiff", null)));
-    store.replaceSources(
-        secondText,
-        URI.create("http://cellar/manifest-2"),
-        List.of(new Source(FILE, ITEM, "image/tiff", null)));
-    var entered = new CountDownLatch(1);
-    var release = new CountDownLatch(1);
-    var fetches = new AtomicInteger();
-    SourceFetcher fetcher =
-        (uri, maxBytes) -> {
-          fetches.incrementAndGet();
-          entered.countDown();
-          try {
-            release.await();
-          } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(e);
-          }
-          return "tiff-bytes".getBytes(StandardCharsets.UTF_8);
-        };
-    var service =
-        service(store, fetcher, (bytes, variant) -> new Rendered(new byte[] {1, 2, 3}, 100, 50));
-
-    var first =
-        CompletableFuture.supplyAsync(
-            () -> service.rendition(TEXT, FILE, Variant.PREVIEW).orElseThrow());
-    entered.await();
-    var second =
-        CompletableFuture.supplyAsync(
-            () -> service.rendition(secondText, FILE, Variant.PREVIEW).orElseThrow());
-    await().atMost(Duration.ofSeconds(5)).until(() -> store.sourceLookups() == 2);
-    await()
-        .during(Duration.ofMillis(30))
-        .atMost(Duration.ofSeconds(1))
-        .until(() -> fetches.get() == 1);
-    release.countDown();
-
-    var a = first.get();
-    var b = second.get();
-    assertThat(store.sourceLookups()).isEqualTo(2);
-    assertThat(fetches.get()).isEqualTo(1);
-    assertThat(a.sourceSha256()).isEqualTo(b.sourceSha256());
-    assertThat(a.webp()).isEqualTo(new byte[] {1, 2, 3});
-    assertThat(store.findSourceDigest(secondText, FILE)).isPresent();
-  }
-
-  @Test
-  void isolatesConcurrentMissesWhenPinnedDigestsDifferForSameItemUri() throws Exception {
-    var store = new InMemoryStore();
-    var otherText = new TextId(12);
-    var payload = "valid-tiff".getBytes(StandardCharsets.UTF_8);
-    var validSha1 = "a35a551de39fccbd49f5baf430afbe192e28a2c8";
-    store.replaceSources(
-        TEXT,
-        URI.create("http://cellar/manifest"),
-        List.of(new Source(FILE, ITEM, "image/tiff", "0000000000000000000000000000000000000000")));
-    store.replaceSources(
-        otherText,
-        URI.create("http://cellar/manifest-2"),
-        List.of(new Source(FILE, ITEM, "image/tiff", validSha1)));
-    var firstEntered = new CountDownLatch(1);
-    var secondEntered = new CountDownLatch(1);
-    var releaseFirst = new CountDownLatch(1);
-    var fetches = new AtomicInteger();
-    SourceFetcher fetcher =
-        (uri, maxBytes) -> {
-          if (fetches.incrementAndGet() == 1) {
-            firstEntered.countDown();
-            try {
-              releaseFirst.await();
-            } catch (InterruptedException e) {
-              Thread.currentThread().interrupt();
-              throw new IllegalStateException(e);
-            }
-          } else {
-            secondEntered.countDown();
-          }
-          return payload;
-        };
-    var service =
-        service(store, fetcher, (bytes, variant) -> new Rendered(new byte[] {1, 2, 3}, 100, 50));
-
-    var badFirst =
-        CompletableFuture.supplyAsync(
-            () -> service.rendition(TEXT, FILE, Variant.PREVIEW).orElseThrow());
-    firstEntered.await();
-    var goodSecond =
-        CompletableFuture.supplyAsync(
-            () -> service.rendition(otherText, FILE, Variant.PREVIEW).orElseThrow());
-    assertThat(secondEntered.await(5, TimeUnit.SECONDS)).isTrue();
-    releaseFirst.countDown();
-
-    assertThatThrownBy(badFirst::get).hasCauseInstanceOf(ImageGoneException.class);
-    assertThat(goodSecond.get().webp()).isEqualTo(new byte[] {1, 2, 3});
-    assertThat(fetches.get()).isEqualTo(2);
-  }
-
-  @Test
-  void throwsGoneWhenEvictedRenditionReturnsChangedBytesFromUpstream() {
-    var store = new InMemoryStore();
-    var originalBytes = "original-tiff".getBytes(StandardCharsets.UTF_8);
-    store.replaceSources(
-        TEXT,
-        URI.create("http://cellar/manifest"),
-        List.of(new Source(FILE, ITEM, "image/tiff", null)));
-    var payload = new byte[][] {originalBytes};
-    var service =
-        service(
-            store,
-            (uri, maxBytes) -> payload[0],
-            (bytes, variant) -> new Rendered(new byte[] {9}, 10, 10));
-
-    assertThat(service.rendition(TEXT, FILE, Variant.PREVIEW)).isPresent();
-    store.evictAllRenditions();
-    payload[0] = "mutated-tiff".getBytes(StandardCharsets.UTF_8);
-
-    assertThatThrownBy(() -> service.rendition(TEXT, FILE, Variant.PREVIEW))
-        .isInstanceOf(ImageGoneException.class)
-        .hasMessageContaining("changed");
-  }
-
-  @Test
-  void throwsGoneOnRdfSha1MismatchAndDoesNotRetryCellar() {
-    var store = new InMemoryStore();
-    store.replaceSources(
-        TEXT,
-        URI.create("http://cellar/manifest"),
-        List.of(new Source(FILE, ITEM, "image/tiff", "0000000000000000000000000000000000000000")));
-    var fetches = new AtomicInteger();
-    var service =
-        service(
-            store,
-            (uri, maxBytes) -> {
-              fetches.incrementAndGet();
-              return "actual".getBytes(StandardCharsets.UTF_8);
-            },
-            (bytes, variant) -> new Rendered(new byte[] {9}, 10, 10));
-
-    assertThatThrownBy(() -> service.rendition(TEXT, FILE, Variant.PREVIEW))
-        .isInstanceOf(ImageGoneException.class)
-        .hasMessageContaining("SHA-1");
-    assertThatThrownBy(() -> service.rendition(TEXT, FILE, Variant.PREVIEW))
-        .isInstanceOf(ImageGoneException.class);
-    assertThat(fetches.get()).isEqualTo(1);
-  }
-
-  @Test
-  void retriesAfterTransientUnavailableWithoutMarkingGone() {
-    var store = new InMemoryStore();
-    store.replaceSources(
-        TEXT,
-        URI.create("http://cellar/manifest"),
-        List.of(new Source(FILE, ITEM, "image/tiff", null)));
-    var calls = new AtomicInteger();
-    var service =
-        service(
-            store,
-            (uri, maxBytes) -> {
-              if (calls.incrementAndGet() == 1) {
-                throw new ImageUnavailableException("timeout");
-              }
-              return "ok-tiff".getBytes(StandardCharsets.UTF_8);
-            },
-            (bytes, variant) -> new Rendered(new byte[] {7}, 10, 10));
-
-    assertThatThrownBy(() -> service.rendition(TEXT, FILE, Variant.PREVIEW))
-        .isInstanceOf(ImageUnavailableException.class);
-    assertThat(service.rendition(TEXT, FILE, Variant.PREVIEW)).isPresent();
-    assertThat(calls.get()).isEqualTo(2);
-  }
-
-  @Test
-  void limitsConcurrentCellarDownloads() throws Exception {
-    var store = new InMemoryStore();
-    var fileTwo = "fig_2.tif";
-    store.replaceSources(
-        TEXT,
-        URI.create("http://cellar/manifest"),
-        List.of(
-            new Source(FILE, ITEM, "image/tiff", null),
-            new Source(fileTwo, URI.create("http://cellar/item/fig_2"), "image/tiff", null)));
-    var active = new AtomicInteger();
-    var peak = new AtomicInteger();
-    var firstEntered = new CountDownLatch(1);
-    var release = new CountDownLatch(1);
-    SourceFetcher fetcher =
-        (uri, maxBytes) -> {
-          int current = active.incrementAndGet();
-          peak.accumulateAndGet(current, Math::max);
-          firstEntered.countDown();
-          try {
-            release.await();
-          } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(e);
-          } finally {
-            active.decrementAndGet();
-          }
-          return uri.toString().getBytes(StandardCharsets.UTF_8);
-        };
-    var props =
-        new ImageProperties(
-            1,
-            2,
-            1024 * 1024,
-            Duration.ofSeconds(30),
-            new Cache(1024 * 1024, 10, Duration.ofHours(1)));
-    var service =
-        service(store, fetcher, (bytes, variant) -> new Rendered(new byte[] {1}, 10, 10), props);
-
-    var first =
-        CompletableFuture.supplyAsync(
-            () -> service.rendition(TEXT, FILE, Variant.PREVIEW).orElseThrow());
-    firstEntered.await();
-    var second =
-        CompletableFuture.supplyAsync(
-            () -> service.rendition(TEXT, fileTwo, Variant.PREVIEW).orElseThrow());
-    Thread.sleep(30);
-    assertThat(peak.get()).isEqualTo(1);
-    release.countDown();
-
-    first.get();
-    second.get();
-    assertThat(peak.get()).isEqualTo(1);
-  }
 
   @Test
   void boundsConcurrentInFlightMissesToMaxFetchesPlusMaxConversions() throws Exception {
@@ -396,42 +158,6 @@ class ImageServiceTest {
         .hasMessageContaining("Timed out");
     release.countDown();
     assertThat(first.get().webp()).isEqualTo(new byte[] {1, 2, 3});
-  }
-
-  @Test
-  void removesSourcesOnTextReplacedAndTextRemoved() {
-    var store = new InMemoryStore();
-    store.replaceSources(
-        TEXT,
-        URI.create("http://cellar/manifest"),
-        List.of(new Source(FILE, ITEM, "image/tiff", null)));
-    var service =
-        service(
-            store,
-            (uri, maxBytes) -> new byte[0],
-            (bytes, variant) -> new Rendered(new byte[0], 1, 1));
-
-    service.on(new TextReplaced(TEXT, new TextId(12), "32015R1998", Language.ENG));
-    assertThat(service.sourceUris(TEXT)).isEmpty();
-
-    store.replaceSources(
-        new TextId(12),
-        URI.create("http://cellar/manifest"),
-        List.of(new Source(FILE, ITEM, "image/tiff", null)));
-    service.on(new TextRemoved(new TextId(12), "32015R1998", Language.ENG));
-    assertThat(service.sourceUris(new TextId(12))).isEmpty();
-  }
-
-  private static ImageService service(
-      ImageStore store, SourceFetcher fetcher, ImageRenderer renderer) {
-    var props =
-        new ImageProperties(
-            4,
-            2,
-            1024 * 1024,
-            Duration.ofSeconds(30),
-            new Cache(1024 * 1024, 10, Duration.ofHours(1)));
-    return service(store, fetcher, renderer, props);
   }
 
   private static ImageService service(
@@ -559,10 +285,6 @@ class ImageServiceTest {
       renditions.put(
           renditionKey(sha256, variant, recipe),
           new Rendition(webp, HexFormat.of().formatHex(sha256), recipe, width, height));
-    }
-
-    void evictAllRenditions() {
-      renditions.clear();
     }
 
     private static String key(TextId text, String file) {

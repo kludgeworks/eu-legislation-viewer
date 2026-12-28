@@ -89,3 +89,8 @@ Feature: The tags of a text
       Then the tags are
         | act      | modification | taken from          |
         | 630/2012 | replaced     | annex III point 3.8 |
+
+    Example: An article does not get the tag of a different section with the same number
+      Given the consolidated version of Directive 2013/36 of 11 January 2026
+      When the reader asks for the tags of article 112
+      Then there are no tags

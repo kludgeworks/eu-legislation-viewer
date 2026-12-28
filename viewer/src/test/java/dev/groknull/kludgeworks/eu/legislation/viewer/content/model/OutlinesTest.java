@@ -13,18 +13,36 @@ import net.sf.saxon.s9api.XdmAtomicValue;
 import net.sf.saxon.s9api.XdmNode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /** Checks the outlines that {@link Outlines} makes of the converter's samples. */
 class OutlinesTest {
 
-  @Test
-  void doesNotListADeletedArticleOrAnnexThatTheTextKeeps() {
-    var outline = outline("06.02.1/02018R2019-20250623.xml");
+  /**
+   * Each row has entries that the outline lists, in order, whether they are all its entries, and
+   * the kept deletions that it does not list, by the start of their eIds.
+   */
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          06.02.1/02018R2019-20250623.xml | art_1 art_3 anx anx/level_1  | true  | art_2 anx_II
+          06.02.1/02015R1998-20260322.xml | anx/pnt_12.7.2 anx/pnt_12.8 | false | anx/pnt_12.7.3 anx/level_ATTACHMENT-6D
+          """)
+  void doesNotListADeletionThatTheTextKeeps(
+      String sample, String listed, boolean whole, String kept) {
+    var eIds = all(outline(sample).entries()).stream().map(Entry::eId).toList();
 
-    assertThat(all(outline.entries()))
-        .extracting(Entry::eId)
-        .containsExactly("art_1", "art_3", "anx", "anx/level_1");
+    if (whole) {
+      assertThat(eIds).containsExactly(listed.split(" ", -1));
+    } else {
+      assertThat(eIds).containsSubsequence(listed.split(" ", -1));
+    }
+    for (var deletion : kept.split(" ", -1)) {
+      assertThat(eIds).noneMatch(eId -> eId.startsWith(deletion));
+    }
   }
 
   @Test
@@ -68,15 +86,6 @@ class OutlinesTest {
 
     assertThat(outline.eIds()).contains(eId);
     assertThat(outline.live()).contains(eId);
-  }
-
-  @Test
-  void doesNotListADeletedPointOrAttachmentThatTheTextKeeps() {
-    assertThat(all(outline("06.02.1/02015R1998-20260322.xml").entries()))
-        .extracting(Entry::eId)
-        .contains("anx/pnt_12.7.2", "anx/pnt_12.8")
-        .doesNotContain("anx/pnt_12.7.3")
-        .noneMatch(eId -> eId.startsWith("anx/level_ATTACHMENT-6D"));
   }
 
   @Test

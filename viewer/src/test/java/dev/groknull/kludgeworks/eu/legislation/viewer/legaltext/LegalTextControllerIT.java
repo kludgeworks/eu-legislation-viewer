@@ -14,6 +14,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -33,6 +36,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class LegalTextControllerIT {
   private static final TextId TEXT = new TextId(42);
   private static final String OCCURRENCES = "/content/42/occurrences?first=art_1&last=art_3";
+  private static final String WHOLE = "/content/42";
   private static final String ETAG = "W/\"2026.11.5-42\"";
 
   @Autowired MockMvcTester mvc;
@@ -46,23 +50,29 @@ class LegalTextControllerIT {
     when(texts.occurrences(TEXT, "art_1", "art_3")).thenReturn(Optional.of("<p>Article 1</p>"));
   }
 
-  @Test
-  void keepsOccurrencesForAYearByTheReleaseAndTheText() {
-    var result = mvc.get().uri(OCCURRENCES).exchange();
+  /** Each row is the address of a fragment and the fragment. */
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {OCCURRENCES + " | <p>Article 1</p>", WHOLE + " | <article>Whole</article>"})
+  void asksTheBrowserToCheckEachTimeByTheReleaseAndTheText(String uri, String fragment) {
+    var result = mvc.get().uri(uri).exchange();
 
-    assertThat(result).hasStatusOk().hasBodyTextEqualTo("<p>Article 1</p>");
+    assertThat(result).hasStatusOk().hasBodyTextEqualTo(fragment);
     assertThat(result)
         .headers()
         .hasValue(HttpHeaders.CACHE_CONTROL, "no-cache")
         .hasValue(HttpHeaders.ETAG, ETAG);
   }
 
-  @Test
-  void answersABrowserThatHasTheOccurrencesWithoutRenderingThem() {
-    var result = mvc.get().uri(OCCURRENCES).header(HttpHeaders.IF_NONE_MATCH, ETAG).exchange();
+  @ParameterizedTest
+  @ValueSource(strings = {OCCURRENCES, WHOLE})
+  void answersABrowserThatHasTheFragmentWithoutRenderingIt(String uri) {
+    var result = mvc.get().uri(uri).header(HttpHeaders.IF_NONE_MATCH, ETAG).exchange();
 
     assertThat(result).hasStatus(HttpStatus.NOT_MODIFIED);
     assertThat(result).headers().hasValue(HttpHeaders.ETAG, ETAG);
+    verify(texts, never()).whole(any());
     verify(texts, never()).occurrences(any(), any(), any());
   }
 
@@ -78,31 +88,12 @@ class LegalTextControllerIT {
   }
 
   @Test
-  void keepsTheWholeTextByTheReleaseAndTheText() {
-    var result = mvc.get().uri("/content/42").exchange();
-
-    assertThat(result).hasStatusOk().hasBodyTextEqualTo("<article>Whole</article>");
-    assertThat(result)
-        .headers()
-        .hasValue(HttpHeaders.CACHE_CONTROL, "no-cache")
-        .hasValue(HttpHeaders.ETAG, ETAG);
-  }
-
-  @Test
-  void answersABrowserThatHasTheWholeTextWithoutRenderingIt() {
-    var result = mvc.get().uri("/content/42").header(HttpHeaders.IF_NONE_MATCH, ETAG).exchange();
-
-    assertThat(result).hasStatus(HttpStatus.NOT_MODIFIED);
-    verify(texts, never()).whole(any());
-  }
-
-  @Test
   void answersATextNoLongerStoredWithNotFoundEvenToABrowserThatHasIt() {
     when(content.contains(TEXT)).thenReturn(false);
 
     assertThat(mvc.get().uri(OCCURRENCES).header(HttpHeaders.IF_NONE_MATCH, ETAG))
         .hasStatus(HttpStatus.NOT_FOUND);
-    assertThat(mvc.get().uri("/content/42")).hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(mvc.get().uri(WHOLE)).hasStatus(HttpStatus.NOT_FOUND);
     verify(texts, never()).whole(any());
     verify(texts, never()).occurrences(any(), any(), any());
   }
