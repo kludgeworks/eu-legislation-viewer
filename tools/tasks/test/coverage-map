@@ -52,7 +52,7 @@ run() {
 	local env=()
 	[[ $order == second ]] && env=("--test_env=JDK_JAVA_OPTIONS=$second_order")
 	bazel test --config=remote --config=tests-per-method --nocache_test_results --local_test_jobs=1 \
-		--test_timeout=900 --test_output=errors "${env[@]}" "$@" || status=$?
+		--test_timeout=900 --test_output=errors ${env[@]+"${env[@]}"} "$@" || status=$?
 	# 3: a test failed. Its sessions are still good, so the report is written and names the test.
 	((status == 0 || status == 3)) || exit "$status"
 	((status == 0)) || echo "test:coverage-map: a test failed in the $order order; the report names it" >&2

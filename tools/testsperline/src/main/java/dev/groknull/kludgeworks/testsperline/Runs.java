@@ -82,7 +82,8 @@ final class Runs {
           (a, b) -> {
             a.hits().methods().addAll(b.hits().methods());
             a.hits().lines().addAll(b.hits().lines());
-            return a;
+            // The start of a class has no status. The row of its failure comes later.
+            return b.status().isEmpty() ? a : new Test(a.name(), a.kind(), b.status(), a.hits());
           });
     }
   }

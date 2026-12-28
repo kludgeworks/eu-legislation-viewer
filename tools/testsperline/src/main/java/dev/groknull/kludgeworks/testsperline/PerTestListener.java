@@ -3,7 +3,6 @@ package dev.groknull.kludgeworks.testsperline;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,9 +27,10 @@ import org.junit.platform.launcher.TestPlan;
  * {@value #INDEX} names them.
  *
  * <p>A test is a session {@code t<n>}. The start of a test class (its Spring context, its
- * {@code @BeforeAll}) is a session {@code fix<n>}. What runs between two tests is {@code gap<n>},
- * except before a call of a parametrised test: JUnit makes the arguments of the call there, so that
- * gap is a part of the call. The JaCoCo probes are global in a JVM, so the run has one thread.
+ * {@code @BeforeAll}) is a session {@code fix<n>}. What runs between two tests is {@code gap<n>}. A
+ * parametrised method starts a new gap, in which JUnit makes the arguments of its first call: that
+ * gap is a part of the call. A container that fails is a row of the kind "fixture" with its status.
+ * The JaCoCo probes are global in a JVM, so the run has one thread.
  */
 // The methods of the interface start with "test": they are not tests.
 @SuppressWarnings("PMD.UnitTestShouldUseTestAnnotation")
@@ -38,14 +38,21 @@ public final class PerTestListener implements TestExecutionListener {
   static final String EXEC = "testsperline.exec";
   static final String INDEX = "testsperline.tsv";
 
-  private final @Nullable Agent agent;
+  private final @Nullable Sessions agent;
   private final Path exec;
   private final Path index;
   private int count;
   private String session = "start";
 
+  /** Gives the probes of a session. The tests give a stand-in for the agent. */
+  interface Sessions {
+    /** Returns the probes of the session {@code name}, resets them and starts {@code next}. */
+    byte[] take(String name, String next) throws ReflectiveOperationException;
+  }
+
   /** The JaCoCo agent, which the listener reaches by reflection: it is not on the classpath. */
-  private record Agent(Object agent, Method setSessionId, Method getExecutionData) {
+  private record Agent(Object agent, Method setSessionId, Method getExecutionData)
+      implements Sessions {
     static @Nullable Agent find() {
       try {
         var api = Class.forName("org.jacoco.agent.rt.IAgent");
@@ -58,8 +65,8 @@ public final class PerTestListener implements TestExecutionListener {
       }
     }
 
-    /** Returns the probes of the session {@code name}, resets them and starts {@code next}. */
-    byte[] take(String name, String next) throws InvocationTargetException, IllegalAccessException {
+    @Override
+    public byte[] take(String name, String next) throws ReflectiveOperationException {
       setSessionId.invoke(agent, name);
       var probes = (byte[]) getExecutionData.invoke(agent, true);
       setSessionId.invoke(agent, next);
@@ -68,11 +75,18 @@ public final class PerTestListener implements TestExecutionListener {
   }
 
   public PerTestListener() {
-    agent = Agent.find();
-    var outputs = System.getenv("TEST_UNDECLARED_OUTPUTS_DIR");
-    var folder = outputs == null ? Path.of("") : Path.of(outputs);
+    this(Agent.find(), outputs());
+  }
+
+  PerTestListener(@Nullable Sessions agent, Path folder) {
+    this.agent = agent;
     exec = folder.resolve(EXEC);
     index = folder.resolve(INDEX);
+  }
+
+  private static Path outputs() {
+    var outputs = System.getenv("TEST_UNDECLARED_OUTPUTS_DIR");
+    return outputs == null ? Path.of("") : Path.of(outputs);
   }
 
   @Override
@@ -82,7 +96,9 @@ public final class PerTestListener implements TestExecutionListener {
     }
     if (id.isContainer() && id.getSource().orElse(null) instanceof ClassSource source) {
       switchTo(next("fix"));
-      record("fixture", "fixture:" + simple(source.getClassName()) + invocations(id), "");
+      record("fixture", fixture(id, source), "");
+    } else if (id.isContainer() && id.getSource().orElse(null) instanceof MethodSource) {
+      switchTo(next("gap")); // The setup of the class stays with the fixture.
     } else if (id.isTest()) {
       var call = id.getUniqueIdObject().getLastSegment().getType().endsWith("-template-invocation");
       if (call && session.startsWith("gap")) {
@@ -95,9 +111,18 @@ public final class PerTestListener implements TestExecutionListener {
 
   @Override
   public void executionFinished(TestIdentifier id, TestExecutionResult result) {
-    if (agent != null && id.isTest()) {
+    if (agent == null) {
+      return;
+    }
+    if (id.isTest()) {
       record(kind(id), name(id), result.getStatus().name());
       switchTo(next("gap"));
+    } else if (result.getStatus() != TestExecutionResult.Status.SUCCESSFUL) {
+      var name =
+          id.getSource().orElse(null) instanceof ClassSource source
+              ? fixture(id, source)
+              : name(id);
+      record("fixture", name, result.getStatus().name());
     }
   }
 
@@ -119,7 +144,7 @@ public final class PerTestListener implements TestExecutionListener {
     try {
       var probes = jacoco.take(session, name);
       Files.write(exec, probes, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-    } catch (InvocationTargetException | IllegalAccessException e) {
+    } catch (ReflectiveOperationException e) {
       throw new IllegalStateException("The JaCoCo agent refused the session " + name, e);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
@@ -154,6 +179,10 @@ public final class PerTestListener implements TestExecutionListener {
           resource.getClasspathResourceName() + line(resource.getPosition().orElse(null));
       case null, default -> id.getUniqueId();
     };
+  }
+
+  private static String fixture(TestIdentifier id, ClassSource source) {
+    return "fixture:" + simple(source.getClassName()) + invocations(id);
   }
 
   private static String line(@Nullable FilePosition position) {

@@ -22,8 +22,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * The tests per method of one module. A field {@code secondOrder} is the value of the run in the
  * second order when it is different from the first: then the start of a context or a fixture of a
- * class gives the first test more than its own. The starts of test classes are rows of the kind
- * "fixture", which {@link Totals#tests} does not count.
+ * class gives the first test more than its own. The starts of test classes and the containers that
+ * fail are rows of the kind "fixture", which {@link Totals#tests} does not count.
  */
 record Report(
     String module,

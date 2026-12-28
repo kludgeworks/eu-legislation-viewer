@@ -63,7 +63,6 @@ java_test_suite(
     test_suffixes = ["Test.java"],
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
-        "@maven//:org_junit_platform_junit_platform_launcher",
         "@maven//:org_junit_platform_junit_platform_reporting",
     ],
     deps = [
@@ -73,5 +72,8 @@ java_test_suite(
         "@maven//:org_jacoco_org_jacoco_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
+        "@maven//:org_junit_platform_junit_platform_engine",
+        "@maven//:org_junit_platform_junit_platform_launcher",
     ],
 )
