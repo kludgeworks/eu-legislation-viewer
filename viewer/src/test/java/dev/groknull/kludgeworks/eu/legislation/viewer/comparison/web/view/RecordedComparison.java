@@ -195,11 +195,7 @@ record RecordedComparison(
   /** Returns the differences as the Differences view shows them. */
   DifferencesView differences() {
     var comparison = compared.comparison();
-    return DifferencesView.of(
-        comparison,
-        comparison.differences().stream()
-            .map(each -> WHO.modificationWithoutAnAct(each.kind()))
-            .toList());
+    return DifferencesView.of(comparison);
   }
 
   /** Returns the differences that the views show, in their order. */
@@ -334,9 +330,7 @@ record RecordedComparison(
   }
 
   private static List<Shown> alone(List<Difference> differences) {
-    return differences.stream()
-        .map(each -> Shown.alone(each, WHO.modificationWithoutAnAct(each.kind())))
-        .toList();
+    return differences.stream().map(Shown::alone).toList();
   }
 
   /** Returns the outline of the occurrence {@code eId} of the later text, as its box loads it. */

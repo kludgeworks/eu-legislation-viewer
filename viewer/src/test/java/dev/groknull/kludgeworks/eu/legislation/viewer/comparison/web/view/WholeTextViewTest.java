@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Before;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
@@ -103,7 +104,22 @@ class WholeTextViewTest {
             Tags.none(),
             null,
             List.of());
-    return new Shown(number, difference, Message.of("modification.first"));
+    return new Shown(number, difference);
+  }
+
+  private static Map<Integer, SidenoteView> sidenotes(int count) {
+    var note =
+        new SidenoteView(
+            Message.of("sidenote.act").with("act", "2026/449"),
+            Attribution.NONE,
+            List.of(),
+            null,
+            null);
+    var sidenotes = new HashMap<Integer, SidenoteView>();
+    for (var number = 1; number <= count; number++) {
+      sidenotes.put(number, note);
+    }
+    return sidenotes;
   }
 
   private static Element occurrence(String eId, Element... children) {
@@ -212,7 +228,7 @@ class WholeTextViewTest {
                 List.of(),
                 List.of(1, 2, 3, 4, 5, 6)),
             new OutlineView(List.of()),
-            Map.of(),
+            sidenotes(6),
             SidenotePieces.of(List.of()),
             page,
             ControlsView.views(page, ComparisonView.WHOLE),

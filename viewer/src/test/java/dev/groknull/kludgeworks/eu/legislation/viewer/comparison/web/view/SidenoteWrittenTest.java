@@ -67,14 +67,6 @@ class SidenoteWrittenTest {
         .containsExactlyElementsOf(days(2));
   }
 
-  @Test
-  void aDifferenceWithoutASidenoteHasOnlyItsNumberItsNameAndItsLabel() {
-    var aside = sidenote(shown("ANNEX II"), null, SidenotePieces.of(List.of()), true);
-    assertThat(aside.hasAttr("data-tone")).isFalse();
-    assertThat(aside.children().eachAttr("class")).containsExactly("number", "named", "label");
-    assertThat(aside.text()).isEqualTo("3 Annex II Inserted");
-  }
-
   private static SidenoteView note(
       @Nullable Message made, @Nullable String hover, @Nullable Message prospective, int dates) {
     return new SidenoteView(made, Attribution.NONE, dates(dates), hover, prospective);
@@ -105,7 +97,7 @@ class SidenoteWrittenTest {
             annex.tags(),
             null,
             List.of());
-    return new DifferencesView.Shown(3, difference, ComponentFixtures.label(difference));
+    return new DifferencesView.Shown(3, difference);
   }
 
   private static Element shared(SidenoteView note) {
@@ -113,10 +105,7 @@ class SidenoteWrittenTest {
   }
 
   private static Element sidenote(
-      DifferencesView.Shown shown,
-      @Nullable SidenoteView note,
-      SidenotePieces pieces,
-      boolean named) {
+      DifferencesView.Shown shown, SidenoteView note, SidenotePieces pieces, boolean named) {
     return Jsoup.parse(SidenoteComponents.sidenote(WORDS, shown, note, pieces, named))
         .expectFirst("aside.sidenote");
   }

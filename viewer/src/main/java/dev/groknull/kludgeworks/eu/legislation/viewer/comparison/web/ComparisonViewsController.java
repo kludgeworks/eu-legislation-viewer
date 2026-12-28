@@ -10,7 +10,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attributions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparedTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.NeighboursOfAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Wording;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view.ComparedView;
@@ -87,7 +86,6 @@ class ComparisonViewsController {
   private final TheChangesOfAnAct changes;
   private final NeighboursOfAText neighbours;
   private final Wording wording;
-  private final WhoMadeIt who;
 
   ComparisonViewsController(
       ComparedTexts compared,
@@ -98,14 +96,12 @@ class ComparisonViewsController {
       Histories histories,
       TheChangesOfAnAct changes,
       NeighboursOfAText neighbours,
-      Wording wording,
-      WhoMadeIt who) {
+      Wording wording) {
     this.compared = compared;
     this.histories = histories;
     this.changes = changes;
     this.neighbours = neighbours;
     this.wording = wording;
-    this.who = who;
     this.content = content;
     this.today = today;
     this.fragments = new Fragments(compared, release, images);
@@ -160,12 +156,7 @@ class ComparisonViewsController {
         histories.cited(
             ends.act(), ends.language(), ends.included().through(ends.timeline().latest()));
     Function<ActIdentifier, String> cite = cited::cite;
-    var differences =
-        DifferencesView.of(
-            attributed.comparison(),
-            attributed.comparison().differences().stream()
-                .map(each -> who.modificationWithoutAnAct(each.kind()))
-                .toList());
+    var differences = DifferencesView.of(attributed.comparison());
     var sidenotes = new HashMap<Integer, SidenoteView>();
     var shown = new ArrayList<DifferencesView.Shown>();
     for (var passage : differences.passages()) {

@@ -32,14 +32,14 @@ import org.jetbrains.compose.web.dom.Ul
 @Composable
 internal fun Sidenote(
     shown: DifferencesView.Shown,
-    sidenote: SidenoteView?,
+    sidenote: SidenoteView,
     pieces: SidenotePieces,
     named: Boolean,
 ) {
     Aside(attrs = {
         classes("sidenote")
         data("kind", shown.kind())
-        if (sidenote != null && sidenote.warns()) data("tone", "warn")
+        if (sidenote.warns()) data("tone", "warn")
     }) {
         B(attrs = { classes("number") }) { Text(shown.number().toString()) }
         val occurrence = shown.named()
@@ -47,20 +47,14 @@ internal fun Sidenote(
             Text(" ")
             Span(attrs = { classes("named") }) { Say(occurrence) }
         }
-        val made = sidenote?.made()
+        val made = sidenote.made()
         if (made != null) {
             Text(" ")
             Made(made, pieces.published(sidenote))
         }
-        if (sidenote == null) {
-            Text(" ")
-            Span(attrs = { classes("label") }) { Say(shown.label()) }
-        }
-        if (sidenote != null) {
-            Prospective(sidenote.prospective())
-            SidenoteDates(sidenote.dates(), pieces.dates(sidenote))
-            CellNotes(sidenote.cells(), pieces)
-        }
+        Prospective(sidenote.prospective())
+        SidenoteDates(sidenote.dates(), pieces.dates(sidenote))
+        CellNotes(sidenote.cells(), pieces)
     }
 }
 

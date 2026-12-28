@@ -31,14 +31,14 @@ import org.jetbrains.compose.web.dom.Text
 @Composable
 internal fun Difference(
     shown: DifferencesView.Shown,
-    sidenote: SidenoteView?,
+    sidenote: SidenoteView,
     pieces: SidenotePieces,
     page: CompareAddress,
     occurrence: @Composable () -> Unit,
 ) {
     Section(attrs = {
         classes("difference")
-        if (sidenote != null && sidenote.attribution().corrected()) classes("corrected")
+        if (sidenote.attribution().corrected()) classes("corrected")
         data("kind", shown.kind())
         id("difference-${shown.number()}")
     }) {

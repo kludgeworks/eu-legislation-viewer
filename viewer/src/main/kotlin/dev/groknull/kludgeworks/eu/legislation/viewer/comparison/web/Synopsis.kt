@@ -134,7 +134,7 @@ private fun SynopsisShown(
     val total = view.total()
     Div(attrs = {
         classes("ledger-row")
-        if (sidenote != null && sidenote.attribution().corrected()) classes("corrected")
+        if (sidenote.attribution().corrected()) classes("corrected")
         data("kind", shown.kind())
         role("row")
         id("difference-${shown.number()}")

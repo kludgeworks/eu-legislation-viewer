@@ -12,7 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.site.render
 public fun sidenote(
     words: Words,
     shown: DifferencesView.Shown,
-    sidenote: SidenoteView?,
+    sidenote: SidenoteView,
     pieces: SidenotePieces,
     named: Boolean,
 ): String = render(words) { Sidenote(shown, sidenote, pieces, named) }

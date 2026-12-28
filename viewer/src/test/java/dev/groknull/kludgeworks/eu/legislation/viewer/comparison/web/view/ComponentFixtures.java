@@ -19,7 +19,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Sibling;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Comparing;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.AnnexComponents;
@@ -30,7 +29,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -63,27 +61,16 @@ final class ComponentFixtures {
           null,
           null);
 
-  private static final WhoMadeIt WHO = ComparisonServices.get(WhoMadeIt.class);
-
   private ComponentFixtures() {}
 
   /** Returns the Differences view of {@code comparison}. */
   static DifferencesView view(Comparison comparison) {
-    return DifferencesView.of(
-        comparison,
-        comparison.differences().stream()
-            .map(each -> WHO.modificationWithoutAnAct(each.kind()))
-            .toList());
-  }
-
-  /** Returns what happened to {@code difference}, as its label says it. */
-  static Message label(Difference difference) {
-    return DifferencesView.label(WHO.modificationWithoutAnAct(difference.kind()));
+    return DifferencesView.of(comparison);
   }
 
   /** Returns {@code difference} as it shows without the others. */
   static DifferencesView.Shown alone(Difference difference) {
-    return DifferencesView.Shown.alone(difference, WHO.modificationWithoutAnAct(difference.kind()));
+    return DifferencesView.Shown.alone(difference);
   }
 
   /** Returns the fixtures, in the order of a review. */
@@ -214,7 +201,7 @@ final class ComponentFixtures {
   private static Fixture sidenote(String name, Attributed attributed, boolean named) {
     var input = new HashMap<String, @Nullable Object>();
     var difference = attributed.difference();
-    var shown = new DifferencesView.Shown(3, difference, label(difference));
+    var shown = new DifferencesView.Shown(3, difference);
     var view = SidenoteView.of(AVSEC, attributed, null, TODAY, Language.ENG, CITE);
     input.put("shown", shown);
     input.put("sidenote", view);

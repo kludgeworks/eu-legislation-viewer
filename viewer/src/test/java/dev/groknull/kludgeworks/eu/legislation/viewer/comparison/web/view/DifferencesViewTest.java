@@ -32,7 +32,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import org.jsoup.Jsoup;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -83,15 +82,6 @@ class DifferencesViewTest {
         .first()
         .extracting(shown -> text(Objects.requireNonNull(shown.named())))
         .isEqualTo("Point 8.1.2.3(c)");
-  }
-
-  @Test
-  void labelsWhatHappenedToEachDifference() {
-    assertThat(MARCH_TO_OCTOBER.passages())
-        .filteredOn(Shown.class::isInstance)
-        .map(Shown.class::cast)
-        .extracting(shown -> text(shown.label()))
-        .containsExactly("Amended", "Amended", "Amended", "Amended", "Amended", "Amended");
   }
 
   @Test
@@ -409,7 +399,6 @@ class DifferencesViewTest {
   void aDifferenceIsCorrectedOnlyWhenCorrigendaAloneMadeIt() {
     assertThat(written(sidenote(List.of(CORRIGENDUM))).hasClass("corrected")).isTrue();
     assertThat(written(sidenote(List.of(CORRIGENDUM, A2026_449))).hasClass("corrected")).isFalse();
-    assertThat(written(null).hasClass("corrected")).isFalse();
   }
 
   private static final ActIdentifier CORRIGENDUM = new ActIdentifier("32015R1998R(01)");
@@ -419,16 +408,16 @@ class DifferencesViewTest {
    * Returns a constructed changed difference with {@code sidenote}, as the Differences view writes
    * it.
    */
-  private static org.jsoup.nodes.Element written(@Nullable SidenoteView sidenote) {
+  private static org.jsoup.nodes.Element written(SidenoteView sidenote) {
     var changed = ComponentFixtures.difference(Kind.CHANGED, "Changed words");
-    var shown = new Shown(3, changed, ComponentFixtures.label(changed));
+    var shown = new Shown(3, changed);
     var page = RECORDED.address(ComparisonView.DIFFERENCES);
     var view =
         new ComparedView(
             new DifferencesView(
                 Message.of("differences.count").with("count", 1), List.of(shown), List.of(3)),
             new OutlineView(List.of()),
-            sidenote == null ? Map.of() : Map.of(3, sidenote),
+            Map.of(3, sidenote),
             SidenotePieces.of(List.of()),
             page,
             ControlsView.views(page, ComparisonView.DIFFERENCES),
