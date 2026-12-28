@@ -23,3 +23,8 @@ public fun searchResults(
     words: Words,
     results: HomePage.Results,
 ): String = render(words) { SearchResults(results) }
+
+public fun homePage(
+    words: Words,
+    home: HomePage,
+): String = render(words) { Home(home) }

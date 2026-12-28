@@ -16,3 +16,8 @@ securty = "securty"
 passanger = "passanger"
 # The name of the linter of GitHub workflows from jdx (arbitre)
 arbitre = "arbitre"
+
+# The examples of the API documentation are written by its tests (mise run gen:api-snippets). They
+# show Cellar's titles of an act in each of its languages.
+[files]
+extend-exclude = ["viewer/src/main/resources/api/snippets/**"]

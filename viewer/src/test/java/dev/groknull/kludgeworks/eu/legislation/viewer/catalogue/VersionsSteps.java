@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
@@ -29,6 +30,7 @@ public class VersionsSteps {
   private List<Version> versions = List.of();
   private int at;
   private @Nullable LocalDate today;
+  private @Nullable Version shown;
 
   public VersionsSteps(TheAct the, TheVersions theVersions, DatesOfAnAct dates) {
     this.the = the;
@@ -43,6 +45,35 @@ public class VersionsSteps {
     assertThat(versions).as("the versions").isNotEmpty();
     assertThat(versions.getFirst().kind()).as("the first version").isEqualTo(Version.Kind.ORIGINAL);
     assertThat(versions.getFirst().date()).as("the first version").isEqualTo(day);
+  }
+
+  @Then("in {language}, the first version is the consolidation of {day}")
+  public void firstConsolidation(Language language, LocalDate day) {
+    versions = theVersions.in(the.act(), language).orElseThrow().versions();
+    at = 0;
+    assertThat(versions).as("the versions").isNotEmpty();
+    assertThat(versions.getFirst().kind())
+        .as("the first version")
+        .isEqualTo(Version.Kind.CONSOLIDATED);
+    assertThat(versions.getFirst().date()).as("the first version").isEqualTo(day);
+  }
+
+  @Then("the act has no original text")
+  public void noOriginal() {
+    assertThat(the.act().timeline().versions()).noneMatch(v -> v.kind() == Version.Kind.ORIGINAL);
+  }
+
+  @Then("in {language}, on {day} the reader gets the consolidation of {day}")
+  public void versionOn(Language language, LocalDate day, LocalDate start) {
+    shown = theVersions.applicableOn(the.act().timeline(), day, language).orElseThrow();
+    assertThat(shown.kind()).as("the version on %s", day).isEqualTo(Version.Kind.CONSOLIDATED);
+    assertThat(shown.date()).as("the version on %s", day).isEqualTo(start);
+  }
+
+  @Then("that version has no {language} text")
+  public void noText(Language language) {
+    assertThat(Objects.requireNonNull(shown, "no version given").languages())
+        .doesNotContain(language);
   }
 
   @Then("in {language}, the act has no version")
@@ -76,6 +107,12 @@ public class VersionsSteps {
   public void tellsInPart(LocalDate day, LocalDate from, LocalDate inFull) {
     assertThat(tells(Version.Kind.ORIGINAL, day))
         .hasValue(new TheDatesTheOriginalTextShows.Shown(from, true, inFull));
+  }
+
+  @Then("the original text of {day} tells that the act applies in part from {day}")
+  public void tellsOnlyInPart(LocalDate day, LocalDate from) {
+    assertThat(tells(Version.Kind.ORIGINAL, day))
+        .hasValue(new TheDatesTheOriginalTextShows.Shown(from, true, null));
   }
 
   @Then("the original text of {day} tells that the act applies from {day}")

@@ -16,7 +16,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CatalogueServices;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.DeferredApplication;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Divergence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Publication;
@@ -27,7 +26,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.CellarException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -54,7 +52,6 @@ import org.junit.jupiter.api.Test;
 class CellarActsTest {
   private static final DatesOfAnAct DATES = CatalogueServices.get(DatesOfAnAct.class);
   private static final TheLawOfAnAct LAW = CatalogueServices.get(TheLawOfAnAct.class);
-  private static final TheVersions VERSIONS = CatalogueServices.get(TheVersions.class);
   private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
   private static final Citations CITATIONS = CatalogueServices.get(Citations.class);
   private static final String CDM = "http://publications.europa.eu/ontology/cdm#";
@@ -128,17 +125,6 @@ class CellarActsTest {
   }
 
   @Test
-  void theOriginalTextAppliesFromTheEntryIntoForceUntilTheFirstConsolidation() {
-    var timeline = act(AVSEC).timeline();
-
-    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2015, 11, 14))).isEmpty();
-    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2016, 2, 1)).orElseThrow().kind())
-        .isEqualTo(Version.Kind.ORIGINAL);
-    assertThat(VERSIONS.applicableOn(timeline, LocalDate.of(2026, 1, 15)).orElseThrow().celex())
-        .isEqualTo("02015R1998-20260101");
-  }
-
-  @Test
   void aTreatyIsNotAnAct() {
     var work =
         new SparqlResult(
@@ -203,38 +189,6 @@ class CellarActsTest {
     assertThatExceptionOfType(CellarException.class)
         .isThrownBy(() -> act(new ActIdentifier("31968R5759")))
         .withMessageContaining("neither an entry into force nor a date of document");
-  }
-
-  @Test
-  void aRepealedActKeepsItsLastVersion() {
-    var act = act(REPEALED);
-
-    assertThat(act.inForce()).isFalse();
-    assertThat(act.endOfValidity()).isEqualTo(LocalDate.of(2015, 11, 14));
-    assertThat(act.timeline().versions()).hasSize(17);
-    assertThat(act.timeline().versions().getFirst().date()).isEqualTo(LocalDate.of(2010, 3, 25));
-    assertThat(
-            VERSIONS
-                .applicableOn(act.timeline(), LocalDate.of(2020, 1, 1), Language.ENG)
-                .orElseThrow()
-                .celex())
-        .isEqualTo("02010R0185-20160201");
-  }
-
-  @Test
-  void eachVersionIsInTheLanguagesCellarHasItsFormexIn() {
-    var versions = act(REPEALED).timeline().versions();
-    var withoutCroatian = EnumSet.copyOf(ALL_BUT_IRISH);
-    withoutCroatian.remove(Language.HRV);
-
-    // Croatian starts at Croatia's accession in 2013. The original was translated into it then.
-    assertThat(versions.getFirst().languages()).hasSameElementsAs(ALL_BUT_IRISH);
-    assertThat(version(versions, "02010R0185-20140701").languages())
-        .hasSameElementsAs(withoutCroatian);
-    assertThat(version(versions, "02010R0185-20150301").languages())
-        .hasSameElementsAs(ALL_BUT_IRISH);
-    assertThat(act(AVSEC).timeline().versions())
-        .allSatisfy(v -> assertThat(v.languages()).hasSameElementsAs(ALL_BUT_IRISH));
   }
 
   @Test
@@ -338,54 +292,6 @@ class CellarActsTest {
   }
 
   @Test
-  void marksContradictedPublicationDateNotConfirmedWhenEnactedTextIsUnavailable() {
-    var act =
-        CellarReading.assembler()
-            .act(
-                AVSEC,
-                recorded("act-" + AVSEC.celex() + ".json"),
-                recorded("versions-" + AVSEC.celex() + ".json"),
-                recorded("languages-" + AVSEC.celex() + ".json"),
-                recorded("dates-" + AVSEC.celex() + ".json"),
-                recorded("titles-" + AVSEC.celex() + ".json"),
-                recorded("amendments-" + AVSEC.celex() + ".json"),
-                recorded("publications-" + AVSEC.celex() + ".json"),
-                new SparqlResult(List.of(), List.of()),
-                UNKNOWN)
-            .orElseThrow();
-    var date = act.dates().datesOf(new ActIdentifier("32020R0910")).getFirst();
-
-    // Without the enacted text to settle 2020-07-06 vs DATPUB +1 (2020-07-02), it does not guess.
-    assertThat(date.date()).isEqualTo(LocalDate.of(2020, 7, 6));
-    assertThat(date.kind()).isEqualTo(Kind.ENTRY_INTO_FORCE);
-    assertThat(date.source()).isEqualTo(Source.NOT_CONFIRMED);
-    assertThat(date.clause().text()).contains("DATPUB +1");
-  }
-
-  @Test
-  void correctsADateCountedFromPublicationWhenEnactedTextConfirmsTheClause() {
-    var act = act(AVSEC);
-    var date = act.dates().datesOf(new ActIdentifier("32020R0910")).getFirst();
-
-    // Published 1 July 2020, DATPUB +1 confirmed by Article 5 Formex: 6 July -> 2 July 2020.
-    assertThat(date.date()).isEqualTo(LocalDate.of(2020, 7, 2));
-    assertThat(date.kind()).isEqualTo(Kind.ENTRY_INTO_FORCE);
-    assertThat(date.source()).isEqualTo(Source.CLAUSE_AND_JOURNAL);
-    assertThat(date.clause().text()).contains("DATPUB +1");
-  }
-
-  @Test
-  void aDateALaterActAmendedNamesThatAct() {
-    var application = act(AVSEC).dates().datesOf(new ActIdentifier("32019R0103")).getLast();
-
-    assertThat(application.date()).isEqualTo(LocalDate.of(2021, 12, 31));
-    assertThat(application.forPart()).isTrue();
-    assertThat(application.clause().provisions()).containsExactly(article("2"));
-    assertThat(application.clause().amendedBy()).containsExactly(new ActIdentifier("32020R0910"));
-    assertThat(application.clause().setBy()).isEmpty();
-  }
-
-  @Test
   void citesAnActThatSetADayWithItsPublication() {
     var sis = RecordedActs.act(new ActIdentifier("32018R1862"));
     var decision = new ActIdentifier("32023D0201");
@@ -396,15 +302,6 @@ class CellarActsTest {
         .startsWith("2023/201: Commission Implementing Decision (EU) 2023/201 of 30")
         .contains("setting the date on which operations of the Schengen Information System")
         .endsWith(" · OJ L 27, 31.1.2023");
-  }
-
-  @Test
-  void aPlaceholderDateIsNoDateButKeepsItsClause() {
-    var application = act(AVSEC).dates().datesOf(new ActIdentifier("32019R0413")).getFirst();
-
-    assertThat(application.kind()).isEqualTo(Kind.APPLICATION);
-    assertThat(application.date()).isNull();
-    assertThat(application.clause().provisions()).containsExactly(article("3"));
   }
 
   @Test
@@ -427,56 +324,6 @@ class CellarActsTest {
                 "32021R0255",
                 LocalDate.of(2021, 3, 11),
                 "02015R1998-20210315"));
-  }
-
-  @Test
-  void theTextDiffersFromTheLawOnlyOnTheDaysOfADivergence() {
-    var act = act(AVSEC);
-
-    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 5, 31)).divergences())
-        .isEmpty();
-    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 1)).divergences())
-        .extracting(each -> each.act().celex())
-        .containsExactly("32017R0815");
-    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 6)).divergences())
-        .hasSize(1);
-    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2017, 6, 7)).divergences())
-        .isEmpty();
-    // Before 2015/1998 applies, its application is deferred: a state of the act, not a divergence.
-    assertThat(LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31)).divergences())
-        .isEmpty();
-    Optional<DeferredApplication> deferred =
-        Optional.ofNullable(
-            LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 1, 31))
-                .deferredApplication());
-    assertThat(deferred).map(DeferredApplication::day).hasValue(LocalDate.of(2016, 2, 1));
-    assertThat(
-            Optional.ofNullable(
-                LAW.on(LAW.of(act, Language.ENG, Map.of()), LocalDate.of(2016, 2, 1))
-                    .deferredApplication()))
-        .isEmpty();
-  }
-
-  @Test
-  void keepsTheDateOfTranspositionFromWhichTheMemberStatesApplyADirective() {
-    var directive = new ActIdentifier("32019L2034");
-    var dates =
-        CellarReading.dates()
-            .byAct(
-                AVSEC,
-                dates(
-                    dateRow("32019L2034", "2019-12-25", "EV", "{DATPUB|x} +20 {V|x} {ART|x} 68"),
-                    transpositionRow("32019L2034", "2020-03-26", "{ADOPTION|x} {V|x} {ART|x} 67.1"),
-                    transpositionRow(
-                        "32019L2034", "2021-06-26", "{APPLICATION|x} {V|x} {ART|x} 67.1")));
-
-    var read = dates.getOrDefault(directive, List.of());
-    assertThat(read)
-        .extracting(ActDate::date, ActDate::kind, ActDate::forPart)
-        .containsExactly(
-            tuple(LocalDate.of(2019, 12, 25), Kind.ENTRY_INTO_FORCE, false),
-            tuple(LocalDate.of(2021, 6, 26), Kind.TRANSPOSITION, false));
-    assertThat(read.getLast().clause().provisions()).containsExactly(article("67.1"));
   }
 
   @Test
@@ -535,116 +382,6 @@ class CellarActsTest {
   }
 
   @Test
-  void checkAgainstPublicationLeavesDateUnchangedWhenMatchingPublication() {
-    var actId = new ActIdentifier("32015R1998");
-    var clause =
-        new Clause(
-            Anchor.PUBLICATION,
-            1,
-            List.of(new Provision(Provision.Type.ARTICLE, "4")),
-            List.of(),
-            List.of(),
-            "DATPUB +1 V ART 4");
-    var date = new ActDate(LocalDate.of(2015, 11, 15), Kind.ENTRY_INTO_FORCE, false, clause);
-    var publication =
-        new Publication(
-            null, Map.of(), new Publication.Journal("L", null, 299, LocalDate.of(2015, 11, 14)));
-
-    var checked =
-        CellarReading.dates()
-            .checkAgainstPublication(
-                Map.of(actId, List.of(date)), Map.of(actId, publication), UNKNOWN);
-
-    assertThat(checked.dates().get(actId))
-        .singleElement()
-        .satisfies(d -> {
-          assertThat(d.date()).isEqualTo(LocalDate.of(2015, 11, 15));
-          assertThat(d.source()).isEqualTo(Source.CELLAR);
-        });
-  }
-
-  @Test
-  void checkAgainstPublicationAdoptsDateFromClauseOnMismatch() {
-    var actId = new ActIdentifier("32020R0910");
-    var clause =
-        new Clause(
-            Anchor.PUBLICATION,
-            1,
-            List.of(new Provision(Provision.Type.ARTICLE, "5")),
-            List.of(),
-            List.of(),
-            "DATPUB +1 V ART 5");
-    var wrongDate = new ActDate(LocalDate.of(2020, 7, 6), Kind.ENTRY_INTO_FORCE, false, clause);
-    var publication =
-        new Publication(
-            null, Map.of(), new Publication.Journal("L", null, 208, LocalDate.of(2020, 7, 1)));
-
-    var checked =
-        CellarReading.dates()
-            .checkAgainstPublication(
-                Map.of(actId, List.of(wrongDate)),
-                Map.of(actId, publication),
-                act ->
-                    enactedArticle(
-                        act,
-                        "5",
-                        "This Regulation shall enter into force on the day following that of its"
-                            + " publication."));
-
-    assertThat(checked.dates().get(actId))
-        .singleElement()
-        .satisfies(d -> {
-          assertThat(d.date()).isEqualTo(LocalDate.of(2020, 7, 2));
-          assertThat(d.clause()).isEqualTo(clause);
-          assertThat(d.source()).isEqualTo(Source.CLAUSE_AND_JOURNAL);
-        });
-  }
-
-  @Test
-  void readsAProvisionalApplicationAsProvisionalNotAsForAPart() {
-    var date =
-        CellarReading.dates()
-            .date(
-                "2026-05-01",
-                "MA/PROV",
-                "{V|http://publications.europa.eu/resource/authority/fd_335/V}"
-                    + " {ART|http://publications.europa.eu/resource/authority/fd_335/ART} 23.3.2",
-                Set.of())
-            .orElseThrow();
-
-    assertThat(date.kind()).isEqualTo(Kind.APPLICATION);
-    assertThat(date.provisional()).isTrue();
-    assertThat(date.forPart()).isFalse();
-  }
-
-  @Test
-  void readsTheCodeOfProvisionalApplicationInTheComment() {
-    // 22015A0508(01): Article 7(2) applies Articles 3 and 4 from 1 July 2013.
-    var date =
-        CellarReading.dates()
-            .date(
-                "2013-07-01",
-                "MA/PART",
-                "{MA/PROV|http://publications.europa.eu/resource/authority/fd_335/MA%2FPROV}"
-                    + " {V|http://publications.europa.eu/resource/authority/fd_335/V}"
-                    + " {ART|http://publications.europa.eu/resource/authority/fd_335/ART} 7.2",
-                Set.of())
-            .orElseThrow();
-
-    assertThat(date.kind()).isEqualTo(Kind.APPLICATION);
-    assertThat(date.forPart()).isTrue();
-    assertThat(date.provisional()).isTrue();
-  }
-
-  @Test
-  void readsAPartialApplicationAsForAPart() {
-    var date = CellarReading.dates().date("2021-07-01", "MA/PART", "", Set.of()).orElseThrow();
-
-    assertThat(date.forPart()).isTrue();
-    assertThat(date.provisional()).isFalse();
-  }
-
-  @Test
   void leavesOutATypeWithACodeAfterItThatItDoesNotKnow() {
     assertThat(CellarReading.dates().date("2021-07-01", "MA/XYZ", "", Set.of())).isEmpty();
   }
@@ -670,20 +407,6 @@ class CellarActsTest {
           assertThat(CellarDates.isADay(value)).as(value).isFalse();
           assertThat(CellarReading.dates().day(value)).as(value).isNull();
         });
-  }
-
-  @Test
-  void readsTheDayOfEachPlaceThatCellarWritesWithSlashes() {
-    // Cellar writes 2009/01/01 at each of the 25 places that 1335/2008 changed in 881/2004.
-    var amendments =
-        CellarReading.amendments()
-            .of(new ActIdentifier("32004R0881"), recorded("amendments-32004R0881.json"));
-
-    assertThat(amendments)
-        .filteredOn(amendment -> amendment.act().celex().equals("32008R1335"))
-        .hasSize(25)
-        .extracting(Amendment::from)
-        .containsOnly(LocalDate.of(2009, 1, 1));
   }
 
   @Test
@@ -923,49 +646,6 @@ class CellarActsTest {
   }
 
   @Test
-  void usesCheckedEntryIntoForceDateForOriginalVersion() {
-    var id = new ActIdentifier("32020R0910");
-    var work =
-        new SparqlResult(
-            List.of("eli", "type", "dateOfDocument", "entryIntoForce"),
-            List.of(
-                new SparqlResult.Row(
-                    Map.of(
-                        "eli",
-                        "http://data.europa.eu/eli/reg_impl/2020/910/oj",
-                        "type",
-                        "http://publications.europa.eu/resource/authority/resource-type/REG_IMPL",
-                        "dateOfDocument",
-                        "2020-06-30",
-                        "entryIntoForce",
-                        "2020-07-06"))));
-    var dates = datesResult("32020R0910", "2020-07-06");
-    var publications = publication2020_910();
-
-    var act =
-        CellarReading.assembler()
-            .act(
-                id,
-                work,
-                result(),
-                noLanguages(),
-                dates,
-                noTitles(),
-                noAmendments(),
-                publications,
-                new SparqlResult(List.of(), List.of()),
-                a ->
-                    enactedArticle(
-                        a,
-                        "5",
-                        "This Regulation shall enter into force on the day following that of its"
-                            + " publication."))
-            .orElseThrow();
-
-    assertThat(act.timeline().versions().getFirst().date()).isEqualTo(LocalDate.of(2020, 7, 2));
-  }
-
-  @Test
   void readsAnUnconsolidatedActWithItsOwnPublicationAndCheckedOriginalFrom() {
     var amendingAct = new ActIdentifier("32020R0910");
     var act = RecordedActs.act(amendingAct);
@@ -977,181 +657,6 @@ class CellarActsTest {
           assertThat(original.kind()).isEqualTo(Version.Kind.ORIGINAL);
           assertThat(original.date()).isEqualTo(LocalDate.of(2020, 7, 2));
         });
-  }
-
-  @Test
-  void fallsBackFromCheckedDateToActQueryThenDocumentDateForOriginalVersion() {
-    var id = new ActIdentifier("32020R0910");
-    var workWithRaw =
-        new SparqlResult(
-            List.of("eli", "type", "dateOfDocument", "entryIntoForce"),
-            List.of(
-                new SparqlResult.Row(
-                    Map.of(
-                        "eli",
-                        "http://data.europa.eu/eli/reg_impl/2020/910/oj",
-                        "type",
-                        "http://publications.europa.eu/resource/authority/resource-type/REG_IMPL",
-                        "dateOfDocument",
-                        "2020-06-30",
-                        "entryIntoForce",
-                        "2020-07-06"))));
-    var workOnlyDoc =
-        new SparqlResult(
-            List.of("eli", "type", "dateOfDocument", "entryIntoForce"),
-            List.of(
-                new SparqlResult.Row(
-                    Map.of(
-                        "eli",
-                        "http://data.europa.eu/eli/reg_impl/2020/910/oj",
-                        "type",
-                        "http://publications.europa.eu/resource/authority/resource-type/REG_IMPL",
-                        "dateOfDocument",
-                        "2020-06-30",
-                        "entryIntoForce",
-                        "1001-01-01"))));
-
-    var fromRaw =
-        CellarReading.assembler()
-            .act(
-                id,
-                workWithRaw,
-                result(),
-                noLanguages(),
-                noDates(),
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN)
-            .orElseThrow();
-    var fromDoc =
-        CellarReading.assembler()
-            .act(
-                id,
-                workOnlyDoc,
-                result(),
-                noLanguages(),
-                noDates(),
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN)
-            .orElseThrow();
-
-    assertThat(fromRaw.timeline().versions().getFirst().date()).isEqualTo(LocalDate.of(2020, 7, 6));
-    assertThat(fromDoc.timeline().versions().getFirst().date())
-        .isEqualTo(LocalDate.of(2020, 6, 30));
-  }
-
-  @Test
-  void correctsAmendmentFromDateWhenAmendingActDateIsCorrectedAndSkipsAmbiguousMapping() {
-    var work =
-        new SparqlResult(
-            List.of("eli", "type", "dateOfDocument", "entryIntoForce"),
-            List.of(workRow("http://data.europa.eu/eli/reg_impl/2015/1998/oj")));
-    var dates = datesResult("32020R0910", "2020-07-06");
-    var amendments =
-        new SparqlResult(
-            List.of("subject", "location", "role", "from", "until", "languages"),
-            List.of(
-                new SparqlResult.Row(
-                    Map.of(
-                        "subject",
-                        "32020R0910",
-                        "location",
-                        "{AN|http://publications.europa.eu/resource/authority/fd_370/AN}"
-                            + " {PO|http://publications.europa.eu/resource/authority/fd_370/PO}"
-                            + " 11.1.2",
-                        "role",
-                        "{R|http://publications.europa.eu/resource/authority/fd_375/R}",
-                        "from",
-                        "2020-07-06",
-                        "until",
-                        "2020-07-06")),
-                new SparqlResult.Row(
-                    Map.of(
-                        "subject",
-                        "32020R0910",
-                        "location",
-                        "{AN|http://publications.europa.eu/resource/authority/fd_370/AN}"
-                            + " {PO|http://publications.europa.eu/resource/authority/fd_370/PO}"
-                            + " 11.1.3",
-                        "role",
-                        "{R|http://publications.europa.eu/resource/authority/fd_375/R}",
-                        "from",
-                        "2020-07-06"))));
-    var publications = publication2020_910();
-
-    var act =
-        CellarReading.assembler()
-            .act(
-                AVSEC,
-                work,
-                result(),
-                noLanguages(),
-                dates,
-                noTitles(),
-                amendments,
-                publications,
-                new SparqlResult(List.of(), List.of()),
-                a ->
-                    enactedArticle(
-                        a,
-                        "5",
-                        "This Regulation shall enter into force on the day following that of its"
-                            + " publication."))
-            .orElseThrow();
-
-    assertThat(act.amendments())
-        .hasSize(2)
-        .allSatisfy(a -> assertThat(a.from()).isEqualTo(LocalDate.of(2020, 7, 2)));
-    assertThat(act.amendments().getFirst().until()).isEqualTo(LocalDate.of(2020, 7, 6));
-
-    // When the same amending act also has a non-publication date on 2020-07-06, mapping is
-    // ambiguous.
-    var ambiguousDates =
-        new SparqlResult(
-            List.of("subject", "property", "date", "type", "comment"),
-            List.of(
-                dates.rows().getFirst(),
-                new SparqlResult.Row(
-                    Map.of(
-                        "subject",
-                        "32020R0910",
-                        "property",
-                        CDM + "resource_legal_date_entry-into-force",
-                        "date",
-                        "2020-07-06",
-                        "type",
-                        "{MA/PART|http://publications.europa.eu/resource/authority/fd_335/MA%2FPART}",
-                        "comment",
-                        "{V|http://publications.europa.eu/resource/authority/fd_335/V}"
-                            + " {ART|http://publications.europa.eu/resource/authority/fd_335/ART}"
-                            + " 6"))));
-
-    var untouched =
-        CellarReading.assembler()
-            .act(
-                AVSEC,
-                work,
-                result(),
-                noLanguages(),
-                ambiguousDates,
-                noTitles(),
-                amendments,
-                publications,
-                new SparqlResult(List.of(), List.of()),
-                a ->
-                    enactedArticle(
-                        a,
-                        "5",
-                        "This Regulation shall enter into force on the day following that of its"
-                            + " publication."))
-            .orElseThrow();
-
-    assertThat(untouched.amendments())
-        .hasSize(2)
-        .allSatisfy(a -> assertThat(a.from()).isEqualTo(LocalDate.of(2020, 7, 6)));
   }
 
   private static List<EnactedDates.Article> enactedArticle(
@@ -1171,49 +676,6 @@ class CellarActsTest {
             .formatted(articleNumber, articleNumber, body);
     return EnactedDates.parseArticles(
         act, new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
-  }
-
-  private static SparqlResult datesResult(String celex, String date) {
-    return new SparqlResult(
-        List.of("subject", "property", "date", "type", "comment"),
-        List.of(
-            new SparqlResult.Row(
-                Map.of(
-                    "subject",
-                    celex,
-                    "property",
-                    CDM + "resource_legal_date_entry-into-force",
-                    "date",
-                    date,
-                    "type",
-                    "{EV|http://publications.europa.eu/resource/authority/fd_335/EV}",
-                    "comment",
-                    "{DATPUB|http://publications.europa.eu/resource/authority/fd_335/DATPUB} +1"
-                        + " {V|http://publications.europa.eu/resource/authority/fd_335/V}"
-                        + " {ART|http://publications.europa.eu/resource/authority/fd_335/ART}"
-                        + " 5"))));
-  }
-
-  private static SparqlResult publication2020_910() {
-    return new SparqlResult(
-        List.of("subject", "eli", "code", "title", "issueCollection", "issue", "issuePublished"),
-        List.of(
-            new SparqlResult.Row(
-                Map.of(
-                    "subject",
-                    "32020R0910",
-                    "eli",
-                    "http://data.europa.eu/eli/reg_impl/2020/910/oj",
-                    "code",
-                    "ENG",
-                    "title",
-                    "Commission Implementing Regulation (EU) 2020/910",
-                    "issueCollection",
-                    "http://publications.europa.eu/resource/authority/document-collection/OJ-L",
-                    "issue",
-                    "208",
-                    "issuePublished",
-                    "2020-07-01"))));
   }
 
   @Test
@@ -1394,44 +856,6 @@ class CellarActsTest {
   }
 
   @Test
-  void keepsOriginalTextForLanguagesWithoutSameDayConsolidation() {
-    var sameDayConsolidation = result(consolidation("02015R1998-20151115", "2015-11-15"));
-    var languages =
-        languages(
-            formex("32015R1998", "ENG"),
-            formex("32015R1998", "FRA"),
-            formex("32015R1998", "DEU"),
-            formex("02015R1998-20151115", "DEU"));
-
-    var timeline =
-        CellarReading.assembler()
-            .act(
-                AVSEC,
-                work(Map.of()),
-                sameDayConsolidation,
-                languages,
-                noDates(),
-                noTitles(),
-                noAmendments(),
-                noPublications(),
-                UNKNOWN)
-            .orElseThrow()
-            .timeline();
-
-    assertThat(timeline.versions()).hasSize(2);
-
-    var english = VERSIONS.in(timeline, Language.ENG).orElseThrow();
-    assertThat(english.versions()).hasSize(1);
-    assertThat(english.first().celex()).isEqualTo("32015R1998");
-    assertThat(english.first().kind()).isEqualTo(Version.Kind.ORIGINAL);
-
-    var german = VERSIONS.in(timeline, Language.DEU).orElseThrow();
-    assertThat(german.versions()).hasSize(1);
-    assertThat(german.first().celex()).isEqualTo("02015R1998-20151115");
-    assertThat(german.first().kind()).isEqualTo(Version.Kind.CONSOLIDATED);
-  }
-
-  @Test
   void reportsAnActWithTwoElisAsCellarsData() {
     var twoElis =
         new SparqlResult(
@@ -1580,20 +1004,6 @@ class CellarActsTest {
             date,
             "type",
             "{" + type + "|x}",
-            "comment",
-            comment));
-  }
-
-  /** A date of transposition of a directive. It has no type. */
-  private static SparqlResult.Row transpositionRow(String subject, String date, String comment) {
-    return new SparqlResult.Row(
-        Map.of(
-            "subject",
-            subject,
-            "property",
-            CDM + "directive_date_transposition",
-            "date",
-            date,
             "comment",
             comment));
   }

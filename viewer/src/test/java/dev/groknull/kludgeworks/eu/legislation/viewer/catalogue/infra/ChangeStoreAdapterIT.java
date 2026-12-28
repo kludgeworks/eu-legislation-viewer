@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
+package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ChangeStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.WaitingRefresh;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
@@ -16,7 +19,6 @@ import java.util.concurrent.CountDownLatch;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -28,9 +30,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>The scan has one row, which the tests change. {@code @BeforeEach} sets it again.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@Import({TestcontainersConfiguration.class, OneActCellar.class})
-class ChangeStoreIT {
+@Kind.AdapterIT
+@Import(OneActCellar.class)
+class ChangeStoreAdapterIT {
   private static final Instant WATERMARK = Instant.parse("2026-11-12T10:00:00Z");
   private static final Duration HOUR = Duration.ofHours(1);
 

@@ -16,7 +16,7 @@ import java.util.Map;
  */
 final class HomeFixtures {
   private static final ActIdentifier AVSEC = new ActIdentifier("32015R1998");
-  private static final Searches.Match ACT =
+  static final Searches.Match ACT =
       new Searches.Match(
           AVSEC,
           new Eli("reg_impl/2015/1998"),
@@ -26,7 +26,7 @@ final class HomeFixtures {
               + " aviation security (Text with EEA relevance)",
           true,
           List.of());
-  private static final Searches.Match AMENDING =
+  static final Searches.Match AMENDING =
       new Searches.Match(
           new ActIdentifier("32026R0449"),
           new Eli("reg_impl/2026/449"),

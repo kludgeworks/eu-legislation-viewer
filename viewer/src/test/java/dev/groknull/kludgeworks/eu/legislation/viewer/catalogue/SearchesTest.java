@@ -9,7 +9,8 @@ import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-class SearchTest {
+/** Tests what a reader typed as a search: its words and its kind ({@link Searches}). */
+class SearchesTest {
   @Test
   void takesTheWordsOfWhatAReaderTypedInLowerCase() {
     assertThat(Query.of("  Aviation-security, ‘air cargo’ 2015/1998 ", Kind.ALL, 0, 20))
@@ -33,21 +34,5 @@ class SearchTest {
   void hasAKindByItsCode() {
     assertThat(Kind.of("amending")).hasValue(Kind.AMENDING);
     assertThat(Kind.of("treaty")).isEmpty();
-  }
-
-  @Test
-  void readsWhatACitationHas() {
-    assertThat(Citation.read("Implementing Regulation (EU) No 2015/1998"))
-        .hasValue(new Citation("2015", "1998", "R", "IMPL", true, "EU", ""));
-    assertThat(Citation.read("2010/185/CFSP"))
-        .hasValue(new Citation("2010", "185", "", "", false, "", "CFSP"));
-    assertThat(Citation.read("Regulation (EC) No 2531/98").map(Citation::numbers))
-        .hasValue("2531/98");
-  }
-
-  @Test
-  void isNoCitationWithoutTwoNumbers() {
-    assertThat(Citation.read("GDPR")).isEmpty();
-    assertThat(Citation.read("2015/1998 aviation")).isEmpty();
   }
 }

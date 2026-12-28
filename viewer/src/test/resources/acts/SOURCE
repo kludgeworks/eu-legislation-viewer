@@ -311,3 +311,14 @@ and publications-<celex>.json).
   December 2025 are converter samples (05.59/32023D0740 and 06.02.1/02023D0740-20251216). The text
   of 2025 tags row 3a of the annex with 2025/2519, and a cell of that row with Corrigendum 1 to
   2025/2519. The rule a-line-for-a-cell-of-an-inserted-row uses it.
+
+32002R0006: Council Regulation (EC) No 6/2002 (Community designs), repealed by 32026R0715.
+Recorded 2026-12-28 with the seven queries above: act-, versions-, languages-, dates-, titles-,
+amendments- and publications-32002R0006.json, and publications-of-32002R0006.json with
+publications-of.rq for 12005S/TTE/04, 32003X0923(01) and 52013XG1109(01), the acts that the
+comments of its dates name after ET. Its consolidations integrate 1891/2006, 2024/2822 and the
+Acts of Accession of 2003 (12003T/ACT), 2005 (12005S) and 2012 (12012J/ACT). Cellar gives no day
+of publication for these three acts. The consolidations also list the Treaties of Accession of
+2003 and 2012 (12003T/TXT and 12012J/TXT), and Cellar annotates amendments by parts of the Acts of
+Accession of 2003 and 2005 (12003TN02/04/C3, 12005SAN03/01/03 and 12005SPN03/01/03). These have a
+day of publication.

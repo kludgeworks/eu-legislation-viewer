@@ -32,41 +32,12 @@ class InclusionsTest {
       new Timeline(List.of(OCTOBER_2013, DECEMBER_2017, JUNE_2019, AUGUST_2021));
 
   @Test
-  void aVersionIncludesTheActsThatCellarListsAndThoseItsTextTagsFirst() {
-    var included =
-        VERSIONS.inclusions(
-            TIMELINE,
-            Map.of(
-                OCTOBER_2013, tags(),
-                DECEMBER_2017, tags(EES),
-                JUNE_2019, tags(EES),
-                AUGUST_2021, tags(EES, LATER)));
-
-    assertThat(included.of(DECEMBER_2017)).containsExactly(CORRIGENDUM, EES);
-    // Cellar's list still counts where it lists the act again.
-    assertThat(included.of(JUNE_2019)).containsExactly(EES);
-    assertThat(included.of(AUGUST_2021)).containsExactly(LATER);
-  }
-
-  @Test
   void aTextThatIsNotBuiltLeavesOnlyCellarsList() {
     var included = VERSIONS.inclusions(TIMELINE, Map.of(OCTOBER_2013, tags()));
 
     assertThat(included.of(DECEMBER_2017)).containsExactly(CORRIGENDUM);
     assertThat(VERSIONS.between(Inclusions.listed(TIMELINE), OCTOBER_2013, AUGUST_2021))
         .containsExactly(CORRIGENDUM, EES, LATER);
-  }
-
-  @Test
-  void anActThatAnEarlierVersionIncludesIsNotFirstTaggedLater() {
-    // The text of 2013 is not built, but Cellar lists the act from it.
-    var timeline =
-        new Timeline(List.of(version("2013-10-18", EES), version("2017-12-29", CORRIGENDUM)));
-    var later = timeline.versions().getLast();
-
-    var included = VERSIONS.inclusions(timeline, Map.of(later, tags(EES)));
-
-    assertThat(included.of(later)).containsExactly(CORRIGENDUM);
   }
 
   private static TextTags tags(ActIdentifier... acts) {

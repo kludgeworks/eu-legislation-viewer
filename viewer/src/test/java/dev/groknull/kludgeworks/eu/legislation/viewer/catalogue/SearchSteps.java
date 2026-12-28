@@ -40,10 +40,11 @@ public class SearchSteps {
   @Then("the Official Journal writes the numbers of these acts:")
   public void written(List<Map<String, String>> rows) {
     for (var row : rows) {
+      // An empty cell of the table is null.
+      var title = row.get("title");
       var written =
           citations.written(
-              act(Objects.requireNonNull(row.get("act"))),
-              Objects.requireNonNull(row.get("title")));
+              act(Objects.requireNonNull(row.get("act"))), title == null ? "" : title);
       assertThat(written.map(each -> (each.no() ? "No " : "") + each.number()))
           .as(row.get("act"))
           .hasValue(row.get("number"));

@@ -15,7 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.Sparql;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.SparqlResult;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
 import java.io.ByteArrayInputStream;
@@ -29,18 +29,15 @@ import org.jooq.impl.DSL;
 import org.jooq.impl.DefaultExecuteListenerProvider;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.NONE,
-    properties = "viewer.catalogue.search.start-delay=1d")
-@Import(TestcontainersConfiguration.class)
-class SearchIndexIT {
+@Kind.AdapterIT
+@TestPropertySource(properties = "viewer.catalogue.search.start-delay=1d")
+class SearchIndexAdapterIT {
   @Autowired MeterRegistry meters;
   @Autowired SearchRebuild job;
   @Autowired Searches search;
@@ -340,17 +337,7 @@ class SearchIndexIT {
 
   private void namesTheActsOfNumbers() {
     insertNumberedActs();
-    assertThat(named("2015/1998")).containsExactly("32015R1998", "31998R2015");
-    assertThat(named("2015/98")).containsExactly("32015R0098", "31998R2015");
-    assertThat(named("No 2015/98")).containsExactly("31998R2015", "32015R0098");
-    assertThat(named("Regulation (EC) No 2015/98")).containsExactly("31998R2015", "32015R0098");
     assertThat(named("2531/98")).containsExactly("31998R2531");
-    assertThat(named("Regulation (EC) No 2531/98")).containsExactly("31998R2531");
-    assertThat(named("2531/1998")).containsExactly("31998R2531");
-    assertThat(named("Directive 95/46/EC")).containsExactly("31995L0046");
-    assertThat(named("95/46/EC")).containsExactly("31995D0046", "31995L0046", "31995R0046");
-    assertThat(named("185/2010")).containsExactly("32010R0185", "32010D0185");
-    assertThat(named("2010/185")).containsExactly("32010D0185", "32010R0185");
     assertThat(named("2015/1999")).isEmpty();
     assertThat(namedActs.searched("2015/1998", Searches.Kind.ALL))
         .hasValueSatisfying(act -> assertThat(act.name().number()).isEqualTo("2015/1998"));

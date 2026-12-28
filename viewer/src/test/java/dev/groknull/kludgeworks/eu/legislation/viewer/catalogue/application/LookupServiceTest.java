@@ -13,20 +13,16 @@ import java.time.Duration;
 import java.util.Deque;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentLinkedDeque;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests the lookups of acts in the background: they join, they keep the answer that no act has an
- * identifier, and they forget a failure. The acts are a fake catalogue that counts how often it
- * asks the Publications Office.
+ * Tests that a lookup of an act forgets a failure of the Publications Office. The acts are a fake
+ * catalogue that fails once, because the stand-in for Cellar of the module tests cannot fail.
  */
 class LookupServiceTest {
   private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
@@ -36,44 +32,6 @@ class LookupServiceTest {
   @AfterEach
   void stop() {
     executor.shutdownNow();
-  }
-
-  @Test
-  void answersAtOnceWithAnActThatTheCatalogueHas() {
-    catalogue.held = OneActCellar.ACT;
-
-    var lookup = lookups.lookUp(OneActCellar.ELI);
-
-    assertThat(lookup).isCompletedWithValue(Optional.of(OneActCellar.ACT));
-    assertThat(catalogue.asked).hasValue(0);
-  }
-
-  @Test
-  void joinsTwoLookupsOfOneAct() throws Exception {
-    var release = new CountDownLatch(1);
-    catalogue.answers.addLast(() -> {
-      waitFor(release);
-      return Optional.of(OneActCellar.ACT);
-    });
-
-    var first = lookups.lookUp(OneActCellar.ELI);
-    var second = lookups.lookUp(OneActCellar.ELI);
-    release.countDown();
-
-    assertThat(second).isSameAs(first);
-    assertThat(first.get(10, TimeUnit.SECONDS)).hasValue(OneActCellar.ACT);
-    assertThat(catalogue.asked).hasValue(1);
-  }
-
-  @Test
-  void keepsTheAnswerThatNoActHasTheIdentifier() throws Exception {
-    catalogue.answers.addLast(Optional::empty);
-
-    assertThat(lookups.lookUp(OneActCellar.ELI).get(10, TimeUnit.SECONDS)).isEmpty();
-    var again = lookups.lookUp(OneActCellar.ELI);
-
-    assertThat(again).isCompletedWithValue(Optional.empty());
-    assertThat(catalogue.asked).hasValue(1);
   }
 
   @Test
@@ -97,20 +55,10 @@ class LookupServiceTest {
     assertThat(catalogue.asked).hasValue(2);
   }
 
-  private static void waitFor(CountDownLatch latch) {
-    try {
-      assertThat(latch.await(10, TimeUnit.SECONDS)).as("the test released the lookup").isTrue();
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new AssertionError("the lookup was interrupted", e);
-    }
-  }
-
-  /** A catalogue that has {@link #held}, and else answers in turn from {@link #answers}. */
+  /** A catalogue that holds no act and answers in turn from {@link #answers}. */
   private static final class Catalogue implements Acts {
     final Deque<Supplier<Optional<Act>>> answers = new ConcurrentLinkedDeque<>();
     final AtomicInteger asked = new AtomicInteger();
-    volatile @Nullable Act held;
 
     @Override
     public Optional<Act> find(ActIdentifier id) {
@@ -129,12 +77,12 @@ class LookupServiceTest {
 
     @Override
     public Optional<Act> catalogued(ActIdentifier id) {
-      return Optional.ofNullable(held);
+      return Optional.empty();
     }
 
     @Override
     public Optional<Act> catalogued(Eli eli) {
-      return Optional.ofNullable(held);
+      return Optional.empty();
     }
 
     private Optional<Act> ask() {

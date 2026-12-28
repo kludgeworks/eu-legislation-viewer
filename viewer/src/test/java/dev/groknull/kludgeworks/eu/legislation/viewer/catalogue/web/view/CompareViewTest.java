@@ -143,6 +143,8 @@ class CompareViewTest {
             Citing.plain());
 
     assertThat(text(view.days())).isEqualTo("From 1 January 2000 to 3 June 2017.");
+    assertThat(view.picker().from()).isEqualTo("2000-01-01");
+    assertThat(view.picker().on()).isEqualTo("2017-06-03");
     assertThat(view.said()).isNull();
   }
 

@@ -23,17 +23,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
 /**
- * A stand-in for Cellar, with only what the module's tests need. It knows one act, 2015/1998. The
- * act has its original text and four of its consolidations, in English and French. The latest
- * consolidation, of 1 October 2026, has no PDF yet. The act also has its own dates and some dates
- * of the acts that its consolidations integrate, as Cellar has them.
- *
- * <p>The stand-in records what it was asked for, from any thread. A test can change its answer
- * through {@link #answerWith}. {@link #REFRESHED} is the same act with its consolidation of 1 March
- * 2022 added, as if Cellar listed one more version.
- *
- * <p>A search for words that include "security" finds 2015/1998 and 2026/449, which amends it. A
- * search for other words finds nothing.
+ * A stand-in for Cellar that knows one act, 2015/1998, with some of its versions and dates, made by
+ * hand. It records what it was asked for, from any thread, and a test can change its answer through
+ * {@link #answerWith}.
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class OneActCellar {

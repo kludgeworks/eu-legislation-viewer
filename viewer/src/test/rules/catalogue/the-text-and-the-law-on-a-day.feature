@@ -186,6 +186,12 @@ Feature: The text and the law on a day
       And on 1 January 2017, the act has a deferred application: it applies in full from 25 May 2018
       And on 25 May 2018, the act has no deferred application
 
+    # Cellar gives only the entry into force of 2020/466, 1 April 2020.
+    Example: An act that applies from its entry into force
+      Given the act 2020/466 as Cellar has it
+      Then on 1 April 2020, the act has no deferred application
+      And on 1 January 2025, the act has no deferred application
+
   Rule: an-act-compared-as-a-whole · An act compared as a whole
     # @start region="an-act-compared-as-a-whole"
     The viewer can compare an act as a whole. It does this if no provision of the act gives an

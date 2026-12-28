@@ -1,52 +1,44 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
+import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Clock;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.Objects;
+import java.util.function.Predicate;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.web.client.RestClient;
 
 /**
- * Tests a version page as a reader's browser loads it, on an empty store. The preparing page comes
- * at once. The act is prepared in the background while the page listens with htmx and server-sent
- * events. Then the version page takes its place, with its outline and the text. The text is
- * transcluded from the content module. The data is the converter's fixtures, with the consolidation
- * of 2015/1998 of 22 March 2026 in English. Today is 1 June 2021. {@code VersionControllerIT} tests
- * where the addresses lead, what they refuse and the frame.
+ * Tests the pages of an act as a reader's browser loads them, on an empty store: the page waits
+ * until the act is prepared, then the test follows the address that the page gave. The texts are
+ * the converter's fixtures ({@code FormexFixtures}). {@code VersionControllerIT} and {@code
+ * CompareControllerIT} test the markup of one request.
  */
-// Bind to 127.0.0.1, where the test client calls. On the wildcard address, the port that the
-// system picks can be one that another program, such as an IDE, holds on 127.0.0.1.
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "server.address=127.0.0.1")
-@Import({TestcontainersConfiguration.class, OneActCellar.class, FormexFixturesConfiguration.class})
-class VersionPagesIT {
-  private static final String PAGE = "/eli/reg_impl/2015/1998/2026-03-22/eng";
-  private static final String EVENTS = "/eli/reg_impl/2015/1998/eng/prepare/events";
+@Kind.ApplicationIT
+@Import({OneActCellar.class, FormexFixturesConfiguration.class})
+class CatalogueFlowsApplicationIT {
+  private static final String ACT = "/eli/reg_impl/2015/1998/";
+  private static final String VERSION = ACT + "2026-03-22/eng";
+  private static final String COMPARE = ACT + "eng/compare?from=2026-03-22&to=2026-10-01";
+  private static final String EVENTS = ACT + "eng/prepare/events";
 
   @LocalServerPort int port;
   RestClient http;
@@ -58,12 +50,11 @@ class VersionPagesIT {
 
   @Test
   void preparesTheActThenBecomesItsPageShowingTheText() {
-    var first =
-        Jsoup.parse(Objects.requireNonNull(http.get().uri(PAGE).retrieve().body(String.class)));
+    var first = page(VERSION);
     // This is the preparing page, unless another test prepared the act first.
     var preparing = first.selectFirst(".preparing");
     if (preparing != null) {
-      assertThat(preparing.attr("hx-get")).isEqualTo(PAGE);
+      assertThat(preparing.attr("hx-get")).isEqualTo(VERSION);
       assertThat(preparing.attr("hx-trigger")).isEqualTo("render, done");
       assertThat(preparing.attr("hx-select")).isEqualTo("#page");
       assertThat(
@@ -79,19 +70,13 @@ class VersionPagesIT {
     }
 
     var arrived =
-        await()
-            .atMost(Duration.ofMinutes(1))
-            // Poll at once. Otherwise Awaitility first waits an interval, even when the act is
-            // already prepared.
-            .pollDelay(Duration.ZERO)
-            .pollInterval(Duration.ofMillis(250))
-            .until(
-                () -> page(PAGE + "?prepared=true"),
-                page -> page.selectFirst(".text-column[hx-get^=/content/]") != null);
+        until(
+            VERSION + "?prepared=true",
+            page -> page.selectFirst(".text-column[hx-get^=/content/]") != null);
     // On arrival from the preparing page, the content fades in. There is no receipt.
     assertThat(arrived.select("#page[data-arrived]")).isNotEmpty();
     assertThat(arrived.select(".receipt")).isEmpty();
-    assertThat(page(PAGE).select("#page[data-arrived]")).isEmpty();
+    assertThat(page(VERSION).select("#page[data-arrived]")).isEmpty();
     var loads = Objects.requireNonNull(arrived.selectFirst(".text-column"));
     assertThat(loads.attr("hx-trigger")).isEqualTo("load");
     // If the text does not arrive, the page shows its failure: Try again, and EUR-Lex.
@@ -103,31 +88,10 @@ class VersionPagesIT {
         .extracting(link -> link.attr("href"), Element::text)
         .startsWith(tuple("#art_1", "Article 1"), tuple("#art_2", "Article 2"));
 
-    var html = http.get().uri(loads.attr("hx-get")).retrieve().body(String.class);
-    var article = Jsoup.parse(Objects.requireNonNull(html)).selectFirst("article.legal-text");
+    var article = page(loads.attr("hx-get")).selectFirst("article.legal-text");
     assertThat(article).isNotNull();
     assertThat(article.attr("lang")).isEqualTo("en");
     assertThat(article.select("#art_1 > h2 > .num").text()).isEqualTo("Article 1");
-  }
-
-  @Test
-  void saysWhyAVersionsTextCouldntBeMadeInItsPlaceWithWhatCanHelp() {
-    prepared();
-
-    // The original. The fixtures have no Formex of it.
-    var page = page("/eli/reg_impl/2015/1998/2015-11-30/eng");
-
-    var failure = Objects.requireNonNull(page.selectFirst("#text .failure-panel"));
-    assertThat(failure.select("h2").text()).isEqualTo("Not available in English");
-    // A retry cannot help, so there is no retry form.
-    assertThat(failure.select("form")).isEmpty();
-    assertThat(failure.select(".failure-panel .choices a"))
-        .extracting(link -> link.attr("href"), Element::text)
-        .startsWith(
-            tuple("/eli/reg_impl/2015/1998/2015-11-30/fra", "Read it in French"),
-            tuple(
-                "/eli/reg_impl/2015/1998/2021-03-15/eng",
-                "Read the text after (from 15 March 2021)"));
   }
 
   @Test
@@ -156,51 +120,68 @@ class VersionPagesIT {
             .contains("<hx-partial hx-target=\"#progress\"")
             .containsAnyOf("texts ready", "Waiting its turn");
       }
-      assertThat(page(PAGE).selectFirst(".outlined")).isNotNull();
+      assertThat(page(VERSION).selectFirst(".outlined")).isNotNull();
     }
   }
 
   @Test
-  void givesABoostedLinkTheWholePage() {
-    prepared();
-    var boosted =
-        http.get()
-            .uri(PAGE)
-            .header("HX-Request", "true")
-            .header("HX-Boosted", "true")
-            .retrieve()
-            .body(String.class);
-    var page = Jsoup.parse(Objects.requireNonNull(boosted)).getElementById("page");
-    assertThat(page).isNotNull();
-    assertThat(page.select("header.act-head, #text")).hasSize(2);
+  void showsTheTwoDaysAndLoadsTheComparisonIntoItsSlotOnceTheActIsPrepared() {
+    var first = page(COMPARE);
+    // This is the preparing page, unless another test prepared the act first.
+    var preparing = first.selectFirst(".preparing");
+    if (preparing != null) {
+      assertThat(preparing.attr("hx-get")).isEqualTo(COMPARE);
+    }
+
+    var changes = ACT + "eng/compare/differences?from=2026-03-22&to=2026-10-01";
+    var page =
+        until(
+            COMPARE,
+            each -> {
+              var text = each.getElementById("text");
+              return text != null && text.attr("hx-get").equals(changes);
+            });
+    assertThat(page.select("nav.mode a").eachAttr("href"))
+        .containsExactly(ACT + "eng/history?on=2026-10-01", ACT + "2026-10-01/eng");
+    assertThat(page.select("day-picker input[type=date]").eachAttr("value"))
+        .containsExactly("2026-03-22", "2026-10-01");
+    // The page shows days only: no version, no timeline, no act filter.
+    assertThat(page.select(".timeline, .reading-card, #acts")).isEmpty();
+    var text = Objects.requireNonNull(page.getElementById("text"));
+    assertThat(text.attr("hx-trigger")).isEqualTo("load");
+    assertThat(text.select(".loading-part")).hasSize(1);
+
+    // The comparison module answers the slot when its comparison is ready.
+    var differences =
+        await()
+            .atMost(Duration.ofMinutes(1))
+            .pollDelay(Duration.ZERO)
+            .pollInterval(Duration.ofMillis(250))
+            .until(
+                () ->
+                    http.get()
+                        .uri(changes)
+                        .exchange((asked, answer) ->
+                            answer.getStatusCode().is2xxSuccessful()
+                                ? new String(
+                                    answer.getBody().readAllBytes(), StandardCharsets.UTF_8)
+                                : ""),
+                not(String::isEmpty));
+    assertThat(Jsoup.parse(differences).select("section.difference")).isNotEmpty();
   }
 
   private Document page(String uri) {
     return Jsoup.parse(Objects.requireNonNull(http.get().uri(uri).retrieve().body(String.class)));
   }
 
-  /** Waits until the act is prepared and its page shows the text. */
-  private void prepared() {
-    await()
+  /** The page at {@code uri} once {@code ready} holds for it. */
+  private Document until(String uri, Predicate<Document> ready) {
+    return await()
         .atMost(Duration.ofMinutes(1))
         // Poll at once. Otherwise Awaitility first waits an interval, even when the act is already
         // prepared.
         .pollDelay(Duration.ZERO)
         .pollInterval(Duration.ofMillis(250))
-        .until(() -> page(PAGE), page -> page.getElementById("text") != null);
-  }
-
-  /**
-   * Sets today for the pages to 1 June 2021. On that day the consolidation of 15 March 2021
-   * applies.
-   */
-  @TestConfiguration(proxyBeanMethods = false)
-  static class OnTheFirstOfJune2021 {
-    @Bean
-    @Primary
-    @SuppressWarnings("TimeZoneUsage") // a fixed stand-in for the app's Clock bean
-    Clock firstOfJune2021() {
-      return Clock.fixed(Instant.parse("2021-06-01T08:00:00Z"), ZoneOffset.UTC);
-    }
+        .until(() -> page(uri), ready::test);
   }
 }

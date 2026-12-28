@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheLawOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ReadComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
@@ -19,8 +20,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import org.jsoup.Jsoup;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * Tests the Reading card of {@link ReadingCard}, as the English bundle says it for the versions of
@@ -73,13 +77,18 @@ class ReadingCardTest {
     assertThat(card.picker().from()).isNull();
   }
 
-  @Test
-  void saysANewVersionStartsOnItsFirstDayAndCallsTheOneThatAppliesTodayCurrent() {
-    assertThat(version(card("2026-10-01", "2026-10-01", TODAY)))
-        .isEqualTo("A new text starts on this day · current text");
-    assertThat(version(card("2026-03-22", "2026-04-02", LocalDate.of(2026, 5, 1))))
-        .isEqualTo(
-            "From the text of 22 March 2026 · applies until 30 September 2026 · current" + " text");
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "2026-10-01 | 2026-10-01 | 2026-11-05 | A new text starts on this day · current text",
+        "2026-03-22 | 2026-04-02 | 2026-05-01 | From the text of 22 March 2026 · applies until 30"
+            + " September 2026 · current text",
+        "2026-10-01 | 2026-10-01 | 2026-05-01 | A new text starts on this day · next text"
+      })
+  void callsTheTextThatAppliesTodayCurrentAndTheOneAfterItNext(
+      String version, String asked, LocalDate today, String line) {
+    assertThat(version(card(version, asked, today))).isEqualTo(line);
   }
 
   @Test
@@ -177,12 +186,6 @@ class ReadingCardTest {
   }
 
   @Test
-  void callsTheVersionAfterTheCurrentOneTheNextVersion() {
-    assertThat(version(card("2026-10-01", "2026-10-01", LocalDate.of(2026, 5, 1))))
-        .isEqualTo("A new text starts on this day · next text");
-  }
-
-  @Test
   void warnsOfAPendingAmendmentOnlyOnTheDaysThatTheActAppliesAndTheTextLacksIt() {
     var pending = card("2016-02-29", "2017-06-03", TODAY);
     assertThat(version(pending))
@@ -227,6 +230,8 @@ class ReadingCardTest {
             Citing.plain());
     assertThat(title(before)).isEqualTo("2015/1998 · the law on 1 Jan 2015");
     assertThat(before.day()).isEqualTo(LocalDate.parse("2015-01-01"));
+    assertThat(Jsoup.parse(ReadComponents.readingCard(WORDS, before)).select(".asked").text())
+        .isEqualTo("1 January 2015");
     assertThat(before.version()).isEmpty();
     assertThat(before.made()).isNull();
     assertThat(before.celex()).isNull();

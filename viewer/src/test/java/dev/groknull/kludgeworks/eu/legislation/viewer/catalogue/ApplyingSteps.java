@@ -323,6 +323,11 @@ public class ApplyingSteps {
         .isEmpty();
   }
 
+  @Then("a change of {act} with the days {days} at its place has no day from which it applies")
+  public void noDayFromPlaceDays(ActIdentifier act, List<LocalDate> days) {
+    assertThat(dates.applying(the.dated(act), Set.copyOf(days))).isEmpty();
+  }
+
   @Then("that change applies from more than one day")
   public void thatChangeAppliesFromMoreThanOneDay(List<Applying.Start> starts) {
     assertThat(applying(Objects.requireNonNull(changed, "no change given"), placeDays))
@@ -429,6 +434,22 @@ public class ApplyingSteps {
   private ActDate checked(EnactedDate enacted) {
     var date = Objects.requireNonNull(rawDate);
     return new ADateCheckedAgainstTheText(date, publishedDay, () -> enacted).answer().orElse(date);
+  }
+
+  @Then("the date stays {day} from cellar, and the viewer does not read the enacted text")
+  public void notChecked(LocalDate day) {
+    var date = Objects.requireNonNull(rawDate);
+    assertThat(
+            new ADateCheckedAgainstTheText(
+                    date,
+                    publishedDay,
+                    () -> {
+                      throw new AssertionError("The viewer read the enacted text");
+                    })
+                .answer())
+        .isEmpty();
+    assertThat(date.date()).isEqualTo(day);
+    assertThat(date.source()).isEqualTo(ActDate.Source.CELLAR);
   }
 
   @Then("the resolved date is {day} from {word}")

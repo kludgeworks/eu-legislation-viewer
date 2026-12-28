@@ -66,6 +66,32 @@ public class CoverSteps {
         .containsExactlyElementsOf(acts);
   }
 
+  @Then("Cellar's list for the version of {day} has {act}")
+  public void listedHas(LocalDate day, ActIdentifier act) {
+    assertThat(english().startingOn(day).orElseThrow().integrates()).contains(act);
+  }
+
+  @Then("the text of {day} names {act}")
+  public void names(LocalDate day, ActIdentifier act) {
+    var text = Objects.requireNonNull(the.texts().get(english().startingOn(day).orElseThrow()));
+    assertThat(text.names(act)).isTrue();
+  }
+
+  @Then("the version of {day} includes {act} one time")
+  public void includesOnce(LocalDate day, ActIdentifier act) {
+    assertThat(included(day)).containsOnlyOnce(act);
+  }
+
+  @Then("the version of {day} does not include {act}")
+  public void doesNotInclude(LocalDate day, ActIdentifier act) {
+    assertThat(included(day)).doesNotContain(act);
+  }
+
+  private List<ActIdentifier> included(LocalDate day) {
+    var timeline = english();
+    return versions.inclusions(timeline, the.texts()).of(timeline.startingOn(day).orElseThrow());
+  }
+
   @Then("the text of {day} tags {act} only at deleted provisions that it keeps")
   public void tagsOnlyDeleted(LocalDate day, ActIdentifier act) {
     var text = Objects.requireNonNull(the.texts().get(english().startingOn(day).orElseThrow()));

@@ -58,9 +58,10 @@ Feature: The history of an act
 
   Rule: the-order-of-the-amending-acts · The order of the amending acts
     # @start region="the-order-of-the-amending-acts"
-    The amending acts are in the order of their publication in the Official Journal, as the
-    consolidated text lists them. The oldest is first. Two acts of one day are in the order of their
-    CELEX numbers. The day from which an act applies does not change its position.
+    The amending acts are in the order of their publication in the Official Journal. The oldest is
+    first. Two acts of one day are in the order of their CELEX numbers. The day from which an act
+    applies does not change its position. Cellar gives no day of publication for an act of
+    accession. These acts are after the other amending acts, the oldest first.
     # @end
 
     Example: An act that applies later than an act with a later day of publication
@@ -75,6 +76,19 @@ Feature: The history of an act
       Then the Official Journal published 2025/1088 on 3 June 2025
       And the Official Journal published 2025/1091 on 3 June 2025
       And 2025/1088 is before 2025/1091 in the amending acts of the act in English
+
+    Example: Acts of accession, after the other amending acts
+      Given the act 6/2002 as Cellar has it
+      Then Cellar gives no day of publication for these acts, by their CELEX numbers:
+        | 12003T/ACT |
+        | 12005S     |
+        | 12012J/ACT |
+      And the Official Journal published 1891/2006 on 29 December 2006
+      And the Official Journal published 2024/2822 on 18 November 2024
+      And the last amending acts of the act in English are, by their CELEX numbers:
+        | 12003T/ACT |
+        | 12005S     |
+        | 12012J/ACT |
 
   Rule: the-changes-of-an-amending-act · The changes of an amending act, in the order of the text
     # @start region="the-changes-of-an-amending-act"
@@ -194,9 +208,12 @@ Feature: The history of an act
 
   Rule: the-occurrences-of-a-change · The occurrences of a change
     # @start region="the-occurrences-of-a-change"
-    The occurrences of a change are those of the first text of its amending act, if that text has
-    the place itself. If that text and the text before it do not have the place itself, they are the
-    occurrences that the place is in.
+    The occurrences of a change are the occurrences of its place in the first text of its amending
+    act. If that text does not have the place, they are the occurrences of the place in the text
+    before it. A part that the text does not number, such as a sentence, is in the occurrence that
+    holds it (a-place-is-the-occurrences-it-names). If the two texts do not have the place, the
+    change has no occurrences, also if an occurrence of the text holds the place
+    (a-place-the-text-does-not-have).
     # @end
 
     Example: The first text of the act has the place
@@ -209,6 +226,19 @@ Feature: The history of an act
       And the viewer makes its texts where the converter has a sample
       Then the first text of 810/2009 is the text of 5 April 2010
       And the occurrences of the change of 810/2009 at article 9.4 are article 9 point 4 of the first text of 810/2009
+
+    # The text of 3 August 2021 has two annexes. The text of 11 June 2019 has one.
+    Example: The first text of the act does not have the place, and the text before it has it
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the first text of 2021/1152 is the text of 3 August 2021
+      And the occurrences of the change of 2021/1152 at annex are annex of the text before the first text of 2021/1152
+
+    Example: An article that an act inserts, which the two texts do not have
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the first text of 2021/1134 is the text of 3 August 2021
+      And the change of 2021/1134 at article 9a has no occurrences
 
   Rule: the-other-acts-of-its-version · A change that one of two acts made
     # @start region="the-other-acts-of-its-version"

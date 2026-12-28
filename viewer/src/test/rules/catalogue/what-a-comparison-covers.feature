@@ -53,6 +53,16 @@ Feature: What a comparison covers
       Given the act 767/2008 as Cellar has it
       Then the version of 29 December 2017 includes Corrigendum 5 to 767/2008
 
+    Example: An act that Cellar lists for an earlier version
+      Given the act 767/2008 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      But the viewer does not make the text of 29 December 2017
+      Then Cellar's list for the version of 11 June 2019 has 2017/2226
+      And the text of 11 June 2019 names 2017/2226
+      And the version of 11 June 2019 includes 2017/2226 one time
+      And the text of 3 August 2021 names 2017/2226
+      But the version of 3 August 2021 does not include 2017/2226
+
     Example: An act that the text tags only at deleted provisions that it keeps
       Given the act 2018/2019 as Cellar has it
       And the viewer makes its texts where the converter has a sample

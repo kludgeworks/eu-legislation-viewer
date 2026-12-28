@@ -8,7 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ActC
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
@@ -16,11 +16,11 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.modulith.events.core.EventPublicationRegistry;
+import org.springframework.modulith.test.Scenario;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Tests, through the module's API, that a held act that Cellar changed is read again, and that each
@@ -38,23 +38,24 @@ import org.springframework.transaction.support.TransactionTemplate;
  *       read stores the new start.
  * </ol>
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@Import({TestcontainersConfiguration.class, OneActCellar.class, FormexFixturesConfiguration.class})
-// TextsIT has the same context and runs in the same JVM. It needs a store without these changes.
+@Kind.ModuleIT(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@Import({OneActCellar.class, FormexFixturesConfiguration.class})
+// TextsModuleIT has the same context and runs in the same JVM. It needs a store without these
+// changes.
 @DirtiesContext
-class RefreshIT {
+class RefreshModuleIT {
   private static final String MARCH_2026 = "02015R1998-20260322";
+  private static final Duration MINUTE = Duration.ofMinutes(1);
 
   @Autowired Acts acts;
   @Autowired Texts texts;
   @Autowired Content content;
   @Autowired OneActCellar cellar;
   @Autowired JdbcClient jdbc;
-  @Autowired ApplicationEventPublisher events;
-  @Autowired TransactionTemplate transactions;
+  @Autowired EventPublicationRegistry publications;
 
   @Test
-  void readsAChangedActAgainAndActsOnEachDifference() {
+  void readsAChangedActAgainAndActsOnEachDifference(Scenario scenario) {
     var act = acts.find(OneActCellar.CELEX).orElseThrow();
     await()
         .atMost(Duration.ofMinutes(2))
@@ -63,20 +64,16 @@ class RefreshIT {
 
     // Cellar lists one more version.
     cellar.answerWith(OneActCellar.REFRESHED);
-    changed();
-
-    var refreshed =
-        await()
-            .atMost(Duration.ofMinutes(1))
-            .until(
-                () -> acts.find(OneActCellar.CELEX).orElseThrow(),
-                each -> each.timeline().versions().size() == 6);
+    changed(scenario)
+        .andWaitForStateChange(this::versions, versions -> versions.size() == 6)
+        .andVerify(versions -> assertThat(versions).hasSize(6));
+    var refreshed = acts.find(OneActCellar.CELEX).orElseThrow();
     var march = refreshed.timeline().startingOn(LocalDate.of(2022, 3, 1)).orElseThrow();
     // The new version is prepared in each of its languages, on its own.
     for (var language : List.of(Language.ENG, Language.FRA)) {
       var prepared =
           await()
-              .atMost(Duration.ofMinutes(1))
+              .atMost(MINUTE)
               .until(
                   () -> texts.preparation(refreshed, language),
                   preparation -> {
@@ -93,26 +90,25 @@ class RefreshIT {
             OneActCellar.REFRESHED.timeline().versions().stream()
                 .filter(each -> !each.celex().equals(MARCH_2026))
                 .toList()));
-    changed();
-    await().atMost(Duration.ofMinutes(1)).until(() -> missing(MARCH_2026));
-    assertThat(acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions()).hasSize(6);
+    changed(scenario)
+        .andWaitForStateChange(() -> missing(MARCH_2026), Boolean::booleanValue)
+        .andVerify(_ -> assertThat(versions()).hasSize(6));
 
     // A read 30 minutes later withdraws it, and its text goes.
     jdbc.sql("update version set missing_since = now() - interval '31 minutes' where celex = ?")
         .param(MARCH_2026)
         .update();
-    changed();
-    await()
-        .atMost(Duration.ofMinutes(1))
-        .until(
-            () -> acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions(),
-            versions -> versions.stream().noneMatch(each -> each.celex().equals(MARCH_2026)));
-    await()
-        .atMost(Duration.ofMinutes(1))
-        .until(() -> content.texts(List.of(MARCH_2026), Language.ENG).isEmpty());
+    changed(scenario)
+        .andWaitForStateChange(
+            this::versions,
+            versions -> versions.stream().noneMatch(each -> each.celex().equals(MARCH_2026)))
+        .andVerify(_ ->
+            await()
+                .atMost(MINUTE)
+                .until(() -> content.texts(List.of(MARCH_2026), Language.ENG).isEmpty()));
 
     // The original text starts one day earlier.
-    var versions = acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions();
+    var versions = versions();
     var original = versions.getFirst();
     var earlier = original.date().minusDays(1);
     cellar.answerWith(
@@ -129,18 +125,22 @@ class RefreshIT {
                             original.formex())),
                     versions.stream().skip(1))
                 .toList()));
-    changed();
-    await()
-        .atMost(Duration.ofMinutes(1))
-        .until(
-            () -> acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions().getFirst(),
-            first -> first.date().equals(earlier));
+    changed(scenario)
+        .andWaitForStateChange(() -> versions().getFirst(), first -> first.date().equals(earlier))
+        .andVerify(first -> assertThat(first.date()).isEqualTo(earlier));
   }
 
-  /** Publishes what the scan publishes once Cellar changed the act, and the act is quiet. */
-  private void changed() {
-    transactions.executeWithoutResult(
-        status -> events.publishEvent(new ActChanged(OneActCellar.CELEX)));
+  /**
+   * Publishes what the scan publishes once Cellar changed the act, and the act is quiet. It waits
+   * first for the work of the events before, so that the state that the test waits for is new.
+   */
+  private Scenario.When<Void> changed(Scenario scenario) {
+    await().atMost(MINUTE).until(() -> publications.findIncompletePublications().isEmpty());
+    return scenario.publish(new ActChanged(OneActCellar.CELEX)).andWaitAtMost(MINUTE);
+  }
+
+  private List<Version> versions() {
+    return acts.find(OneActCellar.CELEX).orElseThrow().timeline().versions();
   }
 
   private boolean missing(String celex) {

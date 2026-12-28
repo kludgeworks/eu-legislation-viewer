@@ -4,11 +4,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.PlacesOfAText;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -19,12 +16,10 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests the history of an act and of its provisions. Most tests use a made-up act whose amending
- * acts have the kinds of dates that real acts have. The tests of the occurrences of a change use
- * 767/2008 as Cellar has it.
+ * Tests the occurrences of a text that have a change of their own ({@link
+ * TheHistoryOfAnAct#changedOccurrences}). The act is made up.
  */
-class TheHistoryOfAnActTest {
-  private static final TheHistory HISTORY = CatalogueServices.get(TheHistory.class);
+class TheHistoryOfAnActChangedOccurrencesTest {
   private static final PlacesOfAText PLACES = CatalogueServices.get(PlacesOfAText.class);
   private static final ActIdentifier BASE = new ActIdentifier("32018R1862");
 
@@ -96,37 +91,6 @@ class TheHistoryOfAnActTest {
               GERMAN_CORRIGENDUM,
               new Publication(null, Map.of(Language.DEU, "Berichtigung"), null)));
 
-  @Test
-  void findsCorrigendaInOtherVersionsWhenTheLanguageHasNone() {
-    var day = LocalDate.of(2019, 6, 11);
-    var english =
-        new Version(
-            Version.Kind.CONSOLIDATED,
-            day,
-            "02018R1862-20190611",
-            false,
-            List.of(CORRIGENDUM),
-            Set.of(Language.ENG),
-            Map.of());
-    var act =
-        new Act(
-            BASE,
-            null,
-            ACT.type(),
-            Map.of(),
-            null,
-            true,
-            null,
-            List.of(),
-            new Timeline(List.of(english)),
-            ACT.dates(),
-            List.of(),
-            Map.of());
-
-    assertThat(CatalogueServices.get(TheVersions.class).versions(act, Language.GLE)).isEmpty();
-    assertThat(HISTORY.corrigendaOf(act, BASE, Language.GLE)).containsExactly(CORRIGENDUM);
-  }
-
   private static Version version(String day, ActIdentifier... integrates) {
     return new Version(
         Version.Kind.CONSOLIDATED,
@@ -147,59 +111,6 @@ class TheHistoryOfAnActTest {
       ActIdentifier act, String place, @Nullable LocalDate from, Set<Language> languages) {
     return new Amendment(
         act, new Location(place), PlaceWords.of(place), Role.REPLACEMENT, from, null, languages);
-  }
-
-  @Test
-  void actsWithoutADayOfPublicationAreInTheSequenceOfTheirCelexNumbers() {
-    // The edge of the-order-of-the-amending-acts: Cellar gives no day of publication.
-    assertThat(HISTORY.amendingActsOf(ACT, Language.ENG))
-        .containsExactly(SIMPLE, UNDATED, EVENT, PHASED);
-  }
-
-  @Test
-  void anActWithoutDatesChangesTheActOnNoDay() {
-    // The edge of the-days-of-change: Cellar has no dates of the act.
-    assertThat(HISTORY.daysOfChange(HISTORY.of(ACT, Language.ENG).amendingActs()).values())
-        .noneMatch(acts -> acts.contains(UNDATED));
-  }
-
-  @Test
-  void theOccurrencesOfAChangeThatTheFirstTextDoesNotHaveAreThoseOfTheTextBefore() {
-    // 767/2008: 2021/1152 changed its annex. The text of 3 August 2021 has two annexes, and the
-    // text of 11 June 2019 has one.
-    assertThat(
-            HISTORY.occurrencesOf(
-                changeOf767("32021R1152", "AN"), textOf767("2021-08-03"), textOf767("2019-06-11")))
-        .containsExactly("anx");
-  }
-
-  @Test
-  void aChangeAtAPlaceThatTheTwoTextsDoNotHaveHasNoOccurrences() {
-    // 767/2008: 2021/1134 inserted article 9a. The two texts do not have it.
-    assertThat(
-            HISTORY.occurrencesOf(
-                changeOf767("32021R1134", "AR 9a"),
-                textOf767("2021-08-03"),
-                textOf767("2019-06-11")))
-        .isEmpty();
-  }
-
-  private static final Act ACT_767 = RecordedActs.act(new ActIdentifier("32008R0767"));
-
-  private static TextTags textOf767(String day) {
-    return SampleTexts.of(ACT_767, null).entrySet().stream()
-        .filter(each -> each.getKey().date().equals(LocalDate.parse(day)))
-        .findFirst()
-        .map(Map.Entry::getValue)
-        .orElseThrow();
-  }
-
-  private static Amendment changeOf767(String celex, String location) {
-    return ACT_767.amendments().stream()
-        .filter(each -> each.act().celex().equals(celex))
-        .filter(each -> each.location().code().equals(location))
-        .findFirst()
-        .orElseThrow();
   }
 
   /** The tags of a text of the act, with the occurrences that the changes of the act are at. */

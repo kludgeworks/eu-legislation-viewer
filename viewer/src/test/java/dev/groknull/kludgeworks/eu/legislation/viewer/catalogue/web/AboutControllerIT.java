@@ -21,26 +21,11 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class AboutControllerIT {
   @Autowired MockMvcTester mvc;
 
-  @Test
-  void saysWhatThisIsWhatItKeepsAndWhichBuild() throws UnsupportedEncodingException {
-    var page = page();
-
-    assertThat(page.select("article section").eachAttr("id"))
-        .containsExactly("what", "privacy", "build");
-    assertThat(page.select("#privacy dt").eachText()).containsExactly("theme", "search");
-    assertThat(page.select("#build .mono").text()).isEqualTo("2026.11.7");
-  }
-
-  /**
-   * The contents are those of the API's documentation: the sections of the page by their ids, and
-   * the sections of the API on its page.
-   */
+  /** The contents link the sections of the API's documentation on its page. */
   @Test
   void hasTheContentsOfTheApisDocumentation() throws UnsupportedEncodingException {
     var contents = page().select("nav[aria-label=Contents]");
 
-    assertThat(contents.select("a[href^=#]").eachAttr("href"))
-        .containsExactly("#what", "#privacy", "#build");
     assertThat(contents.select("a[href=/api/docs#act]").text()).isEqualTo("Act");
     assertThat(contents.select("a[href=/api/docs#text-failed]").text()).isEqualTo("text-failed");
   }

@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
@@ -10,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ReadComponents;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.FailureView.Action;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -21,7 +23,13 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Tests how the page of the version of 31 December 2021 of 2015/1998 says why the version could not
@@ -38,54 +46,64 @@ class FailureViewTest {
   static final InTheLanguage ENGLISH = ReadFixtures.inTheLanguage(AVSEC, Language.ENG, TODAY);
   static final InTheLanguage IRISH = ReadFixtures.inTheLanguage(AVSEC, Language.GLE, TODAY);
 
-  @Test
-  void saysThatAnAgreementAppliesProvisionallyFromItsFirstTextNotThatItCameIntoForce() {
-    var mercosur = RecordedActs.act(new ActIdentifier("22026A00184"));
+  static Stream<Arguments> agreements() {
+    return Stream.of(
+        arguments(
+            "22026A00184",
+            LocalDate.of(2026, 4, 1),
+            "22026A00184 was not yet in force on 1 April 2026",
+            "Its date of adoption is 17 January 2026. It applies provisionally from 1 May 2026. Its"
+                + " entry into force is not known.",
+            "Read it from 1 May 2026"),
+        arguments(
+            "22021A0430(01)",
+            LocalDate.of(2020, 12, 31),
+            "22021A0430(01) was not yet in force on 31 December 2020",
+            "Its date of adoption is 30 December 2020. It applied provisionally from 1 January"
+                + " 2021. It entered into force on 1 May 2021.",
+            "Read it from 1 January 2021"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("agreements")
+  void saysWhenAnAgreementAppliesProvisionallyNotThatItCameIntoForce(
+      String celex, LocalDate asked, String heading, String words, String action) {
+    var agreement = RecordedActs.act(new ActIdentifier(celex));
 
     var before =
         FailureView.before(
-            mercosur,
-            LocalDate.of(2026, 4, 1),
+            agreement,
+            asked,
             LocalDate.of(2026, 12, 4),
             Language.ENG,
-            ReadFixtures.dates(mercosur, null, LocalDate.of(2026, 4, 1)),
-            Citing.plain().apply(mercosur.id()));
+            ReadFixtures.dates(agreement, null, asked),
+            Citing.plain().apply(agreement.id()));
 
-    assertThat(said(before.heading()))
-        .isEqualTo("22026A00184 was not yet in force on 1 April 2026");
-    assertThat(said(before.words()))
-        .isEqualTo(
-            "Its date of adoption is 17 January 2026. It applies provisionally from 1 May 2026. Its"
-                + " entry into force is not known.");
-    assertThat(before.actions())
-        .extracting(action -> said(action.label()))
-        .first()
-        .isEqualTo("Read it from 1 May 2026");
+    assertThat(said(before.heading())).isEqualTo(heading);
+    assertThat(said(before.words())).isEqualTo(words);
+    assertThat(before.actions()).extracting(each -> said(each.label())).first().isEqualTo(action);
   }
 
   @Test
-  void saysInThePastThatAnAgreementAppliedProvisionallyAndEnteredIntoForce() {
-    var tca = RecordedActs.act(new ActIdentifier("22021A0430(01)"));
+  void saysThatTheActWasNotInTheLawBeforeItsFirstTextAndOffersThatText() {
+    var asked = LocalDate.of(2000, 1, 1);
+    var dates = ReadFixtures.dates(AVSEC, null, asked);
+    var reading = panel(FailureView.before(AVSEC, asked, TODAY, Language.ENG, dates, "2015/1998"));
+    var comparing =
+        panel(
+            FailureView.comparingBefore(
+                AVSEC, asked, LocalDate.of(2026, 10, 1), TODAY, Language.ENG, dates, "2015/1998"));
 
-    var before =
-        FailureView.before(
-            tca,
-            LocalDate.of(2020, 12, 31),
-            LocalDate.of(2026, 12, 4),
-            Language.ENG,
-            ReadFixtures.dates(tca, null, LocalDate.of(2020, 12, 31)),
-            Citing.plain().apply(tca.id()));
-
-    assertThat(said(before.heading()))
-        .isEqualTo("22021A0430(01) was not yet in force on 31 December 2020");
-    assertThat(said(before.words()))
-        .isEqualTo(
-            "Its date of adoption is 30 December 2020. It applied provisionally from 1 January"
-                + " 2021. It entered into force on 1 May 2021.");
-    assertThat(before.actions())
-        .extracting(action -> said(action.label()))
-        .first()
-        .isEqualTo("Read it from 1 January 2021");
+    assertThat(reading.select("#failure").text())
+        .isEqualTo("2015/1998 was not in the law on 1 January 2000");
+    assertThat(reading.select(".choices a").eachText())
+        .containsExactly(
+            "Read it as it first came into force",
+            "The act in the Official Journal ↗ (opens EUR-Lex)");
+    assertThat(comparing.select("#failure").text())
+        .isEqualTo("2015/1998 was not in the law on 1 January 2000");
+    assertThat(comparing.select(".choices a.button").eachText())
+        .containsExactly("Compare from 15 November 2015");
   }
 
   @Test
@@ -280,6 +298,10 @@ class FailureViewTest {
         .filter(v -> v.celex().equals(celex))
         .findFirst()
         .orElseThrow();
+  }
+
+  private static Document panel(FailureView failure) {
+    return Jsoup.parse(ReadComponents.failurePanel(Words.in(Locale.UK), failure));
   }
 
   /** Returns {@code message} as the English bundle says it. */
