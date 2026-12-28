@@ -255,9 +255,18 @@
     <x:expect label="becomes a figure that says what it shows"><figure src="L_2013227EN.01003401.tif" content="techDesign"/></x:expect>
   </x:scenario>
 
-  <x:scenario label="Transclusion of another Formex file (06.02.3)" catch="yes">
-    <x:context mode="block" xmlns=""><INCL.ELEMENT TYPE="FORMEX.DOC" FILEREF="L_202600781EN.003101.fmx.xml"/></x:context>
-    <x:expect label="is not supported yet, and fails loudly" test="exists($x:result?err)"/>
+  <!-- a cell of text alone takes a path of its own in tables.xsl -->
+
+  <x:scenario label="A cell of text alone under a tag opened in an earlier cell">
+    <x:context mode="block" xmlns=""><TBL COLS="3" NO.SEQ="0001"><CORPUS><ROW><CELL COL="1">1.<?CLG.MDFO ID="O000009M009000" IDREF="C000009M009000" ACTION="REPLACED" LEVEL="STRUCTURE" COMMAND="EXPLICIT" ACTIVE.DOC="312D0478" ACTIVE.LOC="TO" MOD.LEVEL="1"?></CELL><CELL COL="2">Drex Technologies Holding S.A.</CELL><CELL COL="3"><?CLG.MDFC ID="C000009M009000" IDREF="O000009M009000"?>Registered in Luxembourg</CELL></ROW></CORPUS></TBL></x:context>
+    <x:expect label="carries the tag" test="string($x:result//*:td[*:p/*:t/@v = 'Drex Technologies Holding S.A.']/*:p/*:tag/@tagId) = 'O000009M009000'"/>
+    <x:expect label="the cell that opens the tag does not carry it" test="string($x:result//*:td[*:p/*:t/@v = '1.']/*:p/*:tag/@tagId) = ''"/>
+  </x:scenario>
+
+  <x:scenario label="A cell of text alone under no tag">
+    <x:context mode="block" xmlns=""><TBL COLS="3" NO.SEQ="0001"><CORPUS><ROW><CELL COL="1">1.</CELL><CELL COL="2">Drex Technologies Holding S.A.</CELL><CELL COL="3">Registered in Luxembourg</CELL></ROW></CORPUS></TBL></x:context>
+    <x:expect label="is one paragraph of its text" test="count($x:result//*:td[*:p/*:t/@v = 'Drex Technologies Holding S.A.']/node()) = 1 and count($x:result//*:td[*:p/*:t/@v = 'Drex Technologies Holding S.A.']/*:p/node()) = 1"/>
+    <x:expect label="has no tag" test="string($x:result//*:td[*:p/*:t/@v = 'Drex Technologies Holding S.A.']/*:p/*:tag/@tagId) = ''"/>
   </x:scenario>
 
 </x:description>

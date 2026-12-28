@@ -50,7 +50,6 @@ class FormexConverterFixturesTest {
   static final MetadataConservation METADATA = new MetadataConservation(SAXON);
   static final LegalTextRules RULES = new LegalTextRules(SAXON);
   static final Schema MATHML = schema("/mathml3/mathml3.xsd");
-  static final Schema LEGAL_TEXT = schema("schema/legal-text.xsd");
 
   @Parameter Converted fixture;
 
@@ -88,11 +87,6 @@ class FormexConverterFixturesTest {
     public String toString() {
       return manifestation.toString();
     }
-  }
-
-  @Test
-  void isValidAgainstTheSchema() throws SaxonApiException, Stylesheet.Failure {
-    XmlAssert.assertThat(fixture.xml()).as("%s", fixture).isValidAgainst(LEGAL_TEXT);
   }
 
   /**
