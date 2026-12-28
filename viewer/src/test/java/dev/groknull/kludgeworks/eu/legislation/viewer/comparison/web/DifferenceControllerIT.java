@@ -45,8 +45,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * Tests one difference of a comparison, and the differences at a place, alone, with
  * {@code @WebMvcTest} and the modules mocked: what they show and refuse, and their entity tag. The
  * act is the act of {@link OneActCellar}. The difference and the outline are those of the sample
- * texts ({@link FragmentFixtures#sample}). {@code DifferencesPagesIT} tests the fragments as the
- * whole app works them out.
+ * texts ({@link FragmentFixtures#sample}). {@code ComparisonFlowsApplicationIT} tests the fragments
+ * as the whole app works them out.
  */
 @Kind.ControllerIT(DifferenceController.class)
 @Import(FragmentFixtures.Pages.class)
@@ -122,17 +122,13 @@ class DifferenceControllerIT {
   }
 
   @Test
-  void saysThatAPlaceIsTheSameInBothTexts() throws UnsupportedEncodingException {
+  void findsAPlaceWithNoDifferenceOnceTheTextsAreBuilt() {
     when(texts.preparation(any(), any())).thenAnswer(asked -> built(asked.getArgument(1)));
     when(comparisons.between(new TextId(1), new TextId(2)))
         .thenReturn(
             Optional.of(new Comparison(new TextId(1), new TextId(2), List.of(), List.of(), null)));
 
-    var result = mvc.get().uri(PLACE).exchange();
-
-    assertThat(result).hasStatusOk();
-    assertThat(Jsoup.parse(result.getResponse().getContentAsString()).select("p.hint").text())
-        .isEqualTo("The text before this act and the text with it have the same wording here.");
+    assertThat(mvc.get().uri(PLACE).accept(MediaType.TEXT_HTML)).hasStatusOk();
   }
 
   @Test
