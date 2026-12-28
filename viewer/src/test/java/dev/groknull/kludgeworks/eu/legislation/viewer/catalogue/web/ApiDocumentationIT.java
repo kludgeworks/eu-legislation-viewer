@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ApiSnippets;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.time.Duration;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
@@ -31,15 +32,37 @@ class ApiDocumentationIT {
 
   @Autowired MockMvcTester mvc;
 
-  @Test
-  void looksAnActUp() {
+  /**
+   * The methods share one application and one store, and each method can run first. Thus each waits
+   * until the act is read from Cellar and its texts are settled, which is at once after the first.
+   */
+  @BeforeEach
+  void readTheActAndPrepareItsTexts() {
     // The first lookup answers 202 while the viewer reads the act from Cellar.
     await()
         .atMost(Duration.ofSeconds(60))
         .until(() ->
             get("/api/acts?celex=32015R1998").getResponse().getStatus()
                 == HttpStatus.SEE_OTHER.value());
+    // A request for a text starts its preparation. A request for the history does not.
+    for (var version : new String[] {"2026-03-22", "2026-10-01"}) {
+      var text = ACT + "/versions/" + version + "/texts/eng";
+      await()
+          .atMost(Duration.ofSeconds(60))
+          .until(() -> get(text).getResponse().getStatus() == HttpStatus.OK.value());
+    }
+    var preparation = ACT + "/preparations/eng";
+    await()
+        .atMost(Duration.ofSeconds(40))
+        .until(() -> SETTLED.matcher(get(preparation).getResponse().getContentAsString()).find());
+    var failed = ACT + "/versions/oj/texts/eng";
+    await()
+        .atMost(Duration.ofSeconds(60))
+        .until(() -> get(failed).getResponse().getContentAsString().contains("text-failed"));
+  }
 
+  @Test
+  void looksAnActUp() {
     assertThat(documented("act/lookup", "/api/acts?celex=32015R1998"))
         .hasStatus(HttpStatus.SEE_OTHER);
   }
@@ -92,13 +115,6 @@ class ApiDocumentationIT {
   void showsTheHistoryOfADeletedProvisionThatTheTextKeeps() {
     // The text of 22 March 2026 keeps point 6.1.3 of the annex, deleted by 2019/103
     var provision = ACT + "/history/texts/eng/on/2026-04-01/provisions/deleted/anx/pnt_6.1.3";
-    // A request for the text starts its preparation, after the lookup of the act. A request for
-    // the history does not.
-    var text = ACT + "/versions/2026-03-22/texts/eng";
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .until(() -> get(text).getResponse().getStatus() == HttpStatus.OK.value());
-
     assertThat(documented("act/history-provision", provision)).hasStatusOk();
   }
 
@@ -121,12 +137,6 @@ class ApiDocumentationIT {
   @Test
   void streamsTheEventsOfAPreparation() {
     // Of a settled preparation, so that the stream has one event and ends
-    var preparation = ACT + "/preparations/eng";
-    get(ACT + "/versions/2026-10-01/texts/eng");
-    await()
-        .atMost(Duration.ofSeconds(40))
-        .until(() -> SETTLED.matcher(get(preparation).getResponse().getContentAsString()).find());
-
     var events =
         documented(
             "act/events",
@@ -139,12 +149,8 @@ class ApiDocumentationIT {
 
   @Test
   void answersATextThatFailedWithAProblem() {
-    var text = ACT + "/versions/oj/texts/eng";
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .until(() -> get(text).getResponse().getContentAsString().contains("text-failed"));
-
-    assertThat(documented("act/text-failed", text)).hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(documented("act/text-failed", ACT + "/versions/oj/texts/eng"))
+        .hasStatus(HttpStatus.NOT_FOUND);
   }
 
   private MvcTestResult documented(String name, String uri) {
