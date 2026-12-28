@@ -186,9 +186,7 @@ class HistoryParityTest {
 
   /**
    * The histories of the provisions of the acceptance criteria of the history of a deleted
-   * provision and of the title: Article 2 of 2018/2019, which the text keeps deleted; the deleted
-   * and the live point 6.1.3 of 2015/1998; the deleted point (b) of Article 4(1) of 767/2008; and
-   * the title of 2013/36. The tags of each text are those of its sample, in short.
+   * provision and of the title. The tags of each text are those of its sample, in short.
    */
   static Stream<ProvisionOnADay> provisionHistories() {
     var repealing = new ActIdentifier("32019R2072");

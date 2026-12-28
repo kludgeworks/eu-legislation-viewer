@@ -50,8 +50,7 @@ class AttributedTest {
   @Test
   void placesActsThatReplacedAnOccurrenceTogetherInTheFirstVersionThatHasThemAll() {
     // 2019/103 applies from more than one day, in the versions of 1 February 2019 and 31 December
-    // 2021. It
-    // replaced 11.1.2 together with 2019/1583. Only the second version has 2019/1583.
+    // 2021. It replaced 11.1.2 together with 2019/1583. Only the second version has 2019/1583.
     var point =
         changed(
             "anx/pnt_11.1.2",

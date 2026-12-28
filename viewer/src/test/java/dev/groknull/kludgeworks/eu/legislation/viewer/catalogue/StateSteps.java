@@ -16,10 +16,8 @@ import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The steps of the rules of the state on a day: the state of an act, or of one of its changes
- * ({@link DatesOfAnAct#state}), and how an amending act stands ({@link DatesOfAnAct#amending},
- * {@link Stands#state}). The changes are those to the English text. They read the act of the
- * scenario ({@link TheAct}).
+ * The steps of the rules of the state on a day. The changes are those to the English text. They
+ * read the act of the scenario ({@link TheAct}).
  */
 public class StateSteps {
   private final TheAct the;

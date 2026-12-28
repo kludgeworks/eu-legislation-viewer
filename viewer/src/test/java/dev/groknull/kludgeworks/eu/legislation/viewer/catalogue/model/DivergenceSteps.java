@@ -22,12 +22,8 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The steps of the rules of the text and the law on a day: the version that a reader gets on a day
- * ({@link LawOnADay#version}), the divergences of the versions in English ({@link
- * LawOnADay#divergences}), the deferred application of the act ({@link
- * LawOnADay#deferredApplication}) and the acts that made a text in a language ({@link
- * LawOnADay#madeBy}). They read the act of the scenario and the texts of its versions that are
- * built ({@link TheAct}).
+ * The steps of the rules of the text and the law on a day ({@link LawOnADay}). They read the act of
+ * the scenario and the texts of its versions that are built ({@link TheAct}).
  */
 public class DivergenceSteps {
   private final TheAct the;

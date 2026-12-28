@@ -55,7 +55,7 @@ scripts (`tools/test/tasks`, `tools/mise-plugins`) use the kinds of the first ta
 | Kind | What it checks | Name | What it starts |
 | --- | --- | --- | --- |
 | Rule | The examples of a linter rule or of a Schematron rule | `*.test.yml` (Vale), `*.case` (Semgrep), `LegalTextRulesTest` | The linter only |
-| Domain | One function, template or class, in memory or on temporary files | `*Test` (for example `StylesheetTest`, `PmdCliTest`, and `RuleDocsTest`, `RulesAppliedTest` and `RulesWikiTest` in the rules package), `*_test.py`, `*_test.lua`, `*.xspec` | Nothing |
+| Domain | One function, template or class, in memory or on temporary files | `*Test` (for example `StylesheetTest`), `*_test.py`, `*_test.lua`, `*.xspec` | Nothing |
 | Module | One use case through its entry: one task script, or the conversion of real files | `*.bats`, `test_lint_idea.nu`, `FormexConverterFixturesTest`, `RefusedDocumentsTest` | Real git or the real stylesheet. Doubles only for GitHub, the registries and the scanners |
 | Adapter | Code against the real database or the real tool | `ExpandContractTest`, `PendingMigrationsTest`, `JooqCodegenTest`, `semgrep_rule_test.py`, `vale_rule_test.py` | Postgres, or the tool |
 | Application | All of the converter on the corpus | `CorpusTests` | The corpus mirror (`mise run corpus:test`) |

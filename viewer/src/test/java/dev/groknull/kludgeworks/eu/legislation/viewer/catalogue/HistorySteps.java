@@ -22,14 +22,9 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The steps of the rules of the history of an act: its amending acts and their order ({@link
- * TheHistory#amendingActsOf}), the changes of an amending act ({@link TheHistory#changesOf}), the
- * corrigenda ({@link TheHistory#corrigendaOf}), the occurrences of a change ({@link
- * TheHistory#occurrencesOf}), the other acts of a version ({@link TheHistory#otherActsOf}), the
- * history of a provision ({@link TheHistory#history}), the amending acts between two days ({@link
- * TheHistory#amendingActsBetween}) and the days of change ({@link TheHistory#daysOfChange}). They
- * read the act of the scenario and the texts of its versions that are built ({@link TheAct}), in
- * English unless a step names the language.
+ * The steps of the rules of the history of an act ({@link TheHistory}). They read the act of the
+ * scenario and the texts of its versions that are built ({@link TheAct}), in English unless a step
+ * names the language.
  */
 public class HistorySteps {
   private final TheAct the;
