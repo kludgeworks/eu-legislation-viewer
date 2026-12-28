@@ -1,5 +1,2 @@
 # SPDX-License-Identifier: MIT
-oneKind broadcast.BroadcastIT
 oneKind image.ImageIntegrationIT
-oneKind ingest.IngestIT
-notNamedAfterARule ingest.model.TheTextOfAVersionTest

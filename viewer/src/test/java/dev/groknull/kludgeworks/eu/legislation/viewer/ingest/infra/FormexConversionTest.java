@@ -5,7 +5,9 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.Formex
 import static net.sf.saxon.s9api.streams.Predicates.isElement;
 import static net.sf.saxon.s9api.streams.Steps.child;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.MisfiledFormexException;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.SaxonApiException;
@@ -53,6 +55,16 @@ class FormexConversionTest {
     serializer.setOutputProperty(Serializer.Property.OMIT_XML_DECLARATION, "no");
     assertThat(serializer.serializeNodeToString(xml) + "\n")
         .isEqualTo(FormexFixtures.expected(document));
+  }
+
+  /**
+   * The case is made up: no recorded answer of Cellar files a consolidated text under the number of
+   * a document of the Official Journal. In Italian the source gives a consolidated text.
+   */
+  @Test
+  void refusesAConsolidatedTextFiledUnderTheNumberOfADocumentOfTheOfficialJournal() {
+    assertThatExceptionOfType(MisfiledFormexException.class)
+        .isThrownBy(() -> conversion.convert("32020XG0131(01)", Language.ITA));
   }
 
   @Test

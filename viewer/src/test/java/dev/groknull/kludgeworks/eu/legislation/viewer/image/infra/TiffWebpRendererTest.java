@@ -17,7 +17,10 @@ import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.metadata.IIOMetadataNode;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** Tests TIFF decoding, sRGB conversion, pixel-limit enforcement, and lossless WebP encoding. */
 class TiffWebpRendererTest {
@@ -50,55 +53,43 @@ class TiffWebpRendererTest {
     assertThat(grayRendered.height()).isEqualTo(40);
   }
 
-  @Test
-  void scalesPreviewDownToLongestEdgeWhileKeepingOriginalAtNativeResolution() throws IOException {
-    var large = new BufferedImage(2400, 1200, BufferedImage.TYPE_INT_RGB);
-    var tiff = tiffBytes(large);
+  /**
+   * Each row is a TIFF, with its resolution in dots per inch if it has one, a variant and the size
+   * of that variant.
+   */
+  @ParameterizedTest
+  @CsvSource({
+    "RGB,    2400, 1200,    ,    , PREVIEW,  1600,  800",
+    "RGB,    2400, 1200,    ,    , ORIGINAL, 2400, 1200",
+    "RGB,     557,  568, 400, 400, PREVIEW,   167,  170",
+    "RGB,     557,  568, 400, 400, ORIGINAL,  557,  568",
+    "BINARY,  868,  150, 400, 400, PREVIEW,   260,   45",
+    "BINARY, 6000, 1500, 400, 400, PREVIEW,  1600,  400",
+    "RGB,     120,   80,  96,  96, PREVIEW,   120,   80",
+    "BINARY,  400,  200, 400, 200, PREVIEW,   120,  120"
+  })
+  void scalesEachVariantToItsSize(
+      String type,
+      int width,
+      int height,
+      @Nullable Double dpiX,
+      @Nullable Double dpiY,
+      Variant variant,
+      int expectedWidth,
+      int expectedHeight)
+      throws IOException {
+    var image =
+        new BufferedImage(
+            width,
+            height,
+            type.equals("RGB") ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_BYTE_BINARY);
+    var tiff =
+        dpiX == null || dpiY == null ? tiffBytes(image) : tiffBytesWithDpi(image, dpiX, dpiY);
 
-    var preview = renderer.render(tiff, Variant.PREVIEW);
-    var original = renderer.render(tiff, Variant.ORIGINAL);
+    var rendered = renderer.render(tiff, variant);
 
-    assertThat(preview.width()).isEqualTo(1600);
-    assertThat(preview.height()).isEqualTo(800);
-    assertThat(original.width()).isEqualTo(2400);
-    assertThat(original.height()).isEqualTo(1200);
-  }
-
-  @Test
-  void scalesHighDpiPreviewToScreenDpiWhileKeepingOriginalAtNativeResolution() throws IOException {
-    var formex = new BufferedImage(557, 568, BufferedImage.TYPE_INT_RGB);
-    var tiff = tiffBytesWithDpi(formex, 400, 400);
-
-    var preview = renderer.render(tiff, Variant.PREVIEW);
-    var original = renderer.render(tiff, Variant.ORIGINAL);
-
-    assertThat(preview.width()).isEqualTo(167);
-    assertThat(preview.height()).isEqualTo(170);
-    assertThat(original.width()).isEqualTo(557);
-    assertThat(original.height()).isEqualTo(568);
-  }
-
-  @Test
-  void scalesBinaryAndWideHighDpiPreviewsWithoutUpscalingLowDpiTiffs() throws IOException {
-    var binary = new BufferedImage(868, 150, BufferedImage.TYPE_BYTE_BINARY);
-    var binaryPreview = renderer.render(tiffBytesWithDpi(binary, 400, 400), Variant.PREVIEW);
-    assertThat(binaryPreview.width()).isEqualTo(260);
-    assertThat(binaryPreview.height()).isEqualTo(45);
-
-    var wide = new BufferedImage(6000, 1500, BufferedImage.TYPE_BYTE_BINARY);
-    var widePreview = renderer.render(tiffBytesWithDpi(wide, 400, 400), Variant.PREVIEW);
-    assertThat(widePreview.width()).isEqualTo(1600);
-    assertThat(widePreview.height()).isEqualTo(400);
-
-    var lowDpi = new BufferedImage(120, 80, BufferedImage.TYPE_INT_RGB);
-    var lowDpiPreview = renderer.render(tiffBytesWithDpi(lowDpi, 96, 96), Variant.PREVIEW);
-    assertThat(lowDpiPreview.width()).isEqualTo(120);
-    assertThat(lowDpiPreview.height()).isEqualTo(80);
-
-    var fax = new BufferedImage(400, 200, BufferedImage.TYPE_BYTE_BINARY);
-    var faxPreview = renderer.render(tiffBytesWithDpi(fax, 400, 200), Variant.PREVIEW);
-    assertThat(faxPreview.width()).isEqualTo(120);
-    assertThat(faxPreview.height()).isEqualTo(120);
+    assertThat(rendered.width()).isEqualTo(expectedWidth);
+    assertThat(rendered.height()).isEqualTo(expectedHeight);
   }
 
   @Test

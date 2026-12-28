@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer.broadcast;
+package dev.groknull.kludgeworks.eu.legislation.viewer.broadcast.infra;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.broadcast.Broadcast;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +13,6 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
@@ -29,9 +29,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  * a {@link Broadcast} after the commit. The test also puts an entry of a type that is not
  * externalized in that stream by hand. The listener does not read that entry back.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-@Import({TestcontainersConfiguration.class, BroadcastIT.Listening.class})
-class BroadcastIT {
+@Kind.AdapterIT
+@Import(BroadcastAdapterIT.Listening.class)
+class BroadcastAdapterIT {
   @Autowired ApplicationEventPublisher events;
   @Autowired TransactionTemplate transaction;
   @Autowired StringRedisTemplate redis;

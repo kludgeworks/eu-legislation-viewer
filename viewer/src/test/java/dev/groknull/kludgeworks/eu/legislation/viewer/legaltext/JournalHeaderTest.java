@@ -2,12 +2,17 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /** Tests the head of the Official Journal page where a published act starts. */
 class JournalHeaderTest {
@@ -16,42 +21,31 @@ class JournalHeaderTest {
   private static final Map<String, String> OJ_L_2024_2181 =
       Map.of("series", "L", "date", "2024-09-06", "page", "1", "document", "2024/2181");
 
-  @Test
-  void readsTheHeaderOfAnOriginalAct() {
-    assertThat(JournalHeader.of(text("original", OJ_L_299)))
-        .isEqualTo(
-            new JournalHeader(
-                "14.11.2015", "EN", "Official Journal of the European Union", "L 299/1"));
+  /** Each row is a publication in the Official Journal, the language of the text and its header. */
+  @ParameterizedTest
+  @MethodSource("headers")
+  void readsTheHeaderOfAPublication(
+      Map<String, String> publication, String language, JournalHeader header) {
+    assertThat(JournalHeader.of(text("original", publication, language))).isEqualTo(header);
   }
 
-  @Test
-  void readsTheSeriesAndTheNumberOfAnActPublishedOnItsOwn() {
-    assertThat(JournalHeader.of(text("original", OJ_L_2024_2181)))
-        .isEqualTo(
+  static Stream<Arguments> headers() {
+    var journal = "Official Journal of the European Union";
+    return Stream.of(
+        arguments(OJ_L_299, "en", new JournalHeader("14.11.2015", "EN", journal, "L 299/1")),
+        arguments(
+            OJ_L_2024_2181,
+            "en",
+            new JournalHeader("6.9.2024", "EN", journal, "L series 2024/2181")),
+        arguments(
+            Map.of("series", "C", "date", "2024-07-17", "page", "1", "document", "2024/4016"),
+            "en",
+            new JournalHeader("17.7.2024", "EN", journal, "C series C/2024/4016")),
+        arguments(
+            OJ_L_2024_2181,
+            "fr",
             new JournalHeader(
-                "6.9.2024", "EN", "Official Journal of the European Union", "L series 2024/2181"));
-  }
-
-  @Test
-  void startsTheNumberInTheCSeriesWithTheLetterOfTheSeries() {
-    var publication =
-        Map.of("series", "C", "date", "2024-07-17", "page", "1", "document", "2024/4016");
-
-    assertThat(JournalHeader.of(text("original", publication)))
-        .isEqualTo(
-            new JournalHeader(
-                "17.7.2024",
-                "EN",
-                "Official Journal of the European Union",
-                "C series C/2024/4016"));
-  }
-
-  @Test
-  void namesTheSeriesInTheLanguageOfTheText() {
-    assertThat(JournalHeader.of(text("original", OJ_L_2024_2181, "fr")))
-        .isEqualTo(
-            new JournalHeader(
-                "6.9.2024", "FR", "Journal officiel de l'Union européenne", "Série L 2024/2181"));
+                "6.9.2024", "FR", "Journal officiel de l'Union européenne", "Série L 2024/2181")));
   }
 
   @Test
