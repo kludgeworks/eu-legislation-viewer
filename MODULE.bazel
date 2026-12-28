@@ -94,7 +94,7 @@ maven.install(
         "org.jetbrains.kotlin:kotlin-compose-compiler-plugin-embeddable:2.4.21",
         "org.jetbrains.compose.html.eap:html-core-eap-jvm:0.0.2+dev8",
         "org.jetbrains.compose.html.eap:html-svg-eap-jvm:0.0.2+dev8",
-        "androidx.compose.runtime:runtime-desktop:1.12.0",
+        "androidx.compose.runtime:runtime-desktop:1.13.1",
         "org.springframework.boot:spring-boot",
         "org.springframework.boot:spring-boot-autoconfigure",
         # the app: Spring MVC on Tomcat, and Actuator
@@ -185,7 +185,7 @@ maven.install(
         "io.cucumber:messages",
         "io.cucumber:messages-ndjson",
         "org.assertj:assertj-core",
-        "org.xmlunit:xmlunit-assertj3:2.14.0",
+        "org.xmlunit:xmlunit-assertj3:2.14.1",
         "org.jsoup:jsoup:1.24.1",  # the rendered pages' text, as a browser reads it
         # the public text model, checked against its JSON Schema (api/schemas/v1/*.schema.json)
         "com.networknt:json-schema-validator:3.0.9",
@@ -221,7 +221,7 @@ maven.install(
         "org.slf4j:slf4j-jdk14:2.0.20",
         # JaCoCo, for the coverage of each test: the agent and the reader. 0.8.14 supports Java 25.
         "org.jacoco:org.jacoco.agent:jar:runtime:0.8.14",
-        "org.jacoco:org.jacoco.core:0.8.14",
+        "org.jacoco:org.jacoco.core:0.8.16",
     ],
     boms = [
         "org.springframework.boot:spring-boot-dependencies:4.2.1",
