@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
@@ -43,6 +44,9 @@ import org.springframework.stereotype.Service;
 public final class Wording {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
 
+  /** The elements whose words are apart from the words next to them: a cell and a paragraph. */
+  private static final Set<String> APART = Set.of("td", "th", "p");
+
   private final WordsOfAText words;
 
   /** Makes the reader of blocks. */
@@ -52,8 +56,8 @@ public final class Wording {
 
   /**
    * Returns what {@code block} says: its tokens, joined. Each run of spacing, a non-breaking space
-   * too, becomes one space. An image has a space before it and after it. For example, "The
-   * following means … shall be applied:".
+   * too, becomes one space. An image, a cell and a paragraph have a space before and after them.
+   * For example, "The following means … shall be applied:".
    */
   public String joined(Element block) {
     var out = new StringBuilder();
@@ -160,9 +164,16 @@ public final class Wording {
     if (element.name().equals("quote")) {
       return quote(element, sink);
     }
+    var apart = APART.contains(element.name());
+    if (apart) {
+      sink.apart();
+    }
     var children = new ArrayList<Element>();
     for (var child : element.children()) {
       children.addAll(walk(child, sink));
+    }
+    if (apart) {
+      sink.apart();
     }
     return List.of(Differ.copy(element, children));
   }
@@ -211,6 +222,9 @@ public final class Wording {
 
     /** Visits a quotation mark of a quote, which has no element of its own. */
     QuotationMark quotationMark(String mark);
+
+    /** Visits the start or the end of an element whose words are apart from the words around it. */
+    default void apart() {}
   }
 
   /**
@@ -307,6 +321,11 @@ public final class Wording {
     public QuotationMark quotationMark(String mark) {
       out.append(mark);
       return QuotationMark.NONE;
+    }
+
+    @Override
+    public void apart() {
+      out.append(' ');
     }
   }
 }
