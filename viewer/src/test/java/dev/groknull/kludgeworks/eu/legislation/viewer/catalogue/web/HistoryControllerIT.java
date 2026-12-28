@@ -24,6 +24,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Brus
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.time.Clock;
 import java.time.Instant;
@@ -40,7 +41,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
@@ -53,7 +53,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * modules mocked. Today is 1 June 2021. The history is of the act of {@link OneActCellar}. The page
  * of an amending act is of a made-up act with changes in two groups.
  */
-@WebMvcTest(HistoryController.class)
+@Kind.ControllerIT(HistoryController.class)
 @Import({
   ControllerTesting.class,
   HistoryService.class,

@@ -14,10 +14,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images.Rendition;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images.Variant;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.model.RecipeVersion;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * Tests HTTP delivery, cache headers, variant validation, and error codes of {@link
  * ImageController}.
  */
-@WebMvcTest(ImageController.class)
+@Kind.ControllerIT(ImageController.class)
 class ImageControllerIT {
   private static final TextId TEXT = new TextId(7);
   private static final String FILE = "L_2009330EN.01008102.tif";

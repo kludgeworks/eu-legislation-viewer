@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
 """How the tests of the viewer run, for modulith_app.
 
-A test class runs by the end of its name, and CodingRulesTest checks the names. The classes of a
-module with the same end run in one JVM, for example :viewer-catalogue-unit. The runs of the base
-package are in BUILD.bazel, because modulith_app makes runs only for modules.
+A test class runs by the end of its name, and TestKindsTest checks the names. The classes of a
+module with the same end run in one JVM, for example :viewer-catalogue-unit. The classes of the
+base package run by APPLICATION_RUNS, for example :viewer-unit.
 """
 
 # Bazel keeps four cores for each of these tests. Tests that run together make each other slow.
@@ -50,8 +50,8 @@ THREADS = TEST_RUN | {
     "tags": ["cpu:4"],
 }
 
-# A test class is in the first run whose `classes` fits. Thus "integration", with IT, comes after the
-# runs with ControllerIT and ApiDocumentationIT.
+# A test class is in the first run whose `classes` fits, so "integration" (IT) comes after the runs
+# with ControllerIT and ApiDocumentationIT. TestKindsTest reads `kinds` from the table of modulith_app.
 TEST_RUNS = {
     "api-docs": TEST_RUN | {
         "application": True,
@@ -63,7 +63,13 @@ TEST_RUNS = {
     "integration": TEST_RUN | {
         "application": True,
         "classes": "IT",
-        # Each class starts its containers, one after the other.
+        "kinds": [
+            "ModuleIT",
+            "AdapterIT",
+            "ApplicationIT",
+        ],
+        # One Docker run for each module. Each class (a ModuleIT is an @ApplicationModuleTest) starts
+        # its containers, one after the other.
         "size": "large",
         "tags": DOCKER,
     },
@@ -75,4 +81,35 @@ TEST_RUNS = {
         "size": "large",
     },
     "unit": THREADS | {"classes": "Test"},
+}
+
+# The runs of the base package. Their classes test the whole application, also as one jar.
+APPLICATION_RUNS = {
+    "web": TEST_RUN | {"classes": "ControllerIT"},
+    "integration": TEST_RUN | {
+        "classes": "IT",
+        "data": TEST_RUN["data"] + [
+            ":migrations",
+            ":viewer-app",
+        ],
+        "jvm_flags": TEST_RUN["jvm_flags"] + ["-Dviewer.jar=$(rlocationpath :viewer-app)"],
+        "kinds": ["ApplicationIT"],
+        "size": "large",
+        "tags": DOCKER,
+    },
+    "unit": {
+        "classes": "Test",
+        "data": [
+            ":viewer-all-test-classes",
+            ":viewer-app",
+        ],
+        "jvm_flags": [
+            # ArchUnit holds all classes: about 1 GB after a collection.
+            "-Xmx2g",
+            "-Dviewer.jar=$(rlocationpath :viewer-app)",
+            "-Dviewer.test-classes='$(rlocationpaths :viewer-all-test-classes)'",
+        ],
+        "size": "medium",
+        "tags": ["cpu:4"],
+    },
 }

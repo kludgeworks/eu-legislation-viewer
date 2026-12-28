@@ -14,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,7 +24,6 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * Tests the history of an act in the API, with the catalogue mocked. The act is the act of {@link
  * OneActCellar}, as {@code HistoryControllerIT} shows it on the page: the two get the same history.
  */
-@WebMvcTest(ApiHistoryController.class)
+@Kind.ControllerIT(ApiHistoryController.class)
 @Import({
   ApiConfiguration.class,
   CataloguedTesting.class,

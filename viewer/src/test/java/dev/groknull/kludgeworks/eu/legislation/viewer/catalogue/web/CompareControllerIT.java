@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Brus
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CompareService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import jakarta.servlet.http.Cookie;
 import java.io.UnsupportedEncodingException;
 import java.time.Clock;
@@ -24,7 +25,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -40,7 +40,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * last search in the site bar. {@code ComparePagesIT} tests the page as the whole app works it out.
  * The comparison's fragments of the page are the comparison module's, and its tests test them.
  */
-@WebMvcTest(CompareController.class)
+@Kind.ControllerIT(CompareController.class)
 @Import({
   ControllerTesting.class,
   HistoryService.class,

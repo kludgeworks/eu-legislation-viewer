@@ -3,28 +3,20 @@ package dev.groknull.kludgeworks.eu.legislation.viewer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.context.annotation.Import;
 
 /**
  * Tests that the whole application starts on a web server, that Actuator says it is up, and that
  * the API answers as the web server is configured for it. The store is Postgres in a container, and
  * the test migrates it.
  */
-// Bind to 127.0.0.1, where the test client calls. On the wildcard address, the port that the
-// system picks can be one that another program, such as an IDE, holds on 127.0.0.1.
-@SpringBootTest(
-    webEnvironment = WebEnvironment.RANDOM_PORT,
-    properties = "server.address=127.0.0.1")
-@Import(TestcontainersConfiguration.class)
+@Kind.ApplicationIT
 class ViewerApplicationIT {
 
   @Value("${local.server.port}")

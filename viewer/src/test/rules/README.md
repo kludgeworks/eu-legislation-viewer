@@ -95,8 +95,7 @@ snippet: for a new name of a metarule, rename the record and the feature file.
 A domain service is a Spring `@Service`, and the scan of the application finds it. A test gets it
 from a rule book: the nested class `Rules` of the helper of its module, for example
 `CatalogueServices.Rules`. A rule book makes a bean of each domain service of one module. Cucumber
-steps get the service by injection, and a unit test gets it from the helper of its module. A test
-names only the rule book of its own module.
+steps get the service by injection. `viewer/src/test/README.md` gives the rules for other tests.
 
 A branch that no example reaches is a coverage gap. An example on a real act closes it, else delete
 the branch.

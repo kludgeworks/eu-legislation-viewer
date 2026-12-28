@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Hist
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ReadService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,7 +23,6 @@ import java.util.concurrent.CompletableFuture;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
  * WebMvcTest} and the lookups mocked. The page waits at the address asked for, and its stream says
  * how the lookup ended. The act is 2015/1998, of {@link OneActCellar}.
  */
-@WebMvcTest({VersionController.class, ActLookupController.class, ApiActController.class})
+@Kind.ControllerIT({VersionController.class, ActLookupController.class, ApiActController.class})
 @Import({
   ControllerTesting.class,
   HistoryService.class,

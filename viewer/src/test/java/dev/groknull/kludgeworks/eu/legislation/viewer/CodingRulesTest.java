@@ -6,26 +6,18 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.codeUnits;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 
-import com.google.devtools.build.runfiles.AutoBazelRepository;
-import com.google.devtools.build.runfiles.Runfiles;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaModifier;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.Location;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.lang.conditions.ArchConditions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
-import java.io.IOException;
-import java.net.URI;
-import java.nio.file.Path;
 import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,8 +36,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests how the application's code writes absence, how its tests are named, what a record of the
- * domain ring is, and which modules a test uses. Each rule is a test of its own:
+ * Tests how the application's code writes absence, what a record of the domain ring is, and which
+ * modules a test uses. Each rule is a test of its own:
  *
  * <ul>
  *   <li>A lookup that can find nothing returns an {@link Optional}.
@@ -54,9 +46,6 @@ import org.junit.jupiter.api.Test;
  *       annotation is a type-use annotation.
  *   <li>No method or constructor takes an {@link Optional}. A parameter that can be absent is
  *       {@code @Nullable}, or the method has an overload without it.
- *   <li>A test class that starts a Spring context or a container has a name that ends in {@code
- *       IT}: {@code TEST_RUNS} in viewer/tests.bzl gives it its size and tags by that name.
- *   <li>A class with test methods ends in {@code Test} or {@code IT}. Other names are in no run.
  *   <li>A record of the domain ring is a value object, unless it is an event, an entity, holds an
  *       entity or a service, or holds mutable state.
  *   <li>A test uses another module only through its root package, or through a class of the other
@@ -69,7 +58,6 @@ import org.junit.jupiter.api.Test;
  *   <li>A rule record copies its collections, in each ring.
  * </ul>
  */
-@AutoBazelRepository
 class CodingRulesTest {
 
   /** The application's own code: its root package and its modules. */
@@ -77,10 +65,7 @@ class CodingRulesTest {
 
   @BeforeAll
   static void importTheApplication() {
-    classes =
-        new ClassFileImporter()
-            .withImportOption(new ProductionClasses())
-            .importPackages(ViewerApplication.class.getPackageName());
+    classes = TestClasses.production();
   }
 
   @Test
@@ -132,36 +117,8 @@ class CodingRulesTest {
   }
 
   @Test
-  void springAndContainerTestsEndInIT() throws IOException {
-    classes()
-        .that()
-        .areTopLevelClasses()
-        .and(HAVE_TEST_METHODS)
-        .and(START_SPRING_OR_A_CONTAINER)
-        .should()
-        .haveSimpleNameEndingWith("IT")
-        .because("the BUILD file runs a test as an integration test by its name")
-        .check(testClasses());
-  }
-
-  @Test
-  void classesWithTestMethodsEndInTestOrIT() throws IOException {
-    classes()
-        .that()
-        .areTopLevelClasses()
-        .and(HAVE_TEST_METHODS)
-        .and(DescribedPredicate.not(RUN_BY_THEIR_OWN_TARGET))
-        .should()
-        .haveSimpleNameEndingWith("Test")
-        .orShould()
-        .haveSimpleNameEndingWith("IT")
-        .because("the BUILD file runs a test class by its name, and no other class")
-        .check(testClasses());
-  }
-
-  @Test
-  void noTestUsesTheInsideOfAnotherModule() throws IOException {
-    var tests = testClasses();
+  void noTestUsesTheInsideOfAnotherModule() {
+    var tests = TestClasses.tests();
     classes()
         .should(
             new ArchCondition<JavaClass>("use only the root package of another module") {
@@ -181,7 +138,7 @@ class CodingRulesTest {
   }
 
   @Test
-  void noTestUsesAModuleThatItsModuleDoesNotUse() throws IOException {
+  void noTestUsesAModuleThatItsModuleDoesNotUse() {
     var modules =
         classes.stream()
             .map(CodingRulesTest::moduleOf)
@@ -210,12 +167,12 @@ class CodingRulesTest {
               }
             })
         .because("the tests of two modules that use each other are a circle")
-        .check(testClasses());
+        .check(TestClasses.tests());
   }
 
   @Test
-  void noTestOfAModuleUsesATestOfTheRootPackage() throws IOException {
-    var tests = testClasses();
+  void noTestOfAModuleUsesATestOfTheRootPackage() {
+    var tests = TestClasses.tests();
     classes()
         .should(
             new ArchCondition<JavaClass>("use no test class of the root package") {
@@ -450,58 +407,4 @@ class CodingRulesTest {
                 !field.getModifiers().contains(JavaModifier.FINAL)
                     || isMutableType(field.getRawType()));
   }
-
-  /** The test classes, from their jars. The BUILD file gives the runfiles paths of the jars. */
-  private static JavaClasses testClasses() throws IOException {
-    var runfiles =
-        Runfiles.preload().withSourceRepository(AutoBazelRepository_CodingRulesTest.NAME);
-    var jars =
-        Arrays.stream(System.getProperty("viewer.test-classes").split(" "))
-            .filter(path -> path.endsWith(".jar"))
-            .map(jar -> Path.of(runfiles.rlocation(jar)).toUri())
-            .map(jar -> Location.of(URI.create("jar:" + jar + "!/")))
-            .toList();
-    return new ClassFileImporter().importLocations(jars);
-  }
-
-  /**
-   * The BUILD file runs the *KnownBugs classes in their own suites, and VersionsRoundTrip by hand.
-   */
-  private static final DescribedPredicate<JavaClass> RUN_BY_THEIR_OWN_TARGET =
-      DescribedPredicate.describe(
-          "are run by a target of their own",
-          type ->
-              type.getSimpleName().endsWith("KnownBugs")
-                  || type.getSimpleName().equals("VersionsRoundTrip"));
-
-  /** A class with a method that JUnit runs: @Test, @ParameterizedTest and the others. */
-  private static final DescribedPredicate<JavaClass> HAVE_TEST_METHODS =
-      DescribedPredicate.describe(
-          "have test methods",
-          type ->
-              type.getMethods().stream()
-                  .anyMatch(method ->
-                      method.isMetaAnnotatedWith(
-                          "org.junit.platform.commons.annotation.Testable")));
-
-  /**
-   * A class with an annotation of Spring's test packages (@SpringBootTest, @WebMvcTest …) or of
-   * Testcontainers, or that uses Testcontainers.
-   */
-  private static final DescribedPredicate<JavaClass> START_SPRING_OR_A_CONTAINER =
-      DescribedPredicate.describe(
-          "use a Spring test annotation or Testcontainers",
-          type ->
-              type.getAnnotations().stream()
-                      .map(annotation -> annotation.getRawType().getPackageName())
-                      .anyMatch(name ->
-                          (name.startsWith("org.springframework.")
-                                  && (name.contains(".test.") || name.endsWith(".test")))
-                              || name.startsWith("org.testcontainers"))
-                  || type.getDirectDependenciesFromSelf().stream()
-                      .anyMatch(dependency ->
-                          dependency
-                              .getTargetClass()
-                              .getPackageName()
-                              .startsWith("org.testcontainers")));
 }

@@ -10,12 +10,12 @@ import static org.mockito.Mockito.when;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Release;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
  * mocked: a browser asks again each time, the entity tag is the release and the text, a browser
  * that has it gets 304 with nothing read, and a text that is no longer stored is 404.
  */
-@WebMvcTest(LegalTextController.class)
+@Kind.ControllerIT(LegalTextController.class)
 @Import(LegalTextControllerIT.Released.class)
 class LegalTextControllerIT {
   private static final TextId TEXT = new TextId(42);

@@ -12,14 +12,23 @@ modulith_app makes these targets, here for the application viewer and its module
   :viewer-shared-test-classes      the test folders that are not of a module, for all tests
   :viewer-own-classes              the base package without the modules, for the tests of a module
   :viewer-all-test-classes         the jars of all test classes
+  :viewer-unit                     a test run of the base package, from application_runs
+  :resources, :test-resources      src/main/resources and src/test/resources, without a prefix,
+                                   because the jar of the application names them from the package
+  :test-runs                       /build/modulith/test-runs.json in :test-resources: a list with
+                                   the place, the name, `classes` and the kinds of each run
+Each test library has //tools/build:modulith_test_support, which gives a module test the model of
+the modules without the test classes.
 The modules and their dependencies come from the source code: see modulith_modules.bzl. The Kotlin
 toolchain needs experimental_strict_kotlin_deps = "error". Without it, the Kotlin tests of a module
 can use the internals of another module.
 """
 
+load("@bazel_skylib//rules:write_file.bzl", "write_file")
 load("@rules_java//java:defs.bzl", "java_library", "java_test")
 load("@rules_java//java/common:java_info.bzl", "JavaInfo")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
+load(":maven_layout.bzl", "maven_resources", "maven_sources")
 
 def _exposed_types_impl(ctx):
     if len(ctx.attr.runtime_deps) != 1:
@@ -72,12 +81,6 @@ _own_classes = rule(
     provides = [JavaInfo],
 )
 
-def _sources(kind, pattern):
-    return native.glob(
-        ["src/%s/java/%s.java" % (kind, pattern), "src/%s/kotlin/%s.kt" % (kind, pattern)],
-        allow_empty = True,
-    )
-
 def _library(srcs, inside = [], deps = [], **kwargs):
     """A library of Java, Kotlin or both.
 
@@ -112,6 +115,7 @@ def _runs(name, srcs, runs, application):
     for run, attributes in runs.items():
         attributes = dict(attributes)
         end = attributes.pop("classes")
+        attributes.pop("kinds", None)
         runtime_deps = [name + "-test-classes"] + (application if attributes.pop("application", False) else [])
         classes = [src for src in srcs if src.endswith((end + ".java", end + ".kt"))]
         srcs = [src for src in srcs if src not in classes]
@@ -132,9 +136,12 @@ def modulith_app(
         deps,
         generated_srcs = [],
         plugins = [],
+        resources = [],
         runtime_deps = [],
         test_deps = [],
+        test_resources_exclude = [],
         test_runs = {},
+        application_runs = {},
         visibility = None):
     """An application, its modules and their tests.
 
@@ -152,21 +159,51 @@ def modulith_app(
       generated_srcs: generated sources, as src/main/java/... . Each belongs to the module in whose
         folder it is.
       plugins: the plugins of javac. A library with Kotlin does not read them from --plugin.
+      resources: generated files in src/main/resources.
       runtime_deps: what the application has at run time only.
       test_deps: the libraries of the tests, in addition to deps.
+      test_resources_exclude: the files of src/test/resources that are not on the class path,
+        relative to that folder.
       test_runs: the test runs of each module. The key is the name of the run. The value has the
         attributes of its java_test, in `classes` the end of the names of its test classes, and
         `application = True` when they start the application. The other runs have only the modules
-        that their module uses. A class is in the first run that fits.
+        that their module uses. A class is in the first run that fits. `kinds` lists the ends of the
+        names of the kinds that the run takes, when they are longer than `classes`.
+      application_runs: the test runs of the base package, in the same form as test_runs. Each has
+        all of the application.
       visibility: the visibility of the application.
     """
     folder = base_package.replace(".", "/")
+    maven_resources(name = "resources", kind = "main", resources = resources)
+    write_file(
+        name = "test-runs",
+        testonly = True,
+        out = "src/test/resources/build/modulith/test-runs.json",
+        content = [json.encode([
+            {
+                "place": place,
+                "name": run,
+                "classes": attributes["classes"],
+                "kinds": attributes.get("kinds", [attributes["classes"]]),
+            }
+            for place, runs in [("module", test_runs), ("application", application_runs)]
+            for run, attributes in runs.items()
+        ])],
+    )
+    maven_resources(
+        name = "test-resources",
+        kind = "test",
+        exclude = test_resources_exclude,
+        resources = [":test-runs"],
+        testonly = True,
+    )
+    runtime_deps = runtime_deps + [":resources"]
     exposed = {module: "%s-%s" % (name, module) for module in modules}
-    all_test_deps = deps + test_deps
+    all_test_deps = deps + test_deps + ["//tools/build:modulith_test_support"]
     shared = name + "-shared-test-classes"
     shared_srcs = [
         src
-        for src in _sources("test", folder + "/*/**/*")
+        for src in maven_sources("test", folder + "/*/**/*")
         if src.partition("/%s/" % folder)[2].partition("/")[0] not in modules
     ]
     for src in shared_srcs:
@@ -178,6 +215,7 @@ def modulith_app(
         testonly = True,
         srcs = shared_srcs,
         plugins = plugins,
+        runtime_deps = [":test-resources"],
         deps = all_test_deps,
     )
     for src in generated_srcs:
@@ -189,7 +227,7 @@ def modulith_app(
         generated = "src/main/java/%s/%s/" % (folder, module)
         _library(
             name = target + "-internals",
-            srcs = _sources("main", "%s/%s/**/*" % (folder, module)) + [src for src in generated_srcs if src.startswith(generated)],
+            srcs = maven_sources("main", "%s/%s/**/*" % (folder, module)) + [src for src in generated_srcs if src.startswith(generated)],
             plugins = plugins,
             deps = module_deps,
         )
@@ -200,34 +238,37 @@ def modulith_app(
             deps = module_deps,
         )
         all_used = [exposed[used] for used in _all_used(modules, module)]
-        test_srcs = _sources("test", "%s/%s/**/*" % (folder, module))
+        test_srcs = maven_sources("test", "%s/%s/**/*" % (folder, module))
         _library(
             name = target + "-test-classes",
             testonly = True,
             srcs = test_srcs,
             inside = [target + "-internals"],
             plugins = plugins,
-            runtime_deps = runtime_deps,
+            runtime_deps = runtime_deps + [":test-resources"],
             deps = all_test_deps + [name + "-own-classes", shared] + all_used + [used + "-test-classes" for used in all_used],
         )
         _runs(target, test_srcs, test_runs, application = [name])
     _library(
         name = name,
-        srcs = _sources("main", folder + "/*"),
+        srcs = maven_sources("main", folder + "/*"),
         plugins = plugins,
         runtime_deps = runtime_deps,
         visibility = visibility,
         deps = deps + exposed.values(),
     )
 
+    test_srcs = maven_sources("test", folder + "/*")
     _library(
         name = name + "-test-classes",
         testonly = True,
-        srcs = _sources("test", folder + "/*"),
+        srcs = test_srcs,
         plugins = plugins,
+        runtime_deps = [":test-resources"],
         deps = all_test_deps + [name, shared] +
                [target + end for target in exposed.values() for end in ["-internals", "-test-classes"]],
     )
+    _runs(name, test_srcs, application_runs, application = [])
 
     # The tests of a module compile against these, and do not depend on all modules through them.
     _own_classes(name = name + "-own-classes", library = name)

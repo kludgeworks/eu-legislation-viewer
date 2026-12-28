@@ -563,6 +563,20 @@ java_library(
     ],
 )
 
+# modulith_app adds this to each test library: the model of the modules without the test classes.
+java_library(
+    name = "modulith_test_support",
+    testonly = True,
+    srcs = glob(["src/main/java/build/modulith/Production*.java"]),
+    resource_strip_prefix = "tools/build/src/main/resources",
+    resources = glob(["src/main/resources/META-INF/**"]),
+    deps = [
+        "@maven//:com_tngtech_archunit_archunit",
+        "@maven//:org_jspecify_jspecify",
+        "@maven//:org_springframework_modulith_spring_modulith_core",
+    ],
+)
+
 # The tests of a modulith_app run with this: many test classes in one JVM.
 java_library(
     name = "suite_runner",

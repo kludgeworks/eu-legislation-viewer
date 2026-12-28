@@ -202,6 +202,8 @@ maven.install(
         # waiting on work done in the background (the ingest workers)
         "org.awaitility:awaitility",
         "org.springframework.modulith:spring-modulith-core",
+        # a test of one application module (@ApplicationModuleTest)
+        "org.springframework.modulith:spring-modulith-starter-test",
         # the modules' documentation, from the model that the boundary tests use (mise run gen:module-docs)
         "org.springframework.modulith:spring-modulith-docs",
         # the app's containers, for the tests and for running the app locally (TestViewerApplication):

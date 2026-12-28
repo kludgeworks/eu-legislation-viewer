@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiSearchController.MatchModel;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
@@ -25,7 +26,6 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -37,7 +37,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Tests the search of the API, with the search mocked. A search for words that include "security"
  * finds 2015/1998 and 2026/449, which amends it ({@link OneActCellar#found}).
  */
-@WebMvcTest(ApiSearchController.class)
+@Kind.ControllerIT(ApiSearchController.class)
 @Import({ApiConfiguration.class, SearchModelAssembler.class})
 class ApiSearchControllerIT {
   @Autowired MockMvcTester mvc;

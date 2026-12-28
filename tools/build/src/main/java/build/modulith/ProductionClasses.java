@@ -1,20 +1,23 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.eu.legislation.viewer;
+package build.modulith;
 
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.core.importer.Location;
+import org.jspecify.annotations.NullMarked;
 
 /**
- * Includes the viewer's own classes, not the classes of its tests, in Spring Modulith's model of
- * the modules. {@code ModularityTest}, {@code CodingRulesTest} and {@code ModuleDocumentation} use
- * it.
+ * Includes the application's own classes, not the classes of its tests, in Spring Modulith's model
+ * of the modules. The viewer's {@code ModularityTest}, {@code CodingRulesTest} and {@code
+ * ModuleDocumentation} use it, and so does {@link ProductionModules} for the module tests.
  *
  * <p>ArchUnit's {@code DoNotIncludeTests} does the same for the output folders of Maven and Gradle.
  * This class does it for Bazel, which puts the classes of a test in a jar built from {@code
- * src/test/java}. The name of the jar of a test library ends in {@code -test-classes.jar}. If the
- * test classes were included, the fixtures of whole-application tests in the main package would
- * make that package depend on the modules that depend on it.
+ * src/test/java}. The name of the jar of a test library ends in {@code -test-classes.jar}, which
+ * modulith_app (tools/bzl/rules/spring_modulith.bzl) gives it: if that name changes, {@code
+ * ModularityTest} fails. If the test classes were included, the fixtures of whole-application tests
+ * in the main package would make that package depend on the modules that depend on it.
  */
+@NullMarked
 public final class ProductionClasses implements ImportOption {
 
   @Override
