@@ -30,8 +30,8 @@ import net.sf.saxon.s9api.XdmNodeKind;
 
 /**
  * Gives legal texts for the tests. The texts are the converter's expected output for its fixtures,
- * parsed. There are 271 documents, in every Formex version the converter handles. They include two
- * texts of 2020/466 and three of 2023/2713. Some have MathML.
+ * parsed. They are in every Formex version that the converter handles. They include two texts of
+ * 2020/466 and three of 2023/2713. Some have MathML.
  *
  * <p>This class also gives a text's element as the converter wrote it, and the canonical form of a
  * text, to compare a decoded text with the original. The canonical form has the elements,

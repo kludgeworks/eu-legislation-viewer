@@ -23,8 +23,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * Tests {@link Pairing}: which occurrence of the later text is which occurrence of the earlier
  * text. The tests cover the shapes that no example of the rules covers
- * (how-two-texts-pair.feature): renumbered occurrences with occurrences in them, words that are
- * only alike, another language, weak evidence, tags left from an earlier renumbering, and moves of
+ * (how-two-texts-pair.feature): renumbered occurrences with occurrences in them, a sibling with
+ * alike words, another language, weak evidence, tags left from an earlier renumbering, and moves of
  * a holder by its words.
  */
 class PairingTest {
@@ -80,163 +80,120 @@ class PairingTest {
     assertThat(was(earlier, later, "1/pnt_c/sub_1")).hasValue("1/pnt_b/sub_1");
   }
 
-  @Test
-  void pairsRenumberedPointWhoseWordingAlsoChanged() {
-    var earlier =
-        text(
-            pointWithNum(
-                "1/pnt_a",
-                "(a)",
-                "screening of passengers shall be carried out by walk-through metal detection",
-                "A",
-                "replaced"));
-    var later =
-        text(
-            pointWithNum(
-                "1/pnt_b",
-                "(b)",
-                "screening of passengers shall be conducted by walk-through metal detection and"
-                    + " explosives detection",
-                "B",
-                "renumbered"));
-
-    assertThat(was(earlier, later, "1/pnt_b")).hasValue("1/pnt_a");
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("renumberedPointsWithAlikeWords")
+  void pairsARenumberedPointByAlikeWords(
+      String name,
+      Element earlier,
+      Element later,
+      Map<String, String> pairs,
+      List<String> laterWithoutAPair,
+      List<String> earlierWithoutAPair) {
+    pairs.forEach((laterEId, earlierEId) ->
+        assertThat(was(earlier, later, laterEId)).as(laterEId).hasValue(earlierEId));
+    laterWithoutAPair.forEach(
+        laterEId -> assertThat(was(earlier, later, laterEId)).as(laterEId).isEmpty());
+    earlierWithoutAPair.forEach(
+        earlierEId -> assertThat(is(earlier, later, earlierEId)).as(earlierEId).isEmpty());
   }
 
-  @Test
-  void pairsRenumberedPointsInNonAsciiLanguageByWordingSimilarity() {
-    var earlier =
-        text(
-            pointWithNum(
-                "1/pnt_a",
-                "(α)",
-                "Έλεγχος ασφαλείας επιβατών με ανιχνευτή μετάλλων",
-                "A",
-                "replaced"));
-    var later =
-        text(
-            pointWithNum("1/pnt_a", "(α)", "Νέο στοιχείο για τους ελέγχους", "B", "inserted"),
-            pointWithNum(
-                "1/pnt_b",
-                "(β)",
-                "Έλεγχος ασφαλείας επιβατών με ανιχνευτή μετάλλων και εκρηκτικών",
-                "B",
-                "renumbered"));
-
-    assertThat(was(earlier, later, "1/pnt_a")).isEmpty();
-    assertThat(was(earlier, later, "1/pnt_b")).hasValue("1/pnt_a");
+  private static Stream<Arguments> renumberedPointsWithAlikeWords() {
+    return Stream.of(
+        arguments(
+            "in a language with letters that are not ASCII",
+            points(
+                lettered(
+                    "a",
+                    "(α)",
+                    "Έλεγχος ασφαλείας επιβατών με ανιχνευτή μετάλλων",
+                    "A",
+                    "replaced")),
+            points(
+                lettered("a", "(α)", "Νέο στοιχείο για τους ελέγχους", "B", "inserted"),
+                lettered(
+                    "b",
+                    "(β)",
+                    "Έλεγχος ασφαλείας επιβατών με ανιχνευτή μετάλλων και εκρηκτικών",
+                    "B",
+                    "renumbered")),
+            Map.of("1/pnt_b", "1/pnt_a"),
+            List.of("1/pnt_a"),
+            List.of()),
+        arguments(
+            "a deleted point before it has some of its words",
+            points(
+                lettered(
+                    "a",
+                    "(a)",
+                    "The competent authority shall maintain records of all inspections.",
+                    "A",
+                    "replaced"),
+                lettered(
+                    "b",
+                    "(b)",
+                    "The competent authority shall conduct security screening and inspections.",
+                    "A",
+                    "replaced"),
+                lettered(
+                    "c",
+                    "(c)",
+                    "The competent authority shall verify compliance with safety standards.",
+                    "A",
+                    "replaced")),
+            points(
+                lettered(
+                    "a",
+                    "(a)",
+                    "The competent authority shall maintain records of all inspections.",
+                    "A",
+                    "replaced"),
+                lettered(
+                    "b",
+                    "(b)",
+                    "The competent authority shall verify compliance with safety standards and"
+                        + " rules.",
+                    "B",
+                    "renumbered")),
+            Map.of("1/pnt_b", "1/pnt_c"),
+            List.of(),
+            List.of("1/pnt_b")),
+        arguments(
+            "less than half of the words are in the two",
+            points(
+                lettered(
+                    "a",
+                    "(a)",
+                    "The competent authority shall maintain records of all inspections.",
+                    "A",
+                    "replaced"),
+                lettered(
+                    "b",
+                    "(b)",
+                    "Security rules for maritime ports and terminal facilities.",
+                    "A",
+                    "replaced")),
+            points(
+                lettered(
+                    "a",
+                    "(a)",
+                    "The competent authority shall maintain records of all inspections.",
+                    "A",
+                    "replaced"),
+                lettered(
+                    "b",
+                    "(b)",
+                    "Civil aviation operations conducted by licensed commercial air carriers.",
+                    "B",
+                    "renumbered")),
+            Map.of(),
+            List.of("1/pnt_b"),
+            List.of("1/pnt_b")));
   }
 
-  @Test
-  void pairsRenumberedPointCorrectlyWhenDeletedSiblingHasOverlappingWording() {
-    var earlier =
-        text(
-            pointWithNum(
-                "1/pnt_a",
-                "(a)",
-                "The competent authority shall maintain records of all inspections.",
-                "A",
-                "replaced"),
-            pointWithNum(
-                "1/pnt_b",
-                "(b)",
-                "The competent authority shall conduct security screening and inspections.",
-                "A",
-                "replaced"),
-            pointWithNum(
-                "1/pnt_c",
-                "(c)",
-                "The competent authority shall verify compliance with safety standards.",
-                "A",
-                "replaced"));
-    var later =
-        text(
-            pointWithNum(
-                "1/pnt_a",
-                "(a)",
-                "The competent authority shall maintain records of all inspections.",
-                "A",
-                "replaced"),
-            pointWithNum(
-                "1/pnt_b",
-                "(b)",
-                "The competent authority shall verify compliance with safety standards and rules.",
-                "B",
-                "renumbered"));
-
-    assertThat(was(earlier, later, "1/pnt_b")).hasValue("1/pnt_c");
-    assertThat(is(earlier, later, "1/pnt_b")).isEmpty();
-  }
-
-  @Test
-  void leavesRenumberedPointUnpairedWhenEvidenceIsWeak() {
-    var earlier =
-        text(
-            pointWithNum(
-                "1/pnt_a",
-                "(a)",
-                "The competent authority shall maintain records of all inspections.",
-                "A",
-                "replaced"),
-            pointWithNum(
-                "1/pnt_b",
-                "(b)",
-                "Security rules for maritime ports and terminal facilities.",
-                "A",
-                "replaced"));
-    var later =
-        text(
-            pointWithNum(
-                "1/pnt_a",
-                "(a)",
-                "The competent authority shall maintain records of all inspections.",
-                "A",
-                "replaced"),
-            pointWithNum(
-                "1/pnt_b",
-                "(b)",
-                "Civil aviation operations conducted by licensed commercial air carriers.",
-                "B",
-                "renumbered"));
-
-    assertThat(was(earlier, later, "1/pnt_b")).isEmpty();
-    assertThat(is(earlier, later, "1/pnt_b")).isEmpty();
-  }
-
-  @Test
-  void pairsAMovedPointThatAnotherAnnexAlsoHad() {
-    // As 692/2008 in 2017: Annex I also had a point 3.2.12.2.1.11, and lost it.
-    var earlier =
-        text(
-            paragraph(
-                "anx_I",
-                "ANNEX I",
-                "",
-                paragraph("anx_I/pnt_3.2.1", "3.2.1", "All EDS shall meet standard 3.")),
-            paragraph(
-                "anx_II",
-                "ANNEX II",
-                "",
-                paragraph(
-                    "anx_II/pnt_3.2",
-                    "3.2",
-                    "Standards for EDS",
-                    paragraph(
-                        "anx_II/pnt_3.2/pnt_3.2.1", "3.2.1", "All EDS shall meet standard 3.")),
-                paragraph("anx_II/pnt_3.3", "3.3", "Tests")));
-    var later =
-        text(
-            paragraph("anx_I", "ANNEX I", ""),
-            paragraph(
-                "anx_II",
-                "ANNEX II",
-                "",
-                paragraph("anx_II/pnt_3.2", "3.2", "Standards for EDS"),
-                paragraph("anx_II/pnt_3.3", "3.3", "Tests"),
-                paragraph("anx_II/pnt_3.2.1", "3.2.1", "All EDS shall meet standard 3.")));
-
-    assertThat(was(earlier, later, "anx_II/pnt_3.2.1")).hasValue("anx_II/pnt_3.2/pnt_3.2.1");
-    assertThat(is(earlier, later, "anx_I/pnt_3.2.1")).isEmpty();
+  /** The point 1/pnt_{@code letter}, with the num {@code num} and a tag of {@code act}. */
+  private static Element lettered(
+      String letter, String num, String words, String act, String modification) {
+    return pointWithNum("1/pnt_" + letter, num, words, act, modification);
   }
 
   @ParameterizedTest(name = "{0}")

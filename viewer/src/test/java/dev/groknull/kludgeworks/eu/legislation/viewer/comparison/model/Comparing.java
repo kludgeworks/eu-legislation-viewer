@@ -32,11 +32,12 @@ import org.jspecify.annotations.Nullable;
  * its original text and the texts of 29 February 2016, 7 June 2017, 16 February and 2 July 2020, 15
  * March and 31 December 2021, and of 1 January, 22 March and 1 October 2026. Directive 2013/36 has
  * the texts of 17 January 2025 and of 11 January 2026, and 767/2008 the text of each of its
- * versions. For the tables, 692/2008 has the texts of 31 July 2008, 19 June 2011, 4 June and 2
- * August 2012, 19 March and 1 July 2013, 4 February 2015 and 1 January 2016, and 2018/2019 the
- * texts of 20 February and 23 June 2025. Regulation 2020/466 has the texts of 2 June 2020 and 2
- * February 2021. For one case each: the agreement 22004A1204(01) has its texts of 31 January 2014
- * and of 1 January 2026, and Decision 2023/740 its text as adopted and of 16 December 2025.
+ * versions. 692/2008 has the texts of 31 July 2008, 19 June 2011, 4 June and 2 August 2012, 19
+ * March and 1 July 2013, 4 February 2015, 1 January and 16 May 2016, and 27 July 2017, and
+ * 2018/2019 the texts of 20 February and 23 June 2025. Regulation 2020/466 has the texts of 2 June
+ * 2020 and 2 February 2021. For one case each: the agreement 22004A1204(01) has its texts of 31
+ * January 2014 and of 1 January 2026, the agreement 22019A1114(01) its texts of 19 April 2022 and
+ * of 1 January 2023, and Decision 2023/740 its text as adopted and of 16 December 2025.
  */
 public class Comparing {
   /** The results of {@link #keptDifferences}. A {@link Differ.Compared} does not change. */

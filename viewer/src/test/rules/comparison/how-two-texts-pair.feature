@@ -58,7 +58,8 @@ Feature: How the occurrences of two texts pair
   Rule: renumbered-occurrence · A renumbered occurrence pairs by its words
     # @start region="renumbered-occurrence"
     A tag of a renumbering can give an occurrence a new number. That occurrence pairs with the
-    earlier occurrence of a different number that says the same, without its number and its heading.
+    earlier occurrence of a different number that says the same or is alike, without its number and
+    its heading.
     The pairs keep their order. So a point inserted before renumbered points pairs with none, and
     the points after it pair with what they were.
     # @end
@@ -70,14 +71,18 @@ Feature: How the occurrences of two texts pair
       And point 14 of the later text pairs with point 13 of the earlier text
       And point 15 of the later text pairs with point 14 of the earlier text
 
+    Example: An act renumbers a point and also changes its words
+      Given the texts of 22019A1114(01) of 19 April 2022 and of 1 January 2023
+      Then annex B(a) point 4 of the later text pairs with annex B(a) point 5 of the earlier text
+
   Rule: moved-occurrence · An occurrence that moved
     # @start region="moved-occurrence"
     An occurrence can move into the occurrence before it or out of it. It pairs by number.
     Those without numbers pair there if their words are alike.
 
-    An occurrence can pair at a different place by number and alike words. It pairs with nothing
-    else. Without a number, it pairs there only if each occurrence around it pairs. If two or more
-    can pair, none pairs.
+    An occurrence can pair at a different place by number and alike words, in the nearest
+    occurrences around the two that pair. It pairs with nothing else. Without a number, it pairs
+    there only if each occurrence around it pairs. If two or more can pair, none pairs.
 
     Occurrences without a pair can pair by words of 30 or more characters that appear one time in
     them in each text. Type and number must agree.
@@ -149,6 +154,11 @@ Feature: How the occurrences of two texts pair
     Example: A point that moved to a different place, with less than half of its words the same
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
       Then point 6.8.3.7 of the later text has no pair in the earlier text
+
+    Example: A point that moved in its annex, while a different annex deleted a point of the same number
+      Given the comparison of the texts of 692/2008 of 16 May 2016 and of 27 July 2017
+      Then annex XVIII point 3.2.12.2.1.11 of the later text pairs with annex XVIII point 3.2.12.2.1.11 of the earlier text
+      And annex I appendix 3 point 3.2.12.2.1.11 of the earlier text has no pair in the later text
 
   Rule: level-merged-into-the-one-before · A level merged into the level before it
     # @start region="level-merged-into-the-one-before"
