@@ -89,7 +89,7 @@ class ApiDocumentationIT {
 
   @Test
   void showsTheHistoryOnADay() {
-    assertThat(documented("act/history-on", ACT + "/history/texts/eng/on/2026-04-01"))
+    assertThat(documented("act/history-on", ACT + "/history/texts/eng/on/2017-07-01"))
         .hasStatusOk();
   }
 
@@ -97,13 +97,13 @@ class ApiDocumentationIT {
   void showsTheHistoryOfTwoDays() {
     assertThat(
             documented(
-                "act/history-between", ACT + "/history/texts/eng/from/2021-03-12/to/2026-04-01"))
+                "act/history-between", ACT + "/history/texts/eng/from/2016-03-01/to/2017-07-01"))
         .hasStatusOk();
   }
 
   @Test
   void showsOneAmendingActInTheHistoryOnADay() {
-    var amending = ACT + "/history/texts/eng/on/2026-04-01/amending/32019R0103";
+    var amending = ACT + "/history/texts/eng/on/2026-04-01/amending/32020R0111";
     await()
         .atMost(Duration.ofSeconds(60))
         .until(() -> get(amending).getResponse().getStatus() == HttpStatus.OK.value());
