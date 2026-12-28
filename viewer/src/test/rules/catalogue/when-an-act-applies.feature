@@ -91,7 +91,7 @@ Feature: When an act applies
       Given the act 767/2008 as Cellar has it
       Then a date of 610/2013 names "Annex I"
 
-    Example: A range of provisions
+    Example: Provisions that Cellar separates with dashes
       Given the act 767/2008 as Cellar has it
       Then a date of 610/2013 names "Annex II"
       And a date of 610/2013 names "Article 3"
