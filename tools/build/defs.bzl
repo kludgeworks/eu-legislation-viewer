@@ -28,7 +28,7 @@ def xspec_test(name, specs, data = [], **kwargs):
         runtime_deps = JUNIT5_DEPS + [
             "//tools/build:xspec_runner",
         ],
-        **kwargs
+        **kwargs,
     )
 
 def xslt_quality_test(name, srcs, **kwargs):
@@ -51,7 +51,7 @@ def xslt_quality_test(name, srcs, **kwargs):
         runtime_deps = JUNIT5_DEPS + [
             "//tools/build:xslt_quality_runner",
         ],
-        **kwargs
+        **kwargs,
     )
 
 def _spring_boot_jar_impl(ctx):
@@ -161,5 +161,5 @@ def sparql_terms_test(
         runtime_deps = JUNIT5_DEPS + [
             "//tools/build:sparql_terms_runner",
         ],
-        **kwargs
+        **kwargs,
     )

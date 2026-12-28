@@ -15,7 +15,7 @@ def _engine_test(name, test_class, data = [], env = {}):
             SEMGREP_CA_BUNDLE = "$(rootpath //tools/semgrep:ca_bundle)",
             SEMGREP_CORE = "$(rootpath //tools/semgrep:core)",
             SEMGREP_CORE_FILES = "$(rootpaths //tools/semgrep:core_files)",
-            **env
+            **env,
         ),
         tags = ["block-network"],
     )

@@ -363,7 +363,7 @@ filegroup(
     }.items()
 ]
 
-# The engine of Semgrep 1.188.0 (LGPL-2.1) from the wheels that the uv.lock of mise pins, for the tests of
+# The engine of Semgrep 1.190.0 (LGPL-2.1) from the wheels that the uv.lock of mise pins, for the tests of
 # our Semgrep rules (//tools/semgrep). An Intel Mac has no wheel.
 [
     http_archive(
@@ -372,14 +372,14 @@ filegroup(
 exports_files(["semgrep/bin/semgrep-core"])
 filegroup(name = "core_files", srcs = glob(["semgrep/bin/**"], exclude = ["**/*.py", "**/__pycache__/**"]))""",
         sha256 = sha256,
-        strip_prefix = "semgrep-1.188.0.data/purelib",
+        strip_prefix = "semgrep-1.190.0.data/purelib",
         type = "zip",
-        urls = ["https://files.pythonhosted.org/packages/%s/semgrep-1.188.0-cp310.cp311.cp312.cp313.cp314.py310.py311.py312.py313.py314-none-%s.whl" % (path, wheel)],
+        urls = ["https://files.pythonhosted.org/packages/%s/semgrep-1.190.0-cp310.cp311.cp312.cp313.cp314.cp315.py310.py311.py312.py313.py314.py315-none-%s.whl" % (path, wheel)],
     )
     for platform, (path, wheel, sha256) in {
-        "darwin_arm64": ("d7/91/039c7d18ece1a7a3e3205a9842c8cc5bcbe7ae41de5c76c76826fb543b1c", "macosx_11_0_arm64", "b4cbd8064c1143446edd69e359e9561758d0d656f8293c508838fd93089b7bca"),
-        "linux_amd64": ("b0/7f/50ecb0e927066d36c454cc801d93f0917676fa51a7d067660576d5c5f122", "musllinux_1_2_x86_64", "50f8a51e9bdf620772218b94c27eeb1effbbb5130ed6945aa585cab40ad88194"),
-        "linux_arm64": ("b2/f5/3d30aacfe0246cbc67b1d4ccdacf37352eea24d8e14607bf605420b8d1ef", "musllinux_1_2_aarch64", "0e3090a2e50762f8fb2f36f298a1c2ae8dac84f5be5b2af941ad327d682fb12e"),
+        "darwin_arm64": ("cc/77/be85c2d82c1a2641c04c3fc8416790e30859eb8f1d454de755119cd38b51", "macosx_11_0_arm64", "ca7376c3494760108044fed59025a2ea96259fb4de16d0fd1f585d4a61bc6999"),
+        "linux_amd64": ("37/b3/58070a681fb61fa53bd21d52c5db03c341020ff65a3d8fe159fbb4072c88", "musllinux_1_2_x86_64", "ec352ef4803d0a934c72e04122d153ebcd4d4db2166e830a0bada2b5c5da5df1"),
+        "linux_arm64": ("56/7f/a22a4dc5216a13cec1a5385283b795903655b550fc0b6150b76b76f00054", "musllinux_1_2_aarch64", "57972067ac56d90ab6097307920bc32a177f04c904d53c6af2dcc98a068bb05e"),
     }.items()
 ]
 

@@ -114,7 +114,7 @@ def junit_run(name, srcs, runtime_deps, **kwargs):
             "-javaagent:$(rootpath @maven//:org_jacoco_org_jacoco_agent_runtime)=output=none,sessionid=start,includes=dev.groknull.kludgeworks.eu.legislation.*",
             "-Dtestsperline.memo=false",
         ] + ["-D%s.execution.parallel.enabled=false" % engine for engine in ["cucumber", "junit.jupiter"]]),
-        **kwargs
+        **kwargs,
     )
 
 def _per_method(values):
