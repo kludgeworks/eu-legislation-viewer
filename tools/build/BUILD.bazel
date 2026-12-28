@@ -633,6 +633,7 @@ java_junit5_test(
         ":pmd_cli_lib",
         "@maven//:org_assertj_assertj_core",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
     ],
 )
 
@@ -673,5 +674,6 @@ java_test_suite(
         "@maven//:org_flywaydb_flyway_core",
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_jupiter_junit_jupiter_api",
+        "@maven//:org_junit_jupiter_junit_jupiter_params",
     ],
 )
