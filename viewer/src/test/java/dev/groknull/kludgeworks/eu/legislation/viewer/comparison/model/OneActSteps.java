@@ -133,14 +133,6 @@ public class OneActSteps {
             .toList();
   }
 
-  @Then("one of {acts} made {int} differences, and the data does not identify the act")
-  public void madeByOneOf(List<ActIdentifier> acts, int count) {
-    assertThat(unnamed).hasSize(count);
-    assertThat(unnamed)
-        .allSatisfy(each ->
-            assertThat(each.made().attribution().candidates()).containsExactlyElementsOf(acts));
-  }
-
   /** Returns the differences that the data names no act for, as the reader asked for them. */
   List<Attributed> unnamedDifferences() {
     return unnamed;
@@ -179,6 +171,26 @@ public class OneActSteps {
             .at(differences, List.of(eId(place)), null, Optional::empty)
             .orElseThrow()
             .differences();
+  }
+
+  @When("the reader asks for the differences at a place of these provisions")
+  public void differencesAtAPlaceOf(List<String> provisions) {
+    var differences =
+        Comparing.keptDifferences(differ, comparing.earlier(), comparing.later()).differences();
+    changes =
+        theChanges
+            .at(differences, eIds(provisions), null, Optional::empty)
+            .orElseThrow()
+            .differences();
+  }
+
+  @Then("they are the differences at these provisions")
+  public void theDifferencesAt(List<String> provisions) {
+    assertThat(changes).extracting(Difference::eId).containsExactlyElementsOf(eIds(provisions));
+  }
+
+  private List<String> eIds(List<String> provisions) {
+    return provisions.stream().map(words -> eId(new Place(words))).toList();
   }
 
   @Then("they are the difference at {place}")

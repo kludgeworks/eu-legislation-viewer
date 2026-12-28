@@ -2,5 +2,3 @@
 oneKind comparison.ComparisonsBurstIT
 oneKind comparison.ComparisonsIT
 oneKind comparison.web.DifferencesPagesIT
-notNamedAfterARule comparison.TheChangesOfOneActTest
-notNamedAfterARule comparison.attribution.WhoMadeAChangeTest

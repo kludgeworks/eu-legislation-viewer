@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
@@ -19,21 +20,30 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.Test;
+import java.util.stream.Stream;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * The two texts of a comparison of 2015/1998 limited to one act, when a text after the first text
  * of the act is not built. The later text, the last text, is built.
  */
 class EndsTest {
-  @Test
-  void aFailedTextAfterTheFirstTextOfTheActFailsTheComparison() {
-    assertThat(texts(new Text.Failed(Failure.UNAVAILABLE, null))).isInstanceOf(Ends.Failed.class);
+  @ParameterizedTest(name = "{0}")
+  @MethodSource("notBuilt")
+  void aTextAfterTheFirstTextOfTheActThatIsNotBuiltGivesTheEnds(
+      String state, Text fourth, Class<? extends Ends.TwoTexts> ends) {
+    assertThat(texts(fourth)).isInstanceOf(ends);
   }
 
-  @Test
-  void aTextNotSettledAfterTheFirstTextOfTheActIsNotBuiltYet() {
-    assertThat(texts(new Text.Waiting(0))).isInstanceOf(Ends.NotBuiltYet.class);
+  static Stream<Arguments> notBuilt() {
+    return Stream.of(
+        arguments(
+            "failed: the comparison fails",
+            new Text.Failed(Failure.UNAVAILABLE, null),
+            Ends.Failed.class),
+        arguments("not settled: not built yet", new Text.Waiting(0), Ends.NotBuiltYet.class));
   }
 
   /** Compares the second and third versions, limited to an act that the third includes first. */

@@ -70,15 +70,10 @@ public class ApplicabilitySteps {
             .orElse(null);
   }
 
-  @Then("it applies from {day}, its entry into force")
-  public void appliesFromItsEntryIntoForce(LocalDate day) {
+  @Then("it applies from {day}")
+  public void appliesFrom(LocalDate day) {
     assertThat(applying())
-        .isInstanceOfSatisfying(
-            Applying.From.class,
-            from -> {
-              assertThat(from.day()).isEqualTo(day);
-              assertThat(from.entryIntoForce()).as("only its entry into force").isTrue();
-            });
+        .isInstanceOfSatisfying(Applying.From.class, from -> assertThat(from.day()).isEqualTo(day));
   }
 
   @Then("it applies from more than one day")

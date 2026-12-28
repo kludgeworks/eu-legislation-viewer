@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tests which differences of a comparison are at a place ({@link TheChangesOfAnAct#at}). The eIds
  * are from 2018/1862, as 2022/1190 changed it.
  */
-class TheChangesOfOneActTest {
+class TheChangesOfAnActTest {
   private static final TheChangesOfAnAct CHANGES = ComparisonServices.get(TheChangesOfAnAct.class);
   private static final ActIdentifier ONLY = new ActIdentifier("32022R1190");
 
@@ -28,28 +28,6 @@ class TheChangesOfOneActTest {
           difference("art_20/par_1/sub_2", Kind.INSERTED),
           difference("art_20/par_2/pnt_b", Kind.CHANGED),
           difference("cpt_IXa", Kind.INSERTED));
-
-  @Test
-  void theDifferenceOfAnOccurrenceIsAtTheOccurrence() {
-    assertThat(eIds(List.of("art_3/pnt_8"))).containsExactly("art_3/pnt_8");
-  }
-
-  @Test
-  void theDifferencesOfTheOccurrencesInAnOccurrenceAreAtTheOccurrence() {
-    assertThat(eIds(List.of("art_20/par_1")))
-        .containsExactly("art_20/par_1/sub_1", "art_20/par_1/sub_2");
-  }
-
-  @Test
-  void theDifferencesOfEachOccurrenceOfARangeAreAtTheRange() {
-    assertThat(eIds(List.of("art_3/pnt_8", "art_20/par_2")))
-        .containsExactly("art_3/pnt_8", "art_20/par_2/pnt_b");
-  }
-
-  @Test
-  void anOccurrenceInAnOccurrenceInsertedWholeIsAtTheDifferenceOfThatOccurrence() {
-    assertThat(eIds(List.of("cpt_IXa/art_37a/par_1"))).containsExactly("cpt_IXa");
-  }
 
   @Test
   void anOccurrenceThatIsTheSameInBothTextsHasNoDifference() {

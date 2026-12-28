@@ -78,7 +78,11 @@ public class MadeBySteps {
 
   @Then("one of {acts} made {int} difference, and the data does not identify the act")
   public void madeByOneOf(List<ActIdentifier> acts, int count) {
-    oneActSteps.madeByOneOf(acts, count);
+    var unnamed = oneActSteps.unnamedDifferences();
+    assertThat(unnamed).hasSize(count);
+    assertThat(unnamed)
+        .allSatisfy(each ->
+            assertThat(each.made().attribution().candidates()).containsExactlyElementsOf(acts));
   }
 
   @Given("the difference at the {word} {place}")
@@ -454,6 +458,11 @@ public class MadeBySteps {
     assertThat(attributed().byCells()).isTrue();
   }
 
+  @Then("the sidenote has a line for the occurrence")
+  public void occurrenceHasALine() {
+    assertThat(attributed().byCells()).isFalse();
+  }
+
   @Then("the acts of the difference are in these steps")
   public void actsOfTheDifference(List<Types.StepRow> rows) {
     assertStepRows(attributed().made().attribution(), rows);
@@ -469,21 +478,9 @@ public class MadeBySteps {
     assertStepRows(line("t0-r" + (row - 1) + "-c" + (column - 1)).made().attribution(), rows);
   }
 
-  @Then("the cell in row {int}, column {int} of table {int} shows these steps")
-  public void cellOfTableShows(int row, int column, int table, List<Types.StepRow> rows) {
-    assertStepRows(
-        line("t" + (table - 1) + "-r" + (row - 1) + "-c" + (column - 1)).made().attribution(),
-        rows);
-  }
-
   @Then("row {int} shows these steps")
   public void rowShows(int row, List<Types.StepRow> rows) {
     assertStepRows(line("t0-r" + (row - 1)).made().attribution(), rows);
-  }
-
-  @Then("row {int} of table {int} shows these steps")
-  public void rowOfTableShows(int row, int table, List<Types.StepRow> rows) {
-    assertStepRows(line("t" + (table - 1) + "-r" + (row - 1)).made().attribution(), rows);
   }
 
   @Then("the deleted row {int} of table {int} shows these steps")

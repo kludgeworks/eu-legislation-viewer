@@ -723,6 +723,12 @@ Feature: Who made a change, and from when
         | text of      | modification | acts     |
         | 5 March 2014 | amended      | 136/2014 |
 
+    Example: The words of a point and cells of its table changed
+      Given the comparison of the texts of 692/2008 of 1 July 2013 and of 4 February 2015
+      And the difference at the changed annex I point 2.4.1
+      When the reader asks which acts made each cell and row
+      Then the sidenote has a line for the occurrence
+
   Rule: a-line-for-a-cell-of-an-inserted-row · A line for a cell of an inserted row
     # @start region="a-line-for-a-cell-of-an-inserted-row"
     A row that the later text inserted whole has a line. A cell of the row without its own tags has

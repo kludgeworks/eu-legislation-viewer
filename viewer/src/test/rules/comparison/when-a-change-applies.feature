@@ -19,6 +19,12 @@ Feature: From when a change applies
         | 1 February 2019  | its entry into force |
         | 31 December 2021 | a part               |
 
+    Example: Cellar's day is after From, so it gives the date
+      Given the comparison of the texts of 2015/1998 of 22 March 2026 and of 1 October 2026
+      And Cellar dates the change of 2026/449 at the occurrence from 1 October 2026
+      When the reader asks from when the change of 2026/449 applies
+      Then it applies from 1 October 2026
+
   Rule: the-clause-of-the-date · The clause that sets the date, and the acts that moved it
     # @start region="the-clause-of-the-date"
     The sidenote names the clause of the act that sets the date. The acts that amended that clause
