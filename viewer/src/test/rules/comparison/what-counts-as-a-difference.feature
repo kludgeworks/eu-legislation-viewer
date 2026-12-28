@@ -153,7 +153,6 @@ Feature: What counts as a difference, and how its edits show
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
       Then annex I appendix 3 point 2.17.1 is not different
 
-    @known-bug @ISS-273
     Example: A form blank at the end of a table cell
       Given the texts of 692/2008 of 4 February 2015 and of 1 January 2016
       Then annex I point 1.13.3 is not different
