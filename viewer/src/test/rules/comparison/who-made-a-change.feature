@@ -278,7 +278,8 @@ Feature: Who made a change, and from when
     occurrences in it. A changed occurrence does not get those of the occurrences in it.
 
     A point can have a number that puts it in a different point, while the text keeps it next to
-    that point. That point counts as in the other point.
+    that point. That point counts as in the other point. An amendment of the words of the other
+    point, for example of its text, is not an amendment of that point.
     # @end
 
     Example: A point gets the amendment of the point around it
@@ -290,13 +291,13 @@ Feature: Who made a change, and from when
         | 7 June 2017 | inserted     | 2017/815 |
 
     Example: A point that the text keeps next to its point gets that point's amendment
-      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
-      And the difference at the changed point 3.0.6
+      Given the comparison of the texts of 2015/1998 of 29 February 2016 and of 1 October 2026
+      And the difference at the inserted point 12.14.1
       When the reader asks which acts made the change
       Then the sidenote shows these steps
-        | text of       | modification | acts     |
-        | 7 June 2017   | replaced     | 2017/815 |
-        | 15 March 2021 | replaced     | 2019/413 |
+        | text of         | modification | acts     |
+        | 1 February 2019 | inserted     | 2019/103 |
+        | 1 April 2023    | replaced     | 2023/566 |
 
     Example: An inserted point gets the amendments of the points in it
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 1 January 2026
@@ -316,7 +317,6 @@ Feature: Who made a change, and from when
         | 16 February 2020 | replaced     | 2020/111 |
       But the sidenote does not name 2019/103
 
-    @known-bug @ISS-326
     Example: A record for the text of a chapter is not an amendment of a point in the chapter
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
       And the difference at the changed point 4.0.3
@@ -417,14 +417,18 @@ Feature: Who made a change, and from when
     that only Cellar names, also if an earlier text includes it.
     # @end
 
-    Example: The tagged act comes after an act that only Cellar names
-      Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
-      And the difference at the changed point 4.0.3
+    Example: The tagged act comes after the acts that only Cellar names
+      Given the comparison of the texts of 692/2008 of 31 July 2008 and of 4 February 2015
+      And the difference at the changed annex I point 1.1
       When the reader asks which acts made the change
       Then the sidenote shows these steps
-        | text of          | modification | acts     |
-        | 15 March 2021    | replaced     | 2019/413 |
-        | 31 December 2021 | replaced     | 2019/103 |
+        | text of        | modification | acts                  |
+        | 19 June 2011   | amended      | 566/2011              |
+        | 4 June 2012    | amended      | 459/2012              |
+        | 19 March 2013  | amended      | 171/2013              |
+        | 1 July 2013    | amended      | 195/2013              |
+        | 1 January 2014 | amended      | 143/2013              |
+        | 5 March 2014   | replaced     | 630/2012 and 136/2014 |
 
   Rule: modification-of-each-step · The modification of each step
     # @start region="modification-of-each-step"

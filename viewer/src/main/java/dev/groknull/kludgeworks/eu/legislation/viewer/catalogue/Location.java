@@ -84,6 +84,15 @@ public record Location(String code) {
   }
 
   /**
+   * Returns whether it ends in a code finer than our occurrences, for example {@code AN CHA 3 TXT}.
+   * The location is then words of the occurrence that it is in, and not the occurrences in it.
+   */
+  public boolean isWordsOfItsOccurrence() {
+    var tokens = tokens();
+    return !tokens.isEmpty() && FINER.contains(tokens.getLast());
+  }
+
+  /**
    * Returns its codes and numbers. Codes that Cellar runs together are split. For example, {@code
    * AR 11.5} becomes {@code AR 11 PA 5}.
    */

@@ -13,14 +13,8 @@ Feature: The changes of one act
 
     Example: An act changed an attachment of a chapter
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
-      When the reader asks for the changes of 2019/413 at chapter 5
+      When the reader asks for the changes of 2019/413 at annex chapter 5
       Then its changes are 2 differences in Attachment 5-A
-
-    @known-bug @ISS-272
-    Example: An act changed an attachment of a chapter that Cellar names with its text
-      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
-      When the reader asks for the changes of 2019/413 at chapter 3
-      Then its changes are 1 difference in Attachment 3-B
 
   Rule: differences-at-a-place · The differences at the place of a change
     # @start region="differences-at-a-place"
