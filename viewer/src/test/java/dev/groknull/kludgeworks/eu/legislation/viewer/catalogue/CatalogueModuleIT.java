@@ -87,7 +87,7 @@ class CatalogueModuleIT {
 
   @Test
   void joinsTwoLookupsOfOneAct() throws Exception {
-    jdbc.sql("truncate act cascade").update();
+    jdbc.sql("truncate catalogued_act").update();
     var asked = cellar.asked.size();
     // The lock lets the reads of the store pass and stops the write of the act that Cellar gave.
     var locked = new CountDownLatch(1);
@@ -95,7 +95,7 @@ class CatalogueModuleIT {
     var lock =
         CompletableFuture.runAsync(() ->
             transactions.executeWithoutResult(status -> {
-              jdbc.sql("lock table act in exclusive mode").update();
+              jdbc.sql("lock table catalogued_act in exclusive mode").update();
               locked.countDown();
               await().until(() -> release.getCount() == 0);
             }));

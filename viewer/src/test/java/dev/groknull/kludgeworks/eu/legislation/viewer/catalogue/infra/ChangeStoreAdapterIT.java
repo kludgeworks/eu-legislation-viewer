@@ -46,7 +46,12 @@ class ChangeStoreAdapterIT {
     jdbc.sql("update change_scan set watermark = ?, claimed_at = '-infinity'")
         .param(Timestamp.from(WATERMARK))
         .update();
-    jdbc.sql("delete from act_change").update();
+    jdbc.sql(
+            """
+            update catalogued_act
+            set modified = null, first_seen = null, due_at = null, read_at = null\
+            """)
+        .update();
   }
 
   @Test

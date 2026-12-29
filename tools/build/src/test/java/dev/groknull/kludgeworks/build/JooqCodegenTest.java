@@ -45,6 +45,35 @@ class JooqCodegenTest {
   }
 
   @Test
+  void keepsColumnsNamedLikeDeprecatedTables() throws Exception {
+    var migrations = Files.createDirectories(directory.resolve("preparation"));
+    Files.writeString(
+        migrations.resolve("V2026_11_0_001__preparation.sql"),
+        """
+        create table act (celex text not null);
+        create table preparation (act text not null);
+        comment on table act is 'deprecated: nothing reads it';
+        """);
+    var jar = directory.resolve("preparation.srcjar");
+
+    JooqCodegen.main(
+        new String[] {
+          "--package",
+          "preparation.jooq",
+          "--output",
+          jar.toString(),
+          "--migrations",
+          migrations.toString()
+        });
+
+    try (var sources = FileSystems.newFileSystem(URI.create("jar:" + jar.toUri()), Map.of())) {
+      var tables = sources.getPath("preparation/jooq/tables");
+      assertThat(tables.resolve("Act.java")).doesNotExist();
+      assertThat(tables.resolve("Preparation.java")).content(UTF_8).contains("DSL.name(\"act\")");
+    }
+  }
+
+  @Test
   void runsMultipleMigrationDirectoriesAndMapsInstantsByDefault() throws Exception {
     var shared = Files.createDirectories(directory.resolve("shared"));
     Files.writeString(

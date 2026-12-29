@@ -28,7 +28,7 @@
             <from>dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli::new</from>
             <to>dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli::path</to>
           </lambdaConverter>
-          <includeExpression>act\.eli|act_publication\.eli</includeExpression>
+          <includeExpression>act\.eli|act_publication\.eli|catalogued_act\.eli</includeExpression>
         </forcedType>
         <forcedType>
           <userType>dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ResourceType</userType>

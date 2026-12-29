@@ -41,6 +41,7 @@ viewpoints:
       - catalogue_search_stage_expression
       - catalogue_search_stage_work
       - catalogue_search_work
+      - catalogued_act
       - change_scan
       - preparation
       - preparation_entry

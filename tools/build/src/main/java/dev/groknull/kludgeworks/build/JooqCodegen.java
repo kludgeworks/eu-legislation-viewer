@@ -42,11 +42,14 @@ import org.jspecify.annotations.Nullable;
 public final class JooqCodegen {
   /**
    * The tables and columns whose comment starts with {@code deprecated:}, as patterns of their
-   * names: left out, so that the code can no longer use what a later release drops.
+   * names: left out, so that the code can no longer use what a later release drops. Each pattern
+   * starts with the schema ({@code public\.table} or {@code public\.table\.column}), because jOOQ
+   * also matches a bare name against every column of that name.
    */
   static final String DEPRECATED =
       """
-      select c.relname || case when d.objsubid = 0 then '' else '\\.' || a.attname end
+      select 'public\\.' || c.relname
+        || case when d.objsubid = 0 then '' else '\\.' || a.attname end
       from pg_description as d
       join pg_class as c on c.oid = d.objoid and d.classoid = 'pg_class'::regclass
       join pg_namespace as n on n.oid = c.relnamespace

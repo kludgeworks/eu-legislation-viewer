@@ -95,8 +95,14 @@ class RefreshModuleIT {
         .andVerify(_ -> assertThat(versions()).hasSize(6));
 
     // A read 30 minutes later withdraws it, and its text goes.
-    jdbc.sql("update version set missing_since = now() - interval '31 minutes' where celex = ?")
-        .param(MARCH_2026)
+    jdbc.sql(
+            """
+            update catalogued_act
+            set missing = jsonb_build_object(cast(:version as text), now() - interval '31 minutes')
+            where celex = :act\
+            """)
+        .param("version", MARCH_2026)
+        .param("act", OneActCellar.CELEX.celex())
         .update();
     changed(scenario)
         .andWaitForStateChange(
@@ -144,8 +150,13 @@ class RefreshModuleIT {
   }
 
   private boolean missing(String celex) {
-    return jdbc.sql("select missing_since is not null from version where celex = ?")
-        .param(celex)
+    return jdbc.sql(
+            """
+            select missing ->> cast(:version as text) is not null from catalogued_act
+            where celex = :act\
+            """)
+        .param("version", celex)
+        .param("act", OneActCellar.CELEX.celex())
         .query(Boolean.class)
         .single();
   }

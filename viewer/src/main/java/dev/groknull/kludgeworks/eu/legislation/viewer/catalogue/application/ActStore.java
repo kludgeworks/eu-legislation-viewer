@@ -51,8 +51,6 @@ public interface ActStore {
    */
   void update(Act act, Map<String, Instant> missing);
 
-  /**
-   * Deletes a version of the act, with the progress of its texts and the log entries that name it.
-   */
+  /** Deletes a version of the act. */
   void withdraw(ActIdentifier id, String celex);
 }
