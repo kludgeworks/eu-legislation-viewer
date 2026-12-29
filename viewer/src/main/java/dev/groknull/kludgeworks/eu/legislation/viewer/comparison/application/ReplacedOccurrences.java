@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.broadcast.Broadcast;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendmentsUpdated;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
@@ -18,7 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.modulith.events.ApplicationModuleListener;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
@@ -107,14 +108,17 @@ class ReplacedOccurrences {
     return revision.get();
   }
 
-  /** Makes each result in the cache old: the replacements of the act can be different now. */
-  @ApplicationModuleListener
+  /**
+   * Makes each result in the cache old: the replacements of the act can be different now. Every
+   * instance receives the broadcast, so no instance keeps a result from the old amendments.
+   */
+  @EventListener
   @CacheEvict(cacheNames = ComparisonCaches.REPLACED, allEntries = true)
-  public void on(AmendmentsUpdated updated) {
+  public void on(Broadcast<AmendmentsUpdated> broadcast) {
     var now = revision.incrementAndGet();
     LOG.info(
         "The amendments of {} changed: the replacements are found again (revision {})",
-        updated.act(),
+        broadcast.event().act(),
         now);
   }
 

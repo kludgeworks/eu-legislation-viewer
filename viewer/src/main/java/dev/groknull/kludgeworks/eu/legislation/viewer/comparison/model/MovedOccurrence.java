@@ -230,6 +230,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
       var was = further.was().eId();
       var is = further.is().eId();
       return !was.equals(is)
+              && was.substring(was.lastIndexOf('/') + 1)
+                  .equals(is.substring(is.lastIndexOf('/') + 1))
               && further.replacements().stream()
                   .anyMatch(each -> each.places().equals(Set.of(was, is)))
           ? List.of(new Pair(further.was(), further.is()))

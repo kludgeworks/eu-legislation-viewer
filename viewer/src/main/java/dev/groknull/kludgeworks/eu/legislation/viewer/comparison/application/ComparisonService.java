@@ -71,11 +71,20 @@ class ComparisonService implements Comparisons {
   private final WhoMadeIt who;
   private final Differ differ;
   private final ReplacedOccurrences replaced;
-  private final ConcurrentMap<Pair, CompletableFuture<Optional<Comparison>>> running =
+  private final ConcurrentMap<Asked, CompletableFuture<Optional<Comparison>>> asked =
+      new ConcurrentHashMap<>();
+  private final ConcurrentMap<Kept, CompletableFuture<Optional<Comparison>>> running =
       new ConcurrentHashMap<>();
 
-  /** The two texts of a comparison. */
-  private record Pair(TextId from, TextId to) {}
+  /**
+   * The two texts of a comparison, and the {@link ReplacedOccurrences#revision} when it was asked
+   * for. A request after a change to the amendments has a new revision, so it reads the
+   * replacements again.
+   */
+  private record Asked(TextId from, TextId to, long revision) {}
+
+  /** The two texts of a comparison, and the version that it is kept with. */
+  private record Kept(TextId from, TextId to, String version) {}
 
   /**
    * @param executor the executor that works out comparisons. It is the task executor of Spring
@@ -183,20 +192,49 @@ class ComparisonService implements Comparisons {
   /**
    * Returns the future comparison of {@code from} with {@code to}. It is the kept one, the one that
    * is being worked out already, or one that is worked out now. The future fails in the same way
-   * that {@link #between} throws. The replacements of the two texts are found on the executor also,
-   * because they read the stored texts, as the working out does.
+   * that {@link #between} throws.
+   *
+   * <p>The replacements of the two texts are found on the executor first, because they read the
+   * stored texts, as the working out does. A request meanwhile with the same revision waits for
+   * them. Then the work is joined by the key of the kept comparison, so a request after a change to
+   * the replacements does not wait for the work with the old ones.
    */
   CompletableFuture<Optional<Comparison>> comparing(TextId from, TextId to) {
-    var pair = new Pair(from, to);
+    var key = new Asked(from, to, replaced.revision());
+    var lookup = new CompletableFuture<Set<Replaced>>();
+    var mine = lookup.thenCompose(pairedToo -> working(from, to, pairedToo));
+    var theirs = asked.putIfAbsent(key, mine);
+    if (theirs != null) {
+      LOG.debug("Waiting for the comparison of {} with {}, asked for already", from, to);
+      return theirs;
+    }
+    var answered = mine.whenComplete((comparison, failure) -> asked.remove(key, mine));
+    try {
+      lookup.completeAsync(() -> replaced.between(from, to), executor);
+    } catch (RuntimeException e) {
+      // The executor refused the work.
+      lookup.completeExceptionally(e);
+    }
+    return answered;
+  }
+
+  /**
+   * Returns the future comparison of {@code from} with {@code to} with {@code pairedToo}: the work
+   * with the same kept key that runs already, or new work.
+   */
+  private CompletableFuture<Optional<Comparison>> working(
+      TextId from, TextId to, Set<Replaced> pairedToo) {
+    var version = version(pairedToo);
+    var key = new Kept(from, to, version);
     var mine = new CompletableFuture<Optional<Comparison>>();
-    var theirs = running.putIfAbsent(pair, mine);
+    var theirs = running.putIfAbsent(key, mine);
     if (theirs != null) {
       LOG.debug("Waiting for the comparison of {} with {}, being worked out already", from, to);
       return theirs;
     }
-    var answered = mine.whenComplete((comparison, failure) -> running.remove(pair, mine));
+    var answered = mine.whenComplete((comparison, failure) -> running.remove(key, mine));
     try {
-      mine.completeAsync(() -> keptOrCompared(from, to), executor);
+      mine.completeAsync(() -> keptOrCompared(from, to, pairedToo, version), executor);
     } catch (RuntimeException e) {
       // The executor refused the work.
       mine.completeExceptionally(e);
@@ -205,9 +243,8 @@ class ComparisonService implements Comparisons {
   }
 
   /** Returns the kept comparison of {@code from} with {@code to}, or works it out and keeps it. */
-  private Optional<Comparison> keptOrCompared(TextId from, TextId to) {
-    var pairedToo = replaced.between(from, to);
-    var version = version(pairedToo);
+  private Optional<Comparison> keptOrCompared(
+      TextId from, TextId to, Set<Replaced> pairedToo, String version) {
     var kept = comparisons.find(from, to, version);
     if (kept.isPresent()) {
       LOG.debug("Comparison of {} with {} is kept", from, to);

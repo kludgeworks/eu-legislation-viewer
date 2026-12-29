@@ -7,6 +7,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServices;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.Arrays;
@@ -276,14 +277,82 @@ class PairingTest {
   }
 
   /**
+   * One replacement in Cellar is at point 3.4 of Annex I and at point 3.5 of Annex II. The two
+   * points show the same number, but the last parts of their eIds are different, so they do not
+   * pair.
+   */
+  @Test
+  void doesNotPairAReplacedOccurrenceWithAnotherLastPartOfItsEid() {
+    var earlier =
+        text(
+            paragraph(
+                "anx_I",
+                "ANNEX I",
+                "",
+                paragraph(
+                    "anx_I/pnt_3.4", "3.4", "Screening of hold baggage shall use equipment.")),
+            paragraph("anx_II", "ANNEX II", ""));
+    var later =
+        text(
+            paragraph("anx_I", "ANNEX I", ""),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph("anx_II/pnt_3.5", "3.4", "Cargo shall be protected from interference.")));
+    var replaced = Set.of(new Replaced(Set.of("anx_I/pnt_3.4", "anx_II/pnt_3.5")));
+
+    assertThat(was(earlier, later, "anx_II/pnt_3.5", Set.of())).isEmpty();
+    assertThat(was(earlier, later, "anx_II/pnt_3.5", replaced)).isEmpty();
+  }
+
+  /**
+   * One replacement in Cellar is at point 3.4 of Annex I and at point 3.4 of Annex II. The two
+   * points show different numbers, but the last parts of their eIds are the same, so they pair.
+   */
+  @Test
+  void pairsAReplacedOccurrenceWithTheSameLastPartOfItsEidAndAnotherNumber() {
+    var earlier =
+        text(
+            paragraph(
+                "anx_I",
+                "ANNEX I",
+                "",
+                paragraph(
+                    "anx_I/pnt_3.4", "3.4", "Screening of hold baggage shall use equipment.")),
+            paragraph("anx_II", "ANNEX II", ""));
+    var later =
+        text(
+            paragraph("anx_I", "ANNEX I", ""),
+            paragraph(
+                "anx_II",
+                "ANNEX II",
+                "",
+                paragraph("anx_II/pnt_3.4", "3.5", "Cargo shall be protected from interference.")));
+    var replaced = Set.of(new Replaced(Set.of("anx_I/pnt_3.4", "anx_II/pnt_3.4")));
+
+    assertThat(was(earlier, later, "anx_II/pnt_3.4", Set.of())).isEmpty();
+    assertThat(was(earlier, later, "anx_II/pnt_3.4", replaced)).hasValue("anx_I/pnt_3.4");
+  }
+
+  /**
    * The eId of the occurrence of {@code earlier} that the occurrence {@code eId} of {@code later}
    * pairs with.
    */
   private static Optional<String> was(Element earlier, Element later, String eId) {
+    return was(earlier, later, eId, Set.of());
+  }
+
+  /**
+   * The eId of the occurrence of {@code earlier} that the occurrence {@code eId} of {@code later}
+   * pairs with, when Cellar records {@code replaced}.
+   */
+  private static Optional<String> was(
+      Element earlier, Element later, String eId, Set<Replaced> replaced) {
     var before = Comparing.occurrences(earlier);
     var after = Comparing.occurrences(later);
     return Optional.ofNullable(
-            PAIRS.pairing(before, after, Set.of()).was(Objects.requireNonNull(after.get(eId), eId)))
+            PAIRS.pairing(before, after, replaced).was(Objects.requireNonNull(after.get(eId), eId)))
         .map(Occurrence::eId);
   }
 

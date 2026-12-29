@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -369,23 +370,62 @@ final class Pairing {
 
   /**
    * Stage 3. Pairs the occurrences that pair with none and moved further. {@code pairing} holds the
-   * pairs so far. Returns the pairs that it finds.
+   * pairs so far. The moved rules look in the groups by what an occurrence moves by. Then the rule
+   * replaced-occurrence-pairs looks in the groups by the last part of the eId. Returns the pairs.
    */
   private static List<Pair> movedFurther(Occurrences before, Occurrences after, Pairing pairing) {
     var found = pairing.new Found();
-    var earlier = pairing.alone(before, true);
-    var later = pairing.alone(after, false);
+    pairing.further(
+        found,
+        before,
+        after,
+        pairing.alone(before, true, pairing::movesBy),
+        pairing.alone(after, false, pairing::movesBy),
+        pairing.rules::moved);
+    pairing.further(
+        found,
+        before,
+        after,
+        pairing.alone(before, true, Pairing::lastPart),
+        pairing.alone(after, false, Pairing::lastPart),
+        pairing.rules::replaced);
+    return found.pairs;
+  }
+
+  /** Returns what {@code occurrence} moves by (the rule unnumbered-occurrence-moves-by-its-eid). */
+  private String movesBy(Occurrence occurrence) {
+    return rules.movesBy(num(occurrence), occurrence.eId());
+  }
+
+  /**
+   * Returns the last part of the eId of {@code occurrence}. The rule replaced-occurrence-pairs
+   * pairs only occurrences with the same last part.
+   */
+  private static String lastPart(Occurrence occurrence) {
+    return occurrence.eId().substring(occurrence.eId().lastIndexOf('/') + 1);
+  }
+
+  /**
+   * Adds to {@code found} the pairs that {@code rule} finds in each group of the occurrences that
+   * pair with none. {@code earlier} and {@code later} hold the groups, by the same keys.
+   */
+  private void further(
+      Found found,
+      Occurrences before,
+      Occurrences after,
+      Map<String, List<Occurrence>> earlier,
+      Map<String, List<Occurrence>> later,
+      Function<Moved.Further, List<Pair>> rule) {
     for (var segment : later.entrySet()) {
       var from = earlier.getOrDefault(segment.getKey(), List.of());
       for (var is : segment.getValue()) {
-        var isNum = pairing.num(is);
+        var isNum = num(is);
         for (var was : from) {
           if (found.pairsEarlier(was) || found.pairsLater(is)) {
             continue;
           }
-          var wasNum = pairing.num(was);
-          var eachAroundPairs =
-              pairing.inPaired(was, before, true) && pairing.inPaired(is, after, false);
+          var wasNum = num(was);
+          var eachAroundPairs = inPaired(was, before, true) && inPaired(is, after, false);
           var further =
               new Moved.Further(
                   was,
@@ -393,17 +433,14 @@ final class Pairing {
                   wasNum,
                   isNum,
                   eachAroundPairs,
-                  wasNum.equals(isNum) && pairing.sameCitation(before, after, was, is, isNum),
-                  pairing.alone(before, after, was, is, from, segment.getValue()),
-                  () -> HowTwoTextsPair.words(was, is, pairing.rules::words),
-                  pairing.replaced.stream()
+                  wasNum.equals(isNum) && sameCitation(before, after, was, is, isNum),
+                  alone(before, after, was, is, from, segment.getValue()),
+                  () -> HowTwoTextsPair.words(was, is, rules::words),
+                  replaced.stream()
                       .filter(each ->
                           each.places().contains(was.eId()) || each.places().contains(is.eId()))
                       .toList());
-          var pairs = pairing.rules.moved(further);
-          if (pairs.isEmpty()) {
-            pairs = pairing.rules.replaced(further);
-          }
+          var pairs = rule.apply(further);
           if (!pairs.isEmpty()) {
             found.add(pairs.getFirst());
             break;
@@ -411,7 +448,6 @@ final class Pairing {
         }
       }
     }
-    return found.pairs;
   }
 
   private static List<Pair> movedByWords(Occurrences before, Occurrences after, Pairing pairing) {
@@ -534,15 +570,15 @@ final class Pairing {
   }
 
   /**
-   * Returns the occurrences of {@code occurrences} that pair with none, by what they move by (the
-   * rule unnumbered-occurrence-moves-by-its-eid), in document order. {@code earlier} tells whether
-   * they are the occurrences of the earlier text.
+   * Returns the occurrences of {@code occurrences} that pair with none, grouped by {@code by}, in
+   * document order. {@code earlier} tells whether they are the occurrences of the earlier text.
    */
-  private Map<String, List<Occurrence>> alone(Occurrences occurrences, boolean earlier) {
+  private Map<String, List<Occurrence>> alone(
+      Occurrences occurrences, boolean earlier, Function<Occurrence, String> by) {
     var found = new LinkedHashMap<String, List<Occurrence>>();
     for (var occurrence : occurrences.byEId().values()) {
       if (earlier ? !paired(occurrence) : was(occurrence) == null) {
-        var key = rules.movesBy(num(occurrence), occurrence.eId());
+        var key = by.apply(occurrence);
         found.computeIfAbsent(key, each -> new ArrayList<>()).add(occurrence);
       }
     }
