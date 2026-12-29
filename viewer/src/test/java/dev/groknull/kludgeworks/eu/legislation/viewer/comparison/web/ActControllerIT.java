@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.broadcast.Broadcast;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
@@ -151,6 +152,26 @@ class ActControllerIT {
     assertThat(Jsoup.parse(result.getResponse().getContentAsString()).select("main p").text())
         .startsWith("The viewer does not use this form of address.");
     verifyNoInteractions(lookups);
+  }
+
+  /** The day of a corrigendum is part of its ELI, so the address is not a gone form. */
+  @Test
+  void looksUpACorrigendumWithTheDayInItsAddress() {
+    when(lookups.lookUp(any(Eli.class)))
+        .thenReturn(CompletableFuture.completedFuture(Optional.empty()));
+
+    var result = get("/eli/dir/2015/2366/corrigendum/2018-04-23/eng");
+
+    assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
+    verify(lookups).lookUp(any(Eli.class));
+  }
+
+  /** A number too long for an act is not the CELEX number of an amending act. */
+  @Test
+  void answersNotFoundForAHistoryAddressWithANumberTooLongForAnAct() {
+    when(pages.open(any(), any(), any(), any())).thenReturn(page(ready()));
+
+    assertThat(get(AFTER + "/history/32026R2147483648")).hasStatus(HttpStatus.NOT_FOUND);
   }
 
   @Test

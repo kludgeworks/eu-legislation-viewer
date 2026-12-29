@@ -33,6 +33,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -442,12 +443,16 @@ class ActController {
 
   /**
    * Returns whether {@code path} has a form of address of the pages before The act: a day, {@code
-   * /history} or {@code /history/{celex}} after the language, or {@code /compare}.
+   * /history} or {@code /history/{celex}} after the language, or {@code /compare}. The day of a
+   * corrigendum is part of its ELI.
    */
   private static boolean isGone(String path) {
     var segments = List.of(path.split("/", -1));
     var last = segments.getLast();
-    return segments.stream().anyMatch(segment -> DAY.matcher(segment).matches())
+    return IntStream.range(0, segments.size())
+            .anyMatch(index ->
+                DAY.matcher(segments.get(index)).matches()
+                    && (index == 0 || !segments.get(index - 1).equals("corrigendum")))
         || segments.contains("compare")
         || last.equals("history")
         || (segments.size() > 1

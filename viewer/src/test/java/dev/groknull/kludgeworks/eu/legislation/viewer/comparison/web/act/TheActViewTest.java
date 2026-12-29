@@ -128,6 +128,18 @@ class TheActViewTest {
   }
 
   @Test
+  void theFragmentOfAHistoryKeepsTheChangesHidden() {
+    var hidden = AFTER.withChanges(false);
+
+    var doc = render(hidden, page(ready(), null), ready(TEXT), null);
+
+    var point = Objects.requireNonNull(doc.getElementById(TAGGED.path()));
+    assertThat(point.select("a.tag").attr("hx-get"))
+        .contains("/history/")
+        .contains("changes=hidden");
+  }
+
+  @Test
   void eachProvisionWithAHistoryHasOneControlAtItsOwnLevelWhateverLevelItsTagsAreAt() {
     // Point 1.1.2.2 has its tag only in a paragraph, point 1.2.6.2 only in a kept deletion, and
     // point 1.2.3.1 as its first child.

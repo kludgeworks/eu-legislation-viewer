@@ -27,7 +27,6 @@
       font-weight: var(--weight-normal);
     }
 
-    .acts,
     .day {
       white-space: nowrap;
     }

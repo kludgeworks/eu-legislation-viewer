@@ -73,6 +73,9 @@ export const start = (root) => {
   const total = steps.dataset.count ?? String(signs.length);
   const last = signs.length - 1;
   let current = -1;
+  // The change that a button asked for. At the end of the document the scroll stops before that
+  // change reaches the reading line.
+  let requested = -1;
 
   /** @param {number} index */
   const show = (index) => {
@@ -93,13 +96,15 @@ export const start = (root) => {
   const follow = () => {
     const scroller = document.scrollingElement;
     if (window.scrollY <= 0 || !scroller) {
+      requested = -1;
       show(-1);
       return;
     }
     if (scroller.scrollHeight - scroller.clientHeight - window.scrollY <= 1) {
-      show(last);
+      show(requested < 0 ? last : requested);
       return;
     }
+    requested = -1;
     const gap = Number.parseFloat(getComputedStyle(which).marginBlockEnd) || 0;
     const line = which.getBoundingClientRect().bottom + gap;
     // The browser can round the scroll position to a whole pixel.
@@ -114,6 +119,7 @@ export const start = (root) => {
     const top = Number.parseFloat(style.insetBlockStart) || 0;
     const gap = Number.parseFloat(style.marginBlockEnd) || 0;
     const line = top + which.getBoundingClientRect().height + gap;
+    requested = index;
     window.scrollBy({ top: sign.getBoundingClientRect().top - line, behavior: "instant" });
     follow();
   };

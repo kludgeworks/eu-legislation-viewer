@@ -58,6 +58,32 @@ test("takes the open change out of the address when it closes a direct link", ()
   expect(window.location.pathname + window.location.search + window.location.hash).toBe("/eli/example#open");
 });
 
+test("takes the open history out of the address after the outline changed the fragment", () => {
+  document.body.innerHTML = `
+    <a id="open" class="tag" href="/eli/example?with=32026R0449&history=art_1#detail">▼</a>
+    <div id="detail" data-act-detail-slot>
+      <section tabindex="-1" data-act-detail>
+        <a data-act-detail-close="open" href="/eli/example?with=32026R0449#open">Close</a>
+      </section>
+    </div>`;
+  history.replaceState(null, "", "/eli/example?with=32026R0449&history=art_1#art_9");
+  document.querySelector("[data-act-detail-close]")?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  expect(window.location.pathname + window.location.search + window.location.hash).toBe("/eli/example?with=32026R0449#open");
+});
+
+test("keeps an other open detail in the address when a detail closes", () => {
+  document.body.innerHTML = `
+    <a id="open" class="tag" href="/eli/example?history=art_2#detail">▼</a>
+    <div id="detail" data-act-detail-slot>
+      <section tabindex="-1" data-act-detail>
+        <a data-act-detail-close="open" href="/eli/example#open">Close</a>
+      </section>
+    </div>`;
+  history.replaceState(null, "", "/eli/example?history=art_1#art_9");
+  document.querySelector("[data-act-detail-close]")?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  expect(window.location.pathname + window.location.search + window.location.hash).toBe("/eli/example?history=art_1#art_9");
+});
+
 test("leaves a Close with a modifier key to the browser", () => {
   document.body.innerHTML = `
     <a id="open" href="/eli/example">Open change</a>

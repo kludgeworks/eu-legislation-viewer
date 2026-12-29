@@ -129,6 +129,25 @@ test("follows the reading line from before the first change to below the last", 
   expect(previous().getAttribute("aria-disabled")).toBe("true");
 });
 
+test("steps to each change also where the scroll stops at the end of the document", () => {
+  Object.defineProperty(document, "scrollingElement", {
+    configurable: true,
+    value: { scrollHeight: 1000, clientHeight: 600 },
+  });
+  vi.spyOn(window, "scrollBy").mockImplementation((/** @type {ScrollToOptions | number} */ options, y) => {
+    offset = Math.min(Math.max(offset + (typeof options === "number" ? y : (options.top ?? 0)), 0), 400);
+  });
+  start(document);
+  next().click();
+  expect(status().textContent).toBe("Change 1 of 3");
+  next().click();
+  expect(status().textContent).toBe("Change 2 of 3");
+  next().click();
+  expect(status().textContent).toBe("Change 3 of 3");
+  previous().click();
+  expect(status().textContent).toBe("Change 2 of 3");
+});
+
 test("starts one time only, also after a swap", () => {
   start(document);
   start(document);

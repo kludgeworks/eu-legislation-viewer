@@ -66,6 +66,7 @@ public data class ActDetailAddress(
                 difference?.takeIf { includeDetail || provision != null }?.let { add("change=${encode(it.path())}") }
                 if (includeDetail) provision?.let { add("history=${encode(it.path())}") }
                 amendment?.let { add("amendment=${encode(it.celex())}") }
+                if (!includeDetail && page.changesHidden()) add("changes=hidden")
             }
         return if (parts.isEmpty()) "" else parts.joinToString("&", prefix = start)
     }

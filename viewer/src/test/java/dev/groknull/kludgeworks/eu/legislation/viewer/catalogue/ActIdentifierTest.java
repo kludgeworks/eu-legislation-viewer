@@ -40,6 +40,8 @@ class ActIdentifierTest {
         .hasValue(new ActIdentifier.Numbered(2019, 'R', 103));
     assertThat(new ActIdentifier("32015R1998R(01)").numbered()).isEmpty();
     assertThat(new ActIdentifier("12003T/ACT").numbered()).isEmpty();
+    // No act has a number of ten digits, and it does not fit an int.
+    assertThat(new ActIdentifier("32026R2147483648").numbered()).isEmpty();
   }
 
   @Test

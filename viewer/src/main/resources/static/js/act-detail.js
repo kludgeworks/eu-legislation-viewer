@@ -39,9 +39,23 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   slot.replaceChildren();
   opener.focus();
-  // Remove the server-rendered detail from the address when closing a direct link.
-  if (window.location.hash === "#" + slot.id) history.replaceState(history.state, "", close.href);
+  // Remove the server-rendered detail from the address when closing a direct link. The outline
+  // can change the fragment, so the query of the opener also names the detail.
+  if (window.location.hash === "#" + slot.id || (opener instanceof HTMLAnchorElement && opens(opener.href))) {
+    history.replaceState(history.state, "", close.href);
+  }
 });
+
+/**
+ * Returns whether the address of the page names the detail that {@code href} opens.
+ * @param {string} href
+ */
+function opens(href) {
+  const detail = new URL(href, window.location.href).searchParams;
+  const page = new URLSearchParams(window.location.search);
+  const keys = ["change", "history"];
+  return keys.some((key) => page.has(key)) && keys.every((key) => detail.get(key) === page.get(key));
+}
 
 const languagesSelector = "details.act-languages";
 
