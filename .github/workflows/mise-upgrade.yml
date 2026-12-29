@@ -75,6 +75,8 @@ jobs:
         run: |
           set -euo pipefail
           gh=/usr/bin/gh jq=/usr/bin/jq bot='github-actions[bot]'
+          repo=$($gh api "repos/$R" --jq .node_id)
+          move="mutation(\$id: ID!, \$u: [RefUpdate!]!) { updateRefs(input: {repositoryId: \$id, refUpdates: \$u}) { clientMutationId } }"
           $gh api "repos/$R/pulls?state=open&per_page=100" --jq '.[] | select(.head.repo.full_name == env.R and (.head.ref | startswith("mise/upgrade"))) | "\(.head.ref) \(.base.sha) \(.head.sha)"' |
           while read -r branch base head; do
             declare -A new=(); why=''
@@ -99,8 +101,11 @@ jobs:
             tip=${new[$head]:-}
             if [[ -n $why ]]; then echo "$branch: skipped, $why"
             elif [[ -z $tip ]]; then echo "$branch: already signed"
-            elif [[ $($gh api "repos/$R/git/ref/heads/$branch" --jq .object.sha) != "$head" ]]; then echo "$branch: skipped, it moved during the run"
-            else $gh api -X PATCH "repos/$R/git/refs/heads/$branch" -f sha="$tip" -F force=true --silent; echo "$branch: re-signed $head as $tip"
+            # GitHub refuses the update if the branch is no longer at the old head, so a new push is not lost.
+            elif $jq -n --arg q "$move" --arg id "$repo" --arg n "refs/heads/$branch" --arg a "$tip" --arg b "$head" \
+                "{query: \$q, variables: {id: \$id, u: [{name: \$n, afterOid: \$a, beforeOid: \$b, force: true}]}}" |
+              $gh api graphql --input - --silent; then echo "$branch: re-signed $head as $tip"
+            else echo "$branch: skipped, GitHub refused the update (the branch moved, or see the error above)"
             fi
             unset new
           done
