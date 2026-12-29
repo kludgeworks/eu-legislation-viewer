@@ -409,7 +409,7 @@ http_archive(
     urls = ["https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl"],
 )
 
-# The grammars of Vale 3.30.0 (MIT), with which the tests of our Vale styles read the comments of
+# The grammars of Vale 3.33.2 (MIT), with which the tests of our Vale styles read the comments of
 # code (//tools/vale:grammars)
 [
     http_archive(
@@ -418,13 +418,13 @@ http_archive(
         sha256 = sha256,
         strip_prefix = "grammar-%s/styles/config/grammars" % grammar,
         type = "zip",
-        urls = ["https://github.com/vale-cli/vale/releases/download/v3.30.0/grammar-%s.zip" % grammar],
+        urls = ["https://github.com/vale-cli/vale/releases/download/v3.33.2/grammar-%s.zip" % grammar],
     )
     for grammar, sha256 in {
-        "css": "91ae1958819c37fc8b416928785c280bcaefb6b5f3e83f1543b19b8a20613f0f",
-        "java": "7d849967343b688b24ba75b5dbac967b3372c2fd797a9ad6da14d0c5badbc383",
-        "javascript": "6e06f0f6a654f8ed79c3e600ec092c8996cfa2050b5efdc63617a4a3363e0e0b",
-        "kotlin": "755d879bd2ceb14433f73a8edf7a2874896e82aa73940010c09e3fae54e9bde0",
+        "css": "2afcc956d2f1b5f0206cf149d31cdbae4c266f776d692e5e5fda189d8c211851",
+        "java": "8c7c852d8927eea46f388981b21fe25c4a2ca30085545e7724eb2805072f7183",
+        "javascript": "4d4e0f3f7655e213cd3eb23462997f6c4269d91d0acd7140d0cf5b0386e9807b",
+        "kotlin": "e81ae1cb9e3d1f62e0c6a77ea377a84b04da09762f0c738e418d207f46e270b3",
     }.items()
 ]
 
