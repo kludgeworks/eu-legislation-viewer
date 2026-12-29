@@ -3,7 +3,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.ingest;
 
 /** The reason why a text could not be built. */
 public enum Failure {
-  /** Cellar has no Formex of it in the language. */
+  /**
+   * Cellar lists no Formex of the version in the language. A job never fails with it: ingest is
+   * asked only for a text that Cellar lists.
+   */
   NO_FORMEX,
   /**
    * It is not a legal act that the viewer shows. For example, it is a notice, case law or the table
@@ -21,6 +24,7 @@ public enum Failure {
   UNSUPPORTED,
   /**
    * The Publications Office did not answer on any attempt. It was not reached, too slow, or busy.
+   * Or it gave no Formex file of a text that it lists with Formex.
    */
   UNAVAILABLE,
   /** Anything else, on every attempt. */

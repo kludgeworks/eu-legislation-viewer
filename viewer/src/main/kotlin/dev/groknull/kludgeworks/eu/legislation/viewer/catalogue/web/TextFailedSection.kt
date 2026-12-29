@@ -35,7 +35,7 @@ internal fun TextFailedSection(examples: ApiExamples) {
                     Prose("`unsupported`: the Formex uses something that the viewer cannot convert at this time.")
                 }
                 Li {
-                    Prose("`unavailable`: the Publications Office did not answer.")
+                    Prose("`unavailable`: the Publications Office did not answer, or it did not give the file.")
                 }
                 Li {
                     Prose("`error`: a different error.")

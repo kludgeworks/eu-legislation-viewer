@@ -17,6 +17,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiFunction;
 import org.springframework.web.client.ResourceAccessException;
@@ -26,7 +28,8 @@ import org.springframework.web.client.ResourceAccessException;
  *
  * <ul>
  *   <li>English: the fixtures, which include the consolidations of 2015/1998 of 2026. There is no
- *       Formex for a document that has no fixture.
+ *       Formex for a document that has no fixture. A test can withhold the files of a text for one
+ *       request ({@link #withholdOnce}).
  *   <li>French: a document that is not a legal act, for any document.
  *   <li>German: Formex that the converter does not handle, for any document.
  *   <li>Italian: the Formex of another version, for any document. Cellar sometimes files Formex
@@ -39,7 +42,7 @@ import org.springframework.web.client.ResourceAccessException;
  * output for the fixtures.
  */
 @AutoBazelRepository
-final class FormexFixtures implements FormexSource {
+public final class FormexFixtures implements FormexSource {
   static final String CONSOLIDATION = "02015R1998-20260322";
 
   /**
@@ -50,10 +53,23 @@ final class FormexFixtures implements FormexSource {
   /** Every fetch, in any language, with or without Formex. */
   final List<String> requests = new CopyOnWriteArrayList<>();
 
+  private final Set<String> withheld = ConcurrentHashMap.newKeySet();
+
+  /**
+   * Gives no Formex file of the text on its next request. A SPARQL replica of Cellar can answer
+   * like this for a text that Cellar lists with Formex.
+   */
+  public void withholdOnce(String celex, Language language) {
+    withheld.add(celex + " " + language.code());
+  }
+
   @Override
   public <T> Optional<Fetched<T>> fetch(
       String celex, Language language, BiFunction<String, InputStream, T> read) {
     requests.add(celex + " " + language.code());
+    if (withheld.remove(celex + " " + language.code())) {
+      return Optional.empty();
+    }
     if (language == Language.SWE) {
       throw new SourceUnavailableException(
           "Cellar didn't answer for " + celex + " in SWE",

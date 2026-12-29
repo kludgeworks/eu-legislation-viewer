@@ -6,6 +6,7 @@ import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionRequested;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.TextConverted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
@@ -61,7 +62,7 @@ class TextsModuleIT {
             .atMost(Duration.ofMinutes(2))
             .until(() -> texts.preparation(act, Language.ENG), Preparation::settled);
     // The two versions in the fixtures are built, with any that other tests kept. The fixtures
-    // have no Formex of the original, so it failed.
+    // give no Formex file of the original, which Cellar lists: Cellar did not answer.
     assertThat(
             prepared.texts().entrySet().stream()
                 .filter(entry -> entry.getValue() instanceof Text.Ready)
@@ -69,7 +70,8 @@ class TextsModuleIT {
         .contains("02015R1998-20260322", "02015R1998-20261001");
     assertThat(prepared.texts().get(timeline.first()))
         .isInstanceOfSatisfying(
-            Text.Failed.class, failed -> assertThat(failed.failure()).isEqualTo(Failure.NO_FORMEX));
+            Text.Failed.class,
+            failed -> assertThat(failed.failure()).isEqualTo(Failure.UNAVAILABLE));
     var text = ((Text.Ready) Objects.requireNonNull(prepared.texts().get(version))).text();
     assertThat(content.read(text)).isPresent();
     await().until(() -> kept(version.celex()), kept -> kept == 1);
@@ -84,6 +86,15 @@ class TextsModuleIT {
                 .filter(step -> step.kind() == Preparation.Entry.Kind.BUILT)
                 .map(Preparation.Entry::took))
         .allSatisfy(took -> assertThat(took).isNotNull());
+  }
+
+  /** Cellar lists Formex of 2015/1998 in English and French only. */
+  @Test
+  void asksForNoTextInALanguageThatCellarDoesNotList() {
+    var preparing = texts.prepare(act(), Language.DEU);
+
+    assertThat(preparing.size()).isZero();
+    assertThat(heard.requested).noneMatch(requested -> requested.language() == Language.DEU);
   }
 
   @Test
@@ -204,10 +215,16 @@ class TextsModuleIT {
         .single();
   }
 
-  /** Keeps each {@link ConsecutiveTextsBuilt} that the module publishes. */
+  /** Keeps each {@link ConsecutiveTextsBuilt} and {@link ConversionRequested} that it publishes. */
   @TestConfiguration(proxyBeanMethods = false)
   static class Heard {
     final List<ConsecutiveTextsBuilt> consecutive = new CopyOnWriteArrayList<>();
+    final List<ConversionRequested> requested = new CopyOnWriteArrayList<>();
+
+    @EventListener
+    void on(ConversionRequested event) {
+      requested.add(event);
+    }
 
     @EventListener
     void on(ConsecutiveTextsBuilt event) {

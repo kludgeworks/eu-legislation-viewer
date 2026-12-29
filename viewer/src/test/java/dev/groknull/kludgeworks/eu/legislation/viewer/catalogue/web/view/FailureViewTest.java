@@ -107,7 +107,7 @@ class FailureViewTest {
   }
 
   @Test
-  void offersToTryAgainWhenThePublicationsOfficeDidntAnswer() {
+  void offersToTryAgainWhenTheTextDidNotComeFromThePublicationsOffice() {
     var failure =
         FailureView.reading(
             AVSEC,
@@ -118,7 +118,8 @@ class FailureViewTest {
             ENGLISH,
             Citing.plain());
 
-    assertThat(said(failure.heading())).isEqualTo("The Publications Office did not answer");
+    assertThat(said(failure.heading()))
+        .isEqualTo("We did not get this text from the Publications Office");
     assertThat(failure.fault()).isTrue();
     assertThat(failure.retry()).isEqualTo(SELF);
     assertThat(failure.actions())

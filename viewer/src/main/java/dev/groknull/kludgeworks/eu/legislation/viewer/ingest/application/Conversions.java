@@ -15,7 +15,7 @@ public interface Conversions {
   /**
    * Returns the converted legal-text XML and image sources of a text.
    *
-   * @return none if Cellar has no Formex of the text
+   * @return none if Cellar gives no Formex file of the text
    * @throws ConversionException if its Formex cannot be converted. Its subclasses include {@code
    *     OutOfScopeException} and {@code UnsupportedFormexException}.
    */

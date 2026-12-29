@@ -48,13 +48,13 @@ import org.springframework.transaction.support.TransactionTemplate;
  * </ol>
  *
  * <p>If the job fails, the runner publishes {@link ConversionFailed}. A refusal of the converter
- * fails the job at once. For example, Cellar has no Formex, the document is not a legal act, or the
- * converter does not handle its Formex. Any other error fails the job only on the last attempt
- * ({@code viewer.ingest.max-attempts}). The failure is "unavailable" if Cellar did not answer
- * ({@link SourceUnavailableException}), and "error" if not. Before the last attempt, the runner
- * puts the job back in the queue and publishes {@link ConversionPostponed}. It also fails the
- * request, so that the registry gives it out again a little later. The resubmission of {@code
- * EventsConfiguration} does this.
+ * fails the job at once. For example, the document is not a legal act, or the converter does not
+ * handle its Formex. If Cellar gives no Formex file, the job fails at once as "unavailable". Any
+ * other error fails the job only on the last attempt ({@code viewer.ingest.max-attempts}). The
+ * failure is "unavailable" if Cellar did not answer ({@link SourceUnavailableException}), and
+ * "error" if not. Before the last attempt, the runner puts the job back in the queue and publishes
+ * {@link ConversionPostponed}. It also fails the request, so that the registry gives it out again a
+ * little later. The resubmission of {@code EventsConfiguration} does this.
  *
  * <p>The work of a job is a span ({@code ingest.job}) in the trace of the request that scheduled
  * it. Its log lines carry the job, the CELEX and the language in the MDC. A failure carries the
@@ -161,7 +161,9 @@ class JobRunner {
     try {
       var converted = conversions.convert(job.celex(), job.language());
       if (converted.isEmpty()) {
-        fail(job, Failure.NO_FORMEX, "Cellar has no Formex of it in the language");
+        // Cellar lists Formex of each text that is asked for, but its SPARQL replicas do not always
+        // agree. So an empty answer is no fact, and another attempt may get the files.
+        fail(job, Failure.UNAVAILABLE, "Cellar gave no Formex file of it in the language");
         return null;
       }
       var converter = conversions.converterVersion();

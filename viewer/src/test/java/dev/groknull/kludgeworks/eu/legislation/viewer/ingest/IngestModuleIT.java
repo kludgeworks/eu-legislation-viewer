@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionRequested.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestProgress.Progress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixtures;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.ConversionQueued;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -36,12 +37,14 @@ import org.springframework.test.context.TestPropertySource;
  * a container. The Formex comes from the converter's fixtures, {@code FormexFixtures}:
  *
  * <ul>
- *   <li>English: the consolidation of 2015/1998 of 22 March 2026, and 2024/2867.
+ *   <li>English: the consolidations of 2015/1998 of 1 January and 22 March 2026, and 2024/2867. A
+ *       test can withhold the files of a text for one request, as Cellar can do.
  *   <li>French: a document that is not a legal act.
  *   <li>German: Formex that the converter does not handle.
  *   <li>Italian: the Formex of another version.
  *   <li>Swedish: Cellar does not answer.
- *   <li>Other languages: no Formex.
+ *   <li>Other languages: no Formex file. Tests use them where the reason of the failure is not
+ *       important.
  * </ul>
  *
  * <p>{@code viewer.ingest.max-attempts} is 1, so a job is tried once. A job that cannot be built
@@ -52,6 +55,7 @@ import org.springframework.test.context.TestPropertySource;
 @Import({FormexFixturesConfiguration.class, IngestModuleIT.Events.class})
 class IngestModuleIT {
   private static final String CONSOLIDATION = "02015R1998-20260322";
+  private static final String EARLIER = "02015R1998-20260101";
   private static final Duration MINUTE = Duration.ofMinutes(1);
 
   @Autowired Ingest ingest;
@@ -60,6 +64,7 @@ class IngestModuleIT {
   @Autowired ApplicationEventPublisher publisher;
   @Autowired ObservationRegistry observations;
   @Autowired Tracer tracer;
+  @Autowired FormexFixtures fixtures;
 
   @Test
   void buildsATextAndSaysSo(Scenario scenario) {
@@ -86,7 +91,6 @@ class IngestModuleIT {
     "FRA, OUT_OF_SCOPE, false",
     "ITA, MISFILED, false",
     "DEU, UNSUPPORTED, false",
-    "GLE, NO_FORMEX, false",
     "SWE, UNAVAILABLE, true"
   })
   void failsAndTellsWhy(Language language, Failure failure, boolean retryable, Scenario scenario) {
@@ -136,6 +140,37 @@ class IngestModuleIT {
     assertThat(progress.failure()).isEqualTo(Failure.UNAVAILABLE);
     // The retry starts again from the first attempt.
     assertThat(progress.attempts()).isEqualTo(1);
+  }
+
+  /**
+   * Cellar lists Formex of the text in English, but the first answer gives no file of it. A retry
+   * gets the files.
+   */
+  @Test
+  void failsAsUnavailableWhenCellarGivesNoFormexFileAndBuildsItOnARetry(Scenario scenario) {
+    fixtures.withholdOnce(EARLIER, Language.ENG);
+
+    requested(scenario, EARLIER, Language.ENG, Reason.NEEDED)
+        .andWaitForStateChange(() -> finished(EARLIER, Language.ENG))
+        .andVerify(finished -> {
+          var progress = finished.orElseThrow();
+          assertThat(progress.progress()).isEqualTo(Progress.FAILED);
+          assertThat(progress.failure()).isEqualTo(Failure.UNAVAILABLE);
+          assertThat(progress.attempts()).isEqualTo(1);
+        });
+    assertThat(events.failed)
+        .filteredOn(failed -> failed.celex().equals(EARLIER))
+        .singleElement()
+        .satisfies(failed -> assertThat(failed.failure()).isEqualTo(Failure.UNAVAILABLE));
+    assertThat(Failure.UNAVAILABLE.retryable()).as("another attempt").isTrue();
+
+    requested(scenario, EARLIER, Language.ENG, Reason.RETRIED)
+        .andWaitForStateChange(() ->
+            ingest
+                .progress(EARLIER, Language.ENG)
+                .filter(progress -> progress.progress() == Progress.BUILT))
+        .andVerify(built -> assertThat(starts(EARLIER, Language.ENG)).isEqualTo(2));
+    assertThat(events.built).extracting(TextConverted::celex).contains(EARLIER);
   }
 
   @Test

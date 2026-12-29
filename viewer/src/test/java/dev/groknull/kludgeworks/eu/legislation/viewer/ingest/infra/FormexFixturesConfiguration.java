@@ -14,7 +14,7 @@ public class FormexFixturesConfiguration {
 
   @Bean
   @Primary
-  FormexSource formexFixtures() {
+  FormexFixtures formexFixtures() {
     return new FormexFixtures();
   }
 }
