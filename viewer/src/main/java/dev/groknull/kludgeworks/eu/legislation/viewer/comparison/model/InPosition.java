@@ -229,14 +229,21 @@ public class InPosition {
       var index = original.nextIndex();
       var child = original.next();
       var occurrence = Occurrences.eId(child) != null;
-      if (child.name().equals("deleted") || (occurrence && !whole)) {
-        children.add(child);
-        continue;
-      }
       var edited = edits.peekFirst();
       while (edited != null && edited.attribute(ShownOccurrence.EARLIER) != null) {
         deleted.add(edits.removeFirst());
         edited = edits.peekFirst();
+      }
+      if (child.name().equals("deleted")) {
+        children.add(child);
+        continue;
+      }
+      if (occurrence && !whole) {
+        // The deleted blocks stand after the last own block, so before this child.
+        children.addAll(deleted);
+        deleted.clear();
+        children.add(child);
+        continue;
       }
       var container = !occurrence && Occurrences.holdsOccurrences(child);
       if (container

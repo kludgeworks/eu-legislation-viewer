@@ -103,6 +103,38 @@ class InPositionTest {
    * occurrence that the deletion can stand beside.
    */
   @Test
+  void putsADeletedParagraphBeforeAChildOccurrenceThatStays() {
+    // Constructed: a provision loses its last own paragraph and keeps its point.
+    var point = BuiltTexts.paragraph("art_1/par_1", "1.", "The point stays.");
+    var earlier =
+        BuiltTexts.text(
+            BuiltTexts.occurrence(
+                "art_1",
+                BuiltTexts.block("p", "The first paragraph stays."),
+                BuiltTexts.block("p", "The second paragraph goes."),
+                point));
+    var later =
+        BuiltTexts.text(
+            BuiltTexts.occurrence(
+                "art_1", BuiltTexts.block("p", "The first paragraph stays."), point));
+    var differences = Comparing.differences(DIFFER, earlier, later).differences();
+
+    var article =
+        elements(IN_POSITION.of(earlier, later, differences))
+            .filter(element -> "art_1".equals(element.attribute("eId")))
+            .findFirst()
+            .orElseThrow();
+
+    assertThat(article.children())
+        .extracting(child ->
+            child.name().equals("occurrence")
+                ? "occurrence"
+                : child.attribute(ShownOccurrence.EARLIER) != null ? "deleted" : child.name())
+        .containsSubsequence("p", "deleted", "occurrence")
+        .endsWith("occurrence");
+  }
+
+  @Test
   void putsADeletionAtTheEndWhenThereAreNoLaterOccurrences() {
     var earlier = LegalTexts.stored("02015R1998-20260101");
     var later = LegalTexts.stored(LATER);
