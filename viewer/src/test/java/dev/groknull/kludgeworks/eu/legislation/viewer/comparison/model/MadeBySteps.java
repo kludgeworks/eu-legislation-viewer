@@ -21,6 +21,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.MadeBy;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -62,14 +63,17 @@ public class MadeBySteps {
   private @Nullable Attributed attributed;
   private List<Difference.Tag> rowTags = List.of();
   private List<MadeBy> said = List.of();
+  private final TheChangesOfAnAct theChanges;
 
   public MadeBySteps(
       Comparing comparing,
       OneActSteps oneActSteps,
       WhoMadeIt who,
       WhenItApplies whenItApplies,
-      Differ differ) {
+      Differ differ,
+      TheChangesOfAnAct theChanges) {
     this.comparing = comparing;
+    this.theChanges = theChanges;
     this.oneActSteps = oneActSteps;
     this.who = who;
     this.whenItApplies = whenItApplies;
@@ -326,6 +330,11 @@ public class MadeBySteps {
   @Then("the difference is a change of {act}")
   public void changedBy(ActIdentifier act) {
     assertThat(attribution.acts()).containsExactly(act);
+  }
+
+  @Then("the difference is not a change of {act}")
+  public void notAChangeOf(ActIdentifier act) {
+    assertThat(theChanges.changeOf(act, attribution.acts())).isFalse();
   }
 
   /**

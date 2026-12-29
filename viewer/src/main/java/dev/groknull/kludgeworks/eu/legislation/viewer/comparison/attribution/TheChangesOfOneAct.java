@@ -81,4 +81,23 @@ record TheChangesOfOneAct(
       return only == null ? Optional.of(later) : Optional.empty();
     }
   }
+
+  /**
+   * {@snippet
+   *  lang="properties" file="comparison/the-changes-of-one-act.feature" region="this-act-or-a-different-act"
+   * }
+   *
+   * @param made the acts that the data names for the difference
+   */
+  record ThisActOrADifferentAct(ActIdentifier act, List<ActIdentifier> made)
+      implements Rule<Boolean> {
+    ThisActOrADifferentAct {
+      made = List.copyOf(made);
+    }
+
+    @Override
+    public Boolean answer() {
+      return made.contains(act);
+    }
+  }
 }

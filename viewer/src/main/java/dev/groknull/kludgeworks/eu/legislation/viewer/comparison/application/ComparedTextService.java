@@ -178,7 +178,7 @@ public class ComparedTextService implements ComparedTexts {
         (from, to) ->
             attributions.of(act, versions, from, to, null).stream()
                 .flatMap(comparison -> comparison.each().stream())
-                .anyMatch(each -> each.made().attribution().acts().contains(selected)));
+                .anyMatch(each -> changes.changeOf(selected, each.made().attribution().acts())));
   }
 
   @Override
