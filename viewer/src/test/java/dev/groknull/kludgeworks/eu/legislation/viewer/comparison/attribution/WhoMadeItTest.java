@@ -71,7 +71,7 @@ class WhoMadeItTest {
             to,
             Asking.between(included, from, to),
             difference.kind(),
-            List.of(),
+            difference.tags(),
             amendments,
             List.of());
     assertThat(attribution.steps())

@@ -40,6 +40,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Who
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.OneStepForEachText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.OnlyActsBetweenTheTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.TheActsBeforeTheFirstText;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeAChange.TheEarlierTextHasTheChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeADifference.NoActNamed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhoDeletedAnOccurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
@@ -307,7 +308,7 @@ public class WhoMadeIt {
    *
    * @param included the acts that each version includes: Cellar's lists, and the acts that the
    *     built texts tag first
-   * @param tags the tags of the occurrence, or of the cell or the row, in the later text
+   * @param tags the tags of the occurrence, or of the cell or the row, in each of the two texts
    * @param amendments Cellar's amendments of the occurrence, of the acts that can have changed it
    *     while the law had it ({@link #amendmentsOf})
    * @param atAndAround Cellar's amendments at the occurrence and around it ({@link #atAndAround})
@@ -320,7 +321,7 @@ public class WhoMadeIt {
       Version to,
       SequencedSet<ActIdentifier> between,
       Kind kind,
-      List<Difference.Tag> tags,
+      Difference.Tags tags,
       List<Amendment> amendments,
       List<Amendment> atAndAround) {
     var found = named(act, included, from, to, between, kind, tags, amendments, atAndAround);
@@ -333,7 +334,7 @@ public class WhoMadeIt {
     var parts = found.parts();
     var byTags = found.byTags();
 
-    var changedTogether = new ActsChangedTogether(tags, found.between()).answer();
+    var changedTogether = new ActsChangedTogether(tags.later(), found.between()).answer();
     var textOf = new HashMap<ActIdentifier, Version>();
     for (var each : made.keySet()) {
       if (!byTags.containsKey(each)) {
@@ -423,7 +424,7 @@ public class WhoMadeIt {
    * texts count, and only acts that changed the occurrence while the law had it. If no act is
    * named, it gives the acts of which one made the difference.
    *
-   * @param tags the tags of the occurrence, or of the cell or the row, in the later text
+   * @param tags the tags of the occurrence, or of the cell or the row, in each of the two texts
    * @param amendments Cellar's amendments of the occurrence that can count ({@link #amendmentsOf})
    * @param between the acts between the two versions, in the order of the texts
    */
@@ -434,7 +435,7 @@ public class WhoMadeIt {
       Version to,
       SequencedSet<ActIdentifier> between,
       Kind kind,
-      List<Difference.Tag> tags,
+      Difference.Tags tags,
       List<Amendment> amendments,
       List<Amendment> atAndAround) {
     var texts = textsBetween(included, from, to);
@@ -451,7 +452,7 @@ public class WhoMadeIt {
                 .answer();
 
     var parts = new LinkedHashMap<ActIdentifier, Version>();
-    for (var tag : tags) {
+    for (var tag : tags.later()) {
       var each = new ActIdentifier(tag.act());
       if (!parts.containsKey(each)) {
         forAPart(act, each, between, from, to, texts)
@@ -460,7 +461,7 @@ public class WhoMadeIt {
     }
 
     var byTags = new LinkedHashMap<ActIdentifier, Modification>();
-    for (var tag : tags) {
+    for (var tag : tags.later()) {
       var each = new ActIdentifier(tag.act());
       if (new OnlyActsBetweenTheTexts(between.contains(each), parts.containsKey(each)).answer()
           && stands.test(each)) {
@@ -471,6 +472,7 @@ public class WhoMadeIt {
     for (var amendment : amendments) {
       var each = amendment.act();
       if (!byCellar.containsKey(each)
+          && !new TheEarlierTextHasTheChange(each, tags.earlier()).answer()
           && new OnlyActsBetweenTheTexts(
                   between.contains(each), forAPart(act, each, between, from, to, texts).isPresent())
               .answer()) {
@@ -570,7 +572,7 @@ public class WhoMadeIt {
               to,
               between.between(from, to),
               difference.kind(),
-              difference.tags().later(),
+              difference.tags(),
               amendments,
               atAndAround);
       return new Attributed(
@@ -961,7 +963,7 @@ public class WhoMadeIt {
                   step.to(),
                   facts.between().between(step.from(), step.to()),
                   step.kind(),
-                  step.tags(),
+                  new Difference.Tags(step.tags(), List.of()),
                   List.of(),
                   List.of())));
     }

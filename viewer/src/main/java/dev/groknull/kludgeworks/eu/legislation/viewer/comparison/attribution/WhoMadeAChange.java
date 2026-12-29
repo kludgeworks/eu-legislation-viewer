@@ -81,6 +81,27 @@ public record WhoMadeAChange(
   }
 
   /**
+   * Cellar can list an act again for a later text, so an act between the two texts can also be in
+   * the earlier text.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/who-made-a-change.feature" region="the-earlier-text-has-the-change"
+   * }
+   *
+   * @param earlier the tags of the occurrence in the earlier text
+   */
+  record TheEarlierTextHasTheChange(ActIdentifier act, List<Tag> earlier) implements Rule<Boolean> {
+    TheEarlierTextHasTheChange {
+      earlier = List.copyOf(earlier);
+    }
+
+    @Override
+    public Boolean answer() {
+      return earlier.stream().anyMatch(tag -> tag.act().equals(act.celex()));
+    }
+  }
+
+  /**
    * If one act replaced the occurrence after a different act, the text would have only the tag of
    * the later act.
    *

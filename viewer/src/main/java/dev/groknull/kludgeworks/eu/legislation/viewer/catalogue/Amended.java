@@ -15,7 +15,8 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *
  * @param byOccurrence the amendments at each occurrence, by the eId of the occurrence, in the order
  *     found. An addition or a replacement is at an occurrence of the later text. A deletion or a
- *     repeal is at an occurrence of the earlier text.
+ *     repeal is at an occurrence of the earlier text. A replacement is at an occurrence of each
+ *     text if the two texts have the provision at different places.
  * @param unplaced how many of the amendments have a location that is not an occurrence of those
  *     texts
  */

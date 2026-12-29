@@ -19,6 +19,7 @@ import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -746,14 +747,26 @@ public class HistorySteps {
     assertThat(placed(act, place)).containsExactlyElementsOf(expected);
   }
 
+  @Then("the viewer finds Cellar's replacement of {act} at {place} at {string} and {string}")
+  public void atTheTwoTexts(ActIdentifier act, Place place, String earlier, String later) {
+    assertThat(the.text(from()).eIds()).contains(earlier).doesNotContain(later);
+    assertThat(the.text(to()).eIds()).contains(later).doesNotContain(earlier);
+    assertThat(placed(act, place, role -> role == Amendment.Role.REPLACEMENT))
+        .containsExactlyInAnyOrder(earlier, later);
+  }
+
   /** Returns the occurrences at which the removals of {@code act} at {@code place} are found. */
   private List<String> placed(ActIdentifier act, Place place) {
+    return placed(act, place, Amendment.Role::removes);
+  }
+
+  private List<String> placed(ActIdentifier act, Place place, Predicate<Amendment.Role> role) {
     return amended().byOccurrence().entrySet().stream()
         .filter(each ->
             each.getValue().stream()
                 .anyMatch(amendment ->
                     amendment.act().equals(act)
-                        && amendment.role().removes()
+                        && role.test(amendment.role())
                         && amendment.place().words().equals(place.words())))
         .map(Map.Entry::getKey)
         .toList();

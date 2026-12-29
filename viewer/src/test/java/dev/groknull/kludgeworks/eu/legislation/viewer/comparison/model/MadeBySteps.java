@@ -141,7 +141,7 @@ public class MadeBySteps {
             Asking.between(
                 Inclusions.listed(comparing.act().timeline()), comparing.from(), comparing.to()),
             found.kind(),
-            found.tags().later(),
+            found.tags(),
             amendments,
             atAndAround);
   }
@@ -379,7 +379,7 @@ public class MadeBySteps {
               comparing.to(),
               Asking.between(included, comparing.from(), comparing.to()),
               found.kind(),
-              found.tags().later(),
+              found.tags(),
               who.amendmentsOf(
                   amended,
                   found,

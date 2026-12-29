@@ -617,6 +617,7 @@ Feature: The history of an act
       Given the act Directive 2013/36 as Cellar has it
       Then Directive 2015/2366 changes the act on 12 January 2016
 
+  # Reason: a replacement removes the old provision and writes the new provision.
   @principle:acts-between-the-texts
   @principle:the-language-of-the-reader
   Rule: cellars-amendments-that-count · Which of Cellar's amendments count
@@ -629,10 +630,12 @@ Feature: The history of an act
     An amendment that applies only after the later text does not count. It is a later part of the
     act, and the later text does not have that part.
 
-    The viewer finds each amendment on one of the two texts:
+    The viewer finds each amendment on these texts:
     - a deletion or a repeal: on the earlier text, else on the later text, which keeps the deleted
       occurrence
-    - an addition or a replacement: on the later text
+    - an addition: on the later text
+    - a replacement: on the later text, and also on the earlier text if the two texts have the
+      replaced provision at different places
     # @end
 
     Background:
@@ -658,6 +661,10 @@ Feature: The history of an act
     Example: The viewer finds a repeal on the earlier text
       Given the two texts of 29 February 2016 and of 1 January 2026
       Then the viewer finds Cellar's repeals of 2017/815 at annex point 6.5.5 and annex point 6.5.6 on the earlier text
+
+    Example: A replacement of a point that the two texts have at different places
+      Given the two texts of 2 July 2020 and of 15 March 2021
+      Then the viewer finds Cellar's replacement of 2021/255 at annex point 6.8.3.7 at "anx/pnt_6.8.3.7" and "anx/pnt_6.8.3/list_1/pnt_6.8.3.7"
 
     Example: A repeal of a point that the earlier text does not have at this time
       Given the two texts of 15 November 2015 and of 15 March 2021

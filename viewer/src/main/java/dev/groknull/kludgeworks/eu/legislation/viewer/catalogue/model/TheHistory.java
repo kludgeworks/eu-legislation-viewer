@@ -354,6 +354,7 @@ public class TheHistory {
     var between = madeBetween(act, from, to, earlier, later, language);
     var before = TextOccurrences.of(earlier.eIds());
     var after = TextOccurrences.of(later.eIds());
+    var eIdsOfTheLaterText = Set.copyOf(later.eIds());
     var byOccurrence = new LinkedHashMap<String, List<Amendment>>();
     var unplaced = 0;
     for (var amendment : act.amendments()) {
@@ -364,7 +365,8 @@ public class TheHistory {
                   language,
                   to.date(),
                   places.place(amendment, before, earlier).map(TheHistory::live).orElse(null),
-                  places.place(amendment, after, later).map(TheHistory::live).orElse(null))
+                  places.place(amendment, after, later).map(TheHistory::live).orElse(null),
+                  eIdsOfTheLaterText)
               .answer();
       if (counts.isEmpty()) {
         continue;
