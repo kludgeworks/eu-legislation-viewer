@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
-/* A list of corrigenda (catalogue/web/Corrigenda.kt). */
+/* A list of corrigenda (comparison/web/TheAct.kt). */
 @layer components {
   @scope (.corrigenda) {
     :scope {

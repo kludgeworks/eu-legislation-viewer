@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: MIT
 /**
- * The web side of the catalogue module. The page renders use the composables in {@code
- * catalogue/web} under {@code src/main/kotlin}.
- *
- * <p>Other modules fill fragments of the pages, by address: htmx transcludes the text of a version
- * from the content module, and the changes and the counted acts of a comparison from the comparison
- * module. The pages know those modules only by the addresses of their fragments. No Java of another
- * module's web side is used here.
+ * The web side of the catalogue module: the API of the catalogue, its documentation and the About
+ * page. The pages use the composables in {@code catalogue/web} under {@code src/main/kotlin}.
  */
 @InfrastructureRing
 @NullMarked
