@@ -672,12 +672,15 @@
     .footnote.footnote-ins > .footnote-marker {
       color: var(--ins-ink);
       background: var(--ins-bg);
+      text-decoration: underline;
+      text-underline-offset: 0.125rem;
     }
 
     .footnote-ref.footnote-del,
     .footnote.footnote-del > .footnote-marker {
       color: var(--del-ink);
       background: var(--del-bg);
+      text-decoration: line-through;
     }
 
     .change > .change-sign {
@@ -688,6 +691,20 @@
 
     .change-sign:empty {
       block-size: 0;
+    }
+
+    /* The link to the next change, after the sign, for a reader without the script. With the
+     * script, the step to the next change replaces it. */
+    .next-change {
+      display: block;
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
+    }
+
+    @media (scripting: enabled) {
+      .next-change {
+        display: none;
+      }
     }
 
     .removed:not(.removed .removed) {
