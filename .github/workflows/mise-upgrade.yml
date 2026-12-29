@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Opens and updates mise's upgrade pull requests as kludgebot, one per group of [upgrade_prs] in mise.toml.
+# Then it makes mise's unsigned github-actions[bot] commits on the mise/upgrade* branches again as kludgebot, so that GitHub signs them.
 name: mise upgrade
 
 on:
@@ -55,3 +56,51 @@ jobs:
           update_workflows: true
           groups: ${{ inputs.groups }}
           version: ${{ steps.mise-version.outputs.version }}
+      # The upgrade action does not output its token, so this step makes its own.
+      - id: sign-token
+        if: always()
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.KLUDGEBOT_CLIENT_ID }}
+          private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: read
+          permission-workflows: write
+      # Uses only the runner's gh and jq, not tools that mise installed or code from the checkout.
+      - name: Make mise's commits again, signed by GitHub
+        if: always() && steps.sign-token.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.sign-token.outputs.token }}
+          R: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh=/usr/bin/gh jq=/usr/bin/jq bot='github-actions[bot]'
+          $gh api "repos/$R/pulls?state=open&per_page=100" --jq '.[] | select(.head.repo.full_name == env.R and (.head.ref | startswith("mise/upgrade"))) | "\(.head.ref) \(.base.sha) \(.head.sha)"' |
+          while read -r branch base head; do
+            declare -A new=(); why=''
+            while read -r c; do
+              sha=$($jq -r .sha <<<"$c"); parent=$($jq -r '.parents[0].sha' <<<"$c"); tree=$($jq -r .commit.tree.sha <<<"$c")
+              if [[ $($jq -r .commit.verification.verified <<<"$c") == true ]]; then
+                [[ -z ${new[$parent]:-} ]] || { why="signed commit $sha follows an unsigned one"; break; }
+                continue
+              fi
+              msg=$($jq -r .commit.message <<<"$c")
+              # Sign only what looks like mise's own commit. A copy by a person with write access still passes.
+              if [[ $($jq -r '.commit.author.name + " " + .commit.committer.name' <<<"$c") != "$bot $bot" ]] ||
+                ! grep -qxF "Mise-Upgrade-Branch: $branch" <<<"$msg" || ! grep -qxF "Mise-Upgrade-Tree: $tree" <<<"$msg"; then
+                why="commit $sha is not mise's"; break
+              fi
+              # GitHub signs only a commit with no custom author or committer, so the App becomes the author.
+              made=$($gh api "repos/$R/git/commits" -f message="$msg" -f tree="$tree" -f "parents[]=${new[$parent]:-$parent}" \
+                --jq 'select(.verification.verified) | .sha')
+              [[ -n $made ]] || { why="GitHub did not sign the copy of $sha"; break; }
+              new[$sha]=$made
+            done < <($gh api "repos/$R/compare/$base...$head" --jq '.commits[]' | $jq -c .)
+            tip=${new[$head]:-}
+            if [[ -n $why ]]; then echo "$branch: skipped, $why"
+            elif [[ -z $tip ]]; then echo "$branch: already signed"
+            elif [[ $($gh api "repos/$R/git/ref/heads/$branch" --jq .object.sha) != "$head" ]]; then echo "$branch: skipped, it moved during the run"
+            else $gh api -X PATCH "repos/$R/git/refs/heads/$branch" -f sha="$tip" -F force=true --silent; echo "$branch: re-signed $head as $tip"
+            fi
+            unset new
+          done
