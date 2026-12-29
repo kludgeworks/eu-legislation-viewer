@@ -79,7 +79,7 @@ public final class RulesWiki {
   private static final Pattern ISSUE = Pattern.compile("^@(ISS-\\d+)$");
 
   /** A link of the principles page to a rule: the name of the rule, then its feature file. */
-  private static final Pattern RULE_LINK = Pattern.compile("\\[`([^`]+)`]\\(([^)\\s]*)\\)");
+  private static final Pattern RULE_LINK = Pattern.compile("\\[`([^`]+)`]\\(([^)]*)\\)");
 
   /** A line that starts an item of a list: a dash, or a number and a full stop. */
   private static final Pattern ITEM = Pattern.compile("^(?:-|\\d+\\.) ");
@@ -323,9 +323,15 @@ public final class RulesWiki {
     }
     for (var link : links) {
       var rule = link.group(1);
-      var file = link.group(2);
+      var file = destination(link.group(2));
       var document = document(file, documents);
-      if (!file.endsWith(".feature") || document.isEmpty()) {
+      if (file.chars().anyMatch(Character::isWhitespace)) {
+        errors.add(
+            "the principles page links to "
+                + rule
+                + " in a form that the check does not read: give only the path of the feature"
+                + " file");
+      } else if (!file.endsWith(".feature") || document.isEmpty()) {
         errors.add("the principles page links to " + file + ", which is no feature file");
       } else if (!rules(List.of(document.orElseThrow()))
           .containsKey(RulesApplied.key(RulesApplied.group(document.orElseThrow()), rule))) {
@@ -340,7 +346,7 @@ public final class RulesWiki {
     return RULE_LINK
         .matcher(page)
         .replaceAll(link -> {
-          var found = document(link.group(2), documents);
+          var found = document(destination(link.group(2)), documents);
           if (found.isEmpty()) {
             return Matcher.quoteReplacement(link.group());
           }
@@ -357,6 +363,17 @@ public final class RulesWiki {
                   + anchor(Objects.requireNonNull(text))
                   + ")");
         });
+  }
+
+  /**
+   * The destination of a link, as Markdown reads it: without the spaces around it, and without the
+   * angle brackets around it. A title after the destination stays, and the check refuses it.
+   */
+  private static String destination(String link) {
+    var destination = link.strip();
+    return destination.startsWith("<") && destination.endsWith(">")
+        ? destination.substring(1, destination.length() - 1)
+        : destination;
   }
 
   /** The document of a feature file, by its path from the folder of the rules. */

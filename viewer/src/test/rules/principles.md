@@ -15,7 +15,6 @@ has words from that act.
   [`a-place-the-text-does-not-have`](catalogue/places.feature)
 - `the-history-of-an-act`:
   [`the-changes-of-an-amending-act`](catalogue/the-history-of-an-act.feature),
-  [`the-occurrences-of-a-change`](catalogue/the-history-of-an-act.feature),
   [`the-history-of-a-provision`](catalogue/the-history-of-an-act.feature),
   [`the-history-of-a-deleted-provision`](catalogue/the-history-of-an-act.feature),
   [`the-days-of-a-change-of-a-provision`](catalogue/the-history-of-an-act.feature)
@@ -38,16 +37,14 @@ has words from that act.
 
 ## The tags and Cellar name the acts
 
-The history of an act and the acts of a version use the tags of a text and the amendments in Cellar
-together. For each text, the sidenote uses the tags, else Cellar.
+The history of an act uses the tags of a text and the amendments in Cellar together. For each text,
+the sidenote uses the tags, else Cellar.
 
 - The two sources together:
   - `the-history-of-an-act`:
     [`the-history-of-a-provision`](catalogue/the-history-of-an-act.feature),
     [`the-history-of-a-deleted-provision`](catalogue/the-history-of-an-act.feature),
     [`the-history-of-the-title`](catalogue/the-history-of-an-act.feature)
-  - `what-a-comparison-covers`:
-    [`the-acts-a-version-includes`](catalogue/what-a-comparison-covers.feature)
 - For each text, the tags, else Cellar. For a cell or a row, Cellar gives only the acts of which
   one made the change, and names no act:
   - `who-made-a-change`: [`tags-else-cellar`](comparison/who-made-a-change.feature),
@@ -76,9 +73,7 @@ change. It does not get them from the text that first has the change.
 - `the-history-of-an-act`: [`the-days-of-change`](catalogue/the-history-of-an-act.feature),
   [`the-parts-of-an-amending-act`](catalogue/the-history-of-an-act.feature),
   [`the-days-of-a-change-of-a-provision`](catalogue/the-history-of-an-act.feature)
-- `when-an-act-applies`:
-  [`a-corrected-date-moves-its-amendments`](catalogue/when-an-act-applies.feature),
-  [`date-from-the-act`](catalogue/when-an-act-applies.feature)
+- `when-an-act-applies`: [`date-from-the-act`](catalogue/when-an-act-applies.feature)
 - `neighbours`: [`last-change-of-a-neighbour`](comparison/neighbours.feature)
 - `when-a-change-applies`: [`a-stale-day-of-cellar`](comparison/when-a-change-applies.feature),
   [`the-clause-of-the-date`](comparison/when-a-change-applies.feature),
@@ -124,8 +119,7 @@ A comparison covers only the acts, and the parts of acts, between its two texts.
 ## The language of the reader
 
 An act or a change that changes the text only in other languages does not count for the reader. If
-no version of the act is in the language of the reader, all its versions give its amending acts and
-corrigenda.
+no version of the act is in the language of the reader, all its versions give its amending acts.
 
 - `the-history-of-an-act`: [`the-amending-acts-of-an-act`](catalogue/the-history-of-an-act.feature),
   [`the-changes-of-an-amending-act`](catalogue/the-history-of-an-act.feature),
@@ -149,8 +143,9 @@ Each text that a page shows is one version of the act, unchanged.
 
 ## Where the text is not the law
 
-A text is not the law where a change in it does not apply yet. It is also not the law where a change
-that applies is not in it, and in the deferred application of the act.
+A text is not the law where a change in it does not apply yet, and in the deferred application of
+the act. It is also not the law where it does not have a change that applies, or an undated pending
+amendment.
 
 - `the-text-a-comparison-shows`:
   [`changes-that-do-not-apply-yet`](catalogue/the-text-a-comparison-shows.feature)
@@ -162,7 +157,7 @@ that applies is not in it, and in the deferred application of the act.
   [`undated-pending-amendment`](catalogue/the-text-and-the-law-on-a-day.feature),
   [`where-the-text-of-a-day-is-not-the-law`](catalogue/the-text-and-the-law-on-a-day.feature)
 
-## Each part pairs with what it was
+## How parts pair
 
 A comparison pairs a part of the later text with what it was in the earlier text, and then compares
 the two. A part that pairs with no part shows as inserted or deleted.
@@ -182,8 +177,8 @@ the two. A part that pairs with no part shows as inserted or deleted.
 
 ## The codes of Cellar
 
-Cellar gives its dates and its amendments codes. A code tells the type of a date, what sets the
-date, or what the amendment does to the text.
+Cellar can give a code to a date, an amendment or the location of an amendment. A code tells the
+type of a date, what sets the date, or what an amendment does to the text.
 
 - `the-history-of-an-act`:
   [`an-unknown-type-changes-no-words`](catalogue/the-history-of-an-act.feature)

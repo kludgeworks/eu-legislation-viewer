@@ -390,6 +390,25 @@ class RulesWikiTest {
   }
 
   @Test
+  void readsTheDestinationOfALinkAsMarkdownDoes() {
+    var documents = List.of(document(TAGS, "content/the-tags-of-a-text.feature"));
+
+    assertThat(
+            RulesWiki.principles(
+                """
+                - [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)
+                - [`tags-of-an-occurrence`](<content/the-tags-of-a-text.feature>)
+                - [`tags-of-an-occurrence`]( the-tags-of-a-text.feature )
+                - [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature "The tags")
+                """,
+                documents))
+        .containsExactly(
+            "the principles page links to the-tags-of-a-text.feature, which is no feature file",
+            "the principles page links to tags-of-an-occurrence in a form that the check does not"
+                + " read: give only the path of the feature file");
+  }
+
+  @Test
   void findsTheFeatureOfALinkInTheFolderOrInARun() {
     assertThat(RulesWiki.path("/work/viewer/src/test/rules/content/the-tags-of-a-text.feature"))
         .isEqualTo("content/the-tags-of-a-text.feature");
