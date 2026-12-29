@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -80,6 +81,9 @@ class ActControllerIT {
     when(lookups.lookUp(OneActCellar.ELI))
         .thenReturn(CompletableFuture.completedFuture(Optional.of(OneActCellar.ACT)));
     when(pages.open(any(), any(), any(), any())).thenReturn(page(new ActPage.NoText()));
+    when(pages.amends(any(), eq(AMENDMENT))).thenReturn(true);
+    when(pages.lists(any(), eq(AMENDMENT))).thenReturn(true);
+    when(pages.lists(any(), eq(OneActCellar.CELEX))).thenReturn(true);
   }
 
   static Stream<Arguments> eachFormOfTheAddressOpensItsText() {
@@ -104,7 +108,7 @@ class ActControllerIT {
         "/eli/reg_impl/2015/1998/xxx",
         AFTER + "?with=ABC",
         ACT + "?changes=shown",
-        // 2026/449 is in the list of amending acts, 32099R0001 is not.
+        // The pages answer that 2026/449 is an amending act of the page, and 32099R0001 is not.
         ACT + "/after/32099R0001",
         AFTER + "?with=32099R0001",
         AFTER + "/changes/"

@@ -276,9 +276,26 @@ class ActPageModuleIT {
   void citesAKeptDeletionInTheHistoryOfItsProvision() {
     var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
 
-    assertThat(pages.history(page, new ProvisionId.Deleted("anx/pnt_6.8.5.5")))
+    var deleted = new ProvisionId.Deleted("anx/pnt_6.8.5.5");
+    assertThat(pages.history(page, deleted))
         .hasValueSatisfying(history ->
             assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "6.8.5.5")));
+    assertThat(pages.hasAHistory(page, deleted)).isTrue();
+    assertThat(pages.hasAHistory(page, new ProvisionId.Occurrence(POINT_C.eId()))).isTrue();
+    assertThat(pages.hasAHistory(page, new ProvisionId.Deleted(POINT_C.eId()))).isFalse();
+  }
+
+  @Test
+  void saysWhichActsAreAmendingActsOfThePage() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var none = new ActIdentifier("32099R0001");
+
+    assertThat(pages.amends(page, FEBRUARY_2026)).isTrue();
+    assertThat(pages.amends(page, AVSEC)).isFalse();
+    assertThat(pages.amends(page, none)).isFalse();
+    assertThat(pages.lists(page, FEBRUARY_2026)).isTrue();
+    assertThat(pages.lists(page, AVSEC)).isTrue();
+    assertThat(pages.lists(page, none)).isFalse();
   }
 
   @Test

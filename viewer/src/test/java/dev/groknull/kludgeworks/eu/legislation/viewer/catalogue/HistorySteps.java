@@ -427,6 +427,13 @@ public class HistorySteps {
         .doesNotContain(provision);
   }
 
+  @Then("the text of {day} has a link to the history of the deleted {place}")
+  public void deletedHistoryLink(LocalDate day, Place place) {
+    var provision = new ProvisionId.Deleted(occurrence(day, place));
+    assertThat(the.history().withAHistory(the.act(), Language.ENG, the.version(day), the.texts()))
+        .contains(provision);
+  }
+
   @Then("{act} changed it at {place}")
   public void changedAt(ActIdentifier act, Place place) {
     assertThat(history.changes())

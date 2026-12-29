@@ -332,8 +332,9 @@ class ActController {
       // The compared act has a later text than the selected one.
       return noPage(frame);
     }
-    if ((address.text() instanceof ActAddress.Text.After(var amendment) && !amends(page, amendment))
-        || (address.with() != null && !lists(page, address.with()))) {
+    if ((address.text() instanceof ActAddress.Text.After(var amendment)
+            && !pages.amends(page, amendment))
+        || (address.with() != null && !pages.lists(page, address.with()))) {
       return noPage(frame);
     }
     var opened = detail == null ? Optional.<ActDetail>empty() : detail(page, detail);
@@ -366,7 +367,10 @@ class ActController {
             || page.changes().stream().noneMatch(change -> change.id().equals(difference)))) {
       return Optional.empty();
     }
-    var history = pages.history(page, provision).filter(each -> !each.changes().isEmpty());
+    if (!pages.hasAHistory(page, provision)) {
+      return Optional.empty();
+    }
+    var history = pages.history(page, provision);
     if (amendment == null) {
       return history.map(each -> new ActDetail.History(address, each));
     }
@@ -393,15 +397,7 @@ class ActController {
       ActPage text, ActDetailAddress address, ActPage.Wording change, ProvisionId provision) {
     var ready = (ActPage.Ready) text.texts();
     var history =
-        address.getProvision() != null
-                || text.withAHistory().contains(provision)
-                || (provision instanceof ProvisionId.Deleted
-                    && pages
-                        .history(text, provision)
-                        .filter(each -> !each.changes().isEmpty())
-                        .isPresent())
-            ? provision
-            : null;
+        address.getProvision() != null || pages.hasAHistory(text, provision) ? provision : null;
     return new ActDetail.Wording(
         address,
         change,
@@ -432,17 +428,6 @@ class ActController {
         .map(plain ->
             new ReadyText(
                 new ActText<>(plain.element(), List.of()), image(plain.text().id()), null));
-  }
-
-  /** Returns whether {@code amendment} is an amending act of the page, not the act as adopted. */
-  private static boolean amends(ActPage page, ActIdentifier amendment) {
-    return page.amendingActs().stream()
-        .anyMatch(line -> !line.adopted() && line.reference().act().equals(amendment));
-  }
-
-  /** Returns whether {@code act} is in the list of amending acts of the page. */
-  private static boolean lists(ActPage page, ActIdentifier act) {
-    return page.amendingActs().stream().anyMatch(line -> line.reference().act().equals(act));
   }
 
   private static ResponseEntity<ComposeHtml> noPage(Frame frame) {

@@ -24,8 +24,9 @@ import org.jspecify.annotations.Nullable;
  *
  * @param outline the outline of the later text, with the provisions that have a change marked
  * @param withAHistory the provisions of the later text that have a history to open: the live
- *     provisions with a change of their own by an act that the text includes, and the title if it
- *     has a history ({@code Histories.provisionsWithAHistory}). Empty if the text is not ready.
+ *     provisions with a change of their own by an act that the text includes, the kept deletions
+ *     whose history names an act, and the title if it has a history ({@code
+ *     Histories.provisionsWithAHistory}). Empty if the text is not ready.
  */
 @ValueObject
 public record ActPage(

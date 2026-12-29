@@ -477,6 +477,22 @@ class ActPageService implements ActPages {
   }
 
   @Override
+  public boolean hasAHistory(ActPage page, ProvisionId provision) {
+    return page.withAHistory().contains(provision);
+  }
+
+  @Override
+  public boolean amends(ActPage page, ActIdentifier act) {
+    return page.amendingActs().stream()
+        .anyMatch(line -> !line.adopted() && line.reference().act().equals(act));
+  }
+
+  @Override
+  public boolean lists(ActPage page, ActIdentifier act) {
+    return page.amendingActs().stream().anyMatch(line -> line.reference().act().equals(act));
+  }
+
+  @Override
   public Optional<ActPage.OpenChange> change(ActPage page, DifferenceId difference) {
     if (!(page.texts() instanceof ActPage.Ready(var earlier, var later)) || earlier == null) {
       return Optional.empty();

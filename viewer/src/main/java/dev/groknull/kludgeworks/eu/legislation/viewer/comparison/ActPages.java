@@ -50,6 +50,21 @@ public interface ActPages {
    */
   Optional<ActPage.PlainText> plainText(ActPage page);
 
+  /**
+   * Returns whether {@code provision} of the later text of the page has a history to open. A kept
+   * deletion can have one. Returns false unless the texts of the page are ready.
+   */
+  boolean hasAHistory(ActPage page, ProvisionId provision);
+
+  /** Returns whether {@code act} is an amending act of the page. The act itself is not one. */
+  boolean amends(ActPage page, ActIdentifier act);
+
+  /**
+   * Returns whether the list of amending acts of the page names {@code act}: an amending act or the
+   * act as adopted. The other text of a comparison is the text after such an act.
+   */
+  boolean lists(ActPage page, ActIdentifier act);
+
   Optional<ActPage.OpenChange> change(ActPage page, DifferenceId difference);
 
   Optional<ActPage.History> history(ActPage page, ProvisionId provision);

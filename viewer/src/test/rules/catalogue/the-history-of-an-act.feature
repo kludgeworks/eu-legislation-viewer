@@ -419,6 +419,7 @@ Feature: The history of an act
       And the text of 22 March 2026 has only the deleted annex point 6.8.1.7
       And in the text of 22 March 2026, the acts that changed the deleted annex point 6.8.1.7 are, newest first, 2026/449, 2021/255, 2020/910
       And 2020/910 changed it at annex point 6.8.1.7
+      And the text of 22 March 2026 has a link to the history of the deleted annex point 6.8.1.7
 
     Example: A deleted provision with no change of its act at it
       Given the act 767/2008 as Cellar has it
