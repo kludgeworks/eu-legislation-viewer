@@ -144,7 +144,7 @@ class IngestService implements Ingest {
 
   @Override
   public Map<String, IngestProgress> progress(Collection<String> celexes, Language language) {
-    return jobs.findAll(celexes, language).stream()
+    return jobs.allFor(celexes, language).stream()
         .collect(Collectors.toMap(IngestJob::celex, IngestJob::ingestProgress));
   }
 

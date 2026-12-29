@@ -23,7 +23,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -155,7 +154,6 @@ class ApiPreparationControllerIT {
             Instant.parse("2021-06-01T08:00:00Z"),
             settledAt,
             held,
-            List.of(),
             0);
     when(texts.preparation(OneActCellar.ACT, Language.ENG)).thenReturn(preparation);
   }

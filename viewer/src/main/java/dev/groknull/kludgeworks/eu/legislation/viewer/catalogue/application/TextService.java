@@ -6,10 +6,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ConsecutiveTextsBuilt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LanguageAdded;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation.Entry;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationChanged;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationCompleted;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationFailed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
@@ -22,20 +19,21 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.VersionWithdrawn;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionFailed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionPostponed;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionRequested;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionRequested.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionStarted;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Ingest;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestProgress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.TextConverted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Clock;
-import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,21 +44,16 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Prepares an act in a language, and stores the state of the texts of its versions. It asks ingest
- * for a text with {@link ConversionRequested}, and stores each state as the events of ingest tell
- * it, each event in its own transaction. A text can be waiting, being converted, waiting again
- * after a failed attempt, ready, or failed.
+ * Prepares an act in a language, and tells the state of the texts of its versions. It asks ingest
+ * for a text with {@link Ingest#request}, and reads how far each is from the jobs of ingest. A text
+ * that the content module has is ready, whatever its job says.
  *
  * <ul>
- *   <li>Each change to a text is an entry of the log of the preparation of its act. It publishes a
- *       {@link PreparationChanged} event.
- *   <li>The last text to settle settles the preparation, once. This publishes {@link
- *       PreparationCompleted}, or {@link PreparationFailed} if no text was built.
- *   <li>To prepare an act starts its preparation, and queues and asks for the texts that are not
- *       stored yet. A text is asked for once, in the transaction that queues it: the event registry
- *       keeps the request until ingest has it.
- *   <li>To try an act again queues its failed texts again, where that may help, and asks for them
- *       again. It also starts the preparation again.
+ *   <li>To prepare an act asks for the texts that the content module does not have. Once the
+ *       preparation of a reader has settled, it asks for them as {@link Reason#ADDED}, so that they
+ *       arrive without the pages waiting again.
+ *   <li>To try an act again asks for its failed texts again, where that may help.
+ *   <li>The events of ingest publish a {@link PreparationChanged} event.
  *   <li>When a text is built, and the text of the version before or after it in the language is
  *       built too, it publishes a {@link ConsecutiveTextsBuilt} event for each such pair. A reader
  *       will probably compare them, so another module can get ready before the reader asks.
@@ -74,9 +67,7 @@ import org.springframework.transaction.annotation.Transactional;
 class TextService implements Texts {
   private static final Logger LOG = LoggerFactory.getLogger(TextService.class);
 
-  private final TextProgressStore progress;
   private final Content content;
-  private final PreparationStore preparations;
   private final ActStore acts;
   private final Ingest ingest;
   private final ApplicationEventPublisher events;
@@ -84,17 +75,13 @@ class TextService implements Texts {
   private final TheVersions theVersions;
 
   TextService(
-      TextProgressStore progress,
       Content content,
-      PreparationStore preparations,
       ActStore acts,
       Ingest ingest,
       ApplicationEventPublisher events,
       Clock clock,
       TheVersions theVersions) {
-    this.progress = progress;
     this.content = content;
-    this.preparations = preparations;
     this.acts = acts;
     this.ingest = ingest;
     this.events = events;
@@ -105,19 +92,13 @@ class TextService implements Texts {
   @Override
   @Transactional
   public Preparation prepare(Act act, Language language) {
-    for (var celex : progress.queue(celexes(act, language), language)) {
-      events.publishEvent(new ConversionRequested(celex, language, Reason.NEEDED));
-    }
-    // Start the preparation after the texts, because a change of a text locks the text first and
-    // then the preparation.
-    preparations.start(act.id(), language);
-    var settled =
-        preparations
-            .lock(act.id(), language)
-            .filter(kept -> settle(act, language, kept))
-            .isPresent();
-    if (settled) {
-      events.publishEvent(new PreparationChanged(act.id(), language));
+    var celexes = celexes(act, language);
+    var stored = content.texts(celexes, language);
+    var missing = celexes.stream().filter(celex -> !stored.containsKey(celex)).toList();
+    if (!missing.isEmpty()) {
+      var asked = asked(ingest.progress(celexes, language).values());
+      var settled = !asked.isEmpty() && asked.stream().allMatch(job -> job.finishedAt() != null);
+      ingest.request(missing, language, settled ? Reason.ADDED : Reason.NEEDED);
     }
     return read(act, language);
   }
@@ -125,21 +106,21 @@ class TextService implements Texts {
   @Override
   @Transactional
   public void retry(Act act, Language language) {
-    var retried = 0;
-    for (var text : texts(celexes(act, language), language).entrySet()) {
-      if (text.getValue().retryable() && progress.requeue(text.getKey(), language)) {
-        events.publishEvent(new ConversionRequested(text.getKey(), language, Reason.RETRIED));
-        retried++;
-      }
-    }
-    if (retried == 0) {
+    var celexes = celexes(act, language);
+    var retryable =
+        texts(celexes, language, ingest.progress(celexes, language)).entrySet().stream()
+            .filter(text -> text.getValue().retryable())
+            .map(Map.Entry::getKey)
+            .toList();
+    var retried =
+        retryable.isEmpty()
+            ? List.<String>of()
+            : ingest.request(retryable, language, Reason.RETRIED);
+    if (retried.isEmpty()) {
       LOG.debug("Nothing of {} in {} to try again", act.id(), language.code());
       return;
     }
-    // Restart the preparation after the texts, because a change of a text locks the text first
-    // and then the preparation.
-    preparations.restart(act.id(), language);
-    LOG.info("Trying {} in {} again: {} versions", act.id(), language.code(), retried);
+    LOG.info("Trying {} in {} again: {} versions", act.id(), language.code(), retried.size());
     events.publishEvent(new PreparationChanged(act.id(), language));
   }
 
@@ -178,9 +159,7 @@ class TextService implements Texts {
   /**
    * {@inheritDoc}
    *
-   * <p>It reads the texts, the preparation and its entries in one snapshot of the database. In
-   * separate snapshots, a text that fails between the reads shows as converting in a preparation
-   * that has settled with its failure.
+   * <p>It reads the texts and the jobs in one snapshot of the database.
    */
   @Override
   @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -192,116 +171,65 @@ class TextService implements Texts {
   private Preparation read(Act act, Language language) {
     var versions = theVersions.versions(act, language);
     var celexes = versions.stream().map(Version::celex).toList();
-    var kept = texts(celexes, language);
+    var jobs = ingest.progress(celexes, language);
+    var kept = texts(celexes, language, jobs);
     var texts = new LinkedHashMap<Version, Text>();
     for (var version : versions) {
-      texts.put(version, kept.getOrDefault(version.celex(), new Text.Waiting(0)));
+      texts.put(version, Objects.requireNonNull(kept.get(version.celex())));
     }
-    var preparation = preparations.find(act.id(), language);
+    var asked = asked(jobs.values());
+    var started =
+        asked.stream()
+            .map(IngestProgress::requestedAt)
+            .max(Comparator.naturalOrder())
+            .orElseGet(clock::instant);
+    // With no job that a reader asked for, an act with a text to read has settled.
+    Instant settledAt = null;
+    if (texts.values().stream().anyMatch(Text::settled)
+        && asked.stream().allMatch(job -> job.finishedAt() != null)) {
+      settledAt =
+          asked.stream()
+              .map(job -> Objects.requireNonNull(job.finishedAt()))
+              .max(Comparator.naturalOrder())
+              .orElse(started);
+    }
     var waiting =
         texts.values().stream().noneMatch(Text.Converting.class::isInstance)
             && texts.values().stream().anyMatch(Text.Waiting.class::isInstance);
     return new Preparation(
         act.id(),
         language,
-        preparation.map(PreparationStore.Kept::started).orElseGet(clock::instant),
-        preparation.map(PreparationStore.Kept::settledAt).orElse(null),
+        started,
+        settledAt,
         texts,
-        preparations.entries(act.id(), language),
         waiting ? ingest.ahead(celexes, language) : 0);
   }
 
-  /**
-   * Settles the act's preparation if every text is settled. {@code kept} is the preparation as
-   * locked. It settles once, and the last change of its texts sees the others. Returns whether it
-   * settled now.
-   */
-  private boolean settle(Act act, Language language, PreparationStore.Kept kept) {
-    if (kept.settledAt() != null) {
-      return false;
-    }
-    // It runs in the transaction of the caller, which locks the preparation.
-    var preparation = read(act, language);
-    if (!preparation.settled()) {
-      return false;
-    }
-    var prepared = preparation.ready() > 0;
-    if (!preparations.settle(act.id(), language, prepared)) {
-      return false;
-    }
-    LOG.info(
-        "Prepared {} in {}: {} of {} versions built, {} failed, in {} s",
-        act.id(),
-        language.code(),
-        preparation.ready(),
-        preparation.size(),
-        preparation.failed(),
-        Duration.between(kept.started(), clock.instant()).toSeconds());
-    events.publishEvent(
-        prepared
-            ? new PreparationCompleted(
-                act.id(), language, preparation.ready(), preparation.failed())
-            : new PreparationFailed(act.id(), language));
-    return true;
+  /** Returns the jobs that a reader asked for. */
+  private static List<IngestProgress> asked(Collection<IngestProgress> jobs) {
+    return jobs.stream()
+        .filter(job -> job.reason() == Reason.NEEDED || job.reason() == Reason.RETRIED)
+        .toList();
   }
 
   @ApplicationModuleListener
   void on(ConversionStarted started) {
-    var act = acts.findByVersion(started.celex());
-    if (act.isPresent() && progress.start(started.celex(), started.language(), started.attempt())) {
-      LOG.debug(
-          "{} in {} is being converted, attempt {}",
-          started.celex(),
-          started.language().code(),
-          started.attempt());
-      changed(
-          act.orElseThrow(),
-          started.celex(),
-          started.language(),
-          Entry.Kind.STARTED,
-          started.attempt(),
-          null);
-    }
+    changed(started.celex(), started.language());
   }
 
   @ApplicationModuleListener
   void on(ConversionPostponed deferred) {
-    var act = acts.findByVersion(deferred.celex());
-    if (act.isPresent()
-        && progress.defer(deferred.celex(), deferred.language(), deferred.attempt())) {
-      LOG.debug(
-          "{} in {} waits again after attempt {}",
-          deferred.celex(),
-          deferred.language().code(),
-          deferred.attempt());
-      changed(
-          act.orElseThrow(),
-          deferred.celex(),
-          deferred.language(),
-          Entry.Kind.POSTPONED,
-          deferred.attempt(),
-          null);
-    }
+    changed(deferred.celex(), deferred.language());
   }
 
   @ApplicationModuleListener
   void on(ConversionFailed failed) {
-    var act = acts.findByVersion(failed.celex());
-    if (act.isPresent()
-        && progress.fail(failed.celex(), failed.language(), failed.failure(), failed.trace())) {
-      LOG.debug(
-          "{} in {} couldn't be converted: {}",
-          failed.celex(),
-          failed.language().code(),
-          failed.failure());
-      changed(
-          act.orElseThrow(),
-          failed.celex(),
-          failed.language(),
-          Entry.Kind.FAILED,
-          null,
-          failed.failure());
-    }
+    LOG.debug(
+        "{} in {} couldn't be converted: {}",
+        failed.celex(),
+        failed.language().code(),
+        failed.failure());
+    changed(failed.celex(), failed.language());
   }
 
   @ApplicationModuleListener
@@ -332,10 +260,8 @@ class TextService implements Texts {
       events.publishEvent(new VersionWithdrawn(built.celex()));
       return;
     }
-    if (progress.keep(built.celex(), built.language())) {
-      LOG.info("{} in {} is ready", built.celex(), built.language().code());
-      changed(act.orElseThrow(), built.celex(), built.language(), Entry.Kind.BUILT, null, null);
-    }
+    LOG.info("{} in {} is ready", built.celex(), built.language().code());
+    events.publishEvent(new PreparationChanged(act.orElseThrow().id(), built.language()));
     var timeline = theVersions.in(act.orElseThrow(), built.language());
     if (timeline.isEmpty()) {
       return;
@@ -362,54 +288,53 @@ class TextService implements Texts {
 
   /**
    * Prepares the text of a version in a language, which Cellar added or, {@code again},
-   * republished. It is queued and asked for, whether or not the act was ever prepared in the
-   * language. A text ready already stays as it is, and is read, until the new text replaces it in
-   * the content module. A text that failed is queued again. Each of these is idempotent: an event
-   * handed out twice asks for the text once, or converts it again to the same text.
+   * republished. It is asked for, whether or not the act was ever prepared in the language. A text
+   * ready already is read until the new text replaces it in the content module. Ingest makes this
+   * idempotent.
    */
   private void prepareText(ActIdentifier act, String celex, Language language, boolean again) {
-    var queued = !progress.queue(List.of(celex), language).isEmpty();
-    var changed = again && progress.requeue(celex, language);
-    if (again) {
-      events.publishEvent(new ConversionRequested(celex, language, Reason.REPUBLISHED));
-    } else if (queued) {
-      events.publishEvent(new ConversionRequested(celex, language, Reason.NEEDED));
-    }
+    var queued =
+        ingest.request(List.of(celex), language, again ? Reason.REPUBLISHED : Reason.ADDED);
     LOG.info(
         "Preparing {} of {} in {}{}",
         celex,
         act,
         language.code(),
         again ? " again: Cellar republished it" : "");
-    if (changed) {
+    if (again && !queued.isEmpty()) {
       events.publishEvent(new PreparationChanged(act, language));
     }
   }
 
-  /**
-   * Records that a text of the act changed. The change is an entry of the log of its preparation in
-   * the language, and it may settle the preparation. The preparation is locked first, so the
-   * reference of the entry to it waits on no other change.
-   */
-  private void changed(
-      Act act,
-      String celex,
-      Language language,
-      Entry.Kind kind,
-      @Nullable Integer attempt,
-      @Nullable Failure failure) {
-    var kept = preparations.lock(act.id(), language);
-    preparations.entry(act.id(), language, celex, kind, attempt, failure);
-    kept.ifPresent(each -> settle(act, language, each));
-    events.publishEvent(new PreparationChanged(act.id(), language));
+  /** Records that a text changed, if the catalogue has its version. */
+  private void changed(String celex, Language language) {
+    acts.findByVersion(celex)
+        .ifPresent(act -> events.publishEvent(new PreparationChanged(act.id(), language)));
   }
 
-  /**
-   * Returns the texts of these versions in the language as they stand, by CELEX, with the texts
-   * that the content module has for them.
-   */
-  private Map<String, Text> texts(Collection<String> celexes, Language language) {
-    return progress.texts(celexes, language, content.texts(celexes, language));
+  /** Returns the text of each of these versions in the language as it stands, by CELEX. */
+  private Map<String, Text> texts(
+      List<String> celexes, Language language, Map<String, IngestProgress> jobs) {
+    var stored = content.texts(celexes, language);
+    var texts = new LinkedHashMap<String, Text>();
+    for (var celex : celexes) {
+      var text = stored.get(celex);
+      texts.put(celex, text != null ? new Text.Ready(text) : unbuilt(jobs.get(celex)));
+    }
+    return texts;
+  }
+
+  /** The state of a text that the content module does not have. */
+  private static Text unbuilt(@Nullable IngestProgress job) {
+    if (job == null) {
+      return new Text.Waiting(0);
+    }
+    return switch (job.progress()) {
+      case QUEUED -> new Text.Waiting(job.attempts());
+      case RUNNING -> new Text.Converting(job.attempts());
+      case BUILT -> new Text.Waiting(0);
+      case FAILED -> new Text.Failed(Objects.requireNonNull(job.failure()), job.failureTrace());
+    };
   }
 
   /** Tells that {@code earlier} and {@code later}, texts of consecutive versions, are built. */

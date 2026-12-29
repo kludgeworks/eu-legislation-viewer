@@ -18,7 +18,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -66,7 +65,7 @@ class EndsTest {
             act,
             Language.ENG,
             compared,
-            new Preparation(act.id(), Language.ENG, started, null, texts, List.of(), 0),
+            new Preparation(act.id(), Language.ENG, started, null, texts, 0),
             (versions, selected, start, through) -> new AmendmentTexts(start.earlier(), through))
         .texts();
   }

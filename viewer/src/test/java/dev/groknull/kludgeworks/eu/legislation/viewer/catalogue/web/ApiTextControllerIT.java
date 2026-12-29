@@ -266,7 +266,6 @@ class ApiTextControllerIT {
             Instant.parse("2021-06-01T08:00:00Z"),
             null,
             states,
-            List.of(),
             0);
     when(texts.prepare(OneActCellar.ACT, Language.ENG)).thenReturn(preparation);
   }

@@ -31,8 +31,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Tests the texts of versions through the module's API. The tests prepare a whole act. The ingest
  * module builds its versions in the background on the converter's fixtures, {@code FormexFixtures}.
  *
- * <p>The texts are kept as the events say, in any order the events arrive. When a version and the
- * one before it are both built, the module publishes {@link ConsecutiveTextsBuilt}.
+ * <p>The state of a text is read from its job in ingest, and from the content module. When a
+ * version and the one before it are both built, the module publishes {@link ConsecutiveTextsBuilt}.
  */
 @Kind.ModuleIT(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Import({OneActCellar.class, FormexFixturesConfiguration.class, TextsModuleIT.Heard.class})
@@ -74,18 +74,7 @@ class TextsModuleIT {
             failed -> assertThat(failed.failure()).isEqualTo(Failure.UNAVAILABLE));
     var text = ((Text.Ready) Objects.requireNonNull(prepared.texts().get(version))).text();
     assertThat(content.read(text)).isPresent();
-    await().until(() -> kept(version.celex()), kept -> kept == 1);
-    // The preparation settles once. It records what was done to each version as it happened.
     assertThat(prepared.took()).isPresent();
-    assertThat(prepared.entries())
-        .filteredOn(step -> step.celex().equals(version.celex()))
-        .extracting(Preparation.Entry::kind)
-        .containsExactly(Preparation.Entry.Kind.STARTED, Preparation.Entry.Kind.BUILT);
-    assertThat(
-            prepared.entries().stream()
-                .filter(step -> step.kind() == Preparation.Entry.Kind.BUILT)
-                .map(Preparation.Entry::took))
-        .allSatisfy(took -> assertThat(took).isNotNull());
   }
 
   /** Cellar lists Formex of 2015/1998 in English and French only. */
@@ -116,10 +105,8 @@ class TextsModuleIT {
             "test",
             LegalTexts.sample("06.02.1/02015R1998-20260322.xml"));
 
-    // The later text is built first. It is kept with no text before it. The event comes when the
-    // earlier text is kept.
+    // The events of ingest arrive in any order.
     built(later);
-    await().until(() -> kept(later.celex()), kept -> kept == 1);
     built(earlier);
 
     await()
@@ -155,33 +142,16 @@ class TextsModuleIT {
                 + " 'FRA'")
         .param(celex)
         .update();
-    jdbc.sql(
-            "update text_progress set failure = 'UNAVAILABLE' where celex = ? and language_code ="
-                + " 'FRA'")
-        .param(celex)
-        .update();
 
     texts.retry(act, Language.FRA);
 
-    // The act is prepared again. Only the failed version is tried again. It fails as the fixtures
-    // do in French.
+    // Only the failed version is tried again. It fails as the fixtures do in French.
     var prepared =
         await()
             .atMost(Duration.ofMinutes(1))
             .until(
                 () -> texts.preparation(act, Language.FRA),
-                preparation ->
-                    preparation.settledAt() != null
-                        && preparation.entries().stream()
-                            .anyMatch(step -> step.kind() == Preparation.Entry.Kind.FAILED));
-    // The steps are either "started, then failed" or only "failed". The events arrive in any
-    // order, and a text that failed does not start after that.
-    assertThat(prepared.entries())
-        .allSatisfy(step -> assertThat(step.celex()).isEqualTo(celex))
-        .extracting(Preparation.Entry::kind)
-        .isIn(
-            List.of(Preparation.Entry.Kind.STARTED, Preparation.Entry.Kind.FAILED),
-            List.of(Preparation.Entry.Kind.FAILED));
+                preparation -> preparation.settledAt() != null);
     assertThat(prepared.texts().get(consolidation()))
         .isInstanceOfSatisfying(
             Text.Failed.class,
@@ -203,16 +173,6 @@ class TextsModuleIT {
   private void built(Version version) {
     transaction.executeWithoutResult(
         status -> events.publishEvent(new TextConverted(version.celex(), Language.ENG)));
-  }
-
-  /** How many texts in English of {@code celex} are kept as built. */
-  private long kept(String celex) {
-    return jdbc.sql(
-            "select count(*) from text_progress where celex = ? and language_code = 'ENG' and"
-                + " progress = 'BUILT'")
-        .param(celex)
-        .query(Long.class)
-        .single();
   }
 
   /** Keeps each {@link ConsecutiveTextsBuilt} and {@link ConversionRequested} that it publishes. */

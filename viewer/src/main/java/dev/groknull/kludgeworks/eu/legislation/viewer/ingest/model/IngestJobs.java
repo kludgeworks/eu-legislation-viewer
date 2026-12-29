@@ -35,7 +35,7 @@ public interface IngestJobs {
   void need(String celex, Language language);
 
   /** Returns the jobs that the texts have. */
-  List<IngestJob> findAll(Collection<String> celexes, Language language);
+  List<IngestJob> allFor(Collection<String> celexes, Language language);
 
   /** Removes the jobs of the CELEX, in every language. Returns how many it removed. */
   int delete(String celex);

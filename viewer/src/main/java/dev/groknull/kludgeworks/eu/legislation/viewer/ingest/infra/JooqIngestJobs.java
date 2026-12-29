@@ -76,7 +76,7 @@ class JooqIngestJobs implements IngestJobs {
   }
 
   @Override
-  public List<IngestJob> findAll(Collection<String> celexes, Language language) {
+  public List<IngestJob> allFor(Collection<String> celexes, Language language) {
     return db.selectFrom(INGEST_JOB)
         .where(INGEST_JOB.CELEX.in(celexes), INGEST_JOB.LANGUAGE_CODE.eq(language))
         .fetch()

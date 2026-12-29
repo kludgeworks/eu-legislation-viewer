@@ -9,7 +9,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.OpenStreams;
 import java.time.Instant;
 import java.util.LinkedHashMap;
-import java.util.List;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Import;
 
@@ -32,12 +31,6 @@ public class ControllerTesting {
         .versions()
         .forEach(version -> texts.put(version, new Text.Waiting(0)));
     return new Preparation(
-        OneActCellar.CELEX,
-        language,
-        Instant.parse("2026-11-06T08:00:00Z"),
-        null,
-        texts,
-        List.of(),
-        0);
+        OneActCellar.CELEX, language, Instant.parse("2026-11-06T08:00:00Z"), null, texts, 0);
   }
 }
