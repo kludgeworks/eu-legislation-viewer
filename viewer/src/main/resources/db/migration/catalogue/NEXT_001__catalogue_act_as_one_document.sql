@@ -1,7 +1,9 @@
 -- SPDX-License-Identifier: MIT
 -- An act is one aggregate, read and written whole, so it is one row with one document. It is a new
 -- table, not a column of act: a pod of the release that runs while this one deploys then never sees
--- an act without its versions. A change that such a pod records is found again by the next scan.
+-- an act without its versions. A change that such a pod records is found again by the next scan,
+-- if the deploy takes less time than the overlap of the scan (viewer.catalogue.changes.overlap,
+-- 30 minutes).
 create table catalogued_act (
   celex act_identifier primary key,
   eli text unique,

@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: MIT
--- Emptied for: the viewer has no treaty, so a treaty that the catalogue holds goes (2026-12-10).
+-- Emptied for: the truncate also empties catalogued_act, the table that holds each act as one
+-- document (2026-12-29).
 -- Flyway runs this again each time its text changes. To empty the catalogue again, change the line
 -- above to say why. Every act is then looked up again, and every text converted again. The
 -- sequences go on, so no identity is used again (the HTML cache keys on the identities of texts).
@@ -35,6 +36,7 @@ begin
       'catalogue_search_stage_expression',
       'catalogue_search_stage_work',
       'catalogue_search_work',
+      'catalogued_act',
       'change_scan',
       'expression',
       'preparation',

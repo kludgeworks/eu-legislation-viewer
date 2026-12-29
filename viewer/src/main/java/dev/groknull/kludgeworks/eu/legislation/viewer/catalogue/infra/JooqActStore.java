@@ -2,6 +2,8 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra;
 
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.Tables.CATALOGUED_ACT;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.Tables.PREPARATION_ENTRY;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.Tables.TEXT_PROGRESS;
 import static org.jooq.impl.DSL.any;
 import static org.jooq.impl.DSL.arrayOverlap;
 import static org.jooq.impl.DSL.currentInstant;
@@ -168,6 +170,8 @@ class JooqActStore implements ActStore {
   @Override
   @Transactional
   public void withdraw(ActIdentifier id, String celex) {
+    db.deleteFrom(PREPARATION_ENTRY).where(PREPARATION_ENTRY.CELEX.eq(celex)).execute();
+    db.deleteFrom(TEXT_PROGRESS).where(TEXT_PROGRESS.CELEX.eq(celex)).execute();
     db.select(CATALOGUED_ACT.DOCUMENT, CATALOGUED_ACT.MISSING)
         .from(CATALOGUED_ACT)
         .where(CATALOGUED_ACT.CELEX.eq(id))
