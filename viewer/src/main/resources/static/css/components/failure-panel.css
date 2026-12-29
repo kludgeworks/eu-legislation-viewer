@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 
-/* Why the viewer cannot show a text, in the place of the text (catalogue/web/TextSlots.kt). It says
- * what happened, which text it is, and the actions that can help. A fault of the source or of the
- * viewer has a red head. A state of the data, for example no text in a language, has a grey head. */
+/* Why the viewer cannot answer, for example when the lookup of an act ends without the act
+ * (catalogue/web/ActLookup.kt, catalogue/web/Unanswered.kt). It says what happened and the actions
+ * that can help. A fault of the source or of the viewer has a red head. A state of the data has a
+ * grey head. */
 @layer components {
   @scope (.failure-panel) {
     :scope {
@@ -76,13 +77,6 @@
       font-weight: var(--weight-medium);
       min-block-size: var(--control-m);
       padding: 0 var(--space-6);
-    }
-
-    .report {
-      color: var(--muted);
-      font-size: var(--text-xs);
-      margin: 0;
-      padding: 0 var(--space-6) var(--space-5);
     }
 
     @media (hover: hover) {
