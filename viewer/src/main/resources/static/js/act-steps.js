@@ -76,6 +76,8 @@ export const start = (root) => {
   // The change that a button asked for. At the start or the end of the document the scroll stops
   // before that change reaches the reading line.
   let requested = -1;
+  // The scroll position after the last step. A scroll by the reader cancels the step.
+  let stepped = window.scrollY;
 
   /** @param {number} index */
   const show = (index) => {
@@ -94,6 +96,10 @@ export const start = (root) => {
   };
 
   const follow = () => {
+    if (window.scrollY !== stepped) {
+      requested = -1;
+      stepped = window.scrollY;
+    }
     const scroller = document.scrollingElement;
     if (window.scrollY <= 0 || !scroller) {
       show(requested);
@@ -120,6 +126,7 @@ export const start = (root) => {
     const line = top + which.getBoundingClientRect().height + gap;
     requested = index;
     window.scrollBy({ top: sign.getBoundingClientRect().top - line, behavior: "instant" });
+    stepped = window.scrollY;
     follow();
   };
 

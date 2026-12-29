@@ -70,6 +70,9 @@ class TheActViewTest {
   // The text keeps a deleted point 6.1.3 and has a live point 6.1.3 after it.
   private static final ProvisionId KEPT = new ProvisionId.Deleted("anx/pnt_6.1.3");
   private static final ProvisionId LIVE_AFTER_KEPT = new ProvisionId.Occurrence("anx/pnt_6.1.3");
+  // One deletion keeps points 6.8.1.6 to 6.8.1.9; two of them have a link here.
+  private static final ProvisionId KEPT_FIRST = new ProvisionId.Deleted("anx/pnt_6.8.1.6");
+  private static final ProvisionId KEPT_THIRD = new ProvisionId.Deleted("anx/pnt_6.8.1.8");
 
   @Test
   void aReadyPageShowsEachChangeWithItsActAndCountsOnlyTheChangesOfItsAct() {
@@ -141,6 +144,20 @@ class TheActViewTest {
     assertThat(doc.select("a.tag").eachAttr("href"))
         .filteredOn(href -> href.matches(".*history=anx%2Fpnt_6\\.1\\.3[#&].*"))
         .hasSize(1);
+  }
+
+  @Test
+  void eachDeletedProvisionWithALinkHasItsControlBesideItsNumberInTheFlowOfTheDeletion() {
+    var doc = render(AFTER, page(ready(), null), ready(TEXT), null);
+
+    var deletion = doc.select("div.deleted[data-deleted^=anx/pnt_6.8.1.6]");
+    assertThat(deletion.select("> .tag")).isEmpty();
+    var provisions = deletion.select("> .deleted-provision");
+    assertThat(provisions.eachText()).containsExactly("6.8.1.6", "6.8.1.8");
+    assertThat(provisions.select("> a.tag").eachAttr("href"))
+        .satisfiesExactly(
+            href -> assertThat(href).contains("history=deleted%2Fanx%2Fpnt_6.8.1.6"),
+            href -> assertThat(href).contains("history=deleted%2Fanx%2Fpnt_6.8.1.8"));
   }
 
   @Test
@@ -496,7 +513,15 @@ class TheActViewTest {
                 true,
                 List.of(
                     new ActPage.Section("anx/pnt_6", "point", "6.", "", true, false, List.of())))),
-        List.of(TAGGED, TAG_IN_PARAGRAPH, TAG_IN_DELETION, DIRECT_TAG, KEPT, LIVE_AFTER_KEPT),
+        List.of(
+            TAGGED,
+            TAG_IN_PARAGRAPH,
+            TAG_IN_DELETION,
+            DIRECT_TAG,
+            KEPT,
+            LIVE_AFTER_KEPT,
+            KEPT_FIRST,
+            KEPT_THIRD),
         List.of(
             line(ADOPTED, true, false, LocalDate.parse("2016-02-01")),
             line(SEPTEMBER_2025, false, false, LocalDate.parse("2025-06-01")),

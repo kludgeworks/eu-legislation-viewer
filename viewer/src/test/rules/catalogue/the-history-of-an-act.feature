@@ -462,9 +462,10 @@ Feature: The history of an act
   Rule: the-link-to-a-history · The link to the history of a provision
     # @start region="the-link-to-a-history"
     A provision has a link to its history if the history names an act, and if one of these applies:
-    - No provision of the text holds it.
-    - Cellar names a change at the provision itself.
-    - The history of the provision that holds it names different acts.
+    - Cellar names a change by an act that the history names, at the provision or in a part of it
+      that the text does not number.
+    - The history of the provision that holds it names different acts. This applies also if no
+      provision of the text holds it.
 
     The history of a provision opens at its address if it names an act.
     # @end
@@ -483,8 +484,16 @@ Feature: The history of an act
       And the viewer makes its texts where the converter has a sample
       Then in the text of 22 March 2026, the acts that changed annex point 6.6.2 are, newest first, 2017/815
       And in the text of 22 March 2026, the acts that changed annex point 6.6.2.2 are, newest first, 2017/815
-      And Cellar names a change of 2017/815 at annex point 6.6.2.2
+      And 2017/815 changed it at annex point 6.6.2.2
       And the text of 22 March 2026 has a link to the history of annex point 6.6.2.2
+
+    Example: A point with fewer acts in its history than the point that holds it
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 22 March 2026, the acts that changed annex point 3.1.3 are, newest first, 2022/1174, 2019/103
+      And in the text of 22 March 2026, the acts that changed annex point 3.1.3 point (a) are, newest first, 2022/1174
+      And its only change by 2022/1174 is the replacement at annex point 3.1.3, from 1 July 2022
+      And the text of 22 March 2026 has a link to the history of annex point 3.1.3 point (a)
 
     Example: A deleted point that the text keeps
       Given the act 2015/1998 as Cellar has it

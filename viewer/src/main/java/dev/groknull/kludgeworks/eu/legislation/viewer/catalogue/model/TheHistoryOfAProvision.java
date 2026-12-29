@@ -20,7 +20,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Which acts changed one provision of a text. Each type of {@link ProvisionId} has its rule: the
@@ -242,17 +241,17 @@ public final class TheHistoryOfAProvision {
    * @param acts the acts that the history of the provision names
    * @param itself the acts that Cellar names a change of at the provision itself, or in a part of
    *     it that the text does not number
-   * @param holder the acts that the history of the provision that holds it names. Null if no
+   * @param holder the acts that the history of the provision that holds it names. None if no
    *     provision of the text holds it.
    */
   record TheLinkToAHistory(
-      List<ActIdentifier> acts, List<ActIdentifier> itself, @Nullable List<ActIdentifier> holder)
+      List<ActIdentifier> acts, List<ActIdentifier> itself, List<ActIdentifier> holder)
       implements Rule<HistoryLink> {
 
     TheLinkToAHistory {
       acts = List.copyOf(acts);
       itself = List.copyOf(itself);
-      holder = holder == null ? null : List.copyOf(holder);
+      holder = List.copyOf(holder);
     }
 
     @Override

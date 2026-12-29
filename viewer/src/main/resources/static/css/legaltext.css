@@ -562,6 +562,23 @@
       inset-block-start: 0.15em;
     }
 
+    /* The text of a kept deletion does not show: each deleted provision with a history is a ▼ and
+     * its name, in the flow of the text. A long name shows on one line, cut at its end. */
+    .deleted-provision {
+      margin-inline-end: var(--space-4);
+      color: var(--del-ink);
+      white-space: nowrap;
+    }
+
+    .deleted-name {
+      display: inline-block;
+      max-width: 24em;
+      vertical-align: top;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .tag::before {
       content: "▼";
       color: var(--muted);

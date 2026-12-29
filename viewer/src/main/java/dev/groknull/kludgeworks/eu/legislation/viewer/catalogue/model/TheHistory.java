@@ -674,7 +674,7 @@ public class TheHistory {
             .distinct()
             .toList();
     return new TheHistoryOfAProvision.TheLinkToAHistory(
-            history.acts(), itself, holder == null ? null : holder.acts())
+            history.acts(), itself, holder == null ? List.of() : holder.acts())
         .answer();
   }
 

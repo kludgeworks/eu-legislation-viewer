@@ -148,6 +148,23 @@ test("steps to each change also where the scroll stops at the end of the documen
   expect(status().textContent).toBe("Change 2 of 3");
 });
 
+test("shows the number of changes again when the reader scrolls from the end to the start", async () => {
+  Object.defineProperty(document, "scrollingElement", {
+    configurable: true,
+    value: { scrollHeight: 1000, clientHeight: 600 },
+  });
+  vi.spyOn(window, "scrollBy").mockImplementation((/** @type {ScrollToOptions | number} */ options, y) => {
+    offset = Math.min(Math.max(offset + (typeof options === "number" ? y : (options.top ?? 0)), 0), 400);
+  });
+  start(document);
+  next().click();
+  next().click();
+  next().click();
+  expect(status().textContent).toBe("Change 3 of 3");
+  await scrollTo(0);
+  expect(status().textContent).toBe("3 changes");
+});
+
 test("steps to each change on a page that does not scroll", () => {
   Object.defineProperty(document, "scrollingElement", {
     configurable: true,
