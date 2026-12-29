@@ -552,11 +552,31 @@
       position: relative;
     }
 
+    /* With no place in the grid, the ▼ is placed from the occurrence, not from the column of its
+     * text, so it does not cover a long number. */
     :scope .occurrence > .tag,
     :scope .occurrence > .deleted > .tag {
+      grid-area: auto;
       position: absolute;
       inset-inline-start: -1.3rem;
       inset-block-start: 0.15em;
+    }
+
+    /* The text of a kept deletion does not show: each deleted provision with a history is a ▼ and
+     * its name, in the flow of the text. A long name shows on one line, cut at its end. */
+    .deleted-provision {
+      margin-inline-end: var(--space-4);
+      color: var(--del-ink);
+      white-space: nowrap;
+    }
+
+    .deleted-name {
+      display: inline-block;
+      max-width: 24em;
+      vertical-align: top;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .tag::before {
@@ -672,12 +692,15 @@
     .footnote.footnote-ins > .footnote-marker {
       color: var(--ins-ink);
       background: var(--ins-bg);
+      text-decoration: underline;
+      text-underline-offset: 0.125rem;
     }
 
     .footnote-ref.footnote-del,
     .footnote.footnote-del > .footnote-marker {
       color: var(--del-ink);
       background: var(--del-bg);
+      text-decoration: line-through;
     }
 
     .change > .change-sign {
@@ -688,6 +711,20 @@
 
     .change-sign:empty {
       block-size: 0;
+    }
+
+    /* The link to the next change, after the sign, for a reader without the script. With the
+     * script, the step to the next change replaces it. */
+    .next-change {
+      display: block;
+      font-family: var(--font-words);
+      font-size: var(--text-xs);
+    }
+
+    @media (scripting: enabled) {
+      .next-change {
+        display: none;
+      }
     }
 
     .removed:not(.removed .removed) {

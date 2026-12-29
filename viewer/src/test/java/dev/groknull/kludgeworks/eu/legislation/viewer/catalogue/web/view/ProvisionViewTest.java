@@ -249,30 +249,6 @@ class ProvisionViewTest {
   }
 
   @Test
-  void theOccurrencesWithAHistoryToShowAreTheChangedOccurrences() {
-    var occurrences =
-        HISTORY.withAHistory(
-            AVSEC,
-            Language.ENG,
-            READING,
-            Map.of(
-                READING,
-                new TextTags(
-                    OCCURRENCES,
-                    Set.copyOf(OCCURRENCES),
-                    Map.of(),
-                    Map.of(),
-                    Set.of(),
-                    Map.of(),
-                    Map.of(),
-                    Set.of())));
-
-    assertThat(occurrences)
-        .contains(new ProvisionId.Occurrence(POINT))
-        .doesNotContain(new ProvisionId.Occurrence(ARTICLE));
-  }
-
-  @Test
   void aNewerActNamedByATagComesFirstAndItsComparisonEndsAtTheText() {
     var tagged = new ActIdentifier("32017R2226");
     var point = "art_10/par_1/pnt_k";

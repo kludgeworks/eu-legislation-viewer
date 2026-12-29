@@ -67,9 +67,9 @@ class LegalTextWithChangesTest {
     var doc = withChanges(text(tagged, other), Set.of("art_1"));
 
     assertThat(doc.select("#art_1 > button.history").text()).isEqualTo("art_1");
-    assertThat(doc.select("#art_1 > text-tag")).hasSize(1);
+    assertThat(doc.select("#art_1 > button.history")).hasSize(1);
     assertThat(doc.select("#art_4 > button.history")).isEmpty();
-    assertThat(doc.select("text-tag[role], text-tag[tabindex]")).isEmpty();
+    assertThat(doc.select("text-tag")).isEmpty();
     var alone = Jsoup.parse(LegalTextApi.legalHtml(List.of(text(other)), COMPARED, false));
     assertThat(alone.select("#art_4 > text-tag[role=button][tabindex=0]")).hasSize(1);
   }
@@ -109,8 +109,7 @@ class LegalTextWithChangesTest {
 
     assertThat(doc.select("img.img").eachAttr("src")).containsExactly("/images/10/old.tif?v=v1");
     assertThat(doc.select("[id]")).isEmpty();
-    assertThat(doc.select("text-tag")).hasSize(1);
-    assertThat(doc.select("text-tag[role], text-tag[tabindex]")).isEmpty();
+    assertThat(doc.select("text-tag")).isEmpty();
   }
 
   @Test

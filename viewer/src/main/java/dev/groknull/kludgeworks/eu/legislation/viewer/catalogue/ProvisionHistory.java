@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
 import java.util.List;
+import java.util.Map;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -17,6 +18,9 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     changes}. The data does not say what each of them did. The newest act is first.
  * @param deletions the acts that deleted a deleted provision that the text keeps, and that have no
  *     change in {@code changes}. The newest act is first. Empty for any other provision.
+ * @param holders the eId of the occurrence that holds the provision, for each act whose changes in
+ *     {@code changes} are all at occurrences that hold it. The act made its change there, not at
+ *     the provision. If there are several, it is the nearest.
  */
 @ValueObject
 public record ProvisionHistory(
@@ -24,13 +28,15 @@ public record ProvisionHistory(
     List<ActIdentifier> acts,
     List<Amendment> changes,
     List<ActIdentifier> tagging,
-    List<Deletion> deletions) {
+    List<Deletion> deletions,
+    Map<ActIdentifier, String> holders) {
 
   public ProvisionHistory {
     acts = List.copyOf(acts);
     changes = List.copyOf(changes);
     tagging = List.copyOf(tagging);
     deletions = List.copyOf(deletions);
+    holders = Map.copyOf(holders);
   }
 
   /**

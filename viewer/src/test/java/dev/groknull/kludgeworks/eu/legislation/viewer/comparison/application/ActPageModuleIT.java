@@ -50,6 +50,7 @@ class ActPageModuleIT {
   private static final ActIdentifier FEBRUARY_2026 = new ActIdentifier("32026R0449");
   private static final ActIdentifier EVENT = new ActIdentifier("32019R0413");
   private static final ActIdentifier JUNE_2025 = new ActIdentifier("32025R0920");
+  private static final ActIdentifier REPLACING = new ActIdentifier("32019R0103");
   private static final DifferenceId POINT_C = new DifferenceId(false, "anx/pnt_8.1.2.3/pnt_c");
   private static final LocalDate OCTOBER = LocalDate.parse("2026-10-01");
   // 2026/449 replaced the point: the later text nests it in an inserted level.
@@ -121,7 +122,7 @@ class ActPageModuleIT {
     assertThat(page.changes())
         .filteredOn(change -> change.differentDays().contains(OCTOBER))
         .hasSize(6);
-    assertThat(page.withAHistory())
+    assertThat(page.withALink())
         .contains(new ProvisionId.Occurrence(POINT_C.eId()))
         .doesNotHaveDuplicates();
     assertThat(sections(page.outline()))
@@ -273,12 +274,72 @@ class ActPageModuleIT {
   }
 
   @Test
+  void namesTheVersionThatFailedAndTheActsOnEachSideOfIt() {
+    // The first text that includes 2025/920 has no Formex in the fixtures.
+    var page = pages.open(AVSEC, ENGLISH, new Selection.After(JUNE_2025), null);
+
+    assertThat(page.texts())
+        .isInstanceOfSatisfying(
+            ActPage.Failed.class,
+            failed -> {
+              assertThat(failed.version().celex()).isEqualTo("02015R1998-20250521");
+              // The pages of the acts before fail too, and the fixtures have no text as adopted.
+              assertThat(failed.before()).isNull();
+              assertThat(Objects.requireNonNull(failed.after()).reference().act())
+                  .isEqualTo(FEBRUARY_2026);
+            });
+  }
+
+  @Test
+  void failsThePagesOfTheActsBeforeAFailedText() {
+    var page =
+        pages.open(AVSEC, ENGLISH, new Selection.After(new ActIdentifier("32024R2108")), null);
+
+    assertThat(page.texts()).isInstanceOf(ActPage.Failed.class);
+    assertThat(pages.open(AVSEC, ENGLISH, new Selection.Adopted(), null).texts())
+        .isInstanceOf(ActPage.Failed.class);
+  }
+
+  @Test
   void citesAKeptDeletionInTheHistoryOfItsProvision() {
     var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
 
-    assertThat(pages.history(page, new ProvisionId.Deleted("anx/pnt_6.8.5.5")))
+    var deleted = new ProvisionId.Deleted("anx/pnt_6.8.5.5");
+    assertThat(pages.history(page, deleted))
         .hasValueSatisfying(history ->
             assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "6.8.5.5")));
+    assertThat(pages.hasAHistory(page, deleted)).isTrue();
+    assertThat(pages.hasAHistory(page, new ProvisionId.Occurrence(POINT_C.eId()))).isTrue();
+    assertThat(pages.hasAHistory(page, new ProvisionId.Deleted(POINT_C.eId()))).isFalse();
+  }
+
+  /** An act replaced the point that holds the point whole: its line names the holder. */
+  @Test
+  void namesTheHolderInTheHistoryOfAPointInAPointThatAnActReplacedWhole() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var point = new ProvisionId.Occurrence("anx/pnt_1.2.3.1");
+
+    assertThat(pages.history(page, point))
+        .hasValueSatisfying(history -> {
+          assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "1.2.3.1"));
+          assertThat(entryOf(history, REPLACING).holder())
+              .isEqualTo(new ActPage.Citation("level", "1.2.3"));
+          assertThat(entryOf(history, REPLACING).modifications())
+              .containsExactly(Modification.REPLACED);
+        });
+  }
+
+  @Test
+  void saysWhichActsAreAmendingActsOfThePage() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var none = new ActIdentifier("32099R0001");
+
+    assertThat(pages.amends(page, FEBRUARY_2026)).isTrue();
+    assertThat(pages.amends(page, AVSEC)).isFalse();
+    assertThat(pages.amends(page, none)).isFalse();
+    assertThat(pages.lists(page, FEBRUARY_2026)).isTrue();
+    assertThat(pages.lists(page, AVSEC)).isTrue();
+    assertThat(pages.lists(page, none)).isFalse();
   }
 
   @Test

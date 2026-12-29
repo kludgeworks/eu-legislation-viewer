@@ -6,7 +6,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
@@ -16,11 +15,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -449,26 +446,5 @@ public record TheHistoryOfAnAct(
           .map(each -> new Part(each.getKey().orElse(null), each.getValue()))
           .toList();
     }
-  }
-
-  /**
-   * Returns the changes that Cellar annotates at each occurrence of a text that change it in {@code
-   * language}, by the eId of the occurrence. A change whose place is a deleted provision that the
-   * text keeps is not at the live provision with the same eId ({@link Location.Found#live}).
-   *
-   * @param places the place of each change in the text ({@link PlacesOfAText#places})
-   */
-  public static Map<String, List<Amendment>> changedOccurrences(
-      List<PlacedChange> places, Language language, Set<ActIdentifier> included) {
-    var byOccurrence = new LinkedHashMap<String, List<Amendment>>();
-    for (var each : places) {
-      if (included.contains(each.change().act()) && each.change().changes(language)) {
-        each.place()
-            .live()
-            .forEach(eId ->
-                byOccurrence.computeIfAbsent(eId, _ -> new ArrayList<>()).add(each.change()));
-      }
-    }
-    return byOccurrence;
   }
 }

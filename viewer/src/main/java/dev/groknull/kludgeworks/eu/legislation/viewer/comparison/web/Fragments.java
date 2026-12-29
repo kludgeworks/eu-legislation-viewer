@@ -20,8 +20,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * What the fragments of the compare page share: the ends of a comparison from its canonical
  * address, its two built texts, their entity tag, the images of the comparison, and the rendering
- * of an element of the legal text. {@link ComparisonViewsController} and {@link
- * DifferenceController} use it.
+ * of an element of the legal text.
  */
 final class Fragments {
   private final ComparedTexts compared;

@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.HistoryLink;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
@@ -91,7 +92,12 @@ public final class TheHistoryOfAProvision {
       var tagging = tagging(act, text.title(), changes, newestFirst);
       return Optional.of(
           new ProvisionHistory(
-              provision, historyActs(changes, tagging, newestFirst), changes, tagging, List.of()));
+              provision,
+              historyActs(changes, tagging, newestFirst),
+              changes,
+              tagging,
+              List.of(),
+              Map.of()));
     }
   }
 
@@ -155,7 +161,8 @@ public final class TheHistoryOfAProvision {
                   newestFirst),
               changes,
               List.of(),
-              deletions));
+              deletions,
+              Map.of()));
     }
   }
 
@@ -185,23 +192,84 @@ public final class TheHistoryOfAProvision {
     public ProvisionHistory answer() {
       var newestFirst = order.reversed();
       var occurrence = ((ProvisionId.Occurrence) provision).eId();
-      var changes =
+      var counted =
           places.get().stream()
               .filter(
                   each -> included.contains(each.change().act()) && each.change().changes(language))
-              .filter(each -> {
-                var live = each.place().live();
-                return live.contains(occurrence)
-                    || (!each.place().within()
-                        && live.stream().anyMatch(holder -> Amended.in(occurrence, holder)));
-              })
+              .toList();
+      var own =
+          counted.stream()
+              .filter(each -> each.place().live().contains(occurrence))
+              .map(each -> each.change().act())
+              .collect(Collectors.toUnmodifiableSet());
+      var holders =
+          counted.stream()
+              .filter(each -> !own.contains(each.change().act()))
+              .flatMap(each ->
+                  holder(each, occurrence).map(eId -> Map.entry(each.change().act(), eId)).stream())
+              .collect(
+                  Collectors.toMap(
+                      Map.Entry::getKey,
+                      Map.Entry::getValue,
+                      (one, other) -> one.length() >= other.length() ? one : other));
+      var changes =
+          counted.stream()
+              .filter(each ->
+                  each.place().live().contains(occurrence) || holder(each, occurrence).isPresent())
               .map(PlacedChange::change)
               .sorted(Comparator.comparing(Amendment::act, newestFirst))
               .toList();
       var tagging = tagging(act, text.tagsOf(occurrence), changes, newestFirst);
       return new ProvisionHistory(
-          provision, historyActs(changes, tagging, newestFirst), changes, tagging, List.of());
+          provision,
+          historyActs(changes, tagging, newestFirst),
+          changes,
+          tagging,
+          List.of(),
+          holders);
     }
+  }
+
+  /**
+   * The acts of a history are in the same order for each provision of a text, so two histories that
+   * name the same acts are equal lists.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-link-to-a-history"
+   * }
+   *
+   * @param acts the acts that the history of the provision names
+   * @param itself the acts that Cellar names a change of at the provision itself, or in a part of
+   *     it that the text does not number
+   * @param holder the acts that the history of the provision that holds it names. None if no
+   *     provision of the text holds it.
+   */
+  record TheLinkToAHistory(
+      List<ActIdentifier> acts, List<ActIdentifier> itself, List<ActIdentifier> holder)
+      implements Rule<HistoryLink> {
+
+    TheLinkToAHistory {
+      acts = List.copyOf(acts);
+      itself = List.copyOf(itself);
+      holder = List.copyOf(holder);
+    }
+
+    @Override
+    public HistoryLink answer() {
+      if (acts.isEmpty()) {
+        return HistoryLink.NONE;
+      }
+      return itself.isEmpty() && acts.equals(holder) ? HistoryLink.OPENS : HistoryLink.SHOWN;
+    }
+  }
+
+  /** Returns the nearest occurrence of the place of {@code each} that holds {@code occurrence}. */
+  private static Optional<String> holder(PlacedChange each, String occurrence) {
+    return each.place().within()
+        ? Optional.empty()
+        : each.place().live().stream()
+            .filter(eId -> Amended.in(occurrence, eId))
+            .max(Comparator.comparingInt(String::length));
   }
 
   /**

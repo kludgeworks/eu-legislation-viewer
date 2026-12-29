@@ -27,6 +27,15 @@ public fun siteDocument(
     search: Boolean = true,
     head: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
+): ComposeHtml = siteDocument(frame, SiteTitle(title), { SiteBar(frame, search) }, head, content)
+
+/** Returns the document of a page with its own [bar], and a [title] that can be in the language of the act. */
+public fun siteDocument(
+    frame: Frame,
+    title: SiteTitle,
+    bar: @Composable () -> Unit,
+    head: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
 ): ComposeHtml =
     composeHtmlDocument(hydratable = false) {
         CompositionLocalProvider(LocalWords provides frame.words()) {
@@ -37,7 +46,7 @@ public fun siteDocument(
                 SiteHead(frame, title, head)
                 Body {
                     SiteNotice()
-                    SiteBar(frame, search)
+                    bar()
                     Main { content() }
                 }
             }
@@ -47,7 +56,7 @@ public fun siteDocument(
 @Composable
 private fun SiteHead(
     frame: Frame,
-    title: String,
+    title: SiteTitle,
     head: @Composable () -> Unit,
 ) {
     val assets = frame.assets()
@@ -55,7 +64,7 @@ private fun SiteHead(
         Meta { attr("charset", "utf-8") }
         NamedMeta("viewport", "width=device-width, initial-scale=1")
         NamedMeta("color-scheme", "light dark")
-        Title { Text(title) }
+        Title(attrs = { title.language?.let { lang(it) } }) { Text(title.text) }
         frame.words().scripts().forEach { (key, value) -> NamedMeta("words:$key", value) }
         SiteIcons(assets.icons())
         assets.css().forEach { url ->

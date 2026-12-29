@@ -71,10 +71,10 @@ public interface Histories {
       ActIdentifier act, Language language, LocalDate day, ProvisionId provision);
 
   /**
-   * Returns the provisions of the text of {@code reading} that have a history to show. Empty if the
-   * text is not built.
+   * Returns the provisions of the text of {@code reading} that have a link to their history. Empty
+   * if the text is not built.
    */
-  List<ProvisionId> provisionsWithAHistory(
+  List<ProvisionId> provisionsWithALink(
       ActOverTime overTime, Version reading, Map<Version, TextTags> texts);
 
   /**
@@ -176,6 +176,18 @@ public interface Histories {
    * @param texts the tags of the built texts in {@code language}, with the text of {@code reading}
    */
   ProvisionHistory provisionHistory(
+      Act act,
+      Language language,
+      Version reading,
+      ProvisionId provision,
+      Map<Version, TextTags> texts);
+
+  /**
+   * Returns what a page gives for the history of {@code provision} in the text of {@code reading}.
+   *
+   * @param texts the tags of the built texts, including those of {@code reading}
+   */
+  HistoryLink historyLink(
       Act act,
       Language language,
       Version reading,

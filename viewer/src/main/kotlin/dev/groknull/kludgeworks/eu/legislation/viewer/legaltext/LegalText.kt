@@ -21,12 +21,7 @@ internal fun LegalChildren(
 ) {
     val parent = element.name()
     val historyTag = LocalHistoryTag.current
-    val provision =
-        when (parent) {
-            "occurrence" -> occurrenceId(element)
-            "preface", "longTitle" -> "title"
-            else -> null
-        }
+    val provision = if (parent == "preface" || parent == "longTitle") "title" else null
     val firstTag = element.children().firstOrNull { it.name() == "tag" }
     for (child in element.children()) {
         if (filter(child)) {

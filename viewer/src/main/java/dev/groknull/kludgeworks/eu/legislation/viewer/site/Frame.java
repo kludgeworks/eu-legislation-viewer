@@ -119,6 +119,8 @@ public record Frame(
       String highlight,
       String highlightHttp,
       String examples,
+      String actDetail,
+      String actSteps,
       Icons icons) {
     /** The page scripts that another page script can import, by their paths without a hash. */
     private static final List<String> MODULES = List.of("/js/words.js");
@@ -136,6 +138,7 @@ public record Frame(
               url(urls, request, "/css/site.css"),
               url(urls, request, "/css/legaltext.css"),
               url(urls, request, "/css/pages/act-page.css"),
+              url(urls, request, "/css/pages/act.css"),
               url(urls, request, "/css/pages/history.css"),
               url(urls, request, "/css/pages/outlined.css"),
               url(urls, request, "/css/pages/amending.css"),
@@ -176,7 +179,10 @@ public record Frame(
               url(urls, request, "/css/components/looking.css"),
               url(urls, request, "/css/components/search-results.css"),
               url(urls, request, "/css/components/handbook-contents.css"),
-              url(urls, request, "/css/components/api-example.css")),
+              url(urls, request, "/css/components/api-example.css"),
+              url(urls, request, "/css/components/act-sign.css"),
+              url(urls, request, "/css/components/open-change.css"),
+              url(urls, request, "/css/components/provision-history.css")),
           imports(urls, request),
           List.of(
               new Script(url(urls, request, "/webjars/htmx.org/dist/htmx.min.js"), DEFERRED),
@@ -194,6 +200,8 @@ public record Frame(
           url(urls, request, "/webjars/highlightjs__cdn-assets/highlight.min.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/languages/http.min.js"),
           url(urls, request, "/js/examples.js"),
+          url(urls, request, "/js/act-detail.js"),
+          url(urls, request, "/js/act-steps.js"),
           new Icons(
               url(urls, request, "/favicon.svg"),
               url(urls, request, "/favicon.ico"),

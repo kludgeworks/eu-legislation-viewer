@@ -23,9 +23,8 @@ import org.jspecify.annotations.Nullable;
  * The text after the selected act and the facts that belong with it.
  *
  * @param outline the outline of the later text, with the provisions that have a change marked
- * @param withAHistory the provisions of the later text that have a history to open: the live
- *     provisions with a change of their own by an act that the text includes, and the title if it
- *     has a history ({@code Histories.provisionsWithAHistory}). Empty if the text is not ready.
+ * @param withALink the provisions of the later text that have a link to their history ({@code
+ *     Histories.provisionsWithALink}). Empty if the text is not ready.
  */
 @ValueObject
 public record ActPage(
@@ -38,14 +37,14 @@ public record ActPage(
     Texts texts,
     List<Change> changes,
     List<Section> outline,
-    List<ProvisionId> withAHistory,
+    List<ProvisionId> withALink,
     List<ActLine> amendingActs,
     List<Reference> corrigenda,
     Set<Language> languages) {
   public ActPage {
     changes = List.copyOf(changes);
     outline = List.copyOf(outline);
-    withAHistory = List.copyOf(withAHistory);
+    withALink = List.copyOf(withALink);
     amendingActs = List.copyOf(amendingActs);
     corrigenda = List.copyOf(corrigenda);
     languages = Set.copyOf(languages);
@@ -96,8 +95,19 @@ public record ActPage(
   @ValueObject
   public record Preparing(Preparation preparation) implements Texts {}
 
+  /**
+   * The texts of the page are not known, because a text failed.
+   *
+   * @param version the version whose text failed
+   * @param before the last act in the list of amending acts whose first text comes before that
+   *     version and whose page can show a text. Null if none.
+   * @param after the first act in the list of amending acts whose first text comes after that
+   *     version and whose page can show a text. Null if none.
+   */
   @ValueObject
-  public record Failed(Preparation preparation) implements Texts {}
+  public record Failed(
+      Preparation preparation, Version version, @Nullable ActLine before, @Nullable ActLine after)
+      implements Texts {}
 
   @ValueObject
   public record NoText() implements Texts {}
@@ -270,12 +280,15 @@ public record ActPage(
    *
    * @param applicability when its changes there apply, with the clause that sets the day. Null
    *     where the data says nothing.
+   * @param holder the provision that holds the provision, where the act made its change. Null if
+   *     the act changed the provision itself.
    */
   @ValueObject
   public record HistoryEntry(
       Reference reference,
       List<Modification> modifications,
-      @Nullable Applicability applicability) {
+      @Nullable Applicability applicability,
+      @Nullable Citation holder) {
     public HistoryEntry {
       modifications = List.copyOf(modifications);
     }

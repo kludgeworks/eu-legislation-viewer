@@ -118,7 +118,7 @@ public class ReadService implements Readings {
             preparation.texts().get(version) instanceof Text.Ready ready
                 ? content.outline(ready.text()).orElseGet(Outline::empty)
                 : null,
-            histories.provisionsWithAHistory(overTime, version, tags),
+            histories.provisionsWithALink(overTime, version, tags),
             thisDay));
   }
 

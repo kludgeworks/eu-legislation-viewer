@@ -14,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.HistoryLink;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LegalState;
@@ -51,6 +52,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -594,28 +596,104 @@ public class TheHistory {
   }
 
   /**
-   * Returns the provisions of the text of {@code reading} that have a history to show: the live
-   * occurrences with a change of their own, and the title of the act if it has a history. Empty if
-   * the text of {@code reading} is not built.
+   * Returns the provisions of the text of {@code reading} that have a link to their history ({@link
+   * TheHistoryOfAProvision.TheLinkToAHistory}): live occurrences, deleted provisions that the text
+   * keeps, and the title. Empty if the text of {@code reading} is not built.
    */
-  public List<ProvisionId> withAHistory(
+  public List<ProvisionId> withALink(
       Act act, Language language, Version reading, Map<Version, TextTags> texts) {
     var text = texts.get(reading);
     if (text == null) {
       return List.of();
     }
     var included = versions.inclusions(act, language, texts).through(reading);
+    var placed = places.places(act, text);
+    var live = text.eIds().stream().distinct().filter(text::live).toList();
+    var histories = new HashMap<String, ProvisionHistory>();
+    live.forEach(eId ->
+        histories.put(
+            eId,
+            history(act, language, new ProvisionId.Occurrence(eId), text, () -> placed, included)));
     var provisions = new ArrayList<ProvisionId>();
-    TheHistoryOfAnAct.changedOccurrences(places.places(act, text), language, included)
-        .keySet()
-        .stream()
-        .filter(text::live)
-        .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
-    var title = new ProvisionId.Title();
-    if (!history(act, language, title, text, included).acts().isEmpty()) {
-      provisions.add(title);
+    live.forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
+    text.deletedOccurrences().values().stream()
+        .flatMap(Set::stream)
+        .distinct()
+        .sorted()
+        .forEach(eId -> provisions.add(new ProvisionId.Deleted(eId)));
+    provisions.add(new ProvisionId.Title());
+    return provisions.stream()
+        .filter(provision -> {
+          var history =
+              provision instanceof ProvisionId.Occurrence(var eId) && histories.containsKey(eId)
+                  ? histories.get(eId)
+                  : history(act, language, provision, text, () -> placed, included);
+          var holder = holder(provision, live).map(histories::get).orElse(null);
+          return link(Objects.requireNonNull(history), holder) == HistoryLink.SHOWN;
+        })
+        .toList();
+  }
+
+  /**
+   * Returns what a page gives for the history of {@code provision} in the text of {@code reading}
+   * ({@link TheHistoryOfAProvision.TheLinkToAHistory}).
+   *
+   * @param texts the tags of the built texts, including those of {@code reading}
+   */
+  public HistoryLink link(
+      Act act,
+      Language language,
+      Version reading,
+      ProvisionId provision,
+      Map<Version, TextTags> texts) {
+    var text = Objects.requireNonNull(texts.get(reading));
+    if (!text.has(provision)) {
+      return HistoryLink.NONE;
     }
-    return provisions;
+    var included = versions.inclusions(act, language, texts).through(reading);
+    var placed = places.places(act, text);
+    var live = text.eIds().stream().distinct().filter(text::live).toList();
+    return link(
+        history(act, language, provision, text, () -> placed, included),
+        holder(provision, live)
+            .map(eId ->
+                history(
+                    act, language, new ProvisionId.Occurrence(eId), text, () -> placed, included))
+            .orElse(null));
+  }
+
+  /**
+   * Gives the rule the acts of {@code history}, the acts that Cellar names a change of at the
+   * provision itself, and the acts of the history of the provision that holds it.
+   */
+  private static HistoryLink link(ProvisionHistory history, @Nullable ProvisionHistory holder) {
+    var itself =
+        history.changes().stream()
+            .map(Amendment::act)
+            .filter(each -> !history.holders().containsKey(each))
+            .distinct()
+            .toList();
+    return new TheHistoryOfAProvision.TheLinkToAHistory(
+            history.acts(), itself, holder == null ? List.of() : holder.acts())
+        .answer();
+  }
+
+  /**
+   * Returns the nearest live occurrence of {@code live} that holds {@code provision} ({@link
+   * Amended#in}). The title has none.
+   */
+  private static Optional<String> holder(ProvisionId provision, List<String> live) {
+    return switch (provision) {
+      case ProvisionId.Occurrence(var eId) -> holder(eId, live);
+      case ProvisionId.Deleted(var eId) -> holder(eId, live);
+      case ProvisionId.Title _ -> Optional.empty();
+    };
+  }
+
+  private static Optional<String> holder(String eId, List<String> live) {
+    return live.stream()
+        .filter(each -> !each.equals(eId) && Amended.in(eId, each))
+        .max(Comparator.comparingInt(String::length));
   }
 
   /**
@@ -644,15 +722,18 @@ public class TheHistory {
       ProvisionId provision,
       TextTags text,
       Set<ActIdentifier> included) {
+    return history(act, language, provision, text, () -> places.places(act, text), included);
+  }
+
+  private ProvisionHistory history(
+      Act act,
+      Language language,
+      ProvisionId provision,
+      TextTags text,
+      Supplier<List<PlacedChange>> placed,
+      Set<ActIdentifier> included) {
     return new TheHistoryOfAnAct(
-            act.id(),
-            language,
-            provision,
-            text,
-            act.amendments(),
-            () -> places.places(act, text),
-            included,
-            order(act))
+            act.id(), language, provision, text, act.amendments(), placed, included, order(act))
         .answer();
   }
 

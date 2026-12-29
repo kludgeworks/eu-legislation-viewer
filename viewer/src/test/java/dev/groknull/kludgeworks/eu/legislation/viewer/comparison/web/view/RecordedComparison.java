@@ -36,7 +36,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.ImageBindings;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -293,8 +292,8 @@ record RecordedComparison(
   }
 
   /**
-   * Returns the differences at the occurrence {@code eId} as the place fragment writes them, with
-   * the lead line of the act that a comparison of the changes of {@code only} names.
+   * Returns the differences at the occurrence {@code eId} as the place fragment writes them, of the
+   * changes of {@code only} if it is not null.
    */
   Document place(String eId, @Nullable ActIdentifier only) {
     var at =
@@ -305,11 +304,8 @@ record RecordedComparison(
                 only,
                 () -> Optional.of(compared.each()))
             .orElseThrow();
-    var taggedBy = at.taggedBy();
-    var lead =
-        taggedBy == null ? null : Message.of("place.tagged").with("act", cited.plain(taggedBy));
     return Jsoup.parse(
-        DifferenceViews.place(WORDS, alone(at.differences()), placeAddress(), lead, NO_IMAGES));
+        DifferenceViews.place(WORDS, alone(at.differences()), placeAddress(), null, NO_IMAGES));
   }
 
   /** Returns the wording of the occurrence {@code eId} on the two days, side by side. */

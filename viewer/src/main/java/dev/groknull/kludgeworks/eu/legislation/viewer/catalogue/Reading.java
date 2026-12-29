@@ -71,7 +71,7 @@ public sealed interface Reading {
    * @param touched the occurrences of the text that each divergence of {@code law} touches. Empty
    *     if the text is not built.
    * @param outline the outline of the text of the version, or null if it is not built
-   * @param provisions the provisions of the text that have a history to show
+   * @param provisions the provisions of the text that have a link to their history
    * @param today today, for the tense of the words and the links
    */
   @ValueObject

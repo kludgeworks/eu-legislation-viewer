@@ -37,7 +37,7 @@ public record ActIdentifier(String celex) {
    * Matches a numbered act of secondary law, in sector 3. It captures the year, the type and the
    * number of the act. For example, {@code 32015R1998}.
    */
-  private static final Pattern NUMBERED = Pattern.compile("3(\\d{4})([A-Z])0*(\\d+)");
+  private static final Pattern NUMBERED = Pattern.compile("3(\\d{4})([A-Z])0*(\\d{1,9})");
 
   /**
    * The year from which EU acts share one numbering. The first acts of 2015 have it, for example

@@ -18,11 +18,12 @@ import org.jetbrains.compose.web.dom.Text
 
 private const val FIND_FIELD = "find"
 
-/** Writes the site bar. The home page supplies its own search form. */
+/** Writes the site bar, with what the page adds at its [end]. The home page supplies its own search form. */
 @Composable
 public fun SiteBar(
     frame: Frame,
     search: Boolean = true,
+    end: @Composable () -> Unit = {},
 ) {
     val label = said("site.label")
     Nav(attrs = {
@@ -48,6 +49,7 @@ public fun SiteBar(
             Text(" ")
         }
         ThemeSwitch(frame.theme(), frame.here())
+        end()
     }
 }
 

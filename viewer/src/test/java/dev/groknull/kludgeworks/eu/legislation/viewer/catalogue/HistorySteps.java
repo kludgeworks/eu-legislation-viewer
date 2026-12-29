@@ -32,7 +32,8 @@ public class HistorySteps {
   private final TheVersions versions;
   private final Citations citations;
   private ProvisionHistory history =
-      new ProvisionHistory(new ProvisionId.Title(), List.of(), List.of(), List.of(), List.of());
+      new ProvisionHistory(
+          new ProvisionId.Title(), List.of(), List.of(), List.of(), List.of(), Map.of());
   private @Nullable LocalDate historyDay;
   private @Nullable LocalDate from;
   private @Nullable LocalDate to;
@@ -423,8 +424,36 @@ public class HistorySteps {
   public void noHistoryLink(LocalDate day, Place place) {
     var provision = new ProvisionId.Occurrence(occurrence(day, place));
     assertThat(the.text(day).has(provision)).isTrue();
-    assertThat(the.history().withAHistory(the.act(), Language.ENG, the.version(day), the.texts()))
+    assertThat(the.history().withALink(the.act(), Language.ENG, the.version(day), the.texts()))
         .doesNotContain(provision);
+  }
+
+  @Then("the text of {day} has a link to the history of {place}")
+  public void historyLink(LocalDate day, Place place) {
+    var provision = new ProvisionId.Occurrence(occurrence(day, place));
+    assertThat(the.history().withALink(the.act(), Language.ENG, the.version(day), the.texts()))
+        .contains(provision);
+  }
+
+  @Then("in the text of {day}, the history of {place} opens at its address")
+  public void historyOpens(LocalDate day, Place place) {
+    var provision = new ProvisionId.Occurrence(occurrence(day, place));
+    assertThat(
+            the.history().link(the.act(), Language.ENG, the.version(day), provision, the.texts()))
+        .isNotEqualTo(HistoryLink.NONE);
+  }
+
+  @Then("the text of {day} has a link to the history of the title of the act")
+  public void titleHistoryLink(LocalDate day) {
+    assertThat(the.history().withALink(the.act(), Language.ENG, the.version(day), the.texts()))
+        .contains(new ProvisionId.Title());
+  }
+
+  @Then("the text of {day} has a link to the history of the deleted {place}")
+  public void deletedHistoryLink(LocalDate day, Place place) {
+    var provision = new ProvisionId.Deleted(occurrence(day, place));
+    assertThat(the.history().withALink(the.act(), Language.ENG, the.version(day), the.texts()))
+        .contains(provision);
   }
 
   @Then("{act} changed it at {place}")

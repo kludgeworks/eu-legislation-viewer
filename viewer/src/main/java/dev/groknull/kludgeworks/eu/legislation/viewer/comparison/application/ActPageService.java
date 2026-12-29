@@ -5,11 +5,13 @@ import static java.util.Objects.requireNonNullElseGet;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.HistoryLink;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory;
@@ -41,6 +43,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -168,7 +171,7 @@ class ActPageService implements ActPages {
             reading.texts(),
             reading.changes(),
             reading.outline(),
-            reading.withAHistory(),
+            reading.withALink(),
             ordered.isEmpty() ? List.of() : List.copyOf(lines.values()),
             corrigenda,
             languages);
@@ -221,14 +224,16 @@ class ActPageService implements ActPages {
       return Reading.state(new ActPage.Preparing(preparation));
     }
     // A failed text can be the later text of an amending act, so its texts are not known.
-    if ((!selected.equals(act.id())
-            && AmendmentTexts.failedFrom(versions, start.orElseThrow().first(), through))
-        || (comparedWith != null
-            && !comparedWith.equals(act.id())
-            && otherStart
-                .filter(each -> AmendmentTexts.failedFrom(versions, each.first(), through))
-                .isPresent())) {
-      return Reading.state(new ActPage.Failed(preparation));
+    var failedText =
+        (selected.equals(act.id())
+                ? Optional.<Version>empty()
+                : firstFailed(versions, start.orElseThrow().first(), through))
+            .or(() ->
+                otherStart
+                    .filter(_ -> !Objects.requireNonNull(comparedWith).equals(act.id()))
+                    .flatMap(each -> firstFailed(versions, each.first(), through)));
+    if (failedText.isPresent()) {
+      return Reading.state(failed(act, versions, failedText.orElseThrow(), lines));
     }
     var pair = compared.amendmentTexts(act, versions, selected, start.orElseThrow(), through);
     var selectedText = pair.later();
@@ -249,10 +254,11 @@ class ActPageService implements ActPages {
     var from = inOrder ? otherText : selectedText;
     var after = preparation.texts().get(to);
     var before = from == null ? null : preparation.texts().get(from);
-    if (after == null
-        || after instanceof Text.Failed
-        || (from != null && (before == null || before instanceof Text.Failed))) {
-      return Reading.state(new ActPage.Failed(preparation));
+    if (after == null || after instanceof Text.Failed) {
+      return Reading.state(failed(act, versions, to, lines));
+    }
+    if (from != null && (before == null || before instanceof Text.Failed)) {
+      return Reading.state(failed(act, versions, from, lines));
     }
     if (!(after instanceof Text.Ready later)
         || (before != null && !(before instanceof Text.Ready))) {
@@ -272,8 +278,8 @@ class ActPageService implements ActPages {
                   ready,
                   List.of(),
                   mark(outline, List.of()),
-                  histories.provisionsWithAHistory(histories.overTime(act, language), to, tags)))
-          .orElseGet(() -> Reading.state(new ActPage.Failed(preparation)));
+                  histories.provisionsWithALink(histories.overTime(act, language), to, tags)))
+          .orElseGet(() -> Reading.state(failed(act, versions, to, lines)));
     }
     var ends = new Ends(act, versions, from, to, null, null, false);
     return compared
@@ -296,16 +302,63 @@ class ActPageService implements ActPages {
               ready,
               changes,
               mark(comparison.outline(), changes),
-              histories.provisionsWithAHistory(histories.overTime(act, language), to, tags));
+              histories.provisionsWithALink(histories.overTime(act, language), to, tags));
         })
-        .orElseGet(() -> Reading.state(new ActPage.Failed(preparation)));
+        .orElseGet(() -> Reading.state(failed(act, versions, to, lines)));
+  }
+
+  /** Returns the first version from {@code first} through {@code through} whose text failed. */
+  private static Optional<Version> firstFailed(Versions versions, Version first, Version through) {
+    var all = versions.timeline().versions();
+    return all.subList(all.indexOf(first), all.indexOf(through) + 1).stream()
+        .filter(version -> versions.preparation().texts().get(version) instanceof Text.Failed)
+        .findFirst();
+  }
+
+  /**
+   * Returns the state of a page whose text of {@code version} failed, with the acts of the list
+   * whose first texts come just before and just after that version. An act counts only if its page
+   * can show a text. The page of an amending act fails if a text from its first text to the last
+   * version failed. The page of the act as adopted fails if its own text failed.
+   */
+  private ActPage.Failed failed(
+      Act act, Versions versions, Version version, Map<ActIdentifier, ActPage.ActLine> lines) {
+    ActPage.ActLine before = null;
+    ActPage.ActLine after = null;
+    Version beforeText = null;
+    Version afterText = null;
+    for (var each : lines.entrySet()) {
+      var first =
+          histories
+              .textAfter(act, each.getKey(), versions.included())
+              .map(ActOverTime.AmendmentStart::first);
+      if (first.isEmpty()) {
+        continue;
+      }
+      var text = first.orElseThrow();
+      var through =
+          each.getKey().equals(act.id()) ? text : versions.timeline().versions().getLast();
+      if (firstFailed(versions, text, through).isPresent()) {
+        continue;
+      }
+      if (text.date().isBefore(version.date())
+          && (beforeText == null || !text.date().isBefore(beforeText.date()))) {
+        before = each.getValue();
+        beforeText = text;
+      } else if (text.date().isAfter(version.date())
+          && (afterText == null || text.date().isBefore(afterText.date()))) {
+        after = each.getValue();
+        afterText = text;
+      }
+    }
+    return new ActPage.Failed(versions.preparation(), version, before, after);
   }
 
   private record Reading(
       ActPage.Texts texts,
       List<ActPage.Change> changes,
       List<ActPage.Section> outline,
-      List<ProvisionId> withAHistory) {
+      List<ProvisionId> withALink) {
     static Reading state(ActPage.Texts texts) {
       return new Reading(texts, List.of(), List.of(), List.of());
     }
@@ -474,6 +527,32 @@ class ActPageService implements ActPages {
         text.stream().count(),
         TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
     return text;
+  }
+
+  @Override
+  public boolean hasAHistory(ActPage page, ProvisionId provision) {
+    if (page.withALink().contains(provision)) {
+      return true;
+    }
+    if (!(page.texts() instanceof ActPage.Ready(_, var later))) {
+      return false;
+    }
+    var act = acts.catalogued(page.act()).orElseGet(() -> CataloguedActs.act(lookups, page.act()));
+    var tags = texts.tags(texts.preparation(act, page.language()));
+    return tags.containsKey(later.version())
+        && histories.historyLink(act, page.language(), later.version(), provision, tags)
+            != HistoryLink.NONE;
+  }
+
+  @Override
+  public boolean amends(ActPage page, ActIdentifier act) {
+    return page.amendingActs().stream()
+        .anyMatch(line -> !line.adopted() && line.reference().act().equals(act));
+  }
+
+  @Override
+  public boolean lists(ActPage page, ActIdentifier act) {
+    return page.amendingActs().stream().anyMatch(line -> line.reference().act().equals(act));
   }
 
   @Override
@@ -665,14 +744,46 @@ class ActPageService implements ActPages {
       List<Tag> tags,
       Inclusions included) {
     var cited = histories.cited(act, language, facts.acts());
+    var holders = holders(text, facts);
     return new ActPage.History(
         provision,
         text,
         citation,
         facts.acts().stream()
             .map(each ->
-                historyEntry(act, cited, language, each, facts, tags, included, text.version()))
+                historyEntry(
+                    act,
+                    cited,
+                    language,
+                    each,
+                    facts,
+                    tags,
+                    included,
+                    text.version(),
+                    holders.get(each)))
             .toList());
+  }
+
+  /** Returns how {@code text} cites each occurrence where an act changed what it holds. */
+  private Map<ActIdentifier, ActPage.Citation> holders(
+      ActPage.StoredText text, ProvisionHistory facts) {
+    if (facts.holders().isEmpty()) {
+      return Map.of();
+    }
+    var tagging = tags(text);
+    return content
+        .read(text.id())
+        .map(element -> {
+          var cited = new HashMap<ActIdentifier, ActPage.Citation>();
+          facts
+              .holders()
+              .forEach((each, eId) ->
+                  differ
+                      .citation(element, tagging, eId, false)
+                      .ifPresent(citation -> cited.put(each, citation)));
+          return Map.copyOf(cited);
+        })
+        .orElseGet(Map::of);
   }
 
   private static List<Tag> tagsOf(Tagging tags, ProvisionId provision) {
@@ -691,7 +802,8 @@ class ActPageService implements ActPages {
       ProvisionHistory facts,
       List<Tag> tags,
       Inclusions included,
-      Version reading) {
+      Version reading,
+      ActPage.@Nullable Citation holder) {
     var modifications =
         who.modificationsInAHistory(
             each,
@@ -709,6 +821,7 @@ class ActPageService implements ActPages {
         modifications,
         when.inAHistory(
                 act, included, reading, each, histories.applying(act, each, facts).orElse(null))
-            .orElse(null));
+            .orElse(null),
+        holder);
   }
 }

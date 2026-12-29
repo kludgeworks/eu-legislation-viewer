@@ -15,9 +15,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.Hist
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.LawService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ReadService;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.OpenStreams;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import org.jsoup.Jsoup;
@@ -32,11 +32,11 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 /**
- * Tests an act's page and the API while the catalogue does not have the act yet, with {@code
- * WebMvcTest} and the lookups mocked. The page waits at the address asked for, and its stream says
- * how the lookup ended. The act is 2015/1998, of {@link OneActCellar}.
+ * Tests the stream of a lookup and the API while the catalogue does not have the act yet, with
+ * {@code WebMvcTest} and the lookups mocked. The stream says how the lookup ended. The act is
+ * 2015/1998, of {@link OneActCellar}.
  */
-@Kind.ControllerIT({VersionController.class, ActLookupController.class, ApiActController.class})
+@Kind.ControllerIT({ActLookupController.class, ApiActController.class})
 @Import({
   ControllerTesting.class,
   HistoryService.class,
@@ -48,10 +48,6 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 })
 class ActLookupControllerIT {
   private static final String PAGE = "/eli/reg_impl/2015/1998/2026-03-22/eng";
-
-  /** The address of the stream, as the page has it. */
-  private static final String EVENTS =
-      "/eli/reg_impl/2015/1998/lookup/events?page=%2Feli%2Freg_impl%2F2015%2F1998%2F2026-03-22%2Feng";
 
   /** The address of the stream, for MockMvc, which encodes the query itself. */
   private static final String STREAM = "/eli/reg_impl/2015/1998/lookup/events?page=" + PAGE;
@@ -90,45 +86,6 @@ class ActLookupControllerIT {
 
     assertThat(result.getAsyncResult(1_000)).isNull();
     assertThat(streams.count()).isZero();
-  }
-
-  @Test
-  void waitsAtTheAddressAskedForWhileItLooksTheActUp() {
-    when(lookups.lookUp(OneActCellar.ELI)).thenReturn(new CompletableFuture<>());
-
-    var result = mvc.get().uri(PAGE).exchange();
-
-    assertThat(result).hasStatusOk();
-    var page = Jsoup.parse(body(result));
-    var lookup = Objects.requireNonNull(page.getElementById("act-lookup"));
-    assertThat(lookup.select("p").eachText())
-        .containsExactly(
-            "The viewer gets reg_impl/2015/1998 from the Publications Office…",
-            "The Publications Office is slow to answer.");
-    assertThat(lookup.attr("hx-get")).isEqualTo(PAGE);
-    // htmx follows a redirect of the address, and shows the address that it got.
-    assertThat(lookup.attr("hx-replace-url")).isEqualTo("true");
-    assertThat(lookup.attr("hx-trigger")).isEqualTo("done");
-    var stream = Objects.requireNonNull(lookup.selectFirst("[hx-sse:connect]"));
-    assertThat(stream.attr("hx-sse:connect")).isEqualTo(EVENTS);
-    assertThat(stream.attr("hx-sse:close")).isEqualTo("done");
-    assertThat(page.title()).isEqualTo("Lookup of reg_impl/2015/1998 · Amendment viewer");
-  }
-
-  @Test
-  void saysThatNoActHasTheAddress() {
-    when(lookups.lookUp(OneActCellar.ELI))
-        .thenReturn(CompletableFuture.completedFuture(Optional.empty()));
-
-    var result = mvc.get().uri(PAGE).exchange();
-
-    assertThat(result).hasStatus(HttpStatus.NOT_FOUND);
-    var missing =
-        Objects.requireNonNull(Jsoup.parse(body(result)).selectFirst("#page .failure-panel"));
-    assertThat(missing.select("h2").text()).isEqualTo("No act has this address");
-    assertThat(missing.select("p").text())
-        .isEqualTo("The Publications Office has no act with the ELI reg_impl/2015/1998.");
-    assertThat(missing.select("a").attr("href")).isEqualTo("/");
   }
 
   @Test
