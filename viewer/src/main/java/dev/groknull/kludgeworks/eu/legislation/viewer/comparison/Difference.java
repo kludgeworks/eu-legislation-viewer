@@ -33,9 +33,8 @@ import org.jspecify.annotations.Nullable;
  * @param where where the occurrence is in the later text
  * @param before what the later text has before the difference
  * @param tags the tags that tell which acts put the occurrence in its form, in each text
- * @param whole the size of an annex inserted whole, if the store keeps the annex apart from the
- *     comparison. Then {@code shown} is only its opening. Null if {@code shown} is the whole
- *     occurrence.
+ * @param whole the size of an annex inserted whole, if the store does not keep the whole annex.
+ *     Then {@code shown} is only its opening. Null if {@code shown} is the whole occurrence.
  * @param tables what differs in each table of the occurrence, row by row and cell by cell. Empty
  *     where the comparison gives no such detail.
  */

@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.infra;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.infra.jooq.Tables.TEXT_COMPARISON;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.infra.jooq.Tables.TEXT_COMPARISON_WHOLE;
-import static org.jooq.impl.DSL.currentInstant;
-
+import com.github.luben.zstd.ZstdInputStream;
+import com.github.luben.zstd.ZstdOutputStream;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonKept;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
@@ -15,159 +12,148 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
-import java.util.ArrayList;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import org.jooq.DSLContext;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
-import org.springframework.context.ApplicationEventPublisher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Keeps the comparisons in Postgres, in the table {@code text_comparison}, with jOOQ. Jackson
- * writes each comparison as JSON bytes ({@link Kept}), and Postgres compresses them. Each
- * difference is kept as {@link Difference#kept} gives it. The whole occurrence of each difference
- * that this cuts down is a row of {@code text_comparison_whole}, by its eId. Each comparison keeps
- * its version in {@code differ_version}: the rules that worked it out and the replacements in
- * Cellar that it read.
+ * Keeps the comparisons in Valkey, on the connection of the app.
+ *
+ * <ul>
+ *   <li>A comparison has two entries. {@code comparison:{version}:{from}:{to}} is the comparison
+ *       ({@link Kept}), and {@code comparison:{version}:{from}:{to}:index} is its index ({@link
+ *       KeptIndex}), which is small.
+ *   <li>The version names the rules and the form of an entry, which {@code DifferVersion} digests,
+ *       and the replacements in Cellar that a comparison read. A text identity is never used again.
+ *       So a change to them gives a new key, and no entry is invalidated.
+ *   <li>An entry lives for {@code viewer.comparison.cache.ttl}.
+ *   <li>The values are JSON, compressed with zstd.
+ *   <li>If Valkey fails, or an entry can not be read, the store logs a warning without the stack
+ *       trace and is as if it did not have the entry. After a write fails, {@link #add} does not
+ *       write the index.
+ * </ul>
  */
 @Repository
-class JooqComparisonStore implements ComparisonStore {
-  private final DSLContext db;
-  private final JsonMapper json;
-  private final ApplicationEventPublisher events;
+@EnableConfigurationProperties(ComparisonCacheProperties.class)
+class ValkeyComparisonStore implements ComparisonStore {
+  private static final Logger LOG = LoggerFactory.getLogger(ValkeyComparisonStore.class);
 
-  JooqComparisonStore(DSLContext db, JsonMapper json, ApplicationEventPublisher events) {
-    this.db = db;
+  private final RedisTemplate<String, byte[]> valkey = new RedisTemplate<>();
+  private final JsonMapper json;
+  private final ComparisonCacheProperties properties;
+
+  ValkeyComparisonStore(
+      RedisConnectionFactory connections, JsonMapper json, ComparisonCacheProperties properties) {
+    valkey.setConnectionFactory(connections);
+    valkey.setKeySerializer(RedisSerializer.string());
+    valkey.setValueSerializer(RedisSerializer.byteArray());
+    valkey.afterPropertiesSet();
     this.json = json;
-    this.events = events;
+    this.properties = properties;
   }
 
   @Override
   public Optional<Comparison> find(TextId from, TextId to, String version) {
-    return db.select(TEXT_COMPARISON.KEPT, TEXT_COMPARISON.WITHOUT_PREAMBLE)
-        .from(TEXT_COMPARISON)
-        .where(
-            TEXT_COMPARISON.FROM_TEXT.eq(from),
-            TEXT_COMPARISON.TO_TEXT.eq(to),
-            TEXT_COMPARISON.DIFFER_VERSION.eq(version))
-        .fetchOptional()
-        .map(row ->
-            json.readValue(row.value1(), Kept.class)
-                .comparison(from, to, row.value2() == null ? null : Side.valueOf(row.value2())));
+    return read(key(from, to, version), Kept.class).map(kept -> kept.comparison(from, to));
   }
 
   @Override
-  public Optional<List<Difference.OccurrenceTables>> findTables(
-      TextId from, TextId to, String version) {
-    var row =
-        db.select(TEXT_COMPARISON.TABLES)
-            .from(TEXT_COMPARISON)
-            .where(
-                TEXT_COMPARISON.FROM_TEXT.eq(from),
-                TEXT_COMPARISON.TO_TEXT.eq(to),
-                TEXT_COMPARISON.DIFFER_VERSION.eq(version))
-            .fetchOptional();
-    if (row.isEmpty()) {
-      return Optional.empty();
-    }
-    var bytes = row.orElseThrow().value1();
-    if (bytes == null) {
-      return find(from, to, version).map(Comparison::tables);
-    }
-    return Optional.of(List.of(json.readValue(bytes, Difference.OccurrenceTables[].class)));
+  public Optional<Index> findIndex(TextId from, TextId to, String version) {
+    return read(indexKey(from, to, version), KeptIndex.class).map(KeptIndex::index);
   }
 
   @Override
-  public Optional<Element> whole(TextId from, TextId to, DifferenceId id) {
-    return db.select(TEXT_COMPARISON_WHOLE.SHOWN)
-        .from(TEXT_COMPARISON_WHOLE)
-        .where(
-            TEXT_COMPARISON_WHOLE.FROM_TEXT.eq(from),
-            TEXT_COMPARISON_WHOLE.TO_TEXT.eq(to),
-            TEXT_COMPARISON_WHOLE.DELETED.eq(id.deleted()),
-            TEXT_COMPARISON_WHOLE.E_ID.eq(id.eId()))
-        .fetchOptional()
-        .map(row -> json.readValue(row.value1(), Element.class));
-  }
-
-  @Override
-  @Transactional
   public Comparison add(Comparison comparison, String version) {
-    var differences = new ArrayList<Difference>();
-    var cut = new ArrayList<Difference>();
-    for (var each : comparison.differences()) {
-      var kept = each.kept();
-      differences.add(kept);
-      if (!kept.equals(each)) {
-        cut.add(each);
-      }
-    }
     var stored =
         new Comparison(
             comparison.from(),
             comparison.to(),
-            differences,
+            comparison.differences().stream().map(Difference::kept).toList(),
             comparison.closing(),
             comparison.withoutPreamble());
-    var withoutPreamble = stored.withoutPreamble();
-    // One that other rules worked out, with its whole occurrences
-    db.deleteFrom(TEXT_COMPARISON)
-        .where(
-            TEXT_COMPARISON.FROM_TEXT.eq(stored.from()),
-            TEXT_COMPARISON.TO_TEXT.eq(stored.to()),
-            TEXT_COMPARISON.DIFFER_VERSION.ne(version))
-        .execute();
-    var added =
-        db.insertInto(TEXT_COMPARISON)
-            .set(TEXT_COMPARISON.FROM_TEXT, stored.from())
-            .set(TEXT_COMPARISON.TO_TEXT, stored.to())
-            .set(TEXT_COMPARISON.DIFFER_VERSION, version)
-            .set(TEXT_COMPARISON.KEPT, json.writeValueAsBytes(Kept.of(stored)))
-            .set(TEXT_COMPARISON.TABLES, json.writeValueAsBytes(stored.tables()))
-            .set(
-                TEXT_COMPARISON.WITHOUT_PREAMBLE,
-                withoutPreamble == null ? null : withoutPreamble.name())
-            .set(TEXT_COMPARISON.COMPARED_AT, currentInstant())
-            .onConflictDoNothing()
-            .execute();
-    // Another caller kept it first, with its whole occurrences
-    if (added == 0) {
-      return stored;
+    // After one failed write, the next would wait for Valkey too.
+    if (write(key(stored.from(), stored.to(), version), Kept.of(stored))) {
+      write(indexKey(stored.from(), stored.to(), version), KeptIndex.of(Index.of(stored)));
     }
-    for (var each : cut) {
-      db.insertInto(TEXT_COMPARISON_WHOLE)
-          .set(TEXT_COMPARISON_WHOLE.FROM_TEXT, stored.from())
-          .set(TEXT_COMPARISON_WHOLE.TO_TEXT, stored.to())
-          .set(TEXT_COMPARISON_WHOLE.DELETED, DifferenceId.of(each).deleted())
-          .set(TEXT_COMPARISON_WHOLE.E_ID, each.eId())
-          .set(TEXT_COMPARISON_WHOLE.SHOWN, json.writeValueAsBytes(each.shown()))
-          .execute();
-    }
-    events.publishEvent(new ComparisonKept(stored.from(), stored.to()));
     return stored;
   }
 
-  @Override
-  @Transactional
-  public int remove(TextId text) {
-    return db.deleteFrom(TEXT_COMPARISON)
-        .where(TEXT_COMPARISON.FROM_TEXT.eq(text).or(TEXT_COMPARISON.TO_TEXT.eq(text)))
-        .execute();
+  private static String key(TextId from, TextId to, String version) {
+    return "comparison:" + version + ":" + from.value() + ":" + to.value();
   }
 
-  @Override
-  @Transactional
-  public boolean remove(TextId from, TextId to) {
-    return db.deleteFrom(TEXT_COMPARISON)
-            .where(TEXT_COMPARISON.FROM_TEXT.eq(from), TEXT_COMPARISON.TO_TEXT.eq(to))
-            .execute()
-        == 1;
+  private static String indexKey(TextId from, TextId to, String version) {
+    return key(from, to, version) + ":index";
+  }
+
+  private <T> Optional<T> read(String key, Class<T> type) {
+    try {
+      var bytes = valkey.opsForValue().get(key);
+      if (bytes == null) {
+        return Optional.empty();
+      }
+      try (var in = new ZstdInputStream(new ByteArrayInputStream(bytes))) {
+        return Optional.of(json.readValue(in, type));
+      }
+    } catch (IOException | RuntimeException e) {
+      LOG.warn("Can't read {} from Valkey: {}", key, e.toString());
+      return Optional.empty();
+    }
+  }
+
+  /** Keeps {@code value} at {@code key}, and returns whether Valkey kept it. */
+  private boolean write(String key, Object value) {
+    try {
+      var bytes = new ByteArrayOutputStream();
+      try (var out = new ZstdOutputStream(bytes)) {
+        json.writeValue(out, value);
+      } catch (IOException e) {
+        throw new UncheckedIOException(e);
+      }
+      valkey.opsForValue().set(key, bytes.toByteArray(), properties.ttl());
+      return true;
+    } catch (RuntimeException e) {
+      LOG.warn("Can't keep {} in Valkey: {}", key, e.toString());
+      return false;
+    }
+  }
+
+  /**
+   * The index of a comparison as it is kept. It is apart from {@link Index}, so that its form is in
+   * the packages that {@code DifferVersion} digests.
+   *
+   * @param differences as {@link Index#differences}
+   * @param tables as {@link Index#tables}
+   */
+  record KeptIndex(Set<DifferenceId> differences, List<Difference.OccurrenceTables> tables) {
+    KeptIndex {
+      differences = Set.copyOf(differences);
+      tables = List.copyOf(tables);
+    }
+
+    static KeptIndex of(Index index) {
+      return new KeptIndex(index.differences(), index.tables());
+    }
+
+    Index index() {
+      return new Index(differences, tables);
+    }
   }
 
   /**
@@ -179,9 +165,13 @@ class JooqComparisonStore implements ComparisonStore {
    * @param openings the openings, by the eId of their occurrence
    * @param differences the differences, without their leads and the openings of their contexts
    * @param closing the closing, without the openings of its contexts
+   * @param withoutPreamble as {@link Comparison#withoutPreamble}
    */
   record Kept(
-      Map<String, Element> openings, List<KeptDifference> differences, List<KeptContext> closing) {
+      Map<String, Element> openings,
+      List<KeptDifference> differences,
+      List<KeptContext> closing,
+      @Nullable Side withoutPreamble) {
 
     static Kept of(Comparison comparison) {
       var openings = new Openings();
@@ -200,10 +190,10 @@ class JooqComparisonStore implements ComparisonStore {
               })
               .toList();
       var closing = comparison.closing().stream().map(openings::kept).toList();
-      return new Kept(openings.byOccurrence, differences, closing);
+      return new Kept(openings.byOccurrence, differences, closing, comparison.withoutPreamble());
     }
 
-    Comparison comparison(TextId from, TextId to, @Nullable Side withoutPreamble) {
+    Comparison comparison(TextId from, TextId to) {
       var differences =
           this.differences.stream()
               .map(each -> {

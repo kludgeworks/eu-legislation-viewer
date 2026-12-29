@@ -26,7 +26,8 @@ public interface Comparisons {
   /**
    * Returns the difference {@code id} in the comparison of {@code from} with {@code to}, with its
    * occurrence whole. An annex inserted whole is in {@link #between} with only its opening, because
-   * the store keeps it apart. Returns none if there is no such difference.
+   * the store does not keep the whole annex. Then the two texts are compared again for it. Returns
+   * none if there is no such difference.
    */
   Optional<Difference> difference(TextId from, TextId to, DifferenceId id);
 

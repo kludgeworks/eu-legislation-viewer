@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -36,6 +37,7 @@ class ComparisonsBurstModuleIT {
   @Autowired ApplicationEventPublisher events;
   @Autowired TransactionTemplate transaction;
   @Autowired JdbcClient jdbc;
+  @Autowired StringRedisTemplate valkey;
 
   @Test
   void worksOutEveryComparisonAskedForAtOnceWithFewerConnections() {
@@ -57,7 +59,7 @@ class ComparisonsBurstModuleIT {
     await()
         .atMost(Duration.ofSeconds(30))
         .until(
-            () -> pairs.stream().allMatch(pair -> kept(jdbc, pair.getFirst(), pair.get(1)) == 1));
+            () -> pairs.stream().allMatch(pair -> kept(valkey, pair.getFirst(), pair.get(1)) == 1));
     await()
         .atMost(Duration.ofSeconds(10))
         .untilAsserted(() ->

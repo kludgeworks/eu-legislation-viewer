@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.DifferVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -32,7 +33,6 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.QName;
 import net.sf.saxon.s9api.SaxonApiException;
@@ -42,14 +42,16 @@ import net.sf.saxon.s9api.XdmNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.events.core.EventPublicationRegistry;
 import org.springframework.modulith.test.Scenario;
 import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.containers.GenericContainer;
 
 /**
  * Tests comparisons through the module's API. The texts are stored by the content module, and the
- * comparisons are kept in Postgres in a container. The context has the module comparison and the
+ * comparisons are kept in Valkey in a container. The context has the module comparison and the
  * modules that it uses.
  */
 @Kind.ModuleIT(webEnvironment = SpringBootTest.WebEnvironment.NONE)
@@ -68,6 +70,8 @@ class ComparisonsModuleIT {
   @Autowired Content content;
   @Autowired Histories histories;
   @Autowired JdbcClient jdbc;
+  @Autowired StringRedisTemplate valkey;
+  @Autowired GenericContainer<?> valkeyContainer;
   @Autowired TransactionTemplate transaction;
   @Autowired EventPublicationRegistry publications;
 
@@ -79,9 +83,9 @@ class ComparisonsModuleIT {
     var worked = comparisons.between(march, october).orElseThrow();
 
     assertThat(worked.differences()).hasSize(6);
-    assertThat(kept(jdbc, march, october)).isOne();
+    assertThat(kept(valkey, march, october)).isOne();
     assertThat(comparisons.between(march, october)).hasValue(worked);
-    assertThat(kept(jdbc, march, october)).isOne();
+    assertThat(kept(valkey, march, october)).isOne();
   }
 
   @Test
@@ -90,58 +94,8 @@ class ComparisonsModuleIT {
     var march = store(content, MARCH);
 
     publish(scenario, new ConsecutiveTextsBuilt(january, march))
-        .andWaitForStateChange(() -> kept(jdbc, january, march), count -> count == 1)
+        .andWaitForStateChange(() -> kept(valkey, january, march), count -> count == 1)
         .andVerify(count -> assertThat(count).isOne());
-  }
-
-  @Test
-  void worksOutAgainAComparisonThatOtherRulesWorkedOut() {
-    var march = store(content, MARCH);
-    var october = store(content, OCTOBER);
-    var worked = comparisons.between(march, october).orElseThrow();
-    jdbc.sql("update text_comparison set differ_version = 'older' where to_text = ?")
-        .param(october.value())
-        .update();
-
-    assertThat(comparisons.between(march, october)).hasValue(worked);
-    assertThat(
-            jdbc.sql("select differ_version from text_comparison where to_text = ?")
-                .param(october.value())
-                .query(String.class)
-                .single())
-        .isNotEqualTo("older");
-  }
-
-  @Test
-  void removesTheComparisonsOfATextThatIsReplaced(Scenario scenario) {
-    var march = store(content, MARCH);
-    var october = store(content, OCTOBER);
-    assertThat(comparisons.between(march, october)).isPresent();
-    // The text of October is stored again, as another text
-    Supplier<TextId> replace =
-        () ->
-            content.store(
-                OCTOBER, Language.ENG, "test", LegalTexts.sample("06.02.1/" + JANUARY + ".xml"));
-
-    quiet();
-    scenario
-        .stimulate(replace)
-        .andWaitAtMost(MINUTE)
-        .andWaitForStateChange(() -> kept(jdbc, march, october), count -> count == 0)
-        .andVerify((count, replaced) -> assertThat(replaced).isNotEqualTo(october));
-  }
-
-  @Test
-  void removesAComparisonKeptAfterOneOfItsTextsIsGone(Scenario scenario) {
-    var march = store(content, MARCH);
-    var october = store(content, OCTOBER);
-    assertThat(comparisons.between(march, october)).isPresent();
-    // As if October were replaced while the comparison was worked out, before it was kept
-    jdbc.sql("delete from text where id = ?").param(october.value()).update();
-
-    publish(scenario, new ComparisonKept(march, october))
-        .andWaitForStateChange(() -> kept(jdbc, march, october), count -> count == 0)
-        .andVerify(count -> assertThat(count).isZero());
   }
 
   @Test
@@ -150,7 +104,7 @@ class ComparisonsModuleIT {
     var none = new TextId(-1);
 
     assertThat(comparisons.between(march, none)).isEmpty();
-    assertThat(kept(jdbc, march, none)).isZero();
+    assertThat(kept(valkey, march, none)).isZero();
   }
 
   @Test
@@ -166,22 +120,13 @@ class ComparisonsModuleIT {
             .orElseThrow();
     var whole = comparisons.difference(from, to, new DifferenceId(false, "anx")).orElseThrow();
 
-    // The comparison has its opening and size, and the annex is a row of its own
+    // The kept comparison has its opening and size, and the annex is compared again
     assertThat(annex.annexInserted()).isTrue();
     assertThat(annex.shown().children()).extracting(Element::name).doesNotContain("occurrence");
     assertThat(annex.whole()).isEqualTo(Difference.Whole.of(whole.shown()));
     assertThat(annex.size().words()).isPositive();
     assertThat(whole.whole()).isNull();
     assertThat(whole.shown().children()).extracting(Element::name).contains("occurrence");
-    assertThat(
-            jdbc.sql(
-                    "select count(*) from text_comparison_whole where from_text = ? and to_text ="
-                        + " ?")
-                .param(from.value())
-                .param(to.value())
-                .query(Long.class)
-                .single())
-        .isOne();
     assertThat(comparisons.difference(from, to, new DifferenceId(false, "art_1"))).isEmpty();
   }
 
@@ -190,9 +135,7 @@ class ComparisonsModuleIT {
     var march = store(content, MARCH);
     var october = store(content, OCTOBER);
     // Another test can have kept it.
-    jdbc.sql("delete from text_comparison where from_text = ? and to_text = ?")
-        .params(march.value(), october.value())
-        .update();
+    valkey.delete(key(march, october));
     quiet();
     var locked = new CountDownLatch(1);
     var release = new CountDownLatch(1);
@@ -229,11 +172,10 @@ class ComparisonsModuleIT {
     assertThat(comparisons.between(january, march)).isPresent();
     assertThat(comparisons.between(march, october)).isPresent();
     var versions = versions(act, Map.of(JANUARY, january, MARCH, march, OCTOBER, october));
+    var whole = List.of(key(january, march), key(march, october));
     try {
-      // The kept comparisons can no longer be read whole. Their tables are kept apart.
-      jdbc.sql("update text_comparison set kept = convert_to('{', 'UTF8') where to_text in (?, ?)")
-          .params(march.value(), october.value())
-          .update();
+      // The kept comparisons can no longer be read whole. Their indexes are kept apart.
+      whole.forEach(key -> valkey.opsForValue().set(key, "not zstd"));
 
       var steps =
           comparisons.tableSteps(
@@ -245,10 +187,36 @@ class ComparisonsModuleIT {
       assertThat(steps)
           .extracting(step -> step.from().celex(), step -> step.to().celex())
           .containsExactly(tuple(JANUARY, MARCH), tuple(MARCH, OCTOBER));
+      // Comparing again would have written them
+      assertThat(whole)
+          .allSatisfy(key -> assertThat(valkey.opsForValue().get(key)).isEqualTo("not zstd"));
     } finally {
-      jdbc.sql("delete from text_comparison where to_text in (?, ?)")
-          .params(march.value(), october.value())
-          .update();
+      valkey.delete(whole);
+    }
+  }
+
+  @Test
+  void comparesAgainWhenValkeyIsEmpty() {
+    var march = store(content, MARCH);
+    var october = store(content, OCTOBER);
+    var worked = comparisons.between(march, october).orElseThrow();
+    valkey.delete(valkey.keys("comparison:*"));
+
+    assertThat(comparisons.between(march, october)).hasValue(worked);
+    assertThat(kept(valkey, march, october)).isOne();
+  }
+
+  @Test
+  void comparesWhenValkeyDoesNotAnswer() {
+    var march = store(content, MARCH);
+    var october = store(content, OCTOBER);
+    var docker = valkeyContainer.getDockerClient();
+    // Paused, not stopped: a stopped container comes back on another port
+    docker.pauseContainerCmd(valkeyContainer.getContainerId()).exec();
+    try {
+      assertThat(comparisons.between(march, october).orElseThrow().differences()).hasSize(6);
+    } finally {
+      docker.unpauseContainerCmd(valkeyContainer.getContainerId()).exec();
     }
   }
 
@@ -391,11 +359,11 @@ class ComparisonsModuleIT {
   }
 
   /** Returns the number of kept comparisons of {@code from} with {@code to}: 0 or 1. */
-  static long kept(JdbcClient jdbc, TextId from, TextId to) {
-    return jdbc.sql("select count(*) from text_comparison where from_text = ? and to_text = ?")
-        .param(from.value())
-        .param(to.value())
-        .query(Long.class)
-        .single();
+  static long kept(StringRedisTemplate valkey, TextId from, TextId to) {
+    return valkey.hasKey(key(from, to)) ? 1 : 0;
+  }
+
+  private static String key(TextId from, TextId to) {
+    return "comparison:" + DifferVersion.value() + ":" + from.value() + ":" + to.value();
   }
 }

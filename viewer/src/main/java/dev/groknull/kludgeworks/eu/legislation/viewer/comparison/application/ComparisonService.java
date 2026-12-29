@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
+import static java.util.concurrent.TimeUnit.NANOSECONDS;
+
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ConsecutiveTextsBuilt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
@@ -8,7 +10,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
@@ -49,10 +50,9 @@ import org.springframework.transaction.event.TransactionalEventListener;
  *       DifferVersion}) with the replacements that Cellar records now at a different place in each
  *       text ({@link ReplacedOccurrences}). So a change to those replacements makes it again.
  *   <li>Otherwise the service reads both texts whole with {@link Content#read}, works out the
- *       comparison on the executor, and keeps it. It keeps it in place of one that other rules
- *       worked out. It does this for the request that asks for the comparison, or before the
- *       request, on {@link ConsecutiveTextsBuilt}: a reader will probably compare the texts of two
- *       consecutive versions.
+ *       comparison on the executor, and keeps it. It does this for the request that asks for the
+ *       comparison, or before the request, on {@link ConsecutiveTextsBuilt}: a reader will probably
+ *       compare the texts of two consecutive versions.
  *   <li>A request for a comparison that is being worked out waits for that work. A reader often
  *       asks while the comparison is being worked out before the reader asked.
  * </ul>
@@ -134,12 +134,9 @@ class ComparisonService implements Comparisons {
                 .flatMap(before ->
                     texts.get(before) instanceof Text.Ready earlier
                             && texts.get(version) instanceof Text.Ready later
-                        ? between(earlier.text(), later.text())
+                        ? index(earlier.text(), later.text())
                         : Optional.empty())
-                .map(comparison ->
-                    comparison.differences().stream()
-                        .map(DifferenceId::of)
-                        .collect(Collectors.toSet())));
+                .map(ComparisonStore.Index::differences));
   }
 
   @Override
@@ -158,13 +155,7 @@ class ComparisonService implements Comparisons {
           || !(texts.get(version) instanceof Text.Ready later)) {
         continue;
       }
-      var tables =
-          comparisons
-              .findTables(
-                  earlier.text(),
-                  later.text(),
-                  version(replaced.between(earlier.text(), later.text())))
-              .or(() -> between(earlier.text(), later.text()).map(Comparison::tables));
+      var tables = index(earlier.text(), later.text()).map(ComparisonStore.Index::tables);
       Version stepFrom = previous;
       tables.ifPresent(list -> {
         var byEId =
@@ -176,17 +167,29 @@ class ComparisonService implements Comparisons {
     return List.copyOf(steps);
   }
 
+  /**
+   * Returns the difference {@code id} of {@code from} with {@code to}, uncut. A kept comparison has
+   * an inserted annex cut down, so this compares the texts again for it.
+   */
   @Override
   public Optional<Difference> difference(TextId from, TextId to, DifferenceId id) {
     return between(from, to)
-        .flatMap(comparison -> comparison.differences().stream().filter(id::identifies).findFirst())
+        .flatMap(comparison -> find(comparison, id))
         .flatMap(difference ->
-            comparisons
-                .whole(from, to, id)
-                .map(
-                    whole -> DifferenceBuilder.builder(difference).shown(whole).whole(null).build())
-                // Not cut down, or an annex whose whole occurrence is lost
-                .or(() -> difference.whole() == null ? Optional.of(difference) : Optional.empty()));
+            difference.whole() == null
+                ? Optional.of(difference)
+                : observed(from, to, replaced.between(from, to)).flatMap(uncut -> find(uncut, id)));
+  }
+
+  private static Optional<Difference> find(Comparison comparison, DifferenceId id) {
+    return comparison.differences().stream().filter(id::identifies).findFirst();
+  }
+
+  /** Returns the kept index of {@code from} with {@code to}, or that of their comparison. */
+  private Optional<ComparisonStore.Index> index(TextId from, TextId to) {
+    return comparisons
+        .findIndex(from, to, version(replaced.between(from, to)))
+        .or(() -> between(from, to).map(ComparisonStore.Index::of));
   }
 
   /**
@@ -250,17 +253,20 @@ class ComparisonService implements Comparisons {
       LOG.debug("Comparison of {} with {} is kept", from, to);
       return kept;
     }
+    return observed(from, to, pairedToo).map(comparison -> comparisons.add(comparison, version));
+  }
+
+  private Optional<Comparison> observed(TextId from, TextId to, Set<Replaced> pairedToo) {
     return Observation.createNotStarted("comparison.compare", observations)
-        .observe(() -> compare(from, to, pairedToo, version));
+        .observe(() -> compare(from, to, pairedToo));
   }
 
   /**
-   * Works out the comparison of {@code from} with {@code to}, and keeps it with {@code version}.
+   * Works out the comparison of {@code from} with {@code to}, uncut.
    *
    * @param pairedToo the replacements that also pair two occurrences
    */
-  private Optional<Comparison> compare(
-      TextId from, TextId to, Set<Replaced> pairedToo, String version) {
+  private Optional<Comparison> compare(TextId from, TextId to, Set<Replaced> pairedToo) {
     var start = System.nanoTime();
     var earlier = content.read(from);
     var later = content.read(to);
@@ -285,20 +291,16 @@ class ComparisonService implements Comparisons {
                   from, to, compared.differences(), compared.closing(), compared.withoutPreamble());
             });
     var diffed = System.nanoTime();
-    var stored = comparisons.add(comparison, version);
-    var kept = System.nanoTime();
     LOG.info(
-        "Compared text {} with {} (differ {}): {} differences in {} ms (read {} ms, diff {} ms,"
-            + " keep {} ms)",
+        "Compared text {} with {} (differ {}): {} differences in {} ms (read {} ms, diff {} ms)",
         from,
         to,
-        version,
+        version(pairedToo),
         comparison.differences().size(),
-        (kept - start) / 1_000_000,
-        (read - start) / 1_000_000,
-        (diffed - read) / 1_000_000,
-        (kept - diffed) / 1_000_000);
-    return Optional.of(stored);
+        NANOSECONDS.toMillis(diffed - start),
+        NANOSECONDS.toMillis(read - start),
+        NANOSECONDS.toMillis(diffed - read));
+    return Optional.of(comparison);
   }
 
   /**
