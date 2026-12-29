@@ -202,7 +202,7 @@ local linters = new Mapping<String, Step> {
     exclude = verbatimCellarResponses + vendored + generated
     batch = true
     check =
-      "alerts=$(vale --output=line {{files}}) || exit; [ -z \"$alerts\" ] || { echo \"$alerts\"; exit 1; }"
+      "alerts=$(vale --output=line {{files}}) || { s=$?; echo \"$alerts\"; exit $s; }; [ -z \"$alerts\" ] || { echo \"$alerts\"; exit 1; }"
   }
   ["typos"] = (Builtins.typos) { exclude = verbatimCellarResponses + vendored + generated }
   ["trailing_whitespace"] = (Builtins.trailing_whitespace) {
