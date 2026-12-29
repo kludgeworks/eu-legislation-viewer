@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationChang
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.OpenStreams;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.io.IOException;
 import org.springframework.context.event.EventListener;

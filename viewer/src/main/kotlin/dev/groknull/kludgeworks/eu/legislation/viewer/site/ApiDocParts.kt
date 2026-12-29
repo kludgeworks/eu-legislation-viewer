@@ -2,7 +2,9 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.site
 
 import androidx.compose.runtime.Composable
+import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.dom.A
+import org.jetbrains.compose.web.dom.AttrBuilderContext
 import org.jetbrains.compose.web.dom.DDescription
 import org.jetbrains.compose.web.dom.DList
 import org.jetbrains.compose.web.dom.DTerm
@@ -13,8 +15,14 @@ import org.jetbrains.compose.web.dom.Ul
 
 /** Writes inline text in monospace. */
 @Composable
-public fun Mono(text: String) {
-    Span(attrs = { classes("mono") }) { Text(text) }
+public fun Mono(
+    text: String,
+    attrs: AttrBuilderContext<HTMLElement>? = null,
+) {
+    Span(attrs = {
+        classes("mono")
+        attrs?.invoke(this)
+    }) { Text(text) }
 }
 
 /** Writes a link in monospace. */

@@ -116,9 +116,12 @@ public record Frame(
       List<String> css,
       String imports,
       List<Script> scripts,
+      String htmxSse,
       String highlight,
       String highlightHttp,
       String examples,
+      String actDetail,
+      String actSteps,
       Icons icons) {
     /** The page scripts that another page script can import, by their paths without a hash. */
     private static final List<String> MODULES = List.of("/js/words.js");
@@ -191,9 +194,12 @@ public record Frame(
               new Script(url(urls, request, "/js/copy.js"), MODULE),
               new Script(url(urls, request, "/js/daypicker.js"), MODULE),
               new Script(url(urls, request, "/js/loading.js"), MODULE)),
+          url(urls, request, "/webjars/htmx.org/dist/ext/hx-sse.min.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/highlight.min.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/languages/http.min.js"),
           url(urls, request, "/js/examples.js"),
+          url(urls, request, "/js/act-detail.js"),
+          url(urls, request, "/js/act-steps.js"),
           new Icons(
               url(urls, request, "/favicon.svg"),
               url(urls, request, "/favicon.ico"),

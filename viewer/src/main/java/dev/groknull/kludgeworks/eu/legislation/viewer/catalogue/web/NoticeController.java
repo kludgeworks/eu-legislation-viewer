@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.NoticeV
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextReplaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.OpenStreams;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Words;
 import java.io.IOException;
