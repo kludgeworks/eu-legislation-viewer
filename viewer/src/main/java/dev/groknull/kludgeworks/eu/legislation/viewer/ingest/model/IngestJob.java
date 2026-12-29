@@ -4,8 +4,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestProgress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestProgress.Progress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.soabase.recordbuilder.core.RecordBuilder;
+import java.time.Instant;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -27,6 +29,9 @@ import org.jspecify.annotations.Nullable;
  * @param traceparent the trace of the request that asked for the text, in W3C Trace Context form.
  *     The work continues this trace.
  * @param failed why the last attempt failed. Null if no attempt failed.
+ * @param reason why it was last queued
+ * @param requestedAt when it was last queued
+ * @param finishedAt once built or failed, when
  * @param version the version of the job, which each start changes
  */
 @AggregateRoot
@@ -39,6 +44,9 @@ public record IngestJob(
     int attempts,
     @Nullable String traceparent,
     @Nullable Failed failed,
+    Reason reason,
+    Instant requestedAt,
+    @Nullable Instant finishedAt,
     long version)
     implements IngestJobBuilder.With {
 
@@ -52,7 +60,13 @@ public record IngestJob(
   public record Failed(Failure failure, String detail) {}
 
   public IngestProgress ingestProgress() {
-    return new IngestProgress(progress, attempts, failed == null ? null : failed.failure());
+    return new IngestProgress(
+        progress,
+        attempts,
+        failed == null ? null : failed.failure(),
+        reason,
+        requestedAt,
+        finishedAt);
   }
 
   public IngestJob built() {

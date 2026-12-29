@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.application;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.VersionWithdrawn;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionFailed;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionRequested;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionStarted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Ingest;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestProgress;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.TextConverted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.ConversionQueued;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.IngestJob;
@@ -13,25 +15,32 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model.IngestJobs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.micrometer.tracing.Tracer;
 import io.micrometer.tracing.propagation.Propagator;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Queues the conversions that are asked for, and tells where they stand.
  *
- * <p>A text has one job, which is its progress. The work itself is an event. When {@link
- * ConversionRequested} arrives, the service adds a job, or resets one to run again, and publishes
- * {@link ConversionQueued} in the same transaction, with the trace of the request that asked. When
- * the transaction commits, a worker in {@link JobRunner} gets it. For a job that it leaves as it
- * is, the service publishes where the job stands, so that whoever asked comes to know.
+ * <p>A text has one job, which is its progress. The work itself is an event. For a request, the
+ * service adds a job, or resets one to run again, and publishes {@link ConversionQueued} in the
+ * same transaction, with the trace of the request that asked. When the transaction commits, a
+ * worker in {@link JobRunner} gets it. For a {@link ConversionRequested} for a job that it leaves
+ * as it is, the service publishes where the job stands, so that whoever asked comes to know. When a
+ * version is withdrawn, the service removes its jobs.
  */
 @Service
 class IngestService implements Ingest {
@@ -50,23 +59,65 @@ class IngestService implements Ingest {
     this.propagator = propagator;
   }
 
+  /** A request from the release before. To be removed with {@link ConversionRequested}. */
   @ApplicationModuleListener
   void on(ConversionRequested requested) {
     var celex = requested.celex();
     var language = requested.language();
-    var traceparent = traceparent();
-    var queued =
+    var reason =
         switch (requested.reason()) {
-          case NEEDED -> false;
+          case NEEDED -> Reason.NEEDED;
+          case RETRIED -> Reason.RETRIED;
+          case REPUBLISHED -> Reason.REPUBLISHED;
+        };
+    if (!queue(celex, language, reason, traceparent())) {
+      jobs.find(celex, language).ifPresent(this::tell);
+    }
+  }
+
+  @ApplicationModuleListener
+  void on(VersionWithdrawn withdrawn) {
+    var start = System.nanoTime();
+    var deleted = jobs.delete(withdrawn.celex());
+    LOG.info(
+        "Removed {} jobs of withdrawn version {} in {} ms",
+        deleted,
+        withdrawn.celex(),
+        (System.nanoTime() - start) / 1_000_000);
+  }
+
+  @Override
+  @Transactional
+  public List<String> request(Collection<String> celexes, Language language, Reason reason) {
+    var traceparent = traceparent();
+    // In one order, so that two requests for the same texts do not deadlock.
+    var queued = new ArrayList<String>();
+    for (var celex : new TreeSet<>(celexes)) {
+      if (queue(celex, language, reason, traceparent)) {
+        queued.add(celex);
+      }
+    }
+    return queued;
+  }
+
+  /** Adds or resets the job of the text, as the reason asks. Returns whether it queued it. */
+  private boolean queue(
+      String celex, Language language, Reason reason, @Nullable String traceparent) {
+    var reset =
+        switch (reason) {
+          case NEEDED, ADDED -> false;
           case RETRIED -> jobs.resetRetryable(celex, language, traceparent);
           case REPUBLISHED -> jobs.resetFinished(celex, language, traceparent);
         };
-    if (queued || jobs.add(celex, language, traceparent)) {
+    if (reset || jobs.add(celex, language, reason, traceparent)) {
       events.publishEvent(new ConversionQueued(celex, language, traceparent));
-      LOG.info("Queued {} in {}: {}", celex, language.code(), requested.reason());
-    } else {
-      jobs.find(celex, language).ifPresent(this::tell);
+      LOG.info("Queued {} in {}: {}", celex, language.code(), reason);
+      return true;
     }
+    if (reason == Reason.NEEDED) {
+      jobs.need(celex, language);
+    }
+    return false;
   }
 
   /** Publishes where the job stands, if it started: the event that told it first, once more. */
@@ -93,6 +144,12 @@ class IngestService implements Ingest {
   @Override
   public Optional<IngestProgress> progress(String celex, Language language) {
     return jobs.find(celex, language).map(IngestJob::ingestProgress);
+  }
+
+  @Override
+  public Map<String, IngestProgress> progress(Collection<String> celexes, Language language) {
+    return jobs.allFor(celexes, language).stream()
+        .collect(Collectors.toMap(IngestJob::celex, IngestJob::ingestProgress));
   }
 
   @Override

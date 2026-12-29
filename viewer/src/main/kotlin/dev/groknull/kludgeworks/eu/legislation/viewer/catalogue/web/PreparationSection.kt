@@ -41,9 +41,21 @@ private fun PreparationMembers() {
         ApiMember("language") {
             Prose("The language, by the EU's code. For example, `eng`.")
         }
-        ApiMember("started") { Prose("When someone first asked for the act in the language.") }
+        ApiMember("started") {
+            Prose(
+                """
+                When a request last put texts of the act in the queue: texts that the viewer did not have, or texts to
+                try again. Null if no request put a text of it in the queue, because the viewer had them all.
+                """,
+            )
+        }
         ApiMember("settledAt") {
-            Prose("When its last text was made or failed. Null while the viewer prepares it.")
+            Prose(
+                """
+                When the last of those texts was made or failed. Null while the viewer prepares it, and when `started`
+                is null.
+                """,
+            )
         }
         ApiMember("ready") { Prose("How many texts are ready.") }
         ApiMember("failed") { Prose("How many texts failed.") }

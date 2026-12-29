@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
 import java.time.Instant;
@@ -23,10 +22,11 @@ import org.jspecify.annotations.Nullable;
  * prepared on its own, as an arriving version. The pages of the act do not wait for it.
  *
  * @param act the act
- * @param started when it was first opened in the language
- * @param settledAt when its last text was built or failed, or null while it is being prepared
+ * @param started when a reader last had texts of it queued: a text that the viewer did not have, or
+ *     a text to try again. Null if no reader had a text of it queued.
+ * @param settledAt when the last of the texts that readers had queued was built or failed. Null
+ *     while it is being prepared, and when {@code started} is null.
  * @param texts the text of each of its versions in the language, in date order
- * @param entries its log: what was done, in the order it was done
  * @param ahead about how many texts are ahead of its own texts in the queue, counting the texts of
  *     all acts. This applies while none of its texts is being built.
  */
@@ -34,15 +34,13 @@ import org.jspecify.annotations.Nullable;
 public record Preparation(
     ActIdentifier act,
     Language language,
-    Instant started,
+    @Nullable Instant started,
     @Nullable Instant settledAt,
     SequencedMap<Version, Text> texts,
-    List<Entry> entries,
     int ahead) {
 
   public Preparation {
     texts = Collections.unmodifiableSequencedMap(new LinkedHashMap<>(texts));
-    entries = List.copyOf(entries);
   }
 
   /**
@@ -79,7 +77,10 @@ public record Preparation(
 
   /** Returns how long it took, once it is settled. */
   public Optional<Duration> took() {
-    return Optional.ofNullable(settledAt).map(at -> Duration.between(started, at));
+    if (started == null || settledAt == null) {
+      return Optional.empty();
+    }
+    return Optional.of(Duration.between(started, settledAt));
   }
 
   /** Returns how many texts are built. */
@@ -112,31 +113,5 @@ public record Preparation(
 
   private int count(Class<? extends Text> kind) {
     return (int) texts.values().stream().filter(kind::isInstance).count();
-  }
-
-  /**
-   * An entry of the log of the preparation, as a reader is told it. The text of one version
-   * started, was built, was postponed (queued again after a failed attempt) or failed.
-   *
-   * @param celex the version's document
-   * @param attempt the attempt it was on
-   * @param took how long its attempt took, once built. It is null if its start is not known.
-   * @param failure why it failed, once failed
-   */
-  @ValueObject
-  public record Entry(
-      Instant at,
-      String celex,
-      Kind kind,
-      int attempt,
-      @Nullable Duration took,
-      @Nullable Failure failure) {
-
-    public enum Kind {
-      STARTED,
-      BUILT,
-      POSTPONED,
-      FAILED
-    }
   }
 }

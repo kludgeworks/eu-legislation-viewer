@@ -325,13 +325,7 @@ class ComparisonsModuleIT {
         Language.ENG,
         timeline,
         new Preparation(
-            act.id(),
-            Language.ENG,
-            Instant.parse("2026-11-06T08:00:00Z"),
-            null,
-            texts,
-            List.of(),
-            0),
+            act.id(), Language.ENG, Instant.parse("2026-11-06T08:00:00Z"), null, texts, 0),
         Inclusions.listed(timeline));
   }
 

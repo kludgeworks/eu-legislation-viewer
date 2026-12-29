@@ -17,7 +17,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -56,7 +55,7 @@ class LawServiceTest {
     @Override
     public Preparation preparation(Act act, Language language) {
       return new Preparation(
-          act.id(), language, Instant.EPOCH, Instant.EPOCH, new LinkedHashMap<>(), List.of(), 0);
+          act.id(), language, Instant.EPOCH, Instant.EPOCH, new LinkedHashMap<>(), 0);
     }
 
     @Override

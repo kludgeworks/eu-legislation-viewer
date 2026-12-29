@@ -420,7 +420,6 @@ class ApiComparisonControllerIT {
                 Instant.parse("2021-06-01T08:00:00Z"),
                 null,
                 held,
-                List.of(),
                 0));
   }
 

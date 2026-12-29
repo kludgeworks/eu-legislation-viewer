@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.Duration;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.Repository;
 import org.jspecify.annotations.Nullable;
@@ -24,7 +26,19 @@ public interface IngestJobs {
    *
    * @return whether it was added
    */
-  boolean add(String celex, Language language, @Nullable String traceparent);
+  boolean add(String celex, Language language, Reason reason, @Nullable String traceparent);
+
+  /**
+   * Changes the reason of the job of the text from {@code ADDED} to {@code NEEDED}, if it is queued
+   * or running. It does not change the version of the job, so a worker that runs it can finish it.
+   */
+  void need(String celex, Language language);
+
+  /** Returns the jobs that the texts have. */
+  List<IngestJob> allFor(Collection<String> celexes, Language language);
+
+  /** Removes the jobs of the CELEX, in every language. Returns how many it removed. */
+  int delete(String celex);
 
   Optional<IngestJob> find(String celex, Language language);
 

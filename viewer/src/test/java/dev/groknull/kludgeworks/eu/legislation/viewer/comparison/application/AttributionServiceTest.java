@@ -132,7 +132,7 @@ class AttributionServiceTest {
 
   private static Preparation preparation(SequencedMap<Version, Text> texts) {
     return new Preparation(
-        AVSEC.id(), Language.ENG, Instant.parse("2026-11-06T08:00:00Z"), null, texts, List.of(), 0);
+        AVSEC.id(), Language.ENG, Instant.parse("2026-11-06T08:00:00Z"), null, texts, 0);
   }
 
   private static Difference changed(String eId, Tag tag) {

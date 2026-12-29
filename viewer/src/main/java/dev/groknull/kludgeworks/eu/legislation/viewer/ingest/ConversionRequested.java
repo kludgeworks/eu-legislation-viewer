@@ -17,6 +17,9 @@ import org.jmolecules.event.annotation.DomainEvent;
  *       outcome, whenever it asks.
  * </ul>
  *
+ * <p>Kept for one release: the event registry can still hold requests from the release before. Ask
+ * with {@link Ingest#request} instead. The drop release removes this event and its listener.
+ *
  * <p>Ingest defines the event, though others publish it: a module that listens to ingest's events
  * cannot be listened to by ingest in turn.
  *

@@ -209,8 +209,8 @@ class TheActViewTest {
 
   @Test
   void aPageWhosePreparationFailedOffersToTryAgainOnlyWhereThatCanHelp() {
-    var retry = preparation(new Text.Failed(Failure.UNAVAILABLE, null));
-    var once = preparation(new Text.Failed(Failure.NO_FORMEX, null));
+    var retry = preparation(new Text.Failed(Failure.UNAVAILABLE));
+    var once = preparation(new Text.Failed(Failure.NO_FORMEX));
 
     var failed = version(LocalDate.parse("2026-01-01"));
     var again =
@@ -228,7 +228,7 @@ class TheActViewTest {
     var failed = version(LocalDate.parse("2025-05-21"));
     var before = line(reference("32024R2108", "2024/2108"), false, false, null);
     var after = line(FEBRUARY_2026, false, false, MARCH);
-    var once = preparation(new Text.Failed(Failure.NO_FORMEX, null));
+    var once = preparation(new Text.Failed(Failure.NO_FORMEX));
     var address = AFTER.after(SEPTEMBER_2025.act());
 
     var doc =
@@ -570,13 +570,7 @@ class TheActViewTest {
       all.put(version(LocalDate.parse("2026-01-01").plusDays(at)), texts[at]);
     }
     return new Preparation(
-        ADOPTED.act(),
-        Language.ENG,
-        Instant.parse("2026-11-06T08:00:00Z"),
-        null,
-        all,
-        List.of(),
-        0);
+        ADOPTED.act(), Language.ENG, Instant.parse("2026-11-06T08:00:00Z"), null, all, 0);
   }
 
   private static ActPage.StoredText stored(String day, long id) {

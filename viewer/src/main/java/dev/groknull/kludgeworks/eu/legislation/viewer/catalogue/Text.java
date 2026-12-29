@@ -73,11 +73,9 @@ public sealed interface Text {
   /**
    * The text could not be built. Another request does not try again. Its {@code failure} accessor
    * is the {@link Text#failure} of the interface.
-   *
-   * @param trace the trace id of the attempt that failed. It is null if no trace was recorded.
    */
   @ValueObject
-  record Failed(Failure failure, @Nullable String trace) implements Text {
+  record Failed(Failure failure) implements Text {
     @Override
     public @NonNull Failure failure() {
       return failure;
