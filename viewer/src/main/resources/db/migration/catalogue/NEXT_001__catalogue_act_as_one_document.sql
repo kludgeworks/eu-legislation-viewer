@@ -4,6 +4,8 @@
 -- an act without its versions. A change that such a pod records is found again by the next scan,
 -- if the deploy takes less time than the overlap of the scan (viewer.catalogue.changes.overlap,
 -- 30 minutes).
+-- Add catalogued_act to R__catalogue_emptied.sql the next time that script is changed to empty the
+-- catalogue. To change it now would empty the catalogue on this release.
 create table catalogued_act (
   celex act_identifier primary key,
   eli text unique,
