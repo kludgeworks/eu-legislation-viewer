@@ -63,7 +63,7 @@ class FindControllerIT {
     when(lookups.lookUpByVersion("02015R1998-20260322"))
         .thenReturn(found(Optional.of(OneActCellar.ACT)));
     when(searches.matching(any())).thenReturn(new Searches.Found(List.of(), false));
-    when(searches.numbered(anyString())).thenReturn(Optional.empty());
+    when(searches.identified(anyString())).thenReturn(Optional.empty());
   }
 
   @Test
@@ -106,10 +106,13 @@ class FindControllerIT {
     assertThat(find(typed)).hasStatus(HttpStatus.SEE_OTHER).hasRedirectedUrl(AVIATION_SECURITY);
   }
 
-  /** The search gives the acts that a number names; its rules have their own tests. */
+  /**
+   * The search gives the act that a citation names; its rules have their own tests. FindModuleIT
+   * runs a citation of two acts through the real search.
+   */
   @Test
-  void goesToTheOneActThatANumberNames() {
-    when(searches.numbered("Regulation (EU) 2016/679")).thenReturn(Optional.of(List.of(gdpr())));
+  void goesToTheActThatACitationNames() {
+    when(searches.identified("Regulation (EU) 2016/679")).thenReturn(Optional.of(GDPR));
     when(lookups.lookUp(GDPR)).thenReturn(found(Optional.of(RecordedActs.act(GDPR))));
 
     assertThat(find("Regulation (EU) 2016/679"))
@@ -118,34 +121,9 @@ class FindControllerIT {
     verify(searches, never()).matching(any());
   }
 
-  /**
-   * 2015/98 is the number as written of Regulation (EC) No 2015/98 and of Delegated Regulation (EU)
-   * 2015/98 (the rule a-citation-goes-to-one-act). The list has these acts only, with the number of
-   * each as the Official Journal writes it. The titles are Cellar's.
-   */
-  @Test
-  void listsOnlyTheActsThatANumberNames() throws UnsupportedEncodingException {
-    when(searches.numbered("2015/98"))
-        .thenReturn(Optional.of(List.of(barleyRegulation(), fisheriesRegulation())));
-
-    var result = find("2015/98");
-
-    assertThat(result).hasStatusOk();
-    var page = page(result);
-    var acts = page.select("main ol.matches > li");
-    assertThat(acts.select("a").eachAttr("href"))
-        .containsExactly("/eli/reg/1998/2015/eng", "/eli/reg_del/2015/98/eng");
-    assertThat(acts.select(".number").eachText()).containsExactly("2015/98", "2015/98");
-    assertThat(acts.getFirst().select(".title").text()).isEqualTo(barleyRegulation().title());
-    assertThat(page.select("main a[rel=next]")).isEmpty();
-    assertThat(page.select("main input[name=q]").attr("value")).isEqualTo("2015/98");
-    verify(searches, never()).matching(any());
-    verify(lookups, never()).lookUp(any(ActIdentifier.class));
-  }
-
   @Test
   void saysThatNoActHasANumberThatNoActHas() throws UnsupportedEncodingException {
-    when(searches.numbered("2015/1999")).thenReturn(Optional.of(List.of()));
+    when(searches.identified("2015/1999")).thenReturn(Optional.empty());
 
     var result = find("2015/1999");
 
@@ -281,7 +259,7 @@ class FindControllerIT {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"62014CJ0362", "52020PC0825", "CELEX:62014CJ0362"})
+  @ValueSource(strings = {"62014CJ0362", "52020PC0825", "CELEX:62014CJ0362", "32019R0103R(01)"})
   void saysThatTheViewerDoesNotCoverTheDocument(String typed) throws UnsupportedEncodingException {
     var result = find(typed);
 
@@ -350,16 +328,6 @@ class FindControllerIT {
     return CompletableFuture.completedFuture(act);
   }
 
-  private static Searches.Match gdpr() {
-    return new Searches.Match(
-        GDPR,
-        new Eli("reg/2016/679"),
-        new ResourceType("REG"),
-        "Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016",
-        true,
-        List.of());
-  }
-
   private static Searches.Match barleyRegulation() {
     return new Searches.Match(
         new ActIdentifier("31998R2015"),
@@ -370,17 +338,6 @@ class FindControllerIT {
             + " intervention agency for which a standing invitation to tender for export has been"
             + " opened",
         false,
-        List.of());
-  }
-
-  private static Searches.Match fisheriesRegulation() {
-    return new Searches.Match(
-        new ActIdentifier("32015R0098"),
-        new Eli("reg_del/2015/98"),
-        new ResourceType("REG_DEL"),
-        "Commission Delegated Regulation (EU) 2015/98 of 18 November 2014 on the implementation of"
-            + " the Union's international obligations",
-        true,
         List.of());
   }
 

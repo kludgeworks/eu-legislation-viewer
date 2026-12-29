@@ -31,16 +31,25 @@ public final class TypedReader {
   /** The segment of an ELI address after the ELI of an act, for its text in the Journal. */
   private static final String JOURNAL = "oj";
 
-  /** The CELEX number of an act, in any sector but 0. For example, {@code 32022D0728(01)}. */
+  /**
+   * The CELEX number of an act, in any sector but 0. For example, {@code 32022D0728(01)}, or {@code
+   * 32019R0103R(01)} for a corrigendum.
+   */
   private static final Pattern CELEX =
-      Pattern.compile("[1-9]\\d{4}[A-Z]{1,2}\\d{3,}(?:\\(\\d{2}\\))?");
+      Pattern.compile("[1-9]\\d{4}[A-Z]{1,2}\\d{3,}(?:\\(\\d{2}\\))?(?:R\\(\\d{2}\\))?");
 
   /** The CELEX number of a consolidated text. For example, {@code 02015R1998-20260322}. */
   private static final Pattern CONSOLIDATED =
       Pattern.compile("0\\d{4}[A-Z]{1,2}\\d{3,}(?:\\(\\d{2}\\))?-\\d{8}");
 
   /** An ELI path: a type, a year and the rest. For example, {@code reg_impl/2015/1998}. */
-  private static final Pattern ELI_PATH = Pattern.compile("[A-Za-z_]+/\\d{4}/\\S+");
+  private static final Pattern ELI_PATH = Pattern.compile("[a-z_]+/\\d{4}/\\S+");
+
+  /** The code of a language, as the last segment of a path. For example, {@code eng}. */
+  private static final Pattern LANGUAGE = Pattern.compile("[a-z]{3}");
+
+  /** The segments of the ELI of an act: its type, its year and its number. */
+  private static final int ACT_SEGMENTS = 3;
 
   private static final Pattern CELEX_PREFIX = Pattern.compile("(?i)celex:");
 
@@ -52,7 +61,19 @@ public final class TypedReader {
     if (typed.isEmpty()) {
       return Optional.empty();
     }
-    return address(typed).or(() -> identifier(typed)).or(() -> Optional.of(new Words(typed)));
+    var withScheme = withScheme(typed);
+    return address(withScheme).or(() -> identifier(typed)).or(() -> Optional.of(new Words(typed)));
+  }
+
+  /**
+   * Returns {@code typed} with {@code https://} before it, if it starts with the host of ELI or of
+   * EUR-Lex. For example, {@code data.europa.eu/eli/reg_impl/2015/1998/oj}.
+   */
+  private static String withScheme(String typed) {
+    var lower = typed.toLowerCase(Locale.ROOT);
+    return lower.startsWith(ELI_HOST + "/") || lower.startsWith(EUR_LEX_HOST + "/")
+        ? "https://" + typed
+        : typed;
   }
 
   /** Returns what the address {@code typed} names, or empty if it is no address of an act. */
@@ -100,9 +121,27 @@ public final class TypedReader {
   }
 
   private static Optional<Typed> identifier(String typed) {
-    return celex(typed)
-        .or(() ->
-            ELI_PATH.matcher(typed).matches() ? eli(withoutJournal(typed)) : Optional.empty());
+    return celex(typed).or(() -> eliPath(typed));
+  }
+
+  /**
+   * Returns the ELI of an ELI path, in upper or lower case, with or without {@code eli/} before it
+   * and {@code /oj} or a language after it. For example, {@code eli/reg_impl/2015/1998/eng}.
+   */
+  private static Optional<Typed> eliPath(String typed) {
+    var path = typed.toLowerCase(Locale.ROOT);
+    if (path.startsWith(ELI_ROOT + "/")) {
+      path = path.substring(ELI_ROOT.length() + 1);
+    }
+    if (!ELI_PATH.matcher(path).matches()) {
+      return Optional.empty();
+    }
+    var segments =
+        Arrays.stream(withoutJournal(path).split("/")).filter(not(String::isEmpty)).toList();
+    if (segments.size() > ACT_SEGMENTS && LANGUAGE.matcher(segments.getLast()).matches()) {
+      segments = segments.subList(0, segments.size() - 1);
+    }
+    return eli(String.join("/", segments));
   }
 
   private static Optional<Typed> celex(String typed) {

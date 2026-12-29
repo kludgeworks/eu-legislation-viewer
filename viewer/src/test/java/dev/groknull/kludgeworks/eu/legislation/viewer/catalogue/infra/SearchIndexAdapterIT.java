@@ -337,6 +337,7 @@ class SearchIndexAdapterIT {
     insertNumberedActs();
     assertThat(named("2531/98")).containsExactly("31998R2531");
     assertThat(named("2015/1999")).isEmpty();
+    assertThat(named("2015/1998")).containsExactly("32015R1998", "31998R2015");
     var aviationSecurity = search.numbered("2015/1998").orElseThrow().getFirst();
     assertThat(citations.number(aviationSecurity.id(), aviationSecurity.title()))
         .hasValue("2015/1998");

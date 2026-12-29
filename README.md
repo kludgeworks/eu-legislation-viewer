@@ -44,7 +44,8 @@ Every viewer builds the shared Postgres search index from Cellar, one at a time:
 instance build while the others skip. Each instance checks hourly, from an hour after it starts, for the first
 successful build after 02:00 UTC. An instance whose index has no act checks at once when it starts. It issues 39 sequential Cellar queries per build. All instances search the previous
 complete index during a refresh, and search Cellar by title words until the first index is published. On Find, a
-CELEX number, an ELI or a citation such as 2015/1998 goes straight to its act; a citation needs the index.
+CELEX number, an ELI or a citation such as 2015/1998 goes straight to its act. A citation needs the search index:
+until its first successful build, Find says that no act matches a citation.
 
 Rebuild logs carry the MDC field `job=search-rebuild`. INFO records the start and the committed act count and duration.
 WARN records a failure once, with its duration and stack trace. DEBUG shows skipped runs and row counts for each Cellar extract.

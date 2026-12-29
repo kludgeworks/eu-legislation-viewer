@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Typed;
@@ -42,7 +43,9 @@ import org.springframework.web.util.UriComponentsBuilder;
  * <ul>
  *   <li>One act: 303 to {@link ActAddress#last}. An act with no ELI has no page: the answer gives
  *       its title and its address on EUR-Lex.
- *   <li>A number of two acts or more ({@link Searches#numbered}): the list of these acts only.
+ *   <li>A citation ({@link Citation#read}): 303 to the first act that it names, by the rule
+ *       a-citation-goes-to-one-act ({@link Searches#identified}). A citation needs the search
+ *       index.
  *   <li>Other words: the acts whose title matches them, 20 on a page ({@link Searches#matching}). A
  *       page that is no number, or below 1, is page 1. A page after the last one: 404.
  *   <li>No act: 404.
@@ -95,7 +98,7 @@ class FindController {
   /** Returns the page Find with the empty field. */
   @GetMapping(path = PATH, params = "!q", produces = MediaType.TEXT_HTML_VALUE)
   ResponseEntity<ComposeHtml> page(Frame frame) {
-    return respond(frame, HttpStatus.OK, FindView.empty());
+    return respond(frame, HttpStatus.OK, FindView.empty()).response();
   }
 
   /**
@@ -110,7 +113,7 @@ class FindController {
     if (typed.isEmpty()) {
       return CompletableFuture.completedFuture(page(frame));
     }
-    var answer =
+    var reply =
         switch (typed.orElseThrow()) {
           case Typed.ByEli(var eli) -> act(frame, q, lookups.lookUp(eli));
           case Typed.ByCelex(var act) ->
@@ -120,13 +123,19 @@ class FindController {
           case Typed.ByConsolidatedText(var celex) -> act(frame, q, lookups.lookUpByVersion(celex));
           case Typed.Words(var words) -> words(frame, q, words, pageNumber(page));
         };
-    return answer.whenComplete((response, failure) ->
-        LOG.info(
-            "Find by {}: {}, in {} ms",
-            typed.orElseThrow().getClass().getSimpleName(),
-            response == null ? "failed" : response.getStatusCode(),
-            Duration.ofNanos(System.nanoTime() - started).toMillis()));
+    return reply
+        .whenComplete((answered, failure) ->
+            LOG.info(
+                "Find by {}: {}{}, in {} ms",
+                typed.orElseThrow().getClass().getSimpleName(),
+                answered == null ? "failed" : answered.response().getStatusCode(),
+                answered == null ? "" : answered.detail(),
+                Duration.ofNanos(System.nanoTime() - started).toMillis()))
+        .thenApply(Reply::response);
   }
+
+  /** A response, and what the log line of Find adds to its status: the act or the matches. */
+  private record Reply(ResponseEntity<ComposeHtml> response, String detail) {}
 
   private static int pageNumber(String page) {
     var digits = page.strip();
@@ -137,24 +146,18 @@ class FindController {
   }
 
   /**
-   * Answers words: the acts that a number names, else the acts whose title matches them, on {@code
+   * Answers words: the act that a citation names, else the acts whose title matches them, on {@code
    * page}.
    */
-  private CompletableFuture<ResponseEntity<ComposeHtml>> words(
-      Frame frame, String q, String words, int page) {
-    var numbered = searches.numbered(words);
-    if (numbered.isPresent()) {
-      var acts = numbered.orElseThrow();
-      if (acts.isEmpty()) {
-        return CompletableFuture.completedFuture(notFound(frame, q));
-      }
+  private CompletableFuture<Reply> words(Frame frame, String q, String words, int page) {
+    if (Citation.read(words).isPresent()) {
       if (page > 1) {
         return CompletableFuture.completedFuture(noSuchPage(frame, q));
       }
-      if (acts.size() == 1) {
-        return act(frame, q, lookups.lookUp(acts.getFirst().id()));
-      }
-      return CompletableFuture.completedFuture(matches(frame, q, acts, null));
+      return searches
+          .identified(words)
+          .map(act -> act(frame, q, lookups.lookUp(act)))
+          .orElseGet(() -> CompletableFuture.completedFuture(notFound(frame, q)));
     }
     if (page > LAST_PAGE) {
       return CompletableFuture.completedFuture(noSuchPage(frame, q));
@@ -169,25 +172,26 @@ class FindController {
           page > 1 ? noSuchPage(frame, q) : notFound(frame, q));
     }
     return CompletableFuture.completedFuture(
-        matches(frame, q, found.acts(), found.more() ? address(q, page + 1) : null));
+        matches(frame, q, found.acts(), page, found.more() ? address(q, page + 1) : null));
   }
 
-  private ResponseEntity<ComposeHtml> matches(
-      Frame frame, String q, List<Searches.Match> acts, @Nullable String next) {
+  private Reply matches(
+      Frame frame, String q, List<Searches.Match> acts, int page, @Nullable String next) {
     var entries =
         acts.stream()
             .map(match ->
                 FindView.entry(
                     match, citations.number(match.id(), match.title()).orElse(null), LANGUAGE))
             .toList();
-    return respond(frame, HttpStatus.OK, new FindView(q, new FindView.Matches(entries, next)));
+    var reply = respond(frame, HttpStatus.OK, new FindView(q, new FindView.Matches(entries, next)));
+    return new Reply(reply.response(), ", " + acts.size() + " matches on page " + page);
   }
 
   /**
    * Answers the lookup of one act, when it ends or after {@link #timeLimit}. A lookup that does not
    * end in time continues in the background.
    */
-  private CompletableFuture<ResponseEntity<ComposeHtml>> act(
+  private CompletableFuture<Reply> act(
       Frame frame, String q, CompletableFuture<Optional<Act>> lookup) {
     return lookup
         .copy()
@@ -212,38 +216,41 @@ class FindController {
         });
   }
 
-  private ResponseEntity<ComposeHtml> found(Frame frame, String q, Act act) {
+  private Reply found(Frame frame, String q, Act act) {
     var eli = act.eli();
+    var detail = ", " + act.id().celex();
     if (eli == null) {
       var entry = FindView.entry(act, citations.number(act, act.id()).orElse(null), LANGUAGE);
-      return respond(frame, HttpStatus.OK, new FindView(q, new FindView.NoPage(entry)));
+      var reply = respond(frame, HttpStatus.OK, new FindView(q, new FindView.NoPage(entry)));
+      return new Reply(reply.response(), detail);
     }
-    return ResponseEntity.status(HttpStatus.SEE_OTHER)
-        .location(URI.create(ActAddress.last(eli, LANGUAGE).href()))
-        .build();
+    return new Reply(
+        ResponseEntity.status(HttpStatus.SEE_OTHER)
+            .location(URI.create(ActAddress.last(eli, LANGUAGE).href()))
+            .build(),
+        detail);
   }
 
-  private static ResponseEntity<ComposeHtml> notCovered(Frame frame, String q, ActIdentifier act) {
+  private static Reply notCovered(Frame frame, String q, ActIdentifier act) {
     return respond(
         frame,
         HttpStatus.NOT_FOUND,
         new FindView(q, new FindView.NotCovered(act.eurLex(LANGUAGE))));
   }
 
-  private static ResponseEntity<ComposeHtml> noSuchPage(Frame frame, String q) {
+  private static Reply noSuchPage(Frame frame, String q) {
     return respond(
         frame, HttpStatus.NOT_FOUND, new FindView(q, new FindView.NoSuchPage(address(q, 1))));
   }
 
-  private static ResponseEntity<ComposeHtml> notFound(Frame frame, String q) {
+  private static Reply notFound(Frame frame, String q) {
     return respond(frame, HttpStatus.NOT_FOUND, new FindView(q, new FindView.NotFound()));
   }
 
-  private static ResponseEntity<ComposeHtml> respond(
-      Frame frame, HttpStatus status, FindView view) {
-    return ResponseEntity.status(status)
-        .contentType(Requests.HTML)
-        .body(FindViews.find(frame, view));
+  private static Reply respond(Frame frame, HttpStatus status, FindView view) {
+    return new Reply(
+        ResponseEntity.status(status).contentType(Requests.HTML).body(FindViews.find(frame, view)),
+        "");
   }
 
   /** Returns the address of the page {@code page} of the matches of {@code q}. Page 1 has none. */

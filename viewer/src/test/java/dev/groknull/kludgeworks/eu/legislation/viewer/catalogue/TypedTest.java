@@ -24,6 +24,11 @@ class TypedTest {
         "https://eur-lex.europa.eu/eli/reg_impl/2015/1998/oj/eng",
         "reg_impl/2015/1998",
         "reg_impl/2015/1998/oj",
+        "eli/reg_impl/2015/1998",
+        "data.europa.eu/eli/reg_impl/2015/1998/oj",
+        "eur-lex.europa.eu/eli/reg_impl/2015/1998/oj",
+        "reg_impl/2015/1998/eng",
+        "REG_IMPL/2015/1998",
         "  reg_impl/2015/1998  "
       })
   void readsAnAddressOrAPathAsTheEli(String typed) {
@@ -42,6 +47,13 @@ class TypedTest {
       })
   void readsACelexNumber(String typed) {
     assertThat(Typed.read(typed)).hasValue(new Typed.ByCelex(new ActIdentifier("32015R1998")));
+  }
+
+  /** A corrigendum has a CELEX number of its own, 32019R0103R(01) in the sample data. */
+  @Test
+  void readsTheCelexNumberOfACorrigendum() {
+    assertThat(Typed.read("32019R0103R(01)"))
+        .hasValue(new Typed.ByCelex(new ActIdentifier("32019R0103R(01)")));
   }
 
   @ParameterizedTest
