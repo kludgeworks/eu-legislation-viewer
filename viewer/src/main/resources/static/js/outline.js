@@ -5,8 +5,8 @@
  * (catalogue/web/Handbook.kt).
  *
  * The `<page-contents>` element follows the reader. One IntersectionObserver watches the sections
- * that its links go to. When the reader passes one, the contents mark its entry, open the branches
- * above it, and scroll to keep it in sight.
+ * that its links go to. When the reader passes one, the contents mark its entry and scroll to keep
+ * it in sight.
  *
  * Without the script the contents are plain links.
  */
@@ -122,8 +122,8 @@ export const entry = (nav, root, ordered, index) => {
 };
 
 /**
- * Marks `link` as the subdivision in view: it opens the branches above it, and scrolls the outline to
- * keep it in sight. It clears the mark of the entry before.
+ * Marks `link` as the subdivision in view, and scrolls the outline to keep it in sight. It clears
+ * the mark of the entry before.
  *
  * @param {HTMLElement} nav the outline
  * @param {HTMLAnchorElement | null} link
@@ -138,15 +138,6 @@ export const mark = (nav, link) => {
     return;
   }
   link.setAttribute("aria-current", "location");
-  // The fold of the link's own subdivisions is after the link, and the folds of its parents are above it.
-  if (link.nextElementSibling instanceof HTMLDetailsElement) {
-    link.nextElementSibling.open = true;
-  }
-  for (let up = link.parentElement; up && up !== nav; up = up.parentElement) {
-    if (up instanceof HTMLDetailsElement) {
-      up.open = true;
-    }
-  }
   const top =
     link.getBoundingClientRect().top -
     nav.getBoundingClientRect().top +

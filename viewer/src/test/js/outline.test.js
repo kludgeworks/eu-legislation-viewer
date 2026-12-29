@@ -95,37 +95,6 @@ describe("locate", () => {
     expect(one("a[aria-current]").getAttribute("href")).toBe("#resources");
   });
 
-  /** Contents with folded branches: Resources with its Act, then Problems with its Failed. */
-  const FOLDED = `
-    <nav>
-      <ul>
-        <li><a href="#resources">Resources</a><details open><summary></summary>
-          <ul><li><a href="#act">Act</a></li></ul></details></li>
-        <li><a href="#problems">Problems</a><details><summary></summary>
-          <ul><li><a href="#failed">Failed</a></li></ul></details></li>
-      </ul>
-    </nav>
-    <section id="resources"><section id="act"></section></section>
-    <section id="problems"><section id="failed"></section></section>`;
-
-  test("opens the branch of the section the reader is in", () => {
-    document.body.innerHTML = FOLDED;
-    at("resources", true);
-    at("act", true);
-    at("problems", true);
-    at("failed", false);
-
-    locate(one("nav"), document);
-
-    expect(one("a[aria-current='location']").getAttribute("href")).toBe(
-      "#problems",
-    );
-    const branches = /** @type {NodeListOf<HTMLDetailsElement>} */ (
-      document.querySelectorAll("details")
-    );
-    expect(branches[1]?.open).toBe(true);
-  });
-
   test("marks none if no link goes to the page", () => {
     document.body.innerHTML = `<nav><ul><li><a href="/about#what">What this is</a></li></ul></nav>`;
 
