@@ -324,6 +324,14 @@ Feature: Who made a change, and from when
         | 16 February 2020 | replaced     | 2020/111 |
       But the sidenote does not name 2019/103
 
+    Example: A replacement names the act for the old point and for the new point
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
+      And the deleted difference with eId "anx/pnt_6.8.3.7"
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of       | modification | acts     |
+        | 15 March 2021 | deleted      | 2021/255 |
+
     Example: A record for the text of a chapter is not an amendment of a point in the chapter
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
       And the difference at the changed point 4.0.3

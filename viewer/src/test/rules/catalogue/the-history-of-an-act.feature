@@ -633,6 +633,9 @@ Feature: The history of an act
     - a deletion or a repeal: on the earlier text, else on the later text, which keeps the deleted
       occurrence
     - an addition or a replacement: on the later text
+
+    The two texts can have a replaced provision at different places. Then the viewer finds the
+    replacement on the two texts, because the act changed the old provision and the new provision.
     # @end
 
     Background:
@@ -658,6 +661,10 @@ Feature: The history of an act
     Example: The viewer finds a repeal on the earlier text
       Given the two texts of 29 February 2016 and of 1 January 2026
       Then the viewer finds Cellar's repeals of 2017/815 at annex point 6.5.5 and annex point 6.5.6 on the earlier text
+
+    Example: A replacement of a point that the two texts have at different places
+      Given the two texts of 2 July 2020 and of 15 March 2021
+      Then the viewer finds Cellar's replacement of 2021/255 at annex point 6.8.3.7 at "anx/pnt_6.8.3.7" and "anx/pnt_6.8.3/list_1/pnt_6.8.3.7"
 
     Example: A repeal of a point that the earlier text does not have at this time
       Given the two texts of 15 November 2015 and of 15 March 2021

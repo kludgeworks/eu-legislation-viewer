@@ -2,12 +2,15 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location.Found;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -29,8 +32,12 @@ public record CellarsAmendmentsThatCount(
     Language language,
     LocalDate later,
     @Nullable Found inTheEarlierText,
-    @Nullable Found inTheLaterText)
+    @Nullable Found inTheLaterText,
+    Set<String> eIdsOfTheLaterText)
     implements Rule<Optional<List<String>>> {
+  public CellarsAmendmentsThatCount {
+    eIdsOfTheLaterText = Set.copyOf(eIdsOfTheLaterText);
+  }
 
   @Override
   public Optional<List<String>> answer() {
@@ -46,8 +53,18 @@ public record CellarsAmendmentsThatCount(
     if (applies != null && applies.isAfter(later)) {
       return Optional.empty();
     }
-    var found =
-        amendment.role().removes() && inTheEarlierText != null ? inTheEarlierText : inTheLaterText;
-    return Optional.of(found == null ? List.of() : found.eIds());
+    if (amendment.role().removes() && inTheEarlierText != null) {
+      return Optional.of(inTheEarlierText.eIds());
+    }
+    if (inTheLaterText == null) {
+      return Optional.of(List.of());
+    }
+    var found = new ArrayList<>(inTheLaterText.eIds());
+    if (amendment.role() == Role.REPLACEMENT && inTheEarlierText != null) {
+      inTheEarlierText.eIds().stream()
+          .filter(eId -> !eIdsOfTheLaterText.contains(eId))
+          .forEach(found::add);
+    }
+    return Optional.of(List.copyOf(found));
   }
 }
