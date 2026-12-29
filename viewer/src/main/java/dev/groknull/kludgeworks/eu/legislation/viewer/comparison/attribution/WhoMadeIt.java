@@ -228,8 +228,8 @@ public class WhoMadeIt {
   /**
    * Returns what {@code each} did to a provision in its history, each modification one time. Each
    * is the modification of one step of the act ({@link ModificationOfEachStep}): an insertion is
-   * its first step, a deletion its last. The tags name what the act did, else Cellar does, as for
-   * tags-else-cellar.
+   * its first step, a deletion its last. The tags name what the act did, else Cellar does ({@link
+   * #tagsElseCellar}).
    *
    * @param tagged the modification of each tag of {@code each} at the provision
    * @param roles the role of each change of {@code each} that Cellar annotates at the provision
@@ -237,8 +237,13 @@ public class WhoMadeIt {
    */
   public List<Modification> modificationsInAHistory(
       ActIdentifier each, List<Modification> tagged, List<Amendment.Role> roles, boolean deleted) {
-    var made =
-        tagged.isEmpty() ? roles.stream().map(this::modificationOf).toList() : List.copyOf(tagged);
+    var byCellar = roles.stream().map(this::modificationOf).toList();
+    var tags = new LinkedHashMap<ActIdentifier, Modification>();
+    tagged.stream().findFirst().ifPresent(first -> tags.put(each, first));
+    var cellar = new LinkedHashMap<ActIdentifier, Modification>();
+    byCellar.stream().findFirst().ifPresent(first -> cellar.put(each, first));
+    // The rule names the act from one source: each modification of that source counts.
+    var made = tagsElseCellar(tags, cellar).equals(tags) ? List.copyOf(tagged) : byCellar;
     var modifications = new LinkedHashSet<Modification>();
     for (var modification : made) {
       var kind =

@@ -116,8 +116,7 @@ class ActPageService implements ActPages {
         switch (selection) {
           case Selection.Adopted ignored -> act.id();
           case Selection.After(var amendment) -> amendment;
-          case Selection.Last ignored ->
-              included.isPresent() ? histories.lastAmendingAct(act, language, tags) : act.id();
+          case Selection.Last ignored -> histories.lastAmendingAct(act, language, tags);
         };
     var corrected =
         Stream.concat(Stream.of(act.id()), ordered.stream())
