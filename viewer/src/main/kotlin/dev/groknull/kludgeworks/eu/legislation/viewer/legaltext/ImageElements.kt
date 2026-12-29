@@ -67,11 +67,13 @@ private fun imagePreviewUrl(
         return null
     }
     val version = binding.version
-    return when {
-        src !in binding.files || src.codePoints().allMatch(Character::isWhitespace) -> null
-        version == null -> ImageUrls.preview(binding.text, src)
-        else -> ImageUrls.preview(binding.text, src, version)
-    }
+    val preview =
+        when {
+            src !in binding.files || src.codePoints().allMatch(Character::isWhitespace) -> null
+            version == null -> ImageUrls.preview(binding.text, src)
+            else -> ImageUrls.preview(binding.text, src, version)
+        }
+    return preview?.let(::legalAddress)?.ifEmpty { null }
 }
 
 private fun imageKind(element: Element): String =

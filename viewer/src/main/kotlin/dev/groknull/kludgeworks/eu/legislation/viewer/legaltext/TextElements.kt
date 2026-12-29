@@ -49,10 +49,13 @@ internal fun AmendmentTag(
     act: String?,
     modification: String?,
 ) {
+    val standalone = LocalHistoryTag.current == null && !LocalOmitSourceIds.current
     TagElement<HTMLElement>("text-tag", {
         classes("tag")
-        attr("role", "button")
-        tabIndex(0)
+        if (standalone) {
+            attr("role", "button")
+            tabIndex(0)
+        }
         act?.let { attr("data-act", it) }
         modification?.let { attr("data-modification", it) }
     }, null)
@@ -64,7 +67,7 @@ private fun FootnoteRef(element: Element) {
     A(attrs = {
         classes("footnote-ref")
         element.attribute("diff")?.let { classes("footnote-$it") }
-        element.attribute("href")?.let { attr("href", it) }
+        (element.attribute("diff:note-href") ?: element.attribute("href"))?.let { address("href", it) }
     }) {
         Text("(")
         Sup { element.attribute("marker")?.let { Text(it) } }

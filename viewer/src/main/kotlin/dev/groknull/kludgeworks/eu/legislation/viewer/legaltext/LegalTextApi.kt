@@ -44,6 +44,36 @@ public fun OnDeletedSide(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalImageBinding provides LocalDeletedImageBinding.current, content = content)
 }
 
+/** Writes the later text with edits in position and the sign of each numbered change. */
+@Composable
+public fun LegalTextWithChanges(
+    element: Element,
+    images: ImageBinding?,
+    deletedImages: ImageBinding?,
+    historyTag: ((String) -> (@Composable () -> Unit)?)? = null,
+    changeSign: @Composable (Int) -> Unit,
+) {
+    CompositionLocalProvider(
+        LocalImageBinding provides images,
+        LocalDeletedImageBinding provides deletedImages,
+        LocalChangeSign provides changeSign,
+        LocalHistoryTag provides historyTag,
+    ) {
+        LegalText(element)
+    }
+}
+
+/** Writes the wording of one side of a change, with the images of its text. */
+@Composable
+public fun LegalExcerpt(
+    element: Element,
+    images: ImageBinding?,
+) {
+    CompositionLocalProvider(LocalOmitSourceIds provides true, LocalImageBinding provides images) {
+        LegalText(element)
+    }
+}
+
 /** Returns [elements] as HTML with [images], on the deleted side when [deleted]. */
 public fun legalHtml(
     elements: List<Element>,
