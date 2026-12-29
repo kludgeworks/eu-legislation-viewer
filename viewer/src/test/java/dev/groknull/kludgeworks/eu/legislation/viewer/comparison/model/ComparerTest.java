@@ -5,14 +5,21 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.OCTOBER;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.articlesRenumbered;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.articlesWithPoint;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.block;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.compared;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.comparer;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.find;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.occurrence;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
@@ -54,6 +61,39 @@ class ComparerTest {
     assertThat(deleted.where().parent()).isEqualTo("art_6/par_1");
     assertThat(deleted.tags().later())
         .containsExactly(new Tag("ActX", Modification.REPLACED, "art_6"));
+  }
+
+  @Test
+  void readsTheBlocksOfAProvisionOnceForAllTheParagraphsInsertedInIt() {
+    var introduction = block("p", "The operator shall apply these rules.");
+    var first = occurrence("art_1/par_1", block("p", "It shall keep a record."));
+    var later = new ArrayList<Element>(List.of(introduction, first));
+    for (var i = 2; i <= 21; i++) {
+      later.add(occurrence("art_1/par_" + i, block("p", "New paragraph " + i + ".")));
+    }
+    var plain =
+        comparer(
+            text(occurrence("art_1", introduction, first)),
+            text(occurrence("art_1", later.toArray(Element[]::new))));
+    var reads = new IdentityHashMap<Element, Integer>();
+    var counting =
+        new Comparer(
+            plain.rules(),
+            plain.edits(),
+            plain.tags(),
+            plain.wording(),
+            plain.before(),
+            plain.after(),
+            plain.pairs(),
+            new ReadBlocks(each -> {
+              reads.merge(each, 1, Integer::sum);
+              return plain.wording().matched(each);
+            }));
+
+    assertThat(difference(compared(counting), "art_1/par_21", false).kind())
+        .isEqualTo(Kind.INSERTED);
+    assertThat(reads).containsEntry(introduction, 1);
+    assertThat(reads.values()).containsOnly(1);
   }
 
   private static DifferenceBuilder difference(

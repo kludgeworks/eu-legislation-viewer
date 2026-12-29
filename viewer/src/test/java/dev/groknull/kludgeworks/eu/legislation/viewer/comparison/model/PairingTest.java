@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.occurrence;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.paragraph;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.pointWithNum;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
@@ -333,6 +334,49 @@ class PairingTest {
 
     assertThat(was(earlier, later, "anx_II/pnt_3.4", Set.of())).isEmpty();
     assertThat(was(earlier, later, "anx_II/pnt_3.4", replaced)).hasValue("anx_I/pnt_3.4");
+  }
+
+  /**
+   * Each of the sections has a point (a), which moves into an unnumbered occurrence of its section
+   * and changes its wording. So many occurrences that pair with none share the number (a). Each
+   * pairs with the one of its own section, as that one is the only one there. The last section has
+   * two such points in the later text, so neither pairs.
+   */
+  @Test
+  void pairsEachOfManyPointsWithOneNumberWithinItsOwnSection() {
+    var sections = 20;
+    var earlier = new Element[sections];
+    var later = new Element[sections];
+    for (var i = 0; i < sections; i++) {
+      var section = "sec_" + (i + 1);
+      var words = "Screening of passengers at airport " + (i + 1) + " shall be carried out ";
+      earlier[i] =
+          paragraph(
+              section,
+              String.valueOf(i + 1),
+              "Section " + (i + 1),
+              paragraph(section + "/pnt_a", "(a)", words + "by hand."));
+      var moved = paragraph(section + "/wrp/pnt_a", "(a)", words + "by hand search.");
+      later[i] =
+          paragraph(
+              section,
+              String.valueOf(i + 1),
+              "Section " + (i + 1),
+              i < sections - 1
+                  ? occurrence(section + "/wrp", moved)
+                  : occurrence(
+                      section + "/wrp",
+                      moved,
+                      paragraph(section + "/wrp/pnt_a_2", "(a)", words + "by hand again.")));
+    }
+    var before = text(earlier);
+    var after = text(later);
+
+    for (var i = 1; i < sections; i++) {
+      assertThat(was(before, after, "sec_" + i + "/wrp/pnt_a")).hasValue("sec_" + i + "/pnt_a");
+    }
+    assertThat(was(before, after, "sec_20/wrp/pnt_a")).isEmpty();
+    assertThat(was(before, after, "sec_20/wrp/pnt_a_2")).isEmpty();
   }
 
   /**

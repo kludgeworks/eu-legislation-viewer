@@ -28,6 +28,7 @@ import org.jspecify.annotations.Nullable;
  * @param before the occurrences of the earlier text
  * @param after the occurrences of the later text
  * @param pairs which occurrence of the later text is which occurrence of the earlier text
+ * @param read what the blocks of this comparison say
  */
 record Comparer(
     EditsOfAnOccurrence rules,
@@ -36,7 +37,20 @@ record Comparer(
     Wording wording,
     Occurrences before,
     Occurrences after,
-    Pairing pairs) {
+    Pairing pairs,
+    ReadBlocks read) {
+
+  /** Makes the comparer of one comparison, which has read no block yet. */
+  Comparer(
+      EditsOfAnOccurrence rules,
+      Edits edits,
+      TagsOfAnOccurrence tags,
+      Wording wording,
+      Occurrences before,
+      Occurrences after,
+      Pairing pairs) {
+    this(rules, edits, tags, wording, before, after, pairs, new ReadBlocks(wording::matched));
+  }
 
   /**
    * Returns the occurrences in the occurrence {@code is} of the later text, compared with the
@@ -185,10 +199,9 @@ record Comparer(
     return Optional.ofNullable(after.get(is.occurrences().getFirst()))
         .map(first ->
             new Opening(
-                new ReadOccurrence(was, wording.keys(was.blocks()), wording.keys(was.footnotes())),
-                new ReadOccurrence(is, wording.keys(is.blocks()), wording.keys(is.footnotes())),
-                new ReadOccurrence(
-                    first, wording.keys(first.blocks()), wording.keys(first.footnotes())),
+                new ReadOccurrence(was, read.keys(was.blocks()), read.keys(was.footnotes())),
+                new ReadOccurrence(is, read.keys(is.blocks()), read.keys(is.footnotes())),
+                new ReadOccurrence(first, read.keys(first.blocks()), read.keys(first.footnotes())),
                 pairs.was(first) != null,
                 childrenPair(first)));
   }
@@ -199,7 +212,7 @@ record Comparer(
 
   private List<WordsOfBlock> words(Occurrence occurrence) {
     return occurrence.blocks().stream()
-        .map(block -> new WordsOfBlock(block.name(), wording.matched(block)))
+        .map(block -> new WordsOfBlock(block.name(), read.matched(block)))
         .toList();
   }
 

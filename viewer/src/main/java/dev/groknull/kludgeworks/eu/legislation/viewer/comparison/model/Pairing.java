@@ -434,7 +434,7 @@ final class Pairing {
                   isNum,
                   eachAroundPairs,
                   wasNum.equals(isNum) && sameCitation(before, after, was, is, isNum),
-                  alone(before, after, was, is, from, segment.getValue()),
+                  () -> alone(before, after, was, is, from, segment.getValue()),
                   () -> HowTwoTextsPair.words(was, is, rules::words),
                   replaced.stream()
                       .filter(each ->
@@ -565,8 +565,8 @@ final class Pairing {
     }
     var earlierHolder = holder == null ? null : was(holder);
     var at = holder;
-    return earlier.stream().filter(each -> holds(before, earlierHolder, each)).count() == 1
-        && later.stream().filter(each -> holds(after, at, each)).count() == 1;
+    return earlier.stream().filter(each -> holds(before, earlierHolder, each)).limit(2).count() == 1
+        && later.stream().filter(each -> holds(after, at, each)).limit(2).count() == 1;
   }
 
   /**

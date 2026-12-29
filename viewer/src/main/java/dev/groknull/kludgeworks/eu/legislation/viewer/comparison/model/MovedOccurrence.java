@@ -90,7 +90,9 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
      * @param sameCitation whether their numbers cite the same provision ({@link
      *     LocalNumberRefersToItsProvision})
      * @param theOnlyOnes whether no other occurrence that pairs with none has that segment in the
-     *     two occurrences that hold the two, the nearest that pair with each other
+     *     two occurrences that hold the two, the nearest that pair with each other. A function,
+     *     because the answer is costly: the rule asks it only for a pair that meets the other
+     *     conditions that need no words.
      * @param words what the two say in their own blocks without their num ({@link Words}). A
      *     function, because the reading is costly: the rule asks it last, only for a pair that
      *     meets the other conditions.
@@ -104,7 +106,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
         String isNum,
         boolean eachAroundPairs,
         boolean sameCitation,
-        boolean theOnlyOnes,
+        Supplier<Boolean> theOnlyOnes,
         Supplier<Words> words,
         List<Replaced> replacements)
         implements Moved {
@@ -177,10 +179,10 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
 
   /** Returns the pair of a further move by number, if the two occurrences meet the conditions. */
   private static List<Pair> byNumber(Moved.Further further) {
-    if (!further.theOnlyOnes()
-        || !further.wasNum().equals(further.isNum())
+    if (!further.wasNum().equals(further.isNum())
         || (further.isNum().isEmpty() && !further.eachAroundPairs())
-        || !further.sameCitation()) {
+        || !further.sameCitation()
+        || !further.theOnlyOnes().get()) {
       return List.of();
     }
     var words = further.words().get();
