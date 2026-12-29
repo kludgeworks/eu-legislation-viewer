@@ -264,6 +264,18 @@ class TheActViewTest {
   }
 
   @Test
+  void anAddressOfAGoneFormSaysThatTheActCanExistAndLinksToFind() {
+    var doc = Jsoup.parse(ActComponents.noPage(WORDS, "act.none.gone"));
+
+    assertThat(doc.select("h1").text()).isEqualTo("No such page");
+    assertThat(doc.select("p").eachText().getFirst())
+        .isEqualTo(
+            "The viewer does not use this form of address. The act can have a page at a different"
+                + " address: find it with its number or its title.");
+    assertThat(doc.select("p a").attr("href")).isEqualTo("/");
+  }
+
+  @Test
   void theLanguagesOfTheActLinkToTheSameTextInEachLanguage() {
     var doc = Jsoup.parse(ActComponents.languages(WORDS, AFTER, page(ready(), null)));
 

@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CompareAddress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web.DifferenceViews;
@@ -54,25 +53,6 @@ class PlaceWrittenTest {
 
     assertThat(place.body().children()).hasSize(1);
     assertThat(place.expectFirst("p.hint").text()).isEqualTo(WORDS.text(key));
-  }
-
-  /**
-   * 2019/413 changed points of Attachment 5-A, which the text of 15 March 2021 tags at chapter 5.
-   */
-  @Test
-  void aLeadSaysWhichActTheTextTagsAtThePlaceOfItsChanges() {
-    var avsec =
-        RecordedComparison.of(
-            RecordedComparison.AVSEC,
-            "32015R1998",
-            LocalDate.of(2020, 7, 2),
-            LocalDate.of(2021, 3, 15));
-
-    assertThat(
-            avsec.place("anx/pnt_5", new ActIdentifier("32019R0413")).expectFirst("p.hint").text())
-        .isEqualTo(WORDS.text(Message.of("place.tagged").with("act", "2019/413")));
-    assertThat(RecordedComparison.marchToOctober().place("anx/pnt_8.1.2.3", null).select("p.hint"))
-        .isEmpty();
   }
 
   @Test

@@ -73,6 +73,12 @@ public fun noAct(frame: Frame): ComposeHtml {
     return siteDocument(frame, title) { NoPage("act.none.act") }
 }
 
+/** Returns the page for an address in a form that the viewer does not use, for example with a day. */
+public fun addressGone(frame: Frame): ComposeHtml {
+    val title = frame.words().text("act.none.title")
+    return siteDocument(frame, title) { NoPage("act.none.gone") }
+}
+
 /**
  * Returns the page for an act that the Publications Office did not tell about in time, with a link
  * to [again], the address of the page.

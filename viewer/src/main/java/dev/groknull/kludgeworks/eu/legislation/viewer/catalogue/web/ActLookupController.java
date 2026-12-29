@@ -17,6 +17,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
@@ -34,8 +35,8 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * while, and then the page connects again.
  */
 /*
- * A handler takes the act of its address as an Eli, which ActAddressResolver gives. The check
- * knows only the arguments that Spring gives.
+ * A handler takes the frame of its page as a Frame, which the site module gives. The check knows
+ * only the arguments that Spring gives.
  */
 @SuppressWarnings("RequestMappingAnnotation")
 @Controller
@@ -60,7 +61,13 @@ class ActLookupController {
   @GetMapping(
       path = "/eli/{type}/{year}/{number}/lookup/events",
       produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-  SseEmitter events(Eli eli, @Valid @ModelAttribute LookupRequest asked, Frame frame) {
+  SseEmitter events(
+      @PathVariable String type,
+      @PathVariable int year,
+      @PathVariable String number,
+      @Valid @ModelAttribute LookupRequest asked,
+      Frame frame) {
+    var eli = new Eli(type, year, number);
     var page = asked.page();
     if (!page.startsWith("/eli/" + eli.path() + "/")) {
       throw Requests.notFound();

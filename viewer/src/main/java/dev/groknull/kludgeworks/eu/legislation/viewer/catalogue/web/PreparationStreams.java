@@ -11,10 +11,9 @@ import java.time.Duration;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
- * The open streams of the preparations of acts, as server-sent events. A page that waits for a text
- * has one ({@link PreparationController}), and so has a client of the API ({@link
- * ApiPreparationController}). Each writes its events in its own way, its {@link Sender}. A stream
- * ends when the preparation is settled.
+ * The open streams of the preparations of acts, as server-sent events, for a client of the API
+ * ({@link ApiPreparationController}). Each writes its events in its own way, its {@link Sender}. A
+ * stream ends when the preparation is settled.
  */
 final class PreparationStreams {
   /** How long a stream lasts before the client is asked to connect again. */
