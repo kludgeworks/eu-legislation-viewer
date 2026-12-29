@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Opens and updates mise's upgrade pull requests as kludgebot, one per group of [upgrade_prs] in mise.toml.
-# Then it makes mise's unsigned github-actions[bot] commits on the mise/upgrade* branches again as kludgebot, so that GitHub signs them.
+# Then it makes the commits of each open mise/upgrade* pull request again as kludgebot, so that GitHub signs them.
 name: mise upgrade
 
 on:
@@ -74,38 +74,22 @@ jobs:
           R: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh=/usr/bin/gh jq=/usr/bin/jq bot='github-actions[bot]'
+          gh=/usr/bin/gh jq=/usr/bin/jq
           repo=$($gh api "repos/$R" --jq .node_id)
           move="mutation(\$id: ID!, \$u: [RefUpdate!]!) { updateRefs(input: {repositoryId: \$id, refUpdates: \$u}) { clientMutationId } }"
           $gh api "repos/$R/pulls?state=open&per_page=100" --jq '.[] | select(.head.repo.full_name == env.R and (.head.ref | startswith("mise/upgrade"))) | "\(.head.ref) \(.base.sha) \(.head.sha)"' |
           while read -r branch base head; do
-            declare -A new=(); why=''
-            while read -r c; do
-              sha=$($jq -r .sha <<<"$c"); parent=$($jq -r '.parents[0].sha' <<<"$c"); tree=$($jq -r .commit.tree.sha <<<"$c")
-              if [[ $($jq -r .commit.verification.verified <<<"$c") == true ]]; then
-                [[ -z ${new[$parent]:-} ]] || { why="signed commit $sha follows an unsigned one"; break; }
-                continue
-              fi
-              msg=$($jq -r .commit.message <<<"$c")
-              # Sign only what looks like mise's own commit. A copy by a person with write access still passes.
-              if [[ $($jq -r '.commit.author.name + " " + .commit.committer.name' <<<"$c") != "$bot $bot" ]] ||
-                ! grep -qxF "Mise-Upgrade-Branch: $branch" <<<"$msg" || ! grep -qxF "Mise-Upgrade-Tree: $tree" <<<"$msg"; then
-                why="commit $sha is not mise's"; break
-              fi
-              # GitHub signs only a commit with no custom author or committer, so the App becomes the author.
-              made=$($gh api "repos/$R/git/commits" -f message="$msg" -f tree="$tree" -f "parents[]=${new[$parent]:-$parent}" \
-                --jq 'select(.verification.verified) | .sha')
-              [[ -n $made ]] || { why="GitHub did not sign the copy of $sha"; break; }
-              new[$sha]=$made
-            done < <($gh api "repos/$R/compare/$base...$head" --jq '.commits[]' | $jq -c .)
-            tip=${new[$head]:-}
-            if [[ -n $why ]]; then echo "$branch: skipped, $why"
-            elif [[ -z $tip ]]; then echo "$branch: already signed"
+            commits=$($gh api "repos/$R/compare/$base...$head" --jq '.commits')
+            if [[ $($jq 'all(.commit.verification.verified)' <<<"$commits") == true ]]; then echo "$branch: already signed"; continue; fi
+            # Each commit is made again on the new parent. GitHub signs a commit with no custom author or committer.
+            tip=$($jq -r '.[0].parents[0].sha' <<<"$commits")
+            while read -r tree; read -r msg; do
+              tip=$($gh api "repos/$R/git/commits" -f message="$($jq -r . <<<"$msg")" -f tree="$tree" -f "parents[]=$tip" --jq .sha)
+            done < <($jq -r '.[] | .commit.tree.sha, (.commit.message | tojson)' <<<"$commits")
             # GitHub refuses the update if the branch is no longer at the old head, so a new push is not lost.
-            elif $jq -n --arg q "$move" --arg id "$repo" --arg n "refs/heads/$branch" --arg a "$tip" --arg b "$head" \
+            if $jq -n --arg q "$move" --arg id "$repo" --arg n "refs/heads/$branch" --arg a "$tip" --arg b "$head" \
                 "{query: \$q, variables: {id: \$id, u: [{name: \$n, afterOid: \$a, beforeOid: \$b, force: true}]}}" |
               $gh api graphql --input - --silent; then echo "$branch: re-signed $head as $tip"
             else echo "$branch: skipped, GitHub refused the update (the branch moved, or see the error above)"
             fi
-            unset new
           done
