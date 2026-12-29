@@ -7,8 +7,8 @@ import { afterEach, describe, expect, test } from "vitest";
 document.head.innerHTML = `
   <meta name="words:image" content="[image]">
   <meta name="words:image.techDesign" content="Technical diagram">
-  <meta name="words:fold.rows" content="Rows that are the same in the two texts: {rows}">
-  <meta name="words:fold.rows.show" content="show">`;
+  <meta name="words:act.step" content="Change {step} of {count}">
+  <meta name="words:image.figure" content="Figure">`;
 
 const { say, describe: describeImages } =
   await import("../../main/resources/static/js/words.js");
@@ -19,39 +19,19 @@ afterEach(() => {
 
 describe("say", () => {
   test("says a message that the page lists", () => {
-    expect(say("fold.rows.show")).toBe("show");
+    expect(say("image.figure")).toBe("Figure");
   });
 
   test("puts each value in its slot", () => {
-    expect(say("fold.rows", { rows: "12" })).toBe(
-      "Rows that are the same in the two texts: 12",
-    );
+    expect(say("act.step", { step: "2", count: "5" })).toBe("Change 2 of 5");
   });
 
   test("leaves a slot without a value as it is", () => {
-    expect(say("fold.rows")).toBe(
-      "Rows that are the same in the two texts: {rows}",
-    );
+    expect(say("act.step")).toBe("Change {step} of {count}");
   });
 
   test("returns a key that the page does not list as it is", () => {
     expect(say("not.listed")).toBe("not.listed");
-  });
-});
-
-describe("ViewerSays", () => {
-  test("shows its message with its values when connected", () => {
-    document.body.innerHTML = `<viewer-says data-key="fold.rows" data-rows="7"></viewer-says>`;
-
-    expect(document.querySelector("viewer-says")?.textContent).toBe(
-      "Rows that are the same in the two texts: 7",
-    );
-  });
-
-  test("shows a value as text, not as markup", () => {
-    document.body.innerHTML = `<viewer-says data-key="fold.rows" data-rows="&lt;b&gt;7&lt;/b&gt;"></viewer-says>`;
-
-    expect(document.querySelector("viewer-says b")).toBeNull();
   });
 });
 

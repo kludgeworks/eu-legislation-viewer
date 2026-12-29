@@ -4,10 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame.Assets.Script.Kind.DEFERRED;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame.Assets.Script.Kind.MODULE;
 
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,7 +13,6 @@ import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.servlet.resource.ResourceUrlProvider;
 import org.springframework.web.servlet.resource.ResourceUrlProviderExposingInterceptor;
-import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.WebUtils;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,7 +23,6 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>the site bar
  *   <li>the notice
  *   <li>the theme switch
- *   <li>the link back to the results of a search
  * </ul>
  *
  * <p>A handler of a page takes the frame as an argument, which {@link FrameResolver} makes from the
@@ -37,13 +32,10 @@ import tools.jackson.databind.json.JsonMapper;
  *     Theme#SYSTEM} if there is no cookie.
  * @param here the path and query of the page. The theme switch comes back to it.
  * @param assets the locations of the stylesheet and scripts of the page
- * @param results the last search of the reader, from the {@link #SEARCH} cookie. It is none if
- *     there is no cookie.
  * @param words the words of the viewer in the language of the reader: the language of the {@link
  *     #LANGUAGE} cookie, or else the first language of the browser that the frame has
  */
-public record Frame(
-    Theme theme, String here, Assets assets, @Nullable Results results, Words words) {
+public record Frame(Theme theme, String here, Assets assets, Words words) {
   /** The cookie that keeps the theme of the reader. */
   public static final String THEME = "theme";
 
@@ -52,13 +44,6 @@ public record Frame(
    * language, for example {@code en-GB}. The legal text has its own language, in its address.
    */
   public static final String LANGUAGE = "language";
-
-  /**
-   * The cookie that keeps the last search of the reader for a while. It holds the query of the home
-   * page. For example, {@code q=aviation+security&amp;type=regulation}. Thus the address of an act
-   * does not need to carry the search.
-   */
-  public static final String SEARCH = "search";
 
   /** Returns the frame of the page that {@code request} asks for. */
   static Frame of(HttpServletRequest request) {
@@ -69,41 +54,8 @@ public record Frame(
         Theme.ofCode(cookie == null ? null : cookie.getValue()).orElse(Theme.SYSTEM),
         request.getRequestURI() + (query == null ? "" : "?" + query),
         Assets.of(request),
-        Results.of(WebUtils.getCookie(request, SEARCH)),
         Words.of(
             language == null ? null : language.getValue(), Collections.list(request.getLocales())));
-  }
-
-  /**
-   * The results of a search, as the site bar links back to them. For example, "‹ Results for
-   * “aviation security”".
-   *
-   * @param words what the reader searched for, as they typed it
-   * @param href the address of the results. It is built again from the words and the kind in the
-   *     cookie. It is not taken from the cookie.
-   */
-  public record Results(String words, String href) {
-    static @Nullable Results of(@Nullable Cookie cookie) {
-      if (cookie == null) {
-        return null;
-      }
-      var query =
-          UriComponentsBuilder.fromUriString("/?" + cookie.getValue()).build().getQueryParams();
-      var words = decoded(query.getFirst("q"));
-      if (words == null || words.isBlank()) {
-        return null;
-      }
-      var type = decoded(query.getFirst("type"));
-      var href = UriComponentsBuilder.fromPath("/").queryParam("q", words);
-      if (type != null) {
-        href.queryParam("type", type);
-      }
-      return new Results(words, href.encode().build().toUriString());
-    }
-
-    private static @Nullable String decoded(@Nullable String value) {
-      return value == null ? null : URLDecoder.decode(value, StandardCharsets.UTF_8);
-    }
   }
 
   /**
@@ -137,16 +89,12 @@ public record Frame(
           List.of(
               url(urls, request, "/css/site.css"),
               url(urls, request, "/css/legaltext.css"),
-              url(urls, request, "/css/pages/act-page.css"),
               url(urls, request, "/css/pages/act.css"),
               url(urls, request, "/css/pages/handbook.css"),
               url(urls, request, "/css/pages/api-docs.css"),
               url(urls, request, "/css/components/site-notice.css"),
               url(urls, request, "/css/components/site-bar.css"),
               url(urls, request, "/css/components/theme-switch.css"),
-              url(urls, request, "/css/components/corrigenda.css"),
-              url(urls, request, "/css/components/act-head.css"),
-              url(urls, request, "/css/components/preparing.css"),
               url(urls, request, "/css/components/handbook-contents.css"),
               url(urls, request, "/css/components/api-example.css"),
               url(urls, request, "/css/components/act-sign.css"),
@@ -158,8 +106,7 @@ public record Frame(
               new Script(url(urls, request, "/webjars/htmx.org/dist/ext/hx-sse.min.js"), DEFERRED),
               new Script(url(urls, request, "/js/theme.js"), MODULE),
               new Script(url(urls, request, "/js/outline.js"), MODULE),
-              new Script(url(urls, request, "/js/words.js"), MODULE),
-              new Script(url(urls, request, "/js/tags.js"), MODULE)),
+              new Script(url(urls, request, "/js/words.js"), MODULE)),
           url(urls, request, "/webjars/highlightjs__cdn-assets/highlight.min.js"),
           url(urls, request, "/webjars/highlightjs__cdn-assets/languages/http.min.js"),
           url(urls, request, "/js/examples.js"),

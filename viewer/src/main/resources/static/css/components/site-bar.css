@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The site bar, below the notice (site/SiteBar.kt): the name of the viewer, a link back to the
- * results of the last search, a small Find an act box, and the theme switch at the end. */
+/* The site bar, below the notice (site/SiteBar.kt): the name of the viewer, a small Find an act
+ * box, and the theme switch at the end. */
 @layer components {
   @scope (.site-bar) {
     :scope {
@@ -25,11 +25,6 @@
       font-size: var(--text-l);
       font-weight: var(--weight-strong);
       gap: var(--space-4);
-      text-decoration: none;
-    }
-
-    .results {
-      font-size: var(--text-s);
       text-decoration: none;
     }
 
@@ -64,12 +59,6 @@
     .theme-switch {
       align-self: center;
       margin-inline-start: auto;
-    }
-
-    @media (hover: hover) {
-      .results:hover {
-        text-decoration: underline;
-      }
     }
   }
 }

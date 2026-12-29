@@ -28,8 +28,6 @@ internal fun About(about: AboutPage) {
         DList({ classes("named") }) {
             DTerm({ classes("name") }) { Text("theme") }
             DDescription({ classes("meaning") }) { Say("about.privacy.theme") }
-            DTerm({ classes("name") }) { Text("search") }
-            DDescription({ classes("meaning") }) { Say("about.privacy.search") }
         }
         P { Say("about.privacy.shared") }
         P { Say("about.privacy.record") }

@@ -55,8 +55,6 @@
     --ins-bg: light-dark(#e3edfb, #17304f);
     --del-ink: light-dark(#a32d12, #ffa28d);
     --del-bg: light-dark(#fbe9e4, #4a2018);
-    --corr-ink: light-dark(#6b2fa3, #d2b0ff);
-    --corr-bg: light-dark(#f1e9fa, #34204a);
     --cor-line: light-dark(#6b4fa0, #b59ce2);
     --cor-ink: light-dark(#4f3a7a, #cdbaf2);
     --code-name: light-dark(#1d4f91, #8cb8f0);
@@ -163,8 +161,6 @@
   }
 
   /* A custom element that only adds behaviour takes no box. */
-  act-outline,
-  elapsed-time,
   theme-switch {
     display: contents;
   }
@@ -199,56 +195,5 @@
   /* A code or a number in the font with one width, for example a CELEX number. */
   .mono {
     font-family: var(--font-mono);
-  }
-}
-
-/* The animations of the stylesheets of the components. A stylesheet of a component is one @scope
- * block, and an animation has its name for the whole page. looking-pulse and looking-slow are of
- * the lookup of an act (components/looking.css). */
-@layer base {
-  @keyframes looking-pulse {
-    50% {
-      opacity: 0.4;
-    }
-  }
-
-  @keyframes looking-slow {
-    to {
-      visibility: visible;
-    }
-  }
-
-  /* A part that shows only after a wait (components/skeleton.css, components/loading-part.css,
-   * pages/act-page.css). */
-  @keyframes appear {
-    to {
-      opacity: 1;
-    }
-  }
-
-  @keyframes skeleton-shimmer {
-    from {
-      background-position: 100% 0;
-    }
-
-    to {
-      background-position: 0 0;
-    }
-  }
-
-  @keyframes loading-bar-sweep {
-    from {
-      transform: translateX(-100%);
-    }
-
-    to {
-      transform: translateX(340%);
-    }
-  }
-
-  @keyframes act-page-arrive {
-    from {
-      opacity: 0;
-    }
   }
 }

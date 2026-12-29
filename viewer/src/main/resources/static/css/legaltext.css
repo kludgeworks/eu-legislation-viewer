@@ -523,30 +523,9 @@
       font-style: italic;
     }
 
-    /* Rules that came from the stylesheet of the comparison: the edits of a comparison, the tags and
- * the folds of rows. */
-    /* Rows of a changed table that are the same in both texts, folded. The button loads them in place. */
-    .rows-fold > td {
-      padding: var(--space-2) var(--space-4);
-    }
-
-    .rows-fold button {
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--muted);
-      font-family: var(--font-words);
-      font-size: var(--text-s);
-      cursor: pointer;
-    }
-
-    .rows-fold .rows-show u {
-      color: var(--accent);
-    }
-
+    /* Rules that came from the stylesheet of the comparison: the edits of a comparison and the tags. */
     /* The ▼ tag that shows what amended an occurrence. It is in the margin beside the number of the occurrence.
- * Its hover shows the act and what it did. A click opens the change in Compare. Read does not show
- * the change itself. A sign of the title of the act goes in the same margin, beside the title. */
+ * A sign of the title of the act goes in the same margin, beside the title. */
     :scope .occurrence,
     :scope .preface {
       position: relative;
@@ -730,23 +709,6 @@
 
     .signature {
       margin-block-start: 1.5rem;
-    }
-
-    /* The ledger of two texts: the From column shows only the words that a provision lost, and the To
- * column only the words that it gained. */
-    :where(:scope).ledger .from ins.diff,
-    :where(:scope).ledger .to del.diff,
-    :where(:scope).ledger .from .footnote-ins,
-    :where(:scope).ledger .to .footnote-del {
-      display: none;
-    }
-
-    /* A deleted occurrence in the Whole text: its words are struck through in red, with no tint. */
-    .differences[data-view="whole"]
-      :scope
-      .difference[data-kind="deleted"]
-      del.diff {
-      background: none;
     }
   }
 }

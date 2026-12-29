@@ -27,9 +27,9 @@ import org.jspecify.annotations.Nullable;
  *   <li>A run is folded only within one row group, and only if it has {@link #LEAST} rows or more.
  * </ul>
  *
- * <p>The fold is a {@code diff:rows} element, which the legal text renders as a row of its own. A
- * comparison is kept with its rows folded ({@link Difference#kept}), so folding an occurrence again
- * leaves a table that has folds as it is.
+ * <p>The fold is a {@code diff:rows} element. The act puts the rows back from the later text before
+ * it writes the text. A comparison is kept with its rows folded ({@link Difference#kept}), so
+ * folding an occurrence again leaves a table that has folds as it is.
  */
 public final class RowFolds {
 
