@@ -60,7 +60,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * it. Its log lines carry the job, the CELEX and the language in the MDC. A failure carries the
  * trace id of the span, which the failure panel shows. The runner logs the outcome of each job
  * once. Another worker can start the job again while it runs, after {@code viewer.ingest.takeover}.
- * That start changes the version of the job, so this runner cannot finish it.
+ * That start changes the version of the job, so this runner cannot finish it. Nor can it finish a
+ * job that was removed, because its version was withdrawn.
  */
 @Component
 class JobRunner {
@@ -108,7 +109,7 @@ class JobRunner {
     var started = Objects.requireNonNull(transactions.execute(status -> start(requested)));
     if (started.isEmpty()) {
       LOG.debug(
-          "{} in {} is running or done: nothing to run",
+          "{} in {} is running, done or gone: nothing to run",
           requested.celex(),
           requested.language().code());
       return CompletableFuture.completedFuture(null);
@@ -134,6 +135,13 @@ class JobRunner {
         var language = MDC.putCloseable("language", job.language().code());
         var scope = tracer.withSpan(span)) {
       return build(job);
+    } catch (OptimisticLockingFailureException e) {
+      // Nothing of this attempt is written. The job is another worker's now, or is gone.
+      LOG.warn(
+          "Gave up {} in {}: started again by another worker, or removed",
+          job.celex(),
+          job.language().code());
+      return null;
     } catch (RuntimeException e) {
       span.error(e);
       throw e;
@@ -191,11 +199,7 @@ class JobRunner {
     } catch (UnsupportedFormexException e) {
       fail(job, Failure.UNSUPPORTED, detail(e));
     } catch (OptimisticLockingFailureException e) {
-      LOG.warn(
-          "Gave up {} in {}: started again by another worker, after {} ms",
-          job.celex(),
-          job.language().code(),
-          millis(start));
+      throw e;
     } catch (ConversionException e) {
       fail(job, Failure.ERROR, detail(e));
     } catch (RuntimeException e) {
@@ -227,9 +231,10 @@ class JobRunner {
 
   private void fail(IngestJob job, Failure failure, String detail) {
     transactions.executeWithoutResult(status -> {
-      jobs.save(job.failed(failure, detail));
+      var trace = traceId();
+      jobs.save(job.failed(failure, detail, trace));
       events.publishEvent(
-          new ConversionFailed(job.celex(), job.language(), failure, detail, traceId()));
+          new ConversionFailed(job.celex(), job.language(), failure, detail, trace));
     });
     LOG.info(
         "Couldn't build {} in {}: {}, {}", job.celex(), job.language().code(), failure, detail);
