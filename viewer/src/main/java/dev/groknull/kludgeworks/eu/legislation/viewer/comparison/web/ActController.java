@@ -53,8 +53,8 @@ import org.springframework.web.util.UriUtils;
 
 /**
  * The place The act: the text after one amending act, with the changes of that act in their
- * position, at the address of the act ({@link ActAddress}). For example, {@code
- * /eli/reg_impl/2015/1998/eng/after/32026R0449}.
+ * position, at the address of the act ({@link ActAddress}): {@code
+ * /eli/{type}/{year}/{number}/{language}/after/{celex}}.
  *
  * <p>It finds the act by its ELI. If the catalogue does not have the act yet, it waits for the
  * Publications Office for at most {@link #WAIT}. It asks {@link ActPages} for the page and its
@@ -264,7 +264,7 @@ class ActController {
               instanceof ActPage.Preparing preparing
           ? Optional.of(preparing)
           : Optional.empty();
-    } catch (NotCatalogued | NoSuchAct | IllegalArgumentException e) {
+    } catch (NotCatalogued | NoSuchAct e) {
       // The page that loads says what it is.
       LOG.debug("The page {} no longer waits: {}", address.href(), e.toString());
       return Optional.empty();
@@ -328,21 +328,21 @@ class ActController {
       return notAnswered(frame, address);
     } catch (NoSuchAct e) {
       return noAct(frame);
-    } catch (IllegalArgumentException e) {
-      // The compared act has a later text than the selected one.
-      return noPage(frame);
     }
     if ((address.text() instanceof ActAddress.Text.After(var amendment)
             && !pages.amends(page, amendment))
         || (address.with() != null && !pages.lists(page, address.with()))) {
       return noPage(frame);
     }
-    var opened = detail == null ? Optional.<ActDetail>empty() : detail(page, detail);
-    if (detail != null && opened.isEmpty()) {
+    // A detail opens only in texts that are ready. Until then the page shows the state of its
+    // texts.
+    var ready = page.texts() instanceof ActPage.Ready;
+    var opened = detail == null || !ready ? Optional.<ActDetail>empty() : detail(page, detail);
+    if (detail != null && ready && opened.isEmpty()) {
       return noPage(frame);
     }
     var html =
-        fragment
+        opened.isPresent() && fragment
             ? ActDetails.actDetail(frame, opened.orElseThrow())
             : ActViews.act(
                 frame,
@@ -382,6 +382,10 @@ class ActController {
               var historical =
                   pages.open(
                       page.act(), page.language(), new ActPages.Selection.After(amendment), null);
+              if (!(historical.texts() instanceof ActPage.Ready)) {
+                // The texts of the amending act are not ready, so the history opens in its place.
+                return Optional.of(new ActDetail.History(address, each));
+              }
               return pages
                   .historicalChange(historical, each, entry)
                   .map(change -> wording(historical, address, change, provision));

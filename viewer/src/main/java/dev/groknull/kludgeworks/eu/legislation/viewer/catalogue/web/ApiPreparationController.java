@@ -13,9 +13,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.EventStreams;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.OpenStreams;
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
 import org.jspecify.annotations.Nullable;
@@ -51,7 +53,10 @@ class ApiPreparationController {
 
   private static final String PREPARATION = ApiActResources.ACT + "/preparations/{language}";
 
-  private final PreparationStreams streams;
+  /** How long a stream lasts before the client connects again. */
+  private static final Duration LASTS = Duration.ofMinutes(10);
+
+  private final EventStreams<Followed> streams;
   private final Acts acts;
   private final Catalogued catalogued;
   private final Texts texts;
@@ -70,7 +75,7 @@ class ApiPreparationController {
     this.catalogued = catalogued;
     this.texts = texts;
     this.assembler = assembler;
-    this.streams = new PreparationStreams(open, this::send);
+    this.streams = new EventStreams<>(open, LASTS, this::send);
   }
 
   /**
@@ -125,13 +130,14 @@ class ApiPreparationController {
   @GetMapping(path = PREPARATION + "/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   SseEmitter events(ApiActAddress address) {
     var act = found(address.act());
-    return streams.open(act.id(), in(act, address.language()));
+    return streams.open(new Followed(act.id(), in(act, address.language())));
   }
 
   /** Sends the preparation that changed to each client that follows it. */
   @EventListener
   void on(Broadcast<PreparationChanged> broadcast) {
-    streams.changed(broadcast.event());
+    var changed = broadcast.event();
+    streams.changed(new Followed(changed.act(), changed.language())::equals);
   }
 
   /** Returns a failure as the API writes it. For example, {@code no-formex}. */
@@ -153,13 +159,14 @@ class ApiPreparationController {
 
   /**
    * Sends the progress of the preparation, as the event {@code preparation}, or {@code settled} if
-   * it is settled.
+   * it is settled. It reads the act again, because the act may have versions that it did not have
+   * when the stream began.
    *
    * @return whether the preparation is settled
    */
-  private boolean send(SseEmitter emitter, ActIdentifier celex, Language language)
-      throws IOException {
-    var preparation = texts.preparation(acts.find(celex).orElseThrow(), language);
+  private boolean send(SseEmitter emitter, Followed followed) throws IOException {
+    var preparation =
+        texts.preparation(acts.find(followed.act()).orElseThrow(), followed.language());
     emitter.send(
         SseEmitter.event()
             .name(preparation.settled() ? "settled" : "preparation")
@@ -238,4 +245,7 @@ class ApiPreparationController {
       };
     }
   }
+
+  /** The preparation of an act in a language that a stream follows. */
+  private record Followed(ActIdentifier act, Language language) {}
 }

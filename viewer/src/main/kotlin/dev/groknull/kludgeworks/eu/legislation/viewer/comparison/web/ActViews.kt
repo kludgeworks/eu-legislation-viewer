@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.DeferredScript
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Frame
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.ModuleScript
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
@@ -25,8 +24,8 @@ import java.util.Locale
 
 /**
  * Returns the page of an act at [address], in the frame of the request: the [page] that the read
- * model gives, and its [text] when the texts are ready. A page whose texts are being prepared also
- * has the server-sent events of htmx, for the progress.
+ * model gives, and its [text] when the texts are ready. The site document loads the server-sent
+ * events of htmx, which a page whose texts are being prepared uses for the progress.
  */
 public fun act(
     frame: Frame,
@@ -43,14 +42,12 @@ public fun act(
         frame,
         page.title()?.let { SiteTitle(it, textLanguage) } ?: SiteTitle(frame.words().text("site.name")),
         head = {
-            if (page.texts() is ActPage.Preparing) DeferredScript(frame.assets().htmxSse())
             ModuleScript(frame.assets().actDetail())
             ModuleScript(frame.assets().actSteps())
         },
         bar = {
             ActSkipLinks(hasOutline = page.outline().isNotEmpty())
-            SiteBar(frame)
-            Languages(address, page.languages())
+            SiteBar(frame) { Languages(address, page.languages()) }
         },
     ) { TheAct(address, page, text, detail, textLanguage) }
 }
