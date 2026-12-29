@@ -162,13 +162,8 @@ public class TheHistory {
     return switch (dates.of(act, each).appliesFrom()) {
       case WhenAnActApplies.WholeAct.From(var date) ->
           new Histories.WholeActDates(date.date(), List.of(date));
-      // The entry into force of such a directive is no date of its application.
-      case WhenAnActApplies.WholeAct.NotKnown(var why, var known) ->
-          new Histories.WholeActDates(
-              null,
-              why == WhenAnActApplies.WholeAct.Why.DIRECTIVE_WITH_ONLY_ITS_ENTRY_INTO_FORCE
-                  ? List.of()
-                  : known);
+      case WhenAnActApplies.WholeAct.NotKnown unknown ->
+          new Histories.WholeActDates(null, unknown.dates());
     };
   }
 

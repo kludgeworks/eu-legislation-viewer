@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.ADateCheck
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.ADayTheActCanApplyFrom;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.DatesOfAnAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhenAnActApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhenAnActApplies.ACorrectedDateMovesItsAmendments;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WhenAnActApplies.EnactedDate;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.WholeActAppliesFrom;
@@ -58,6 +59,15 @@ public class ApplyingSteps {
     assertThat(the.dated(act).appliesFrom().from().map(ActDate::date))
         .as(citations.cited(act))
         .isEmpty();
+  }
+
+  @Then("no date of {act} tells from which day the whole act applies")
+  public void noDateTells(ActIdentifier act) {
+    assertThat(the.dated(act).appliesFrom())
+        .as(citations.cited(act))
+        .isInstanceOfSatisfying(
+            WhenAnActApplies.WholeAct.NotKnown.class,
+            unknown -> assertThat(unknown.dates()).isEmpty());
   }
 
   @Then("{act} has a date of application on {day}")
