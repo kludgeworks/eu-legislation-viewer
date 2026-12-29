@@ -21,17 +21,18 @@ upgrade_branches() {
 # Makes each commit from base to head again on the new parent and prints the new head. GitHub signs
 # a commit that the App makes with no custom author or committer.
 make_again() {
-	local repo=$1 commits=$2 tip tree msg
+	local repo=$1 commits=$2 tip commit
 	tip=$(jq -r '.[0].parents[0].sha' <<<"$commits")
-	while read -r tree && read -r msg; do
-		msg=$(jq -r . <<<"$msg")
+	while read -r commit; do
+		commit=$(jq -c --arg p "$tip" '. + {parents: [$p]}' <<<"$commit")
 		if [[ -n $dry_run ]]; then
-			info "Would make again" tree "$tree" parent "$tip" message "${msg%%$'\n'*}"
-			tip=new-$tree
+			info "Would make again" tree "$(jq -r .tree <<<"$commit")" parent "$tip" message "$(jq -r '.message | split("\n")[0]' <<<"$commit")"
+			tip=new-$(jq -r .tree <<<"$commit")
 		else
-			tip=$(gh api "repos/$repo/git/commits" -f message="$msg" -f tree="$tree" -f "parents[]=$tip" --jq .sha)
+			tip=$(gh api "repos/$repo/git/commits" --input - --jq .sha <<<"$commit") || return 1
+			[[ -n $tip ]] || return 1
 		fi
-	done < <(jq -r '.[] | .commit.tree.sha, (.commit.message | tojson)' <<<"$commits")
+	done < <(jq -c '.[] | {message: .commit.message, tree: .commit.tree.sha}' <<<"$commits")
 	echo "$tip"
 }
 
@@ -44,25 +45,40 @@ move_branch() {
 }
 
 main() {
-	local repo=${usage_repo:?} repo_id branch base head commits tip
+	local repo=${usage_repo:?} repo_id branches branch base head compare commits tip failed=0
 	dry_run=${usage_dry_run:-}
 	[[ $dry_run != false ]] || dry_run=
-	repo_id=$(gh api "repos/$repo" --jq .node_id)
+	repo_id=$(gh api "repos/$repo" --jq .node_id) || die "could not read the repository" repo "$repo"
+	branches=$(upgrade_branches "$repo") || die "could not list the pull requests" repo "$repo"
 	while read -r branch base head; do
-		commits=$(gh api "repos/$repo/compare/$base...$head" --jq .commits)
+		[[ -n $branch ]] || continue
+		compare=$(gh api "repos/$repo/compare/$base...$head") || {
+			log error "Failed: could not compare the branch with its base" branch "$branch"
+			failed=1
+			continue
+		}
+		commits=$(jq .commits <<<"$compare")
 		if [[ $(jq 'all(.commit.verification.verified)' <<<"$commits") == true ]]; then
 			info "Already signed" branch "$branch"
 			continue
 		fi
-		tip=$(make_again "$repo" "$commits")
-		if [[ -n $dry_run ]]; then
+		# A merge commit, as "Update branch" makes, has a second parent; the compare lists at most 250 commits.
+		if ! jq -e '.total_commits == (.commits | length) and all(.commits[]; .parents | length == 1)' <<<"$compare" >/dev/null; then
+			warn "Skipped: the branch has a merge commit, or more commits than GitHub lists" branch "$branch"
+			continue
+		fi
+		if ! tip=$(make_again "$repo" "$commits"); then
+			log error "Failed: GitHub did not make a commit, see the error above" branch "$branch"
+			failed=1
+		elif [[ -n $dry_run ]]; then
 			info "Would move" branch "$branch" from "$head"
 		elif move_branch "$repo_id" "$branch" "$head" "$tip"; then
 			info "Re-signed" branch "$branch" from "$head" to "$tip"
 		else
 			warn "Skipped: GitHub refused the update, the branch moved or see the error above" branch "$branch"
 		fi
-	done < <(upgrade_branches "$repo")
+	done <<<"$branches"
+	((failed == 0)) || die "could not sign every branch"
 }
 
 if [[ ${BASH_SOURCE[0]} = "$0" ]]; then
