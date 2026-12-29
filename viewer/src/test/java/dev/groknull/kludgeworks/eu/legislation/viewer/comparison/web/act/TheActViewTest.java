@@ -179,7 +179,13 @@ class TheActViewTest {
   @Test
   void anOpenChangeShowsItsActItsDayAndTheWordingOnEachSide() {
     var change = CHANGES.get(1);
-    var opened = new ActPage.OpenChange(change, change.difference().shown(), null);
+    var occurrence = change.difference().occurrence();
+    var opened =
+        new ActPage.OpenChange(
+            change,
+            new ActPage.Citation(occurrence.kind(), occurrence.num()),
+            change.difference().shown(),
+            null);
     var address = new ActDetailAddress(AFTER, change.id(), null, null);
     var detail = new ActDetail.Wording(address, opened, null, null, null);
 
@@ -202,16 +208,19 @@ class TheActViewTest {
     var history =
         new ActPage.History(
             TAGGED,
-            ActPage.Citation.of("point", "6.6.1.1"),
+            ready().later(),
+            new ActPage.Citation("point", "6.6.1.1"),
             List.of(
                 new ActPage.HistoryEntry(
                     SEPTEMBER_2025,
                     List.of(Modification.INSERTED),
-                    new Applying.From(LocalDate.parse("2025-06-01"), false, List.of())),
+                    applies(
+                        SEPTEMBER_2025,
+                        new Applying.From(LocalDate.parse("2025-06-01"), false, List.of()))),
                 new ActPage.HistoryEntry(
                     FEBRUARY_2026,
                     List.of(Modification.REPLACED),
-                    new Applying.From(MARCH, false, List.of()))));
+                    applies(FEBRUARY_2026, new Applying.From(MARCH, false, List.of())))));
     var detail = new ActDetail.History(new ActDetailAddress(AFTER, null, TAGGED, null), history);
 
     var doc = render(AFTER, page(ready(), null), ready(TEXT), detail);
@@ -329,6 +338,10 @@ class TheActViewTest {
 
   private static ActPage.Ready ready() {
     return new ActPage.Ready(stored("2026-01-01", 1), stored("2026-10-01", 2));
+  }
+
+  private static Applicability applies(ActPage.Reference act, Applying applying) {
+    return new Applicability.Applies(act.act(), applying, List.of(), List.of(), List.of());
   }
 
   private static ActPage page(ActPage.Texts texts, ActPage.@Nullable ActLine comparedWith) {

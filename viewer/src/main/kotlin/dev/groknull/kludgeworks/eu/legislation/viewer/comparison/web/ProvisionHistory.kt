@@ -64,7 +64,7 @@ internal fun ProvisionHistory(detail: ActDetail.History) {
                                     .with("provision", citation),
                             )
                         }
-                        Application(entry.applying())
+                        Applies(entry.applicability(), act)
                     }
                 }
             }

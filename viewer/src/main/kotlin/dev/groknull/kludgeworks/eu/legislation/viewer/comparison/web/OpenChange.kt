@@ -105,20 +105,7 @@ private fun ChangeSummary(
                         .with("what", said(modificationKey(by.modification())))
                         .with("provision", citation),
                 )
-                when (val applicability = by.applicability()) {
-                    is Applicability.Applies -> {
-                        Application(applicability.applying(), applicability.clause(), by.reference().cited())
-                    }
-
-                    is Applicability.Corrects -> {
-                        applicability.from()?.let { day ->
-                            Text(" ")
-                            Say(Message.of("act.change.corrects").with("day", day))
-                        }
-                    }
-
-                    null -> {}
-                }
+                Applies(by.applicability(), by.reference().cited())
             }
         }
     } else {
@@ -166,6 +153,28 @@ internal fun cited(citation: ActPage.Citation): String =
             citation.number()
         }
     }
+
+/** Writes from when a change of the act cited as [reference] applies, or nothing if it is null. */
+@Composable
+internal fun Applies(
+    applicability: Applicability?,
+    reference: String,
+) {
+    when (applicability) {
+        is Applicability.Applies -> {
+            Application(applicability.applying(), applicability.clause(), reference)
+        }
+
+        is Applicability.Corrects -> {
+            applicability.from()?.let { day ->
+                Text(" ")
+                Say(Message.of("act.change.corrects").with("day", day))
+            }
+        }
+
+        null -> {}
+    }
+}
 
 /** Writes the applicable day or the clause that sets it. */
 @Composable
