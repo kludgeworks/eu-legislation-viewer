@@ -64,6 +64,9 @@ class TheActViewTest {
   private static final ActText<ActPage.Change> TEXT =
       ActText.of(EARLIER, LATER, CHANGES, ComparisonServices.get(InPosition.class)::of);
   private static final ProvisionId TAGGED = new ProvisionId.Occurrence("anx/pnt_6.6.1.1");
+  private static final ProvisionId TAG_IN_PARAGRAPH = new ProvisionId.Occurrence("anx/pnt_1.1.2.2");
+  private static final ProvisionId TAG_IN_DELETION = new ProvisionId.Occurrence("anx/pnt_1.2.6.2");
+  private static final ProvisionId DIRECT_TAG = new ProvisionId.Occurrence("anx/pnt_1.2.3.1");
 
   @Test
   void aReadyPageShowsEachChangeWithItsActAndCountsOnlyTheChangesOfItsAct() {
@@ -90,12 +93,22 @@ class TheActViewTest {
     var doc = render(AFTER, page(ready(), null), ready(TEXT), null);
 
     var order =
-        doc.select("h1.title, p.which, article.act-text, nav.act-outline, aside.act-acts").stream()
+        doc
+            .select(
+                "h1.title, p.which, article.act-text, nav.act-outline, aside.act-acts, p.official")
+            .stream()
             .map(element -> element.tagName() + "." + element.className())
             .toList();
     assertThat(order)
         .containsExactly(
-            "h1.title", "p.which", "article.act-text", "nav.act-outline", "aside.act-acts");
+            "h1.title",
+            "p.which",
+            "article.act-text",
+            "nav.act-outline",
+            "aside.act-acts",
+            "p.official");
+    assertThat(doc.select("p.official a").attr("href"))
+        .isEqualTo("https://eur-lex.europa.eu/eli/reg_impl/2015/1998/oj/eng");
     assertThat(doc.select("aside.act-acts a.line").eachText().getFirst()).startsWith("2015/1998");
   }
 
@@ -112,6 +125,28 @@ class TheActViewTest {
           assertThat(tag.attr("href")).contains("history=anx%2Fpnt_6.6.1.1");
         });
     assertThat(doc.select("text-tag")).isEmpty();
+  }
+
+  @Test
+  void eachProvisionWithAHistoryHasOneControlAtItsOwnLevelWhateverLevelItsTagsAreAt() {
+    // Point 1.1.2.2 has its tag only in a paragraph, point 1.2.6.2 only in a kept deletion, and
+    // point 1.2.3.1 as its first child.
+    var doc = render(AFTER, page(ready(), null), ready(TEXT), null);
+
+    for (var provision : List.of(TAG_IN_PARAGRAPH, TAG_IN_DELETION, DIRECT_TAG)) {
+      var occurrence = Objects.requireNonNull(doc.getElementById(provision.path()));
+      assertThat(occurrence.select("a.tag"))
+          .as(provision.path())
+          .singleElement()
+          .satisfies(tag -> {
+            assertThat(tag.parent()).isEqualTo(occurrence);
+            assertThat(tag.attr("href"))
+                .contains("history=" + provision.path().replace("/", "%2F"));
+          });
+    }
+    assertThat(doc.select("p a.tag, p section")).isEmpty();
+    var without = Objects.requireNonNull(doc.getElementById("anx/pnt_1.3.1.1"));
+    assertThat(without.select("a.tag")).isEmpty();
   }
 
   @Test
@@ -132,8 +167,10 @@ class TheActViewTest {
     var retry = preparation(new Text.Failed(Failure.UNAVAILABLE, null));
     var once = preparation(new Text.Failed(Failure.NO_FORMEX, null));
 
-    var again = render(AFTER, page(new ActPage.Failed(retry), null), null, null);
-    var not = render(AFTER, page(new ActPage.Failed(once), null), null, null);
+    var failed = version(LocalDate.parse("2026-01-01"));
+    var again =
+        render(AFTER, page(new ActPage.Failed(retry, failed, null, null), null), null, null);
+    var not = render(AFTER, page(new ActPage.Failed(once, failed, null, null), null), null, null);
 
     assertThat(again.select(".state").text()).isEqualTo("The preparation of this text failed.");
     assertThat(again.select("form.retry").attr("method")).isEqualTo("post");
@@ -300,7 +337,7 @@ class TheActViewTest {
     var doc = render(AFTER, page(ready(), null), ready(TEXT), null);
 
     var above = doc.select(".act-head h1, .act-head p, p.which");
-    assertThat(above).as("viewer lines above the legal text").hasSize(3);
+    assertThat(above).as("viewer lines above the legal text").hasSize(2);
     var sentences = doc.select(".which .selected").text().split("(?<=\\.)\\s+");
     assertThat(sentences).as("viewer sentences above the legal text").hasSize(2);
     assertThat(doc.select(".act-acts li"))
@@ -365,7 +402,7 @@ class TheActViewTest {
                 true,
                 List.of(
                     new ActPage.Section("anx/pnt_6", "point", "6.", "", true, false, List.of())))),
-        List.of(TAGGED),
+        List.of(TAGGED, TAG_IN_PARAGRAPH, TAG_IN_DELETION, DIRECT_TAG),
         List.of(
             line(ADOPTED, true, false, LocalDate.parse("2016-02-01")),
             line(SEPTEMBER_2025, false, false, LocalDate.parse("2025-06-01")),

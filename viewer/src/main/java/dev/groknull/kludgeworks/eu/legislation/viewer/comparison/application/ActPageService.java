@@ -5,6 +5,7 @@ import static java.util.Objects.requireNonNullElseGet;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
@@ -221,14 +222,16 @@ class ActPageService implements ActPages {
       return Reading.state(new ActPage.Preparing(preparation));
     }
     // A failed text can be the later text of an amending act, so its texts are not known.
-    if ((!selected.equals(act.id())
-            && AmendmentTexts.failedFrom(versions, start.orElseThrow().first(), through))
-        || (comparedWith != null
-            && !comparedWith.equals(act.id())
-            && otherStart
-                .filter(each -> AmendmentTexts.failedFrom(versions, each.first(), through))
-                .isPresent())) {
-      return Reading.state(new ActPage.Failed(preparation));
+    var failedText =
+        (selected.equals(act.id())
+                ? Optional.<Version>empty()
+                : firstFailed(versions, start.orElseThrow().first(), through))
+            .or(() ->
+                otherStart
+                    .filter(_ -> !Objects.requireNonNull(comparedWith).equals(act.id()))
+                    .flatMap(each -> firstFailed(versions, each.first(), through)));
+    if (failedText.isPresent()) {
+      return Reading.state(failed(act, versions, failedText.orElseThrow(), lines));
     }
     var pair = compared.amendmentTexts(act, versions, selected, start.orElseThrow(), through);
     var selectedText = pair.later();
@@ -249,10 +252,11 @@ class ActPageService implements ActPages {
     var from = inOrder ? otherText : selectedText;
     var after = preparation.texts().get(to);
     var before = from == null ? null : preparation.texts().get(from);
-    if (after == null
-        || after instanceof Text.Failed
-        || (from != null && (before == null || before instanceof Text.Failed))) {
-      return Reading.state(new ActPage.Failed(preparation));
+    if (after == null || after instanceof Text.Failed) {
+      return Reading.state(failed(act, versions, to, lines));
+    }
+    if (from != null && (before == null || before instanceof Text.Failed)) {
+      return Reading.state(failed(act, versions, from, lines));
     }
     if (!(after instanceof Text.Ready later)
         || (before != null && !(before instanceof Text.Ready))) {
@@ -273,7 +277,7 @@ class ActPageService implements ActPages {
                   List.of(),
                   mark(outline, List.of()),
                   histories.provisionsWithAHistory(histories.overTime(act, language), to, tags)))
-          .orElseGet(() -> Reading.state(new ActPage.Failed(preparation)));
+          .orElseGet(() -> Reading.state(failed(act, versions, to, lines)));
     }
     var ends = new Ends(act, versions, from, to, null, null, false);
     return compared
@@ -298,7 +302,47 @@ class ActPageService implements ActPages {
               mark(comparison.outline(), changes),
               histories.provisionsWithAHistory(histories.overTime(act, language), to, tags));
         })
-        .orElseGet(() -> Reading.state(new ActPage.Failed(preparation)));
+        .orElseGet(() -> Reading.state(failed(act, versions, to, lines)));
+  }
+
+  /** Returns the first version from {@code first} through {@code through} whose text failed. */
+  private static Optional<Version> firstFailed(Versions versions, Version first, Version through) {
+    var all = versions.timeline().versions();
+    return all.subList(all.indexOf(first), all.indexOf(through) + 1).stream()
+        .filter(version -> versions.preparation().texts().get(version) instanceof Text.Failed)
+        .findFirst();
+  }
+
+  /**
+   * Returns the state of a page whose text of {@code version} failed, with the acts of the list
+   * whose first texts come just before and just after that version.
+   */
+  private ActPage.Failed failed(
+      Act act, Versions versions, Version version, Map<ActIdentifier, ActPage.ActLine> lines) {
+    ActPage.ActLine before = null;
+    ActPage.ActLine after = null;
+    Version beforeText = null;
+    Version afterText = null;
+    for (var each : lines.entrySet()) {
+      var first =
+          histories
+              .textAfter(act, each.getKey(), versions.included())
+              .map(ActOverTime.AmendmentStart::first);
+      if (first.isEmpty()) {
+        continue;
+      }
+      var text = first.orElseThrow();
+      if (text.date().isBefore(version.date())
+          && (beforeText == null || !text.date().isBefore(beforeText.date()))) {
+        before = each.getValue();
+        beforeText = text;
+      } else if (text.date().isAfter(version.date())
+          && (afterText == null || text.date().isBefore(afterText.date()))) {
+        after = each.getValue();
+        afterText = text;
+      }
+    }
+    return new ActPage.Failed(versions.preparation(), version, before, after);
   }
 
   private record Reading(

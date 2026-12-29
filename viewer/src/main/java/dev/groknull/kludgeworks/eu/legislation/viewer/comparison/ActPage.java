@@ -97,8 +97,19 @@ public record ActPage(
   @ValueObject
   public record Preparing(Preparation preparation) implements Texts {}
 
+  /**
+   * The texts of the page are not known, because a text failed.
+   *
+   * @param version the version whose text failed
+   * @param before the act whose page reads a text before that version: the last act in the list of
+   *     amending acts whose first text comes before it. Null if none.
+   * @param after the first act in the list of amending acts whose first text comes after that
+   *     version. Null if none.
+   */
   @ValueObject
-  public record Failed(Preparation preparation) implements Texts {}
+  public record Failed(
+      Preparation preparation, Version version, @Nullable ActLine before, @Nullable ActLine after)
+      implements Texts {}
 
   @ValueObject
   public record NoText() implements Texts {}

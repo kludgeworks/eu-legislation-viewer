@@ -273,6 +273,23 @@ class ActPageModuleIT {
   }
 
   @Test
+  void namesTheVersionThatFailedAndTheActsOnEachSideOfIt() {
+    // The first text that includes 2025/920 has no Formex in the fixtures.
+    var page = pages.open(AVSEC, ENGLISH, new Selection.After(JUNE_2025), null);
+
+    assertThat(page.texts())
+        .isInstanceOfSatisfying(
+            ActPage.Failed.class,
+            failed -> {
+              assertThat(failed.version().celex()).isEqualTo("02015R1998-20250521");
+              assertThat(Objects.requireNonNull(failed.before()).reference().act())
+                  .isEqualTo(new ActIdentifier("32024R2108"));
+              assertThat(Objects.requireNonNull(failed.after()).reference().act())
+                  .isEqualTo(FEBRUARY_2026);
+            });
+  }
+
+  @Test
   void citesAKeptDeletionInTheHistoryOfItsProvision() {
     var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
 
