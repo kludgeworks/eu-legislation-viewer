@@ -220,6 +220,17 @@ public class HistoryService implements Histories {
   }
 
   @Override
+  public ActIdentifier lastAmendingAct(Act act, Language language, Map<Version, TextTags> texts) {
+    return theHistory.lastAmendingAct(act, language, texts);
+  }
+
+  @Override
+  public Optional<ActOverTime.AmendmentStart> textAfter(
+      Act act, ActIdentifier selected, Inclusions included) {
+    return theHistory.textAfter(act, selected, included);
+  }
+
+  @Override
   public ProvisionHistory provisionHistory(
       Act act,
       Language language,
@@ -237,6 +248,11 @@ public class HistoryService implements Histories {
   @Override
   public Optional<Applying> applying(Act act, ActIdentifier each, Set<LocalDate> placeDays) {
     return theHistory.applying(act, each, placeDays);
+  }
+
+  @Override
+  public Optional<Applying> applying(Act act, ActIdentifier each, ProvisionHistory history) {
+    return theHistory.applying(act, each, history);
   }
 
   @Override

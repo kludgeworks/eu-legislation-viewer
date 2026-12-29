@@ -206,6 +206,44 @@ Feature: The history of an act
       Then the first text of 656/2004 is the text of 1 July 2004
       And 656/2004 has no earlier text
 
+  # Find gives the text after this act.
+  Rule: the-last-amending-act-in-a-text · The last amending act that a text includes
+    # @start region="the-last-amending-act-in-a-text"
+    It is the last amending act, in the order of the amending acts, that a version includes. If no
+    version includes an amending act, the act as adopted takes its place.
+    # @end
+
+    Example: The last amending act is in a text
+      Given the act 2015/1998 as Cellar has it
+      Then the last amending act in a text is 2026/449
+
+    # Cellar annotates amendments of Decision 2026/2716, but no version includes it.
+    Example: No text includes the last amending act
+      Given the act Decision 2023/740 as Cellar has it
+      Then Decision 2026/2716 is an amending act of the act in English
+      And the last amending act in a text is Decision 2026/2032
+
+    # The one consolidation includes only a corrigendum.
+    Example: No text includes an amending act
+      Given the act 331/2005 as Cellar has it
+      Then 944/2005 is an amending act of the act in English
+      And the last amending act in a text is the act as adopted
+
+  Rule: the-text-of-the-act-as-adopted · The text of the act as adopted
+    # @start region="the-text-of-the-act-as-adopted"
+    The text of the act as adopted is its original text. It has no earlier text. If the act has no
+    original text, it has no text as adopted.
+    # @end
+
+    Example: An act with an original text
+      Given the act 2015/1998 as Cellar has it
+      Then the text of the act as adopted is the text of 15 November 2015
+
+    Example: An act with no original text
+      Given the act 1073/2013 as Cellar has it
+      Then the act has no original text
+      And the act has no text as adopted
+
   Rule: the-occurrences-of-a-change · The occurrences of a change
     # @start region="the-occurrences-of-a-change"
     The occurrences of a change are the occurrences of its place in the first text of its amending

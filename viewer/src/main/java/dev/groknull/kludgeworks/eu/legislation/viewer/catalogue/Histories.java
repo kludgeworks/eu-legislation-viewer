@@ -155,6 +155,22 @@ public interface Histories {
       ActIdentifier amending, Inclusions included, List<Version> versions);
 
   /**
+   * Returns the last amending act of {@code act} that a version in {@code language} includes, or
+   * {@code act} itself if none. Find gives the text after it.
+   *
+   * @param texts the tags of the built texts in {@code language}, by version
+   */
+  ActIdentifier lastAmendingAct(Act act, Language language, Map<Version, TextTags> texts);
+
+  /**
+   * Returns the text after {@code selected} among the versions of {@code included}, and the text
+   * before it: for {@code act} itself, its text as adopted, and for an amending act, its first
+   * text. Empty if there is no such text.
+   */
+  Optional<ActOverTime.AmendmentStart> textAfter(
+      Act act, ActIdentifier selected, Inclusions included);
+
+  /**
    * Returns the acts that changed {@code provision} in the text of {@code reading}.
    *
    * @param texts the tags of the built texts in {@code language}, with the text of {@code reading}
@@ -181,6 +197,12 @@ public interface Histories {
    * @param placeDays the days that Cellar gives for the place. Empty for the act as a whole.
    */
   Optional<Applying> applying(Act act, ActIdentifier each, Set<LocalDate> placeDays);
+
+  /**
+   * Returns when {@code each} applies in {@code history}, from the days of all its changes and
+   * deletions of the provision. Empty if Cellar has no dates of it.
+   */
+  Optional<Applying> applying(Act act, ActIdentifier each, ProvisionHistory history);
 
   /**
    * Returns the day from which the whole of {@code each} applies, the act itself or an act that
