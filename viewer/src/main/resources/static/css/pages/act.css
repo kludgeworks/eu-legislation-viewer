@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The place The act (comparison/web/TheAct.kt): the title with the official text on EUR-Lex, the
- * line that says which text this is, then three columns: the outline, the legal text and the list
- * of amending acts. The legal text is first in the document. A window that is too narrow for three
- * columns shows it first, and the outline and the list after it. */
+/* The place The act (comparison/web/TheAct.kt): the title, the line that says which text this is,
+ * then three columns: the outline, the legal text and the list of amending acts with the official
+ * text on EUR-Lex. The legal text is first in the document. A window that is too narrow for three
+ * columns shows the text and one rail beside it, the outline above the list. A window too narrow
+ * for that shows the text first, and the outline and the list after it. */
 @layer layout {
   @scope (.act-page) to (.legal-text) {
     :scope {
@@ -22,18 +23,8 @@
       margin-block-end: var(--space-4);
     }
 
-    .heading {
-      align-items: baseline;
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2) var(--space-7);
-      justify-content: space-between;
-    }
-
     .title {
       color: var(--ink);
-      flex-basis: var(--measure-text);
-      flex-grow: 1;
       font-family: var(--font-title);
       font-size: var(--text-2xl);
       font-weight: var(--weight-strong);
@@ -42,8 +33,8 @@
     }
 
     .official {
-      font-size: var(--text-m);
-      margin: 0;
+      font-size: var(--text-s);
+      margin: var(--space-6) 0 0;
     }
 
     /* The line stays at the top while the text scrolls. */
@@ -122,6 +113,11 @@
       min-inline-size: 0;
     }
 
+    /* The box of the two rails takes no place in three columns. */
+    .act-rails {
+      display: contents;
+    }
+
     .act-outline {
       grid-area: outline;
     }
@@ -142,6 +138,7 @@
     }
 
     .act-outline,
+    .act-acts,
     .lines {
       overflow: hidden auto;
 
@@ -312,13 +309,49 @@
       .act-outline,
       .act-acts {
         max-block-size: none;
-        overflow: visible;
         position: static;
       }
+    }
 
+    @media (width < 48rem) {
+      .act-outline,
+      .act-acts,
       .lines {
         max-block-size: none;
         overflow: visible;
+      }
+    }
+
+    /* Wide enough for one rail: the text first and widest, and one rail beside it that stays in
+     * view, with the outline above the list. */
+    @media (48rem <= width < 64rem) {
+      .act-columns {
+        grid-template-areas: "text rails";
+        grid-template-columns:
+          [text-start] minmax(0, var(--measure-text))
+          [text-end rails-start] minmax(12rem, var(--measure-rail))
+          [rails-end];
+      }
+
+      .act-text {
+        justify-self: stretch;
+      }
+
+      .act-rails {
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+        grid-area: rails;
+        inset-block-start: var(--scroll-top);
+        max-block-size: calc(100dvb - var(--scroll-top) - var(--space-6));
+        position: sticky;
+      }
+
+      .act-outline,
+      .act-acts {
+        flex-grow: 1;
+        min-block-size: 0;
       }
     }
   }

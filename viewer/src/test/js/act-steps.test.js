@@ -2,7 +2,7 @@
 // @ts-check
 
 import { beforeEach, expect, test, vi } from "vitest";
-import { start } from "../../main/resources/static/js/act-steps.js";
+import { keepBelowNotice, start } from "../../main/resources/static/js/act-steps.js";
 
 /** @param {string} selector */
 const element = (selector) => {
@@ -141,4 +141,17 @@ test("leaves a line without a step as it is", () => {
   document.body.innerHTML = `<p class="which"><span class="count">3 changes</span></p>`;
   start(document);
   expect(element(".count").hidden).toBe(false);
+});
+
+test("sticks the line below the notice and the rails below the line, as tall as each is", () => {
+  document.body.innerHTML = `
+    <div class="site-notice">Unofficial.</div>
+    <main><div class="act-page"><p class="which">After 2026/449.</p></div></main>`;
+  element(".site-notice").getBoundingClientRect = () => new DOMRect(0, 0, 900, 60);
+  element(".which").getBoundingClientRect = () => new DOMRect(0, 60, 900, 72);
+
+  keepBelowNotice(document);
+
+  expect(document.documentElement.style.getPropertyValue("--sticky-top")).toBe("60px");
+  expect(element(".act-page").style.getPropertyValue("--which-size")).toBe("72px");
 });

@@ -193,6 +193,20 @@
     text-decoration: underline;
   }
 
+  /* A link to a part of the page, before the site bar. It shows only while it has the focus. */
+  .skip-link {
+    background: var(--surface);
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-8);
+    padding: var(--space-3) var(--space-4);
+    position: fixed;
+    z-index: var(--layer-menu);
+  }
+
+  .skip-link:not(:focus) {
+    clip-path: inset(50%);
+  }
+
   /* A code or a number in the font with one width, for example a CELEX number. */
   .mono {
     font-family: var(--font-mono);

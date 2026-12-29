@@ -47,10 +47,10 @@ internal fun ActSkipLinks(hasOutline: Boolean) {
 }
 
 /**
- * Writes the place The act, in the order of importance of the design: the title with the official
- * text on EUR-Lex, which text this is with the number of changes, then the legal text with the
- * changes in their position, the outline and the list of amending acts. The legal text is first
- * in the document, so a narrow window shows it before the outline and the list.
+ * Writes the place The act, in the order of importance of the design: the title, which text this is
+ * with the number of changes, then the legal text with the changes in their position, the outline,
+ * the list of amending acts and the official text on EUR-Lex. The legal text is first in the
+ * document, so a narrow window shows it before the outline and the list.
  */
 @Composable
 internal fun TheAct(
@@ -61,27 +61,13 @@ internal fun TheAct(
     textLanguage: String? = null,
 ) {
     val textLabel = said("act.text.label")
-    val outlineLabel = said("act.outline.label")
-    val actsLabel = said("act.acts.label")
     Div({ classes("act-page") }) {
         Header({ classes("act-head") }) {
-            Div({ classes("heading") }) {
-                page.title()?.let { title ->
-                    H1({
-                        classes("title")
-                        textLanguage?.let { lang(it) }
-                    }) { Text(title) }
-                }
-                P({ classes("official") }) {
-                    Say(
-                        Message
-                            .of("act.official")
-                            .with(
-                                "link",
-                                Link.saying(page.eurLex().toString(), Message.of("act.official.link")).toEurLex(),
-                            ),
-                    )
-                }
+            page.title()?.let { title ->
+                H1({
+                    classes("title")
+                    textLanguage?.let { lang(it) }
+                }) { Text(title) }
             }
         }
         WhichText(address, page, text?.text)
@@ -94,25 +80,49 @@ internal fun TheAct(
             }) {
                 TextOrState(address, page, text, detail, textLanguage)
             }
-            if (page.outline().isNotEmpty()) {
-                Nav({
-                    classes(OUTLINE)
-                    id(OUTLINE)
-                    attr("tabindex", "-1")
-                    ariaLabel(outlineLabel)
-                }) {
-                    H2({ classes("label") }) { Say("act.outline.label") }
-                    Sections(page.outline(), marked = !address.changesHidden())
-                }
+            Div({ classes("act-rails") }) {
+                Rails(address, page, textLanguage)
             }
-            Aside({
-                classes(ACTS)
-                id(ACTS)
-                attr("tabindex", "-1")
-                ariaLabel(actsLabel)
-            }) {
-                AmendingActs(address, page, textLanguage)
-            }
+        }
+    }
+}
+
+/**
+ * Writes the outline and the list of amending acts with the official text on EUR-Lex. A window too
+ * narrow for three columns shows them in one rail beside the text.
+ */
+@Composable
+private fun Rails(
+    address: ActAddress,
+    page: ActPage,
+    textLanguage: String?,
+) {
+    val outlineLabel = said("act.outline.label")
+    val actsLabel = said("act.acts.label")
+    if (page.outline().isNotEmpty()) {
+        Nav({
+            classes(OUTLINE)
+            id(OUTLINE)
+            attr("tabindex", "-1")
+            ariaLabel(outlineLabel)
+        }) {
+            H2({ classes("label") }) { Say("act.outline.label") }
+            Sections(page.outline(), marked = !address.changesHidden())
+        }
+    }
+    Aside({
+        classes(ACTS)
+        id(ACTS)
+        attr("tabindex", "-1")
+        ariaLabel(actsLabel)
+    }) {
+        AmendingActs(address, page, textLanguage)
+        P({ classes("official") }) {
+            Say(
+                Message
+                    .of("act.official")
+                    .with("link", Link.saying(page.eurLex().toString(), Message.of("act.official.link")).toEurLex()),
+            )
         }
     }
 }

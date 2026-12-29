@@ -6,11 +6,47 @@
  * The number follows the last sign that has reached the reading line. The buttons scroll that
  * sign to the reading line and keep the focus. Without the script, the number links to the first
  * change and each change that counts links to the next one.
+ *
+ * The line sticks below the notice of the site, and the rails below the line. Their heights change
+ * when the words wrap, so the script measures them. Without the script, act.css gives a height.
  */
 import { say } from "./words.js";
 
 /** @param {Element} sign */
 const stepOf = (sign) => (sign instanceof HTMLElement ? Number(sign.dataset.step) : Number.NaN);
+
+/**
+ * Sets the place where the line sticks to the height of the notice, and the place where the rails
+ * stick to the bottom of the line. Measures again when either changes its size.
+ *
+ * @param {Document} doc
+ */
+export const keepBelowNotice = (doc) => {
+  const notice = doc.querySelector(".site-notice");
+  const page = doc.querySelector(".act-page");
+  const which = page?.querySelector(".which");
+  if (
+    !(notice instanceof HTMLElement) ||
+    !(page instanceof HTMLElement) ||
+    !(which instanceof HTMLElement) ||
+    page.dataset.measured !== undefined
+  ) {
+    return;
+  }
+  page.dataset.measured = "";
+  const measure = () => {
+    doc.documentElement.style.setProperty("--sticky-top", `${notice.getBoundingClientRect().height}px`);
+    page.style.setProperty("--which-size", `${which.getBoundingClientRect().height}px`);
+  };
+  measure();
+  if (typeof ResizeObserver === "function") {
+    const observer = new ResizeObserver(measure);
+    observer.observe(notice);
+    observer.observe(which);
+  } else {
+    window.addEventListener("resize", measure);
+  }
+};
 
 /** @param {ParentNode} root */
 export const start = (root) => {
@@ -107,5 +143,9 @@ export const start = (root) => {
   follow();
 };
 
-document.addEventListener("htmx:after:swap", () => start(document));
+document.addEventListener("htmx:after:swap", () => {
+  keepBelowNotice(document);
+  start(document);
+});
+keepBelowNotice(document);
 start(document);

@@ -552,8 +552,11 @@
       position: relative;
     }
 
+    /* With no place in the grid, the ▼ is placed from the occurrence, not from the column of its
+     * text, so it does not cover a long number. */
     :scope .occurrence > .tag,
     :scope .occurrence > .deleted > .tag {
+      grid-area: auto;
       position: absolute;
       inset-inline-start: -1.3rem;
       inset-block-start: 0.15em;

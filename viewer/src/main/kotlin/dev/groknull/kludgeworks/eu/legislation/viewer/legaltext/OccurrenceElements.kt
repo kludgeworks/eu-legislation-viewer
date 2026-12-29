@@ -33,6 +33,7 @@ private fun Occurrence(element: Element) {
         element.attribute("box")?.let { attr("data-box", it) }
     }) {
         ChangeSign(element)
+        HistoryControl(occurrenceId)
         if (titled) {
             LegalChildren(element) { it.name() == "tag" }
             Title(element, rank, runIn)
@@ -42,6 +43,15 @@ private fun Occurrence(element: Element) {
             LegalChildren(element)
         }
     }
+}
+
+/**
+ * Writes the control that opens the history of the occurrence, at the level of the occurrence and
+ * not in a paragraph, whatever level its tags are at.
+ */
+@Composable
+private fun HistoryControl(occurrenceId: String?) {
+    occurrenceId?.let { LocalHistoryTag.current?.invoke(it) }?.invoke()
 }
 
 @Composable
@@ -91,6 +101,7 @@ private fun Definition(
     val occurrenceId = occurrenceId(element)
     Div({ occurrenceAttributes(element, element.attribute("numbered") == "true", occurrenceId) }) {
         ChangeSign(element)
+        HistoryControl(occurrenceId)
         LegalChildren(element) { it.name() == "tag" }
         NumberAndHeading(element)
         Text(" ")

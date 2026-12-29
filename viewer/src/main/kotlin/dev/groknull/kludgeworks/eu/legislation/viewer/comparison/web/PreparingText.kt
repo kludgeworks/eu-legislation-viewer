@@ -34,9 +34,9 @@ private const val SETTLED = "settled"
  *
  * The words of the progress follow the stream of server-sent events at the address of the page: a
  * request that accepts only `text/event-stream` gets it. Each event replaces the words. The event
- * `settled` ends the stream, and the page then loads its own content in the place of this one. The
- * stream does not connect again when it ends: the link stays for that case, and for a reader
- * without the script.
+ * `settled` ends the stream, and the page then loads its own content in the place of this one. A
+ * stream that ends before `settled` connects again and gets the progress at once. The link is for a
+ * reader without the script.
  */
 @Composable
 internal fun PreparingState(
@@ -57,7 +57,6 @@ internal fun PreparingState(
             sseConnect(address.href())
             sseClose(SETTLED)
             attr("hx-headers", """{"Accept":"text/event-stream"}""")
-            attr("hx-config", "sse.reconnect:false")
         }) {
             Progress(preparation)
         }
