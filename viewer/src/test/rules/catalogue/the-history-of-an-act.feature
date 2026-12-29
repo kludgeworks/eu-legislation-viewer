@@ -617,6 +617,7 @@ Feature: The history of an act
       Given the act Directive 2013/36 as Cellar has it
       Then Directive 2015/2366 changes the act on 12 January 2016
 
+  # Reason: a replacement removes the old provision and writes the new provision.
   @principle:acts-between-the-texts
   @principle:the-language-of-the-reader
   Rule: cellars-amendments-that-count · Which of Cellar's amendments count
@@ -635,7 +636,7 @@ Feature: The history of an act
     - an addition or a replacement: on the later text
 
     The two texts can have a replaced provision at different places. Then the viewer finds the
-    replacement on the two texts, because the act changed the old provision and the new provision.
+    replacement on the two texts.
     # @end
 
     Background:

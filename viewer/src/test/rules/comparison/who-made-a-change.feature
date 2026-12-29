@@ -159,6 +159,14 @@ Feature: Who made a change, and from when
         | text of       | modification | acts     |
         | 22 March 2026 | deleted      | 2026/449 |
 
+    Example: Cellar names the act at the old place of a replaced point
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
+      And the deleted difference with eId "anx/pnt_6.8.3.7"
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of       | modification | acts     |
+        | 15 March 2021 | deleted      | 2021/255 |
+
     Example: Cellar names two acts
       Given the comparison of the texts of 2015/1998 of 31 December 2021 and of 1 January 2026
       And the difference at the deleted point 6.5.4
@@ -323,14 +331,6 @@ Feature: Who made a change, and from when
         | text of          | modification | acts     |
         | 16 February 2020 | replaced     | 2020/111 |
       But the sidenote does not name 2019/103
-
-    Example: A replacement names the act for the old point and for the new point
-      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
-      And the deleted difference with eId "anx/pnt_6.8.3.7"
-      When the reader asks which acts made the change
-      Then the sidenote shows these steps
-        | text of       | modification | acts     |
-        | 15 March 2021 | deleted      | 2021/255 |
 
     Example: A record for the text of a chapter is not an amendment of a point in the chapter
       Given the comparison of the texts of 2015/1998 of 15 November 2015 and of 31 December 2021
@@ -617,6 +617,7 @@ Feature: Who made a change, and from when
   # Reason: Cellar can list an act again for a later text, when a later part of the act applies.
   # Cellar's day cannot tell which amendments are of that part: it can be the day of the entry into
   # force of the act, or a day that a different act moved.
+  @principle:tags-and-cellar @principle:acts-between-the-texts
   Rule: the-earlier-text-has-the-change · The earlier text has the change of an act
     # @start region="the-earlier-text-has-the-change"
     Cellar can name an act that the earlier text includes. If the earlier text tags the occurrence
