@@ -49,7 +49,7 @@ record Comparer(
       Occurrences before,
       Occurrences after,
       Pairing pairs) {
-    this(rules, edits, tags, wording, before, after, pairs, new ReadBlocks(wording));
+    this(rules, edits, tags, wording, before, after, pairs, new ReadBlocks(wording::matched));
   }
 
   /**

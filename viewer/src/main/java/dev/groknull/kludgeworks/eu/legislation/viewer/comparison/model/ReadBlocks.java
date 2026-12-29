@@ -5,6 +5,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * What the blocks of one comparison say ({@link Wording#matched}), each read once. A comparison
@@ -13,16 +14,16 @@ import java.util.Map;
  */
 final class ReadBlocks {
 
-  private final Wording wording;
+  private final Function<Element, String> reading;
   private final Map<Element, String> matched = new IdentityHashMap<>();
 
-  ReadBlocks(Wording wording) {
-    this.wording = wording;
+  ReadBlocks(Function<Element, String> reading) {
+    this.reading = reading;
   }
 
   /** Returns {@link Wording#matched} of {@code block}. */
   String matched(Element block) {
-    return matched.computeIfAbsent(block, wording::matched);
+    return matched.computeIfAbsent(block, reading);
   }
 
   /** Returns {@link #matched} of each of {@code blocks}. */

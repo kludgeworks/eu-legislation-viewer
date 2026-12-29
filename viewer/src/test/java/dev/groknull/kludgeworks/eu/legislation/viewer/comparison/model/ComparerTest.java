@@ -7,6 +7,7 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.articlesWithPoint;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.block;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.compared;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.comparer;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.find;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.occurrence;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
@@ -18,11 +19,10 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuild
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
 
 /**
  * Tests {@link Comparer}: how it makes each occurrence of the two texts a difference, with its
@@ -64,20 +64,36 @@ class ComparerTest {
   }
 
   @Test
-  @Timeout(value = 30, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
   void readsTheBlocksOfAProvisionOnceForAllTheParagraphsInsertedInIt() {
-    // Long wordings: to read them again for each inserted paragraph takes minutes.
-    var introduction = block("p", "The operator shall apply these rules. ".repeat(5_000));
-    var first = occurrence("art_1/par_1", block("p", "It shall keep a record. ".repeat(5_000)));
+    var introduction = block("p", "The operator shall apply these rules.");
+    var first = occurrence("art_1/par_1", block("p", "It shall keep a record."));
     var later = new ArrayList<Element>(List.of(introduction, first));
-    for (var i = 2; i <= 3_001; i++) {
+    for (var i = 2; i <= 21; i++) {
       later.add(occurrence("art_1/par_" + i, block("p", "New paragraph " + i + ".")));
     }
-    var compared =
-        compared(
+    var plain =
+        comparer(
             text(occurrence("art_1", introduction, first)),
             text(occurrence("art_1", later.toArray(Element[]::new))));
-    assertThat(difference(compared, "art_1/par_3001", false).kind()).isEqualTo(Kind.INSERTED);
+    var reads = new IdentityHashMap<Element, Integer>();
+    var counting =
+        new Comparer(
+            plain.rules(),
+            plain.edits(),
+            plain.tags(),
+            plain.wording(),
+            plain.before(),
+            plain.after(),
+            plain.pairs(),
+            new ReadBlocks(each -> {
+              reads.merge(each, 1, Integer::sum);
+              return plain.wording().matched(each);
+            }));
+
+    assertThat(difference(compared(counting), "art_1/par_21", false).kind())
+        .isEqualTo(Kind.INSERTED);
+    assertThat(reads).containsEntry(introduction, 1);
+    assertThat(reads.values()).containsOnly(1);
   }
 
   private static DifferenceBuilder difference(

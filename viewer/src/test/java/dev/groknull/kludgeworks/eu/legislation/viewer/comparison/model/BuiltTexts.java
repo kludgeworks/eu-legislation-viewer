@@ -281,8 +281,13 @@ final class BuiltTexts {
 
   /** The occurrences of {@code earlier} and {@code later}, compared, each with those in it. */
   static List<ComparedOccurrence> compared(Element earlier, Element later) {
+    return compared(comparer(earlier, later));
+  }
+
+  /** The occurrences that {@code comparer} compares, each with those in it. */
+  static List<ComparedOccurrence> compared(Comparer comparer) {
     var all = new ArrayList<ComparedOccurrence>();
-    add(comparer(earlier, later).occurrences(null, null), all);
+    add(comparer.occurrences(null, null), all);
     return all;
   }
 
