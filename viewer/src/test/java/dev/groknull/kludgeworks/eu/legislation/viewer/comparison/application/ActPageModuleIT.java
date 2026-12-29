@@ -52,6 +52,9 @@ class ActPageModuleIT {
   private static final ActIdentifier JUNE_2025 = new ActIdentifier("32025R0920");
   private static final DifferenceId POINT_C = new DifferenceId(false, "anx/pnt_8.1.2.3/pnt_c");
   private static final LocalDate OCTOBER = LocalDate.parse("2026-10-01");
+  // 2026/449 replaced the point: the later text nests it in an inserted level.
+  private static final String POINT_IN_LEVEL = "anx/pnt_12.9.3/level_5/level_1/pnt_12.9.3.15";
+  private static final String POINT_BEFORE = "anx/pnt_12.9.3.15";
 
   @Autowired ActPages pages;
   @Autowired Acts acts;
@@ -199,6 +202,47 @@ class ActPageModuleIT {
   }
 
   @Test
+  void opensTheChangeOfAProvisionInADifferenceAroundItFromTheTwoTexts() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var history = pages.history(page, new ProvisionId.Occurrence(POINT_IN_LEVEL)).orElseThrow();
+    var entry = entryOf(history, FEBRUARY_2026);
+
+    assertThat(page.changes())
+        .extracting(ActPage.Change::id)
+        .doesNotContain(new DifferenceId(false, POINT_IN_LEVEL));
+    assertThat(pages.historicalChange(page, history, entry))
+        .hasValueSatisfying(change -> {
+          assertThat(change.citation()).isEqualTo(history.citation());
+          assertThat(change.after()).isNotNull();
+          assertThat(change.madeBy())
+              .isNotEmpty()
+              .allSatisfy(by -> {
+                assertThat(by.reference()).isEqualTo(entry.reference());
+                assertThat(by.applicability()).isEqualTo(entry.applicability());
+              });
+        });
+  }
+
+  @Test
+  void findsTheProvisionOfAHistoryUnderItsEIdInTheTextAfterTheAct() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var inLater = pages.history(page, new ProvisionId.Occurrence(POINT_IN_LEVEL)).orElseThrow();
+    // Constructed: the history as the text before reads it, under its eId there. A page with that
+    // text as its later text needs a text before 2026, which the fixtures do not have.
+    var inEarlier =
+        new ActPage.History(
+            new ProvisionId.Occurrence(POINT_BEFORE),
+            Objects.requireNonNull(((ActPage.Ready) page.texts()).earlier()),
+            inLater.citation(),
+            inLater.changes());
+    var entry = entryOf(inLater, FEBRUARY_2026);
+
+    assertThat(pages.historicalChange(page, inEarlier, entry))
+        .isPresent()
+        .isEqualTo(pages.historicalChange(page, inLater, entry));
+  }
+
+  @Test
   void opensTheActAsAdoptedAndFailsWithoutItsText() {
     // The fixtures have no Formex of the act as adopted in English, so its text failed.
     var page = pages.open(AVSEC, ENGLISH, new Selection.Adopted(), null);
@@ -246,6 +290,13 @@ class ActPageModuleIT {
     assertThat(page.changes()).isEmpty();
     assertThat(pages.text(page)).isEmpty();
     assertThat(pages.plainText(page)).isEmpty();
+  }
+
+  private static ActPage.HistoryEntry entryOf(ActPage.History history, ActIdentifier act) {
+    return history.changes().stream()
+        .filter(each -> each.reference().act().equals(act))
+        .findFirst()
+        .orElseThrow();
   }
 
   private static void assertTexts(ActPage page, @Nullable String earlier, String later) {

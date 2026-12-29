@@ -104,7 +104,7 @@ Feature: From when a change applies
       Given the comparison of the texts of 2015/1998 of 22 March 2026 and of 1 October 2026
       And Cellar dates the change of 2026/449 at the occurrence from 1 October 2026
       When the reader asks from when the change of 2026/449 applies
-      Then the change applies from a day apart from its act
+      Then the change applies from a different day than its act
 
     Example: The change applies from the day of the act
       Given the comparison of the texts of 2015/1998 of 1 July 2021 and of 31 December 2021
@@ -115,12 +115,12 @@ Feature: From when a change applies
       Given the comparison of the texts of 2015/1998 of 1 July 2021 and of 31 December 2021
       And Cellar dates the change of 2019/103 at the occurrence from 1 February 2019
       When the reader asks from when the change of 2019/103 applies
-      Then the change applies from a day apart from its act
+      Then the change applies from more than one day, apart from its act
 
     Example: A clause sets the day
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
       When the reader asks from when the change of 2019/413 applies
-      Then the change applies from a day apart from its act
+      Then the change applies from a day that a clause sets, apart from its act
 
     Example: A directive that is only in force
       Given the comparison of the texts of Directive 2013/36 of 1 January 2015 and of 13 January 2018

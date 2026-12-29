@@ -127,9 +127,19 @@ public class ApplicabilitySteps {
     assertThat(correction().firstIn()).isEqualTo(day);
   }
 
-  @Then("the change applies from a day apart from its act")
-  public void apart() {
-    assertThat(apartFromTheAct()).isPresent();
+  @Then("the change applies from a different day than its act")
+  public void apartFromADifferentDay() {
+    assertThat(apartFromTheAct()).containsInstanceOf(Applying.From.class);
+  }
+
+  @Then("the change applies from more than one day, apart from its act")
+  public void apartFromMoreThanOneDay() {
+    assertThat(apartFromTheAct()).containsInstanceOf(Applying.FromMoreThanOneDay.class);
+  }
+
+  @Then("the change applies from a day that a clause sets, apart from its act")
+  public void apartFromADayAClauseSets() {
+    assertThat(apartFromTheAct()).containsInstanceOf(Applying.SetBy.class);
   }
 
   @Then("the change applies from no day apart from its act")

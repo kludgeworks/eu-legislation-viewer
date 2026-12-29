@@ -157,6 +157,13 @@ public class OneActSteps {
                 .isTrue());
   }
 
+  @Then("the data names no act for {int} of them")
+  public void namesNoActFor(int count) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .filteredOn(each -> each.made().attribution().acts().isEmpty())
+        .hasSize(count);
+  }
+
   @Then("a difference made by {act} counts for {act} and not for {act}")
   public void countsForTheAct(ActIdentifier made, ActIdentifier counts, ActIdentifier other) {
     assertThat(attributed(comparing.from(), comparing.to()))

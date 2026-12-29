@@ -126,9 +126,14 @@ Feature: The changes of one act
       Then 71 differences count for 2026/449
 
     Example: A comparison of the texts after two amending acts
-      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 1 October 2026
-      Then 0 differences count for 2021/255
-      But each of its 71 differences counts in the comparison of the text after 2021/255 with the text after 2026/449
+      Given the comparison history of Directive 2013/36
+      And the comparison uses the sample texts
+      And the comparison of the texts of Directive 2013/36 of 17 January 2025 and of 11 January 2026
+      Then the changes of Directive 2022/2556 show between the texts of 30 December 2024 and of 17 January 2025
+      And the changes of Directive 2024/1619 show between the texts of 9 January 2024 and of 11 January 2026
+      And 161 differences count for Directive 2024/1619
+      But each of its 168 differences counts in the comparison of the text after Directive 2022/2556 with the text after Directive 2024/1619
+      And the data names no act for 7 of them
 
   # A comparison of the changes of one act is of the two texts of its changes, not of the law on a
   # day.
