@@ -164,8 +164,8 @@ class WordsTest {
     var pseudo = Words.pseudo();
 
     assertThat(pseudo.language()).isEqualTo("en-XA");
-    assertThat(pseudo.text(Message.of("site.results").with("words", "air")))
-        .isEqualTo("‹ Ŕéśúĺt́ś f́óŕ “air”");
+    assertThat(pseudo.text(Message.of("act.which.after").with("act", "air")))
+        .isEqualTo("Áf́t́éŕ air.");
   }
 
   @Test
@@ -197,12 +197,12 @@ class WordsTest {
   @Test
   void theScriptsOfThePagesGetTheirWordsFromTheBundle() {
     assertThat(Words.in(Locale.UK).scripts())
-        .containsEntry("tag.replaced", "Replaced by {act}")
+        .containsEntry("act.step", "Change {step} of {count}")
         .containsEntry("image", "[image]");
-    assertThat(Words.pseudo().scripts().get("tag.replaced"))
-        .isNotEqualTo("Replaced by {act}")
-        .endsWith(" {act}")
-        .matches(marked -> marked.replace("\u0301", "").equals("Replaced by {act}"));
+    assertThat(Words.pseudo().scripts().get("act.step"))
+        .isNotEqualTo("Change {step} of {count}")
+        .endsWith(" {count}")
+        .matches(marked -> marked.replace("\u0301", "").equals("Change {step} of {count}"));
   }
 
   @Test

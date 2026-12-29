@@ -11,51 +11,5 @@
         );
       padding: var(--space-7) 0 var(--space-8);
     }
-
-    .said {
-      margin: 0 0 var(--space-6);
-      max-inline-size: var(--measure-text);
-    }
-
-    .queue {
-      background: var(--bg);
-      border-inline-start: var(--border-thick) solid var(--line-strong);
-      margin: 0;
-      padding: var(--space-5);
-    }
-
-    .now {
-      color: var(--muted);
-      font-size: var(--text-m);
-      margin: var(--space-2) 0;
-    }
-
-    .time {
-      color: var(--muted);
-      font-size: var(--text-m);
-      font-variant-numeric: tabular-nums;
-      margin: var(--space-5) 0 0;
-    }
-
-    .list {
-      font-size: var(--text-m);
-      margin: 0 0 var(--space-7);
-    }
-
-    .term {
-      color: var(--muted);
-      font-size: var(--text-xs);
-      letter-spacing: var(--tracking-label);
-      margin-block-start: var(--space-5);
-      text-transform: uppercase;
-    }
-
-    .detail {
-      margin: var(--space-1) 0 0;
-    }
-
-    .other {
-      font-size: var(--text-m);
-    }
   }
 }

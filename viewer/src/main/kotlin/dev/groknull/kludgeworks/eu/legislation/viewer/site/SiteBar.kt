@@ -18,7 +18,7 @@ import org.jetbrains.compose.web.dom.Text
 
 private const val FIND_FIELD = "find"
 
-/** Writes the site bar, with what the page adds at its [end]. The home page supplies its own search form. */
+/** Writes the site bar, with what the page adds at its [end]. */
 @Composable
 public fun SiteBar(
     frame: Frame,
@@ -39,12 +39,6 @@ public fun SiteBar(
         }
         Text(" ")
         if (search) {
-            frame.results()?.let { results ->
-                A(href = results.href(), attrs = { classes("results") }) {
-                    Say(Message.of("site.results").with("words", results.words()))
-                }
-                Text(" ")
-            }
             BarSearch()
             Text(" ")
         }

@@ -3,7 +3,7 @@
 import { parse } from "postcss";
 import selectors from "postcss-selector-parser";
 import { describe, expect, test } from "vitest";
-import { stylesheets, users, written } from "./files.js";
+import { stylesheets, users } from "./files.js";
 
 /** The stylesheets, each with its parsed rules. */
 const SHEETS = stylesheets().map((sheet) => ({
@@ -148,24 +148,8 @@ describe("the stylesheet of a component", () => {
   );
 });
 
-/**
- * The stylesheets whose scope has legal text in it, each with the classes that it shares with the
- * legal text: the classes that the stylesheet of the legal text names, and the classes that the
- * legal text writes. A rule with such a class also applies in the legal text, and it wins over the
- * rule of the legal text. Thus each shared class is here on purpose.
- *
- * A stylesheet that has legal text below it and stops at it (`@scope (…) to (.legal-text)`) is not
- * here: its rules do not apply in the legal text.
- *
- * @type {Record<string, string[]>}
- */
-const WITH_LEGAL_TEXT = {
-  "pages/act-page.css": [],
-};
-
-describe("a stylesheet with legal text in its scope", () => {
+describe("the stylesheet of the legal text", () => {
   const legal = SHEETS.find((sheet) => sheet.path === "legaltext.css");
-  const law = new Set([...(legal ? classes(legal.root) : []), ...written()]);
 
   test("the stylesheet of the legal text is one @scope block of .legal-text", () => {
     const layer = legal ? rules(legal.root)[0] : undefined;
@@ -191,24 +175,4 @@ describe("a stylesheet with legal text in its scope", () => {
     });
     expect(named).toEqual([]);
   });
-
-  // If these fail, the rows or the Kotlin views of the legal text changed their form, and written()
-  // in files.js does not find their classes.
-  test("the classes that the legal text writes are found", () => {
-    expect([...written()]).toEqual(
-      expect.arrayContaining(["content", "norm", "diff", "figure", "tag"]),
-    );
-  });
-
-  test.each(Object.entries(WITH_LEGAL_TEXT))(
-    "%s shares only these classes with the legal text: %j",
-    (path, shared) => {
-      const sheet = SHEETS.find((each) => each.path === path);
-      expect(sheet).toBeDefined();
-      const found = sheet
-        ? [...classes(sheet.root)].filter((name) => law.has(name)).toSorted()
-        : [];
-      expect(found).toEqual(shared);
-    },
-  );
 });

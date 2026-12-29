@@ -24,7 +24,7 @@ class AboutPageTest {
     var page = Jsoup.parse(HandbookComponents.aboutPage(WORDS, ABOUT));
 
     assertThat(page.select("section").eachAttr("id")).containsExactly("what", "privacy", "build");
-    assertThat(page.select("#privacy dt").eachText()).containsExactly("theme", "search");
+    assertThat(page.select("#privacy dt").eachText()).containsExactly("theme");
     assertThat(page.select("#build .mono").text()).isEqualTo("2026.11.7");
   }
 
