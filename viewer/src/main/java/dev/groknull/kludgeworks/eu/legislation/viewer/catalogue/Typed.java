@@ -28,7 +28,7 @@ public sealed interface Typed {
 
   /**
    * Words: a number, a citation or words of a title. The search reads a citation ({@link
-   * Searches#numbered}).
+   * Searches#identified}).
    *
    * @param text the words, without the spaces at the start and at the end
    */
@@ -42,8 +42,14 @@ public sealed interface Typed {
    *   <li>An address of this viewer, with or without a host ({@link ActAddress#parse}).
    *   <li>An ELI address of the Publications Office, with or without {@code /oj}.
    *   <li>An address of EUR-Lex, by ELI or by a CELEX number in its query.
-   *   <li>A CELEX number, of an act or of a consolidated text, with or without {@code CELEX:}.
-   *   <li>An ELI path, for example {@code reg_impl/2015/1998}.
+   *   <li>An address of the Publications Office or of EUR-Lex with no scheme, for example {@code
+   *       data.europa.eu/eli/reg_impl/2015/1998/oj}.
+   *   <li>A CELEX number, of an act or of a consolidated text, with or without {@code CELEX:}. The
+   *       CELEX number of a corrigendum names the act that it corrects: {@code 32019R0103R(01)}
+   *       names {@code 32019R0103}.
+   *   <li>An ELI path, with or without {@code eli/} before it and {@code /oj} or the code of an EU
+   *       language after it, for example {@code eli/reg_impl/2015/1998/eng}. A type in upper case
+   *       is read in lower case; a type of one letter, such as {@code C}, keeps its case.
    *   <li>Else, words.
    * </ol>
    *

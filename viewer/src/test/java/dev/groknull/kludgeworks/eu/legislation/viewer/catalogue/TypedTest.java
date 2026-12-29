@@ -49,11 +49,28 @@ class TypedTest {
     assertThat(Typed.read(typed)).hasValue(new Typed.ByCelex(new ActIdentifier("32015R1998")));
   }
 
-  /** A corrigendum has a CELEX number of its own, 32019R0103R(01) in the sample data. */
+  /** The CELEX number of a corrigendum names the act that it corrects: 2019/103, sample data. */
   @Test
-  void readsTheCelexNumberOfACorrigendum() {
+  void readsTheCelexNumberOfACorrigendumAsTheActThatItCorrects() {
     assertThat(Typed.read("32019R0103R(01)"))
-        .hasValue(new Typed.ByCelex(new ActIdentifier("32019R0103R(01)")));
+        .hasValue(new Typed.ByCelex(new ActIdentifier("32019R0103")));
+  }
+
+  /**
+   * An ELI whose series is one letter keeps its case: C/2017/350/3 is the ELI of 32017D1018(01).
+   * The language and /oj after it go.
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {"C/2017/350/3", "eli/C/2017/350/3/oj", "C/2017/350/3/ENG"})
+  void keepsTheCaseOfASeriesOfOneLetter(String typed) {
+    assertThat(Typed.read(typed)).hasValue(new Typed.ByEli(new Eli("C/2017/350/3")));
+  }
+
+  /** A last segment that is no code of an EU language stays: abc is none. Constructed. */
+  @Test
+  void keepsALastSegmentThatIsNoLanguage() {
+    assertThat(Typed.read("reg_impl/2015/1998/abc"))
+        .hasValue(new Typed.ByEli(new Eli("reg_impl/2015/1998/abc")));
   }
 
   @ParameterizedTest

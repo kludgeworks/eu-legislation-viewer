@@ -259,7 +259,7 @@ class FindControllerIT {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"62014CJ0362", "52020PC0825", "CELEX:62014CJ0362", "32019R0103R(01)"})
+  @ValueSource(strings = {"62014CJ0362", "52020PC0825", "CELEX:62014CJ0362"})
   void saysThatTheViewerDoesNotCoverTheDocument(String typed) throws UnsupportedEncodingException {
     var result = find(typed);
 
@@ -271,6 +271,15 @@ class FindControllerIT {
                 + " EUR-Lex");
     assertThat(answer.select("a").attr("href")).startsWith("https://eur-lex.europa.eu/");
     verify(lookups, never()).lookUp(any(ActIdentifier.class));
+  }
+
+  /**
+   * The CELEX number of a corrigendum of 2019/103 gives 2019/103, which the catalogue lacks here.
+   */
+  @Test
+  void looksUpTheActThatACorrigendumCorrects() {
+    assertThat(find("32019R0103R(01)")).hasStatus(HttpStatus.NOT_FOUND);
+    verify(lookups).lookUp(new ActIdentifier("32019R0103"));
   }
 
   /** Constructed: 2015/1998 without its ELI. No act of the sample data has no ELI. */

@@ -11,9 +11,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Typed.ByCelex;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Typed.ByConsolidatedText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Typed.ByEli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Typed.Words;
+import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -43,10 +45,7 @@ public final class TypedReader {
       Pattern.compile("0\\d{4}[A-Z]{1,2}\\d{3,}(?:\\(\\d{2}\\))?-\\d{8}");
 
   /** An ELI path: a type, a year and the rest. For example, {@code reg_impl/2015/1998}. */
-  private static final Pattern ELI_PATH = Pattern.compile("[a-z_]+/\\d{4}/\\S+");
-
-  /** The code of a language, as the last segment of a path. For example, {@code eng}. */
-  private static final Pattern LANGUAGE = Pattern.compile("[a-z]{3}");
+  private static final Pattern ELI_PATH = Pattern.compile("[A-Za-z_]+/\\d{4}/\\S+");
 
   /** The segments of the ELI of an act: its type, its year and its number. */
   private static final int ACT_SEGMENTS = 3;
@@ -125,41 +124,50 @@ public final class TypedReader {
   }
 
   /**
-   * Returns the ELI of an ELI path, in upper or lower case, with or without {@code eli/} before it
-   * and {@code /oj} or a language after it. For example, {@code eli/reg_impl/2015/1998/eng}.
+   * Returns the ELI of an ELI path ({@link Typed#read}). The series of an ELI of one letter, such
+   * as {@code C}, is in upper case.
    */
   private static Optional<Typed> eliPath(String typed) {
-    var path = typed.toLowerCase(Locale.ROOT);
-    if (path.startsWith(ELI_ROOT + "/")) {
-      path = path.substring(ELI_ROOT.length() + 1);
-    }
+    var root = ELI_ROOT + "/";
+    var path =
+        typed.regionMatches(true, 0, root, 0, root.length())
+            ? typed.substring(root.length())
+            : typed;
     if (!ELI_PATH.matcher(path).matches()) {
       return Optional.empty();
     }
     var segments =
-        Arrays.stream(withoutJournal(path).split("/")).filter(not(String::isEmpty)).toList();
-    if (segments.size() > ACT_SEGMENTS && LANGUAGE.matcher(segments.getLast()).matches()) {
-      segments = segments.subList(0, segments.size() - 1);
+        new ArrayList<>(Arrays.stream(path.split("/")).filter(not(String::isEmpty)).toList());
+    for (var at = ACT_SEGMENTS; at < segments.size(); at++) {
+      if (segments.get(at).equalsIgnoreCase(JOURNAL)) {
+        segments.subList(at, segments.size()).clear();
+      }
+    }
+    if (segments.size() > ACT_SEGMENTS && isLanguage(segments.getLast())) {
+      segments.removeLast();
+    }
+    var type = segments.getFirst();
+    if (type.length() > 1) {
+      segments.set(0, type.toLowerCase(Locale.ROOT));
     }
     return eli(String.join("/", segments));
+  }
+
+  private static boolean isLanguage(String segment) {
+    return Arrays.stream(Language.values())
+        .anyMatch(language -> language.name().equalsIgnoreCase(segment));
   }
 
   private static Optional<Typed> celex(String typed) {
     var number = CELEX_PREFIX.matcher(typed).replaceFirst("").strip().toUpperCase(Locale.ROOT);
     if (CELEX.matcher(number).matches()) {
-      return Optional.of(new ByCelex(new ActIdentifier(number)));
+      var act = new ActIdentifier(number);
+      return Optional.of(new ByCelex(act.corrected().orElse(act)));
     }
     if (CONSOLIDATED.matcher(number).matches()) {
       return Optional.of(new ByConsolidatedText(number));
     }
     return Optional.empty();
-  }
-
-  private static String withoutJournal(String path) {
-    var at = path.indexOf("/" + JOURNAL);
-    var end = at + JOURNAL.length() + 1;
-    var cut = at >= 0 && (end == path.length() || path.charAt(end) == '/');
-    return cut ? path.substring(0, at) : path;
   }
 
   private static Optional<Typed> eli(String path) {

@@ -10,6 +10,8 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Citation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.Sparql;
@@ -91,9 +93,9 @@ class SearchIndexAdapterIT {
     var first = search.matching(query);
     assertThat(first.more()).isTrue();
     assertThat(first.acts().getFirst().id().celex()).isEqualTo("32016R0679");
-    assertThat(search.numbered("GDPR")).isEmpty();
-    assertThat(search.numbered("679/2016")).isEqualTo(search.numbered("2016/679"));
-    assertThat(search.numbered("2016/679").orElseThrow()).hasSize(1);
+    assertThat(search.identified("GDPR")).isEmpty();
+    assertThat(named("679/2016")).containsExactly("32016R0679");
+    assertThat(search.identified("2016/679")).hasValue(new ActIdentifier("32016R0679"));
     var second =
         search.matching(Searches.Query.of("aviation", Searches.Kind.ALL, 1, 1).orElseThrow());
     assertThat(second.more()).isFalse();
@@ -267,9 +269,7 @@ class SearchIndexAdapterIT {
         select celex,'ENG','Aviation','Aviation','{}',setweight(to_tsvector('simple','185/2010'),'A')
         from catalogue_search_work where celex in ('32010R0185','32010D0185','32015R1998')
         """);
-    assertThat(search.numbered("185/2010").orElseThrow())
-        .extracting(match -> match.id().celex())
-        .containsExactly("32010R0185", "32010D0185");
+    assertThat(named("185/2010")).containsExactly("32010R0185", "32010D0185");
     var query = Searches.Query.of("185/2010", Searches.Kind.ALL, 0, 3).orElseThrow();
     assertThat(search.matching(query).acts())
         .extracting(match -> match.id().celex())
@@ -278,8 +278,9 @@ class SearchIndexAdapterIT {
 
   /**
    * Reads numbers as the Official Journal writes them, against the acts of the catalogue that have
-   * the two numbers ({@link Searches#numbered}). The rows are those of the catalogue of the running
-   * viewer on 2026-12-12: CELEX number, ELI, resource type and English title, as Cellar gave them.
+   * the two numbers ({@link Searches#identified}). The rows are those of the catalogue of the
+   * running viewer on 2026-12-12: CELEX number, ELI, resource type and English title, as Cellar
+   * gave them.
    */
   @Test
   void namesActsWithTheNumberAsTypedFirst() {
@@ -298,14 +299,7 @@ class SearchIndexAdapterIT {
                   .deriveAppending(
                       new DefaultExecuteListenerProvider(
                           ExecuteListener.onExecuteStart(_ -> queries.incrementAndGet()))));
-      var search =
-          new PostgresSearch(
-              counted,
-              cellar,
-              new TransactionTemplate(transactionManager),
-              ObservationRegistry.NOOP,
-              tuning,
-              citations);
+      var search = search(counted);
 
       assertThat(search.identified("2015/1998"))
           .hasValueSatisfying(act -> assertThat(act.celex()).isEqualTo("32015R1998"));
@@ -338,17 +332,23 @@ class SearchIndexAdapterIT {
     assertThat(named("2531/98")).containsExactly("31998R2531");
     assertThat(named("2015/1999")).isEmpty();
     assertThat(named("2015/1998")).containsExactly("32015R1998", "31998R2015");
-    var aviationSecurity = search.numbered("2015/1998").orElseThrow().getFirst();
-    assertThat(citations.number(aviationSecurity.id(), aviationSecurity.title()))
-        .hasValue("2015/1998");
-    var regulation = search.numbered("2531/98").orElseThrow().getFirst();
-    assertThat(citations.number(regulation.id(), regulation.title())).hasValue("2531/98");
-    assertThat(regulation.eli()).isNotNull();
-    assertThat(regulation.title()).startsWith("Council Regulation (EC) No 2531/98");
   }
 
+  /** Returns the CELEX numbers of the acts that the citation {@code typed} names, in order. */
   private List<String> named(String typed) {
-    return search.numbered(typed).orElseThrow().stream().map(match -> match.id().celex()).toList();
+    return search(catalogue).named(Citation.read(typed).orElseThrow()).stream()
+        .map(ActIdentifier::celex)
+        .toList();
+  }
+
+  private PostgresSearch search(DSLContext database) {
+    return new PostgresSearch(
+        database,
+        cellar,
+        new TransactionTemplate(transactionManager),
+        ObservationRegistry.NOOP,
+        tuning,
+        citations);
   }
 
   /** The acts of the catalogue: CELEX number, ELI, resource type and English title. */
