@@ -364,7 +364,8 @@ class RulesWikiTest {
 
   @Test
   void refusesALinkOfThePrinciplesToARuleThatIsNotInItsFeature() {
-    var documents = List.of(document(TAGS, "content/the-tags-of-a-text.feature"));
+    var documents =
+        List.of(document(TAGS, "/work/viewer/src/test/rules/content/the-tags-of-a-text.feature"));
 
     assertThat(
             RulesWiki.principles(
@@ -372,15 +373,28 @@ class RulesWikiTest {
                 - [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)
                 - [`tags-of-a-cell`](content/the-tags-of-a-text.feature)
                 - [`tags-of-an-occurrence`](comparison/who-made-a-change.feature)
+                - [`tags-of-an-occurrence`](the-tags-of-a-text.feature)
+                - [`tags-of-an-occurrence`](content/the-tags-of-a-text.featur)
                 """,
                 documents))
         .containsExactly(
             "the principles page links to tags-of-a-cell, which is no rule of"
                 + " content/the-tags-of-a-text.feature",
             "the principles page links to comparison/who-made-a-change.feature, which is no feature"
+                + " file",
+            "the principles page links to the-tags-of-a-text.feature, which is no feature file",
+            "the principles page links to content/the-tags-of-a-text.featur, which is no feature"
                 + " file");
     assertThat(RulesWiki.principles("No link.", documents))
         .containsExactly("the principles page links to no rule");
+  }
+
+  @Test
+  void findsTheFeatureOfALinkInTheFolderOrInARun() {
+    assertThat(RulesWiki.path("/work/viewer/src/test/rules/content/the-tags-of-a-text.feature"))
+        .isEqualTo("content/the-tags-of-a-text.feature");
+    assertThat(RulesWiki.path("classpath:rules/content/the-tags-of-a-text.feature"))
+        .isEqualTo("content/the-tags-of-a-text.feature");
   }
 
   @Test
@@ -395,6 +409,52 @@ class RulesWikiTest {
         .isEqualTo(
             "- `the-tags-of-a-text`: [`tags-of-an-occurrence`]"
                 + "(The-tags-of-a-text#tags-of-an-occurrence--the-tags-of-an-occurrence)\n");
+  }
+
+  @Test
+  void keepsTheAnchorOfARuleThatIsNewOrChangedSinceTheRelease() {
+    var released = document(TAGS, "content/the-tags-of-a-text.feature");
+    var now =
+        document(
+            """
+            Feature: The tags of a text
+              Rule: tags-of-an-occurrence · The tags of an occurrence
+                An occurrence's tags are its own.
+
+                Example: One
+                  Given a text
+
+              Rule: tags-of-a-row · The tags of a row
+                Example: Two
+                  Given a text
+            """,
+            "content/the-tags-of-a-text.feature");
+
+    var page =
+        RulesWiki.page(
+            now,
+            new RulesWiki.Run(List.of(now), Map.of()),
+            RulesWiki.rules(List.of(released)),
+            "v2026.12.9",
+            null,
+            Map.of());
+    var home =
+        RulesWiki.home(
+            """
+            [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)
+            [`tags-of-a-row`](content/the-tags-of-a-text.feature)
+            """,
+            List.of(now));
+
+    assertThat(page.markdown())
+        .contains("## tags-of-an-occurrence · The tags of an occurrence\n\n`Changed`\n\n")
+        .contains("## tags-of-a-row · The tags of a row\n\n`New`\n\n");
+    assertThat(home)
+        .isEqualTo(
+            """
+            [`tags-of-an-occurrence`](The-tags-of-a-text#tags-of-an-occurrence--the-tags-of-an-occurrence)
+            [`tags-of-a-row`](The-tags-of-a-text#tags-of-a-row--the-tags-of-a-row)
+            """);
   }
 
   private static GherkinDocument document(String feature) {

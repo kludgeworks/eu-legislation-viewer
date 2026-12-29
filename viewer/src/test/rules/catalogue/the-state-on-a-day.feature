@@ -15,7 +15,8 @@ Feature: The state on a day
   The rules compare the day with these days:
   - the entry into force of the act, and its end of validity
   - the days from which it can apply. For an act on its own, this is the day for the whole act.
-    For a change, the dates of its act give one day, more than one day, or no day.
+    For a change, the dates of its act and the day that Cellar gives at its place give these days.
+    They are one day, more than one day, or no day.
   - for an act on its own, its dates for a part
   - the day from which the whole act applies provisionally, before it enters into force. For a
     change, the day from which the change applies provisionally.

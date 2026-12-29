@@ -79,8 +79,7 @@ public final class RulesWiki {
   private static final Pattern ISSUE = Pattern.compile("^@(ISS-\\d+)$");
 
   /** A link of the principles page to a rule: the name of the rule, then its feature file. */
-  private static final Pattern RULE_LINK =
-      Pattern.compile("\\[`([^`]+)`]\\(([^)\\s]+\\.feature)\\)");
+  private static final Pattern RULE_LINK = Pattern.compile("\\[`([^`]+)`]\\(([^)\\s]*)\\)");
 
   /** A line that starts an item of a list: a dash, or a number and a full stop. */
   private static final Pattern ITEM = Pattern.compile("^(?:-|\\d+\\.) ");
@@ -313,8 +312,8 @@ public final class RulesWiki {
   }
 
   /**
-   * Each link of the principles page to a rule names a rule of that feature file. The page links to
-   * one rule or more.
+   * Each link of the principles page to a rule names a rule of a feature file, by its path from the
+   * folder of the rules. The page links to one rule or more.
    */
   public static List<String> principles(String page, List<GherkinDocument> documents) {
     var errors = new ArrayList<String>();
@@ -326,7 +325,7 @@ public final class RulesWiki {
       var rule = link.group(1);
       var file = link.group(2);
       var document = document(file, documents);
-      if (document.isEmpty()) {
+      if (!file.endsWith(".feature") || document.isEmpty()) {
         errors.add("the principles page links to " + file + ", which is no feature file");
       } else if (!rules(List.of(document.orElseThrow()))
           .containsKey(RulesApplied.key(RulesApplied.group(document.orElseThrow()), rule))) {
@@ -341,7 +340,11 @@ public final class RulesWiki {
     return RULE_LINK
         .matcher(page)
         .replaceAll(link -> {
-          var document = document(link.group(2), documents).orElseThrow();
+          var found = document(link.group(2), documents);
+          if (found.isEmpty()) {
+            return Matcher.quoteReplacement(link.group());
+          }
+          var document = found.orElseThrow();
           var text =
               rules(List.of(document))
                   .get(RulesApplied.key(RulesApplied.group(document), link.group(1)));
@@ -359,14 +362,26 @@ public final class RulesWiki {
   /** The document of a feature file, by its path from the folder of the rules. */
   private static Optional<GherkinDocument> document(String file, List<GherkinDocument> documents) {
     return documents.stream()
-        .filter(each -> {
-          var uri = each.getUri().orElse("");
-          return uri.equals(file) || uri.endsWith("/" + file);
-        })
+        .filter(each -> path(each.getUri().orElse("")).equals(file))
         .findFirst();
   }
 
-  /** The anchor of the heading of a rule, as GitHub makes it from the heading. */
+  /**
+   * The path of a feature file from the folder of the rules: a file in the folder, or a resource of
+   * a run on the class path.
+   */
+  static String path(String uri) {
+    var file = uri.replaceFirst("^classpath:", "");
+    var folder = file.lastIndexOf("/rules/");
+    return folder >= 0
+        ? file.substring(folder + "/rules/".length())
+        : file.replaceFirst("^rules/", "");
+  }
+
+  /**
+   * The anchor of the heading of a rule, as GitHub makes it from the heading. The state of the rule
+   * since the release is below the heading, so the anchor does not change with it.
+   */
   private static String anchor(Text text) {
     return (text.id() + " · " + text.title())
         .toLowerCase(Locale.ROOT)
@@ -523,16 +538,16 @@ public final class RulesWiki {
       if (before == null) {
         state = "";
       } else if (old == null) {
-        state = " `New`";
+        state = "`New`\n\n";
         added++;
       } else if (!old.lines().equals(text.lines())) {
-        state = " `Changed`";
+        state = "`Changed`\n\n";
         changed++;
       } else {
         state = "";
       }
-      body.append("## ").append(text.id()).append(" · ").append(text.title()).append(state);
-      body.append("\n\n");
+      body.append("## ").append(text.id()).append(" · ").append(text.title()).append("\n\n");
+      body.append(state);
       tags(body, text.rule().getTags());
       body.append(markdown(text.rule().getDescription())).append("\n\n");
       appliedBy(

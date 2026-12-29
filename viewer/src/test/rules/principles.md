@@ -38,8 +38,8 @@ has words from that act.
 
 ## The tags and Cellar name the acts
 
-The tags of a text and the amendments in Cellar name the acts that changed a provision. The history
-of an act takes the two sources together, and the sidenote takes the tags, else Cellar.
+The history of an act and the acts of a version use the tags of a text and the amendments in Cellar
+together. For each text, the sidenote uses the tags, else Cellar.
 
 - The two sources together:
   - `the-history-of-an-act`:
@@ -48,7 +48,8 @@ of an act takes the two sources together, and the sidenote takes the tags, else 
     [`the-history-of-the-title`](catalogue/the-history-of-an-act.feature)
   - `what-a-comparison-covers`:
     [`the-acts-a-version-includes`](catalogue/what-a-comparison-covers.feature)
-- The tags, else Cellar:
+- For each text, the tags, else Cellar. For a cell or a row, Cellar gives only the acts of which
+  one made the change, and names no act:
   - `who-made-a-change`: [`tags-else-cellar`](comparison/who-made-a-change.feature),
     [`tags-name-the-acts-of-a-cell`](comparison/who-made-a-change.feature),
     [`tagged-act-was-last`](comparison/who-made-a-change.feature)
@@ -60,14 +61,17 @@ A corrigendum corrects its act from the start. It is not an amending act.
 - `the-history-of-an-act`: [`the-amending-acts-of-an-act`](catalogue/the-history-of-an-act.feature),
   [`the-corrigenda-of-an-act`](catalogue/the-history-of-an-act.feature),
   [`the-amending-acts-between-two-days`](catalogue/the-history-of-an-act.feature)
+- `what-a-comparison-covers`:
+  [`the-acts-between-two-versions`](catalogue/what-a-comparison-covers.feature)
 - `neighbours`: [`last-change-of-a-neighbour`](comparison/neighbours.feature)
 - `when-a-change-applies`:
   [`corrigendum-corrects-from-the-start`](comparison/when-a-change-applies.feature)
 - `who-made-a-change`: [`corrigendum-corrects`](comparison/who-made-a-change.feature)
 
-## A change gets its days from the dates of its act
+## A change gets its days from Cellar
 
-A change gets its days from the dates of its act in Cellar, not from the text that first has it.
+A change gets its days from Cellar: from the dates of its act and from the day at the place of the
+change. It does not get them from the text that first has the change.
 
 - `the-history-of-an-act`: [`the-days-of-change`](catalogue/the-history-of-an-act.feature),
   [`the-parts-of-an-amending-act`](catalogue/the-history-of-an-act.feature),
@@ -87,7 +91,8 @@ A change gets its days from the dates of its act in Cellar, not from the text th
 Entry into force and application are two facts. An act applies only from a day that is one of its
 dates.
 
-- `the-state-on-a-day`: [`one-more-day`](catalogue/the-state-on-a-day.feature),
+- `the-state-on-a-day`: [`does-not-apply-yet`](catalogue/the-state-on-a-day.feature),
+  [`one-more-day`](catalogue/the-state-on-a-day.feature),
   [`the-earliest-entry-into-force`](catalogue/the-state-on-a-day.feature),
   [`the-first-and-the-last-day`](catalogue/the-state-on-a-day.feature),
   [`the-day-of-provisional-application`](catalogue/the-state-on-a-day.feature),
@@ -112,15 +117,15 @@ A comparison covers only the acts, and the parts of acts, between its two texts.
 - `what-a-comparison-covers`:
   [`the-acts-between-two-versions`](catalogue/what-a-comparison-covers.feature),
   [`one-act-between-the-versions`](catalogue/what-a-comparison-covers.feature)
-- `when-a-change-applies`: [`a-stale-day-of-cellar`](comparison/when-a-change-applies.feature),
-  [`the-days-of-a-part`](comparison/when-a-change-applies.feature)
+- `when-a-change-applies`: [`the-days-of-a-part`](comparison/when-a-change-applies.feature)
 - `who-made-a-change`: [`only-acts-between-the-texts`](comparison/who-made-a-change.feature),
   [`act-named-for-a-part`](comparison/who-made-a-change.feature)
 
 ## The language of the reader
 
-An act or a change counts only if it changes the text in the language of the reader. A text in a
-different language does not replace a text that is not in that language.
+An act or a change that changes the text only in other languages does not count for the reader. If
+no version of the act is in the language of the reader, all its versions give its amending acts and
+corrigenda.
 
 - `the-history-of-an-act`: [`the-amending-acts-of-an-act`](catalogue/the-history-of-an-act.feature),
   [`the-changes-of-an-amending-act`](catalogue/the-history-of-an-act.feature),
@@ -129,29 +134,23 @@ different language does not replace a text that is not in that language.
 - `the-text-and-the-law-on-a-day`:
   [`the-acts-that-made-a-text-in-the-language`](catalogue/the-text-and-the-law-on-a-day.feature),
   [`the-acts-that-can-make-a-divergence`](catalogue/the-text-and-the-law-on-a-day.feature)
-- `the-versions-of-an-act`:
-  [`no-other-language-replaces-it`](catalogue/the-versions-of-an-act.feature)
-- `what-a-comparison-covers`:
-  [`one-version-a-day-in-each-language`](catalogue/what-a-comparison-covers.feature)
 
 ## One version, unchanged
 
-A text is one version of the act, unchanged. A day gets one version.
+Each text that a page shows is one version of the act, unchanged.
 
 - `the-text-a-comparison-shows`:
   [`the-text-for-a-day`](catalogue/the-text-a-comparison-shows.feature)
 - `the-text-and-the-law-on-a-day`:
   [`the-text-of-a-day-is-a-version`](catalogue/the-text-and-the-law-on-a-day.feature)
-- `the-versions-of-an-act`:
-  [`the-original-text-of-an-act`](catalogue/the-versions-of-an-act.feature)
 - `what-a-comparison-covers`:
   [`a-comparison-is-of-two-versions`](catalogue/what-a-comparison-covers.feature),
   [`one-version-a-day-in-each-language`](catalogue/what-a-comparison-covers.feature)
 
 ## Where the text is not the law
 
-The text of a day is not the law where it has a change that does not apply yet. It is also not the
-law where it does not have a change that applies.
+A text is not the law where a change in it does not apply yet. It is also not the law where a change
+that applies is not in it, and in the deferred application of the act.
 
 - `the-text-a-comparison-shows`:
   [`changes-that-do-not-apply-yet`](catalogue/the-text-a-comparison-shows.feature)
@@ -159,13 +158,14 @@ law where it does not have a change that applies.
   [`the-text-agrees-with-the-law`](catalogue/the-text-and-the-law-on-a-day.feature),
   [`pending-amendment`](catalogue/the-text-and-the-law-on-a-day.feature),
   [`prospective-amendment`](catalogue/the-text-and-the-law-on-a-day.feature),
+  [`deferred-application-of-the-act`](catalogue/the-text-and-the-law-on-a-day.feature),
   [`undated-pending-amendment`](catalogue/the-text-and-the-law-on-a-day.feature),
   [`where-the-text-of-a-day-is-not-the-law`](catalogue/the-text-and-the-law-on-a-day.feature)
 
 ## Each part pairs with what it was
 
-A comparison pairs each part of the later text with what it was in the earlier text, and then
-compares the two.
+A comparison pairs a part of the later text with what it was in the earlier text, and then compares
+the two. A part that pairs with no part shows as inserted or deleted.
 
 - `how-two-texts-pair`: [`siblings-pair-by-place`](comparison/how-two-texts-pair.feature),
   [`kept-deletion-pairs-first`](comparison/how-two-texts-pair.feature),
@@ -182,25 +182,15 @@ compares the two.
 
 ## The codes of Cellar
 
-A code of Cellar has the meaning that the Publications Office gives it.
+Cellar gives its dates and its amendments codes. A code tells the type of a date, what sets the
+date, or what the amendment does to the text.
 
 - `the-history-of-an-act`:
   [`an-unknown-type-changes-no-words`](catalogue/the-history-of-an-act.feature)
-- `when-an-act-applies`: [`a-placeholder-is-no-day`](catalogue/when-an-act-applies.feature),
-  [`the-type-of-a-date`](catalogue/when-an-act-applies.feature),
+- `when-an-act-applies`: [`the-type-of-a-date`](catalogue/when-an-act-applies.feature),
   [`what-sets-a-date`](catalogue/when-an-act-applies.feature),
-  [`a-day-the-member-states-apply-a-directive`](catalogue/when-an-act-applies.feature),
-  [`a-later-act-amended-or-set-the-date`](catalogue/when-an-act-applies.feature)
+  [`a-day-the-member-states-apply-a-directive`](catalogue/when-an-act-applies.feature)
 - `who-made-a-change`: [`modification-from-cellar`](comparison/who-made-a-change.feature)
-
-## The names of acts and places
-
-A page names an act or a place as the Official Journal and EUR-Lex write it.
-
-- `search`: [`the-number-as-written`](catalogue/search.feature),
-  [`a-citation-goes-to-one-act`](catalogue/search.feature),
-  [`a-page-cites-an-act-by-its-number`](catalogue/search.feature)
-- `places`: [`a-page-names-a-place-as-eur-lex-does`](catalogue/places.feature)
 
 ## No guess
 
@@ -212,7 +202,9 @@ Where the data does not tell a fact, the viewer does not guess it.
   [`provisional-in-part`](catalogue/the-state-on-a-day.feature)
 - `the-text-and-the-law-on-a-day`:
   [`undated-pending-amendment`](catalogue/the-text-and-the-law-on-a-day.feature)
-- `when-an-act-applies`: [`a-date-checked-against-the-text`](catalogue/when-an-act-applies.feature)
+- `when-an-act-applies`: [`a-placeholder-is-no-day`](catalogue/when-an-act-applies.feature),
+  [`a-date-checked-against-the-text`](catalogue/when-an-act-applies.feature)
+- `when-a-change-applies`: [`the-clause-of-the-date`](comparison/when-a-change-applies.feature)
 - `who-made-a-change`: [`no-act-named`](comparison/who-made-a-change.feature),
   [`first-text-with-the-change`](comparison/who-made-a-change.feature),
   [`modification-without-an-act`](comparison/who-made-a-change.feature),
