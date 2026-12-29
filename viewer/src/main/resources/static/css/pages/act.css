@@ -8,12 +8,13 @@
 @layer layout {
   @scope (.act-page) to (.legal-text) {
     :scope {
-      /* Allow space for the line when a link scrolls to the text or a rail sticks to the top. */
+      /* Allow space for the line when a link scrolls to the text or a rail sticks to the top. The
+       * line includes the gap below it, and act-steps.js measures its height. */
       --reading-gap: var(--space-5);
-      --which-size: var(--wrapped-which-size, 2.75rem);
-      --scroll-top: calc(
-        var(--sticky-top) + var(--which-size) + var(--reading-gap)
+      --which-size: calc(
+        var(--wrapped-which-size, 2.75rem) + var(--reading-gap)
       );
+      --scroll-top: calc(var(--sticky-top) + var(--which-size));
 
       color: var(--ink2);
       padding-block: var(--space-4) var(--space-9);
@@ -37,13 +38,15 @@
       margin: var(--space-6) 0 0;
     }
 
-    /* The line stays at the top while the text scrolls. */
+    /* The line stays at the top while the text scrolls. Its background also covers the gap below it
+     * and the margin of the ▼ beside the text, so no part of a provision shows there. */
     .which {
       background: var(--bg);
+      box-shadow: calc(-1 * var(--space-7)) 0 0 var(--bg);
       color: var(--ink);
       inset-block-start: var(--sticky-top);
-      margin: 0 0 var(--reading-gap);
-      padding-block: var(--space-3);
+      margin: 0;
+      padding-block: var(--space-3) calc(var(--space-3) + var(--reading-gap));
       position: sticky;
       z-index: var(--layer-raised);
     }

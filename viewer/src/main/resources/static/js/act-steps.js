@@ -110,8 +110,7 @@ export const start = (root) => {
       return;
     }
     requested = -1;
-    const gap = Number.parseFloat(getComputedStyle(which).marginBlockEnd) || 0;
-    const line = which.getBoundingClientRect().bottom + gap;
+    const line = which.getBoundingClientRect().bottom;
     // The browser can round the scroll position to a whole pixel.
     show(signs.findLastIndex((sign) => sign.getBoundingClientRect().top <= line + 1));
   };
@@ -120,10 +119,8 @@ export const start = (root) => {
   const go = (index) => {
     const sign = signs[index];
     if (!sign) return;
-    const style = getComputedStyle(which);
-    const top = Number.parseFloat(style.insetBlockStart) || 0;
-    const gap = Number.parseFloat(style.marginBlockEnd) || 0;
-    const line = top + which.getBoundingClientRect().height + gap;
+    const top = Number.parseFloat(getComputedStyle(which).insetBlockStart) || 0;
+    const line = top + which.getBoundingClientRect().height;
     requested = index;
     window.scrollBy({ top: sign.getBoundingClientRect().top - line, behavior: "instant" });
     stepped = window.scrollY;
