@@ -313,7 +313,7 @@ public class OneActSteps {
                             to,
                             Asking.between(included, from, to),
                             difference.kind(),
-                            difference.tags().later(),
+                            difference.tags(),
                             who.amendmentsOf(
                                 amended, difference, Comparing.tags(later), included, from, to),
                             who.atAndAround(amended, difference)),

@@ -606,6 +606,41 @@ Feature: Who made a change, and from when
         | 11 January 2026 | inserted     | Directive 2024/1619 |
       And the sidenote names Directive 2024/1619 for its part that applies from 11 January 2026
 
+  # Reason: Cellar can list an act again for a later text, when a later part of the act applies.
+  # Cellar's day cannot tell which amendments are of that part: it can be the day of the entry into
+  # force of the act, or a day that a different act moved.
+  Rule: the-earlier-text-has-the-change · The earlier text has the change of an act
+    # @start region="the-earlier-text-has-the-change"
+    Cellar can name an act that the earlier text includes. If the earlier text tags the occurrence
+    with that act, it has the act's change. Then the sidenote does not name the act from Cellar.
+    # @end
+
+    Example: A different act replaced a level after the act
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
+      And the changed difference with eId "anx/level_ATTACHMENT-5-A/level_1"
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of       | modification | acts     |
+        | 15 March 2021 | replaced     | 2019/413 |
+      But the sidenote does not name 2019/103
+
+    Example: A different act deleted a level that the act replaced
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
+      And the deleted difference with eId "anx/level_ATTACHMENT-5-A/level_1/level_1"
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of       | modification | acts     |
+        | 15 March 2021 | deleted      | 2019/413 |
+      But the sidenote does not name 2019/103
+
+    Example: The earlier text does not tag the occurrence with the act
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
+      And the difference at the deleted point 1.2.3.8
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of          | modification | acts     |
+        | 31 December 2021 | deleted      | 2019/103 |
+
   @principle:the-codes-of-cellar
   Rule: modification-from-cellar · The modification that Cellar gives
     # @start region="modification-from-cellar"
