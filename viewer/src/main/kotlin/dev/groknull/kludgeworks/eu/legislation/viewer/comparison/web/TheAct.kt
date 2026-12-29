@@ -213,7 +213,7 @@ private fun TextOrState(
                 FailedState(address, null)
             } else {
                 val text = ready.text
-                val withHistory = page.withAHistory().toSet()
+                val withHistory = page.withALink().toSet()
                 val counted = text.signs().filter { it.counts() }
                 val nextOf = counted.zipWithNext().associate { (sign, next) -> sign.number() to next }
                 val viewerLanguage = textLanguage?.let { LocalWords.current.language() }

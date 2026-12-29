@@ -251,7 +251,7 @@ class ProvisionViewTest {
   @Test
   void theOccurrencesWithAHistoryToShowAreTheChangedOccurrences() {
     var occurrences =
-        HISTORY.withAHistory(
+        HISTORY.withALink(
             AVSEC,
             Language.ENG,
             READING,

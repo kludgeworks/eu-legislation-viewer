@@ -16,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.HistoryLink;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
@@ -138,9 +139,9 @@ public class HistoryService implements Histories {
   }
 
   @Override
-  public List<ProvisionId> provisionsWithAHistory(
+  public List<ProvisionId> provisionsWithALink(
       ActOverTime overTime, Version reading, Map<Version, TextTags> texts) {
-    return theHistory.withAHistory(overTime.act(), overTime.language(), reading, texts);
+    return theHistory.withALink(overTime.act(), overTime.language(), reading, texts);
   }
 
   @Override
@@ -238,6 +239,16 @@ public class HistoryService implements Histories {
       ProvisionId provision,
       Map<Version, TextTags> texts) {
     return theHistory.history(act, language, reading, provision, texts);
+  }
+
+  @Override
+  public HistoryLink historyLink(
+      Act act,
+      Language language,
+      Version reading,
+      ProvisionId provision,
+      Map<Version, TextTags> texts) {
+    return theHistory.link(act, language, reading, provision, texts);
   }
 
   @Override

@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.HistoryLink;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
@@ -19,6 +20,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Which acts changed one provision of a text. Each type of {@link ProvisionId} has its rule: the
@@ -226,6 +228,35 @@ public final class TheHistoryOfAProvision {
           tagging,
           List.of(),
           holders);
+    }
+  }
+
+  /**
+   * The acts of a history are in the same order for each provision of a text, so two histories that
+   * name the same acts are equal lists.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-link-to-a-history"
+   * }
+   *
+   * @param acts the acts that the history of the provision names
+   * @param holder the acts that the history of the provision that holds it names. Null if no
+   *     provision of the text holds it.
+   */
+  record TheLinkToAHistory(List<ActIdentifier> acts, @Nullable List<ActIdentifier> holder)
+      implements Rule<HistoryLink> {
+
+    TheLinkToAHistory {
+      acts = List.copyOf(acts);
+      holder = holder == null ? null : List.copyOf(holder);
+    }
+
+    @Override
+    public HistoryLink answer() {
+      if (acts.isEmpty()) {
+        return HistoryLink.NONE;
+      }
+      return acts.equals(holder) ? HistoryLink.OPENS : HistoryLink.SHOWN;
     }
   }
 

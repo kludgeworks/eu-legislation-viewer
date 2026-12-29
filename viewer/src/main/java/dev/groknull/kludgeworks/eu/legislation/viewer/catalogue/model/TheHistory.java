@@ -14,6 +14,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.HistoryLink;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LegalState;
@@ -595,11 +596,11 @@ public class TheHistory {
   }
 
   /**
-   * Returns the provisions of the text of {@code reading} that have a link to their history: the
-   * live occurrences, the deleted provisions that the text keeps and the title, each if its history
-   * names an act. Empty if the text of {@code reading} is not built.
+   * Returns the provisions of the text of {@code reading} that have a link to their history ({@link
+   * TheHistoryOfAProvision.TheLinkToAHistory}): live occurrences, deleted provisions that the text
+   * keeps, and the title. Empty if the text of {@code reading} is not built.
    */
-  public List<ProvisionId> withAHistory(
+  public List<ProvisionId> withALink(
       Act act, Language language, Version reading, Map<Version, TextTags> texts) {
     var text = texts.get(reading);
     if (text == null) {
@@ -607,11 +608,15 @@ public class TheHistory {
     }
     var included = versions.inclusions(act, language, texts).through(reading);
     var placed = places.places(act, text);
+    var live = text.eIds().stream().distinct().filter(text::live).toList();
+    var histories = new HashMap<String, List<ActIdentifier>>();
+    live.forEach(eId ->
+        histories.put(
+            eId,
+            history(act, language, new ProvisionId.Occurrence(eId), text, () -> placed, included)
+                .acts()));
     var provisions = new ArrayList<ProvisionId>();
-    text.eIds().stream()
-        .distinct()
-        .filter(text::live)
-        .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
+    live.forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     text.deletedOccurrences().values().stream()
         .flatMap(Set::stream)
         .distinct()
@@ -619,9 +624,69 @@ public class TheHistory {
         .forEach(eId -> provisions.add(new ProvisionId.Deleted(eId)));
     provisions.add(new ProvisionId.Title());
     return provisions.stream()
-        .filter(provision ->
-            !history(act, language, provision, text, () -> placed, included).acts().isEmpty())
+        .filter(provision -> {
+          var acts =
+              provision instanceof ProvisionId.Occurrence(var eId)
+                  ? histories.getOrDefault(eId, List.of())
+                  : history(act, language, provision, text, () -> placed, included).acts();
+          var holder = holder(provision, live).map(histories::get).orElse(null);
+          return new TheHistoryOfAProvision.TheLinkToAHistory(acts, holder).answer()
+              == HistoryLink.SHOWN;
+        })
         .toList();
+  }
+
+  /**
+   * Returns what a page gives for the history of {@code provision} in the text of {@code reading}
+   * ({@link TheHistoryOfAProvision.TheLinkToAHistory}).
+   *
+   * @param texts the tags of the built texts, including those of {@code reading}
+   */
+  public HistoryLink link(
+      Act act,
+      Language language,
+      Version reading,
+      ProvisionId provision,
+      Map<Version, TextTags> texts) {
+    var text = Objects.requireNonNull(texts.get(reading));
+    if (!text.has(provision)) {
+      return HistoryLink.NONE;
+    }
+    var included = versions.inclusions(act, language, texts).through(reading);
+    var placed = places.places(act, text);
+    var live = text.eIds().stream().distinct().filter(text::live).toList();
+    return new TheHistoryOfAProvision.TheLinkToAHistory(
+            history(act, language, provision, text, () -> placed, included).acts(),
+            holder(provision, live)
+                .map(eId ->
+                    history(
+                            act,
+                            language,
+                            new ProvisionId.Occurrence(eId),
+                            text,
+                            () -> placed,
+                            included)
+                        .acts())
+                .orElse(null))
+        .answer();
+  }
+
+  /**
+   * Returns the nearest live occurrence of {@code live} that holds {@code provision} ({@link
+   * Amended#in}). The title has none.
+   */
+  private static Optional<String> holder(ProvisionId provision, List<String> live) {
+    return switch (provision) {
+      case ProvisionId.Occurrence(var eId) -> holder(eId, live);
+      case ProvisionId.Deleted(var eId) -> holder(eId, live);
+      case ProvisionId.Title _ -> Optional.empty();
+    };
+  }
+
+  private static Optional<String> holder(String eId, List<String> live) {
+    return live.stream()
+        .filter(each -> !each.equals(eId) && Amended.in(eId, each))
+        .max(Comparator.comparingInt(String::length));
   }
 
   /**

@@ -122,7 +122,7 @@ class ActPageModuleIT {
     assertThat(page.changes())
         .filteredOn(change -> change.differentDays().contains(OCTOBER))
         .hasSize(6);
-    assertThat(page.withAHistory())
+    assertThat(page.withALink())
         .contains(new ProvisionId.Occurrence(POINT_C.eId()))
         .doesNotHaveDuplicates();
     assertThat(sections(page.outline()))
@@ -303,14 +303,20 @@ class ActPageModuleIT {
     assertThat(pages.hasAHistory(page, new ProvisionId.Deleted(POINT_C.eId()))).isFalse();
   }
 
-  /** The rule the-history-of-a-provision: an act replaced the point that holds the point whole. */
+  /**
+   * The rules the-history-of-a-provision and the-link-to-a-history: an act replaced the point that
+   * holds the point whole.
+   */
   @Test
   void opensTheHistoryOfAPointInAPointThatAnActReplacedWhole() {
     var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
     var point = new ProvisionId.Occurrence("anx/pnt_1.2.3.1");
 
     assertThat(pages.hasAHistory(page, point)).isTrue();
-    assertThat(page.withAHistory()).hasSize(1022);
+    assertThat(page.withALink())
+        .contains(new ProvisionId.Occurrence("anx/pnt_1.2.3"))
+        .doesNotContain(point)
+        .hasSize(376);
     assertThat(pages.history(page, point))
         .hasValueSatisfying(history -> {
           assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "1.2.3.1"));

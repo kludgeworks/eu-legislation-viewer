@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.HistoryLink;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory;
@@ -170,7 +171,7 @@ class ActPageService implements ActPages {
             reading.texts(),
             reading.changes(),
             reading.outline(),
-            reading.withAHistory(),
+            reading.withALink(),
             ordered.isEmpty() ? List.of() : List.copyOf(lines.values()),
             corrigenda,
             languages);
@@ -277,7 +278,7 @@ class ActPageService implements ActPages {
                   ready,
                   List.of(),
                   mark(outline, List.of()),
-                  histories.provisionsWithAHistory(histories.overTime(act, language), to, tags)))
+                  histories.provisionsWithALink(histories.overTime(act, language), to, tags)))
           .orElseGet(() -> Reading.state(failed(act, versions, to, lines)));
     }
     var ends = new Ends(act, versions, from, to, null, null, false);
@@ -301,7 +302,7 @@ class ActPageService implements ActPages {
               ready,
               changes,
               mark(comparison.outline(), changes),
-              histories.provisionsWithAHistory(histories.overTime(act, language), to, tags));
+              histories.provisionsWithALink(histories.overTime(act, language), to, tags));
         })
         .orElseGet(() -> Reading.state(failed(act, versions, to, lines)));
   }
@@ -350,7 +351,7 @@ class ActPageService implements ActPages {
       ActPage.Texts texts,
       List<ActPage.Change> changes,
       List<ActPage.Section> outline,
-      List<ProvisionId> withAHistory) {
+      List<ProvisionId> withALink) {
     static Reading state(ActPage.Texts texts) {
       return new Reading(texts, List.of(), List.of(), List.of());
     }
@@ -523,7 +524,17 @@ class ActPageService implements ActPages {
 
   @Override
   public boolean hasAHistory(ActPage page, ProvisionId provision) {
-    return page.withAHistory().contains(provision);
+    if (page.withALink().contains(provision)) {
+      return true;
+    }
+    if (!(page.texts() instanceof ActPage.Ready(_, var later))) {
+      return false;
+    }
+    var act = acts.catalogued(page.act()).orElseGet(() -> CataloguedActs.act(lookups, page.act()));
+    var tags = texts.tags(texts.preparation(act, page.language()));
+    return tags.containsKey(later.version())
+        && histories.historyLink(act, page.language(), later.version(), provision, tags)
+            != HistoryLink.NONE;
   }
 
   @Override

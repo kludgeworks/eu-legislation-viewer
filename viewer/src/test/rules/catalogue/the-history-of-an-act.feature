@@ -6,6 +6,10 @@ Feature: The history of an act
   - the days on which an act changes it
   - the changes of each amending act
 
+  A change shows one time, at the provision where the act made it. A change is in the history of
+  each provision that has words from it. When an act replaces or inserts a provision, each provision
+  in it has words from that act.
+
   These rules read the versions and the amendments that Cellar gives, and the tags of the texts that
   the viewer makes.
 
@@ -311,8 +315,6 @@ Feature: The history of an act
 
     The history names only acts that the text includes. The history names each act one time.
     The newest act is first.
-
-    A provision has a link to its history if its history names an act.
     # @end
 
     Example: The changes of a provision and of the occurrence that holds it
@@ -323,12 +325,11 @@ Feature: The history of an act
       And 2021/1152 changed it at article 6 paragraph 2
       And the text of 12 October 2025 tags article 6 paragraph 2 with 2021/1152
 
-    Example: A point in a point that an act replaced whole has a link to its history
+    Example: A point in a point that an act replaced whole
       Given the act 2015/1998 as Cellar has it
       And the viewer makes its texts where the converter has a sample
       Then in the text of 22 March 2026, the acts that changed annex point 1.2.3.1 are, newest first, 2019/103
       And 2019/103 changed it at annex point 1.2.3
-      And the text of 22 March 2026 has a link to the history of annex point 1.2.3.1
 
     Example: A change in the provision is not in its history
       Given the act 767/2008 as Cellar has it
@@ -458,6 +459,22 @@ Feature: The history of an act
       And the viewer makes its texts where the converter has a sample
       Then Cellar names a change of 2021/1134 at title
       And in the text of 29 December 2017, the title of the act has no history
+
+  Rule: the-link-to-a-history · The link to the history of a provision
+    # @start region="the-link-to-a-history"
+    A provision has a link to its history if the history names an act and the provision that
+    holds it has a different history. The history of a provision opens at its address if it names
+    an act.
+    # @end
+
+    Example: A point with the same history as the point that holds it
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 22 March 2026, the acts that changed annex point 1.2.3 are, newest first, 2019/103
+      And in the text of 22 March 2026, the acts that changed annex point 1.2.3.1 are, newest first, 2019/103
+      And the text of 22 March 2026 has a link to the history of annex point 1.2.3
+      And the text of 22 March 2026 has no link to the history of annex point 1.2.3.1
+      And in the text of 22 March 2026, the history of annex point 1.2.3.1 opens at its address
 
   Rule: the-amending-acts-between-two-days · The amending acts between two days
     # @start region="the-amending-acts-between-two-days"
