@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -136,4 +137,47 @@ public interface Histories {
 
   /** Returns the acts between the two versions of each pair of {@code pairs}. */
   ActsBetween actsBetween(Inclusions included, Collection<Timeline.TwoVersions> pairs);
+
+  /** Returns the amending acts of {@code act} in {@code language}, oldest first. */
+  List<ActIdentifier> amendingActs(Act act, Language language);
+
+  /**
+   * Returns the corrigenda of {@code corrected} in {@code language}, from what {@code act} holds.
+   */
+  List<ActIdentifier> corrigenda(Act act, ActIdentifier corrected, Language language);
+
+  /**
+   * Returns the first text of {@code amending} among {@code versions}, and the text before it.
+   * Empty if no version includes it.
+   */
+  Optional<ActOverTime.AmendmentStart> firstText(
+      ActIdentifier amending, Inclusions included, List<Version> versions);
+
+  /**
+   * Returns the acts that changed {@code provision} in the text of {@code reading}.
+   *
+   * @param texts the tags of the built texts in {@code language}, with the text of {@code reading}
+   */
+  ProvisionHistory provisionHistory(
+      Act act,
+      Language language,
+      Version reading,
+      ProvisionId provision,
+      Map<Version, TextTags> texts);
+
+  /**
+   * Returns what the versions of {@code act} in {@code language} include.
+   *
+   * @param texts the tags of the built texts in {@code language}, by version
+   * @throws IllegalArgumentException if no version of the act is in {@code language}
+   */
+  Inclusions inclusions(Act act, Language language, Map<Version, TextTags> texts);
+
+  /**
+   * Returns when {@code each}, the act itself or an act that amends it, applies at a place for
+   * which Cellar gives {@code placeDays}. Empty if Cellar has no dates of it.
+   *
+   * @param placeDays the days that Cellar gives for the place. Empty for the act as a whole.
+   */
+  Optional<Applying> applying(Act act, ActIdentifier each, Set<LocalDate> placeDays);
 }

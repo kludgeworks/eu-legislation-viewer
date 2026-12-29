@@ -125,6 +125,14 @@ public class TheHistory {
     return dates.amending(act, amending, language, changesOf(act, amending, language, null));
   }
 
+  /**
+   * Returns when {@code each}, the act itself or an act that amends it, applies at a place for
+   * which Cellar gives {@code placeDays} ({@link DatesOfAnAct#applying}).
+   */
+  public Optional<Applying> applying(Act act, ActIdentifier each, Set<LocalDate> placeDays) {
+    return dates.applying(dates.of(act, each), placeDays);
+  }
+
   /** Returns the order of the amending acts of {@code act}: the oldest is first. */
   public Comparator<ActIdentifier> order(Act act) {
     return new TheOrderOfTheAmendingActs(act.publications()).answer();
