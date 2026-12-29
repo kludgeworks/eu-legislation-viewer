@@ -349,35 +349,67 @@ final class Edits {
   }
 
   /**
-   * Returns {@code element} with each reference to an inserted footnote of it set {@link #ONLY}. A
-   * block that changed can refer to a footnote that only the later text has. The reference is then
-   * only in the later text also.
+   * Returns {@code element} with each reference to a footnote that its occurrence did not refer to
+   * before set {@link #ONLY}: the words around the reference can be the same. Each occurrence uses
+   * the footnotes under it ({@link ShownOccurrence#NOTES}); an occurrence in a cell of a table uses
+   * those of the occurrence that holds the table, whose pieces compare the footnotes of the table.
    */
-  static Element referring(Element element) {
-    var inserted = new HashSet<String>();
-    insertedFootnotes(element, inserted);
-    return inserted.isEmpty() ? element : referring(element, inserted);
+  Element referring(Element element) {
+    return referring(element, Set.of(), false);
   }
 
-  private static Element referring(Element element, Set<String> inserted) {
+  private Element referring(Element element, Set<String> enclosing, boolean inTable) {
     if (element.name().equals("footnoteRef")) {
-      return element.attribute(ONLY) == null && inserted.contains(element.attribute("href"))
+      return element.attribute(ONLY) == null && enclosing.contains(element.attribute("href"))
           ? only(element, "ins")
           : element;
     }
-    return Differ.copy(
-        element, element.children().stream().map(child -> referring(child, inserted)).toList());
+    if (element.name().equals("footnotes") || element.name().equals("deleted")) {
+      return element;
+    }
+    var inserted =
+        Occurrences.eId(element) == null || inTable ? enclosing : insertedFootnotes(element);
+    var table = inTable || Occurrences.block(element);
+    @Nullable List<Element> children = null;
+    for (int i = 0; i < element.children().size(); i++) {
+      var child = element.children().get(i);
+      var referred = referring(child, inserted, table);
+      if (children == null && !referred.equals(child)) {
+        children = new ArrayList<>(element.children());
+      }
+      if (children != null) {
+        children.set(i, referred);
+      }
+    }
+    return children == null ? element : Differ.copy(element, children);
   }
 
-  private static void insertedFootnotes(Element element, Set<String> found) {
-    if (element.name().equals("footnote")) {
-      var eId = element.attribute("eId");
-      if (eId != null && "ins".equals(element.attribute(ONLY))) {
-        found.add("#" + eId);
+  /**
+   * Returns the links ({@code #eId}) to the footnotes that the comparison of {@code occurrence}
+   * shows inserted. A footnote with the words of a footnote that it does not show inserted is left
+   * out: the occurrence referred to these words before.
+   */
+  private Set<String> insertedFootnotes(Element occurrence) {
+    var inserted = new HashMap<String, String>();
+    var before = new HashSet<String>();
+    for (var child : occurrence.children()) {
+      if (child.attribute(ShownOccurrence.NOTES) == null) {
+        continue;
       }
-      return;
+      for (var footnote : child.children()) {
+        var eId = footnote.attribute("eId");
+        if (!footnote.name().equals("footnote") || eId == null) {
+          continue;
+        }
+        if ("ins".equals(footnote.attribute(ONLY))) {
+          inserted.put("#" + eId, wording.matched(footnote));
+        } else {
+          before.add(wording.matched(footnote));
+        }
+      }
     }
-    element.children().forEach(child -> insertedFootnotes(child, found));
+    inserted.values().removeAll(before);
+    return inserted.keySet();
   }
 
   /**

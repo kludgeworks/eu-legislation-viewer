@@ -223,7 +223,7 @@ record Comparer(
                     tags.of(was, before, !editing.tables().isEmpty())))
             .tables(editing.tables());
     var node = ComparedOccurrence.of(is, false, difference, editing, occurrences);
-    difference.shown(ShownOccurrence.of(node, false));
+    difference.shown(edits.referring(ShownOccurrence.of(node, false)));
     return node;
   }
 

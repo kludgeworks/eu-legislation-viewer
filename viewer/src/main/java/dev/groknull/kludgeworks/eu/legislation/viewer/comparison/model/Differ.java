@@ -116,7 +116,7 @@ public final class Differ {
     var after = Occurrences.of(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to, toTags);
     var comparer =
         new Comparer(rules, edits, tags, wording, before, after, pairs.pairing(before, after));
-    var show = Ordering.of(rules, wording, comparer.occurrences(null, null));
+    var show = Ordering.of(rules, edits, wording, comparer.occurrences(null, null));
     return new Compared(show.placed(), show.closing(), withoutPreamble);
   }
 
@@ -156,6 +156,6 @@ public final class Differ {
    * Returns {@code footnotes} as the footnotes of an occurrence, under its blocks and occurrences.
    */
   static Element footnotes(List<Element> footnotes) {
-    return new Element("footnotes", Map.of(), footnotes, "");
+    return new Element("footnotes", Map.of(ShownOccurrence.NOTES, "true"), footnotes, "");
   }
 }
