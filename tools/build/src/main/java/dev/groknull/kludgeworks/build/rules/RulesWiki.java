@@ -57,7 +57,7 @@ import org.jspecify.annotations.Nullable;
  * <p>Under each rule, a page names the record that applies it (saved beside each run in {@value
  * RulesApplied#FILE}), linked to its source on GitHub at the commit, or on main.
  *
- * <p>The principles page ({@code viewer/src/test/rules/principles.md}) is the home page. A rule
+ * <p>The principles page ({@code viewer/src/test/rules/PRINCIPLES.md}) is the home page. A rule
  * follows the principles of its tags {@code @principle:<name>} and of the tags of its feature. Home
  * lists the rules of each principle, and the page of a feature names the principles of each rule.
  *

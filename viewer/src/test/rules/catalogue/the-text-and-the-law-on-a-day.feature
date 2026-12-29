@@ -218,7 +218,8 @@ Feature: The text and the law on a day
       Then 2017/815 is a pending amendment from 1 June 2017, until the version of 7 June 2017 includes it
       And its divergence is at no place
 
-  @principle:where-the-text-is-not-the-law @principle:no-guess
+  @principle:where-the-text-is-not-the-law
+  @principle:no-guess
   Rule: undated-pending-amendment · An undated pending amendment
     # @start region="undated-pending-amendment"
     An act is an undated pending amendment from its entry into force if these conditions are

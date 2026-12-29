@@ -445,7 +445,8 @@ Feature: The state on a day
       Then Cellar gives 1 November 2005 for the change of 22005A0210(01) at annex VII part A
       And on 1 June 2004, the change of 22005A0210(01) at annex VII part A is not yet in force
 
-  @principle:entry-into-force-and-application @principle:no-guess
+  @principle:entry-into-force-and-application
+  @principle:no-guess
   Rule: provisional-in-part · The data does not tell if a change applies provisionally
     # @start region="provisional-in-part"
     Cellar can give no one day for a change of an act that has a date of provisional application.

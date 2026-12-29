@@ -70,7 +70,8 @@ Feature: What a comparison covers
       And the viewer makes its texts where the converter has a sample
       Then the text of 20 February 2025 tags 2019/2072 only at deleted provisions that it keeps
 
-  @principle:a-corrigendum-corrects @principle:acts-between-the-texts
+  @principle:a-corrigendum-corrects
+  @principle:acts-between-the-texts
   Rule: the-acts-between-two-versions · The acts between two versions
     # @start region="the-acts-between-two-versions"
     The acts between two versions are the acts that the versions after From include. To is the

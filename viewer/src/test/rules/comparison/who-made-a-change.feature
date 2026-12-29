@@ -586,7 +586,8 @@ Feature: Who made a change, and from when
       And the line of the cell in row 15, column 8 names no act
       And the line of the cell in row 15, column 8 says amended
 
-  @principle:days-from-cellar @principle:acts-between-the-texts
+  @principle:days-from-cellar
+  @principle:acts-between-the-texts
   Rule: act-named-for-a-part · An act that an earlier text includes, named for a later part
     # @start region="act-named-for-a-part"
     An earlier text can include an act. The act can change the text again when a later part of the

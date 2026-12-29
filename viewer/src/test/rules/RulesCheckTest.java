@@ -43,7 +43,7 @@ class RulesCheckTest {
 
   @Test
   void eachPrincipleTagNamesAPrincipleThatTwoFeaturesFollow() throws Exception {
-    var page = Files.readString(folder().resolve("principles.md"));
+    var page = Files.readString(folder().resolve("PRINCIPLES.md"));
 
     assertThat(RulesWiki.principles(page, RulesWiki.features(folder()))).isEmpty();
   }

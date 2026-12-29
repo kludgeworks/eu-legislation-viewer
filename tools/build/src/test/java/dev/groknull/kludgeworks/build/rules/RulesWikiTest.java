@@ -384,7 +384,8 @@ class RulesWikiTest {
                 """
                 @principle:one-version
                 Feature: The tags of a text
-                  @principle:no-guess @principle:no-gues
+                  @principle:no-guess
+                  @principle:no-gues
                   Rule: tags-of-an-occurrence · The tags of an occurrence
                     @principle:no-guess
                     Example: One
@@ -446,7 +447,8 @@ class RulesWikiTest {
             """
             @principle:one-version
             Feature: The tags of a text
-              @principle:no-guess @principle:my-own
+              @principle:no-guess
+              @principle:my-own
               Rule: tags-of-an-occurrence · The tags of an occurrence
                 Example: One
                   Given a text

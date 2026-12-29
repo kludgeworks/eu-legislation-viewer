@@ -2,7 +2,7 @@
 
 # How to write a business rule
 
-`docs/design.md` says what a business rule is. `RulesCheckTest` checks the names of the rules, the
+`docs/DESIGN.md` says what a business rule is. `RulesCheckTest` checks the names of the rules, the
 tie between the features and the rule records, and the calls between rules. This page gives the
 other conventions.
 
@@ -17,7 +17,7 @@ other conventions.
 
 ## The statement
 
-- A statement has only claims, in the terms of the features and of `docs/design.md`. A reason is
+- A statement has only claims, in the terms of the features and of `docs/DESIGN.md`. A reason is
   a `#` comment above the rule. A statement does not name a different rule or describe the code.
 - A fact is in one rule, or is a term of the feature. Prefer a change to a rule to a new rule.
 - A decision of the viewer, where the data and the law give no answer, goes below the comment
@@ -35,7 +35,7 @@ other conventions.
 - A Background gives the first step of its examples. "But" starts a negative step.
 - A quote longer than a line is a doc string.
 - `@known-bug @ISS-<n>` marks an example that a filed bug makes fail.
-- `@principle:<name>` on a Rule names a principle of [principles.md](principles.md) that the
+- `@principle:<name>` on a Rule names a principle of [PRINCIPLES.md](PRINCIPLES.md) that the
   rule follows. On the Feature, it is on each rule of the feature.
 
 ## Rule records

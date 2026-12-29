@@ -15,7 +15,8 @@ Feature: The history of an act
 
   The first text of an amending act is the first text that includes it.
 
-  @principle:a-corrigendum-corrects @principle:the-language-of-the-reader
+  @principle:a-corrigendum-corrects
+  @principle:the-language-of-the-reader
   Rule: the-amending-acts-of-an-act · The amending acts of an act
     # @start region="the-amending-acts-of-an-act"
     They are the acts that its versions in the language integrate, and the acts that Cellar
@@ -95,7 +96,8 @@ Feature: The history of an act
         | 12005S     |
         | 12012J/ACT |
 
-  @principle:where-a-change-shows @principle:the-language-of-the-reader
+  @principle:where-a-change-shows
+  @principle:the-language-of-the-reader
   Rule: the-changes-of-an-amending-act · The changes of an amending act, in the order of the text
     # @start region="the-changes-of-an-amending-act"
     The changes of an amending act are its amendments that change the words in the language. They
@@ -137,7 +139,8 @@ Feature: The history of an act
         | annex point 6.8.3.7 |
         | annex point 6.5.1   |
 
-  @principle:a-corrigendum-corrects @principle:the-language-of-the-reader
+  @principle:a-corrigendum-corrects
+  @principle:the-language-of-the-reader
   Rule: the-corrigenda-of-an-act · The corrigenda of an act
     # @start region="the-corrigenda-of-an-act"
     A corrigendum belongs to the act that it corrects: the act itself, or an amending act. A
@@ -236,7 +239,8 @@ Feature: The history of an act
       Then 944/2005 is an amending act of the act in English
       And the last amending act in a text is the act as adopted
 
-  @principle:one-version-unchanged @principle:no-guess
+  @principle:one-version-unchanged
+  @principle:no-guess
   Rule: the-text-of-the-act-as-adopted · The text of the act as adopted
     # @start region="the-text-of-the-act-as-adopted"
     The text of the act as adopted is its original text. It has no earlier text. If the act has no
@@ -309,7 +313,8 @@ Feature: The history of an act
 
   # Reason: an act that replaced or inserted an occurrence whole gave the wording of all that is in
   # that occurrence.
-  @principle:where-a-change-shows @principle:tags-and-cellar
+  @principle:where-a-change-shows
+  @principle:tags-and-cellar
   Rule: the-history-of-a-provision · The acts that changed one provision
     # @start region="the-history-of-a-provision"
     A change at the occurrence of the provision is a change of the provision. So is a change at a
@@ -392,7 +397,8 @@ Feature: The history of an act
       Then the text of 1 August 2022 keeps article 48 paragraph 9, deleted by 2022/1190
       And in the text of 1 August 2022, 2022/1190 did not change article 48
 
-  @principle:where-a-change-shows @principle:tags-and-cellar
+  @principle:where-a-change-shows
+  @principle:tags-and-cellar
   Rule: the-history-of-a-deleted-provision · The history of a deleted provision that the text keeps
     # @start region="the-history-of-a-deleted-provision"
     A deleted provision that the text keeps has a history of its own: each change that has the
@@ -466,7 +472,8 @@ Feature: The history of an act
       Then Cellar names a change of 2021/1134 at title
       And in the text of 29 December 2017, the title of the act has no history
 
-  @principle:where-a-change-shows @principle:tags-and-cellar
+  @principle:where-a-change-shows
+  @principle:tags-and-cellar
   Rule: the-link-to-a-history · The link to the history of a provision
     # @start region="the-link-to-a-history"
     A provision has a link to its history if the history names an act, and if one of these applies:
@@ -515,7 +522,8 @@ Feature: The history of an act
       Then in the text of 11 January 2026, the acts that changed the title of the act are, newest first, Directive 2019/2034
       And the text of 11 January 2026 has a link to the history of the title of the act
 
-  @principle:a-corrigendum-corrects @principle:acts-between-the-texts
+  @principle:a-corrigendum-corrects
+  @principle:acts-between-the-texts
   Rule: the-amending-acts-between-two-days · The amending acts between two days
     # @start region="the-amending-acts-between-two-days"
     The amending acts between two days are the acts that some versions include. These versions
@@ -609,7 +617,8 @@ Feature: The history of an act
       Given the act Directive 2013/36 as Cellar has it
       Then Directive 2015/2366 changes the act on 12 January 2016
 
-  @principle:acts-between-the-texts @principle:the-language-of-the-reader
+  @principle:acts-between-the-texts
+  @principle:the-language-of-the-reader
   Rule: cellars-amendments-that-count · Which of Cellar's amendments count
     # @start region="cellars-amendments-that-count"
     A sidenote reads only some of Cellar's amendments. An amendment counts if the two conditions are
@@ -685,7 +694,8 @@ Feature: The history of an act
         | 3 August 2023 | 2       |
         | no one day    | 126     |
 
-  @principle:where-a-change-shows @principle:days-from-cellar
+  @principle:where-a-change-shows
+  @principle:days-from-cellar
   Rule: the-days-of-a-change-of-a-provision · The days that give the state of a change of a provision
     # @start region="the-days-of-a-change-of-a-provision"
     The state of a change in the history of a provision comes from these days:
