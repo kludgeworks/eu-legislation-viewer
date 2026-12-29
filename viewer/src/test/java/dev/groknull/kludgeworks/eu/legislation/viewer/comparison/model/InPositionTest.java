@@ -103,38 +103,6 @@ class InPositionTest {
    * occurrence that the deletion can stand beside.
    */
   @Test
-  void putsADeletedParagraphBeforeAChildOccurrenceThatStays() {
-    // Constructed: a provision loses its last own paragraph and keeps its point.
-    var point = BuiltTexts.paragraph("art_1/par_1", "1.", "The point stays.");
-    var earlier =
-        BuiltTexts.text(
-            BuiltTexts.occurrence(
-                "art_1",
-                BuiltTexts.block("p", "The first paragraph stays."),
-                BuiltTexts.block("p", "The second paragraph goes."),
-                point));
-    var later =
-        BuiltTexts.text(
-            BuiltTexts.occurrence(
-                "art_1", BuiltTexts.block("p", "The first paragraph stays."), point));
-    var differences = Comparing.differences(DIFFER, earlier, later).differences();
-
-    var article =
-        elements(IN_POSITION.of(earlier, later, differences))
-            .filter(element -> "art_1".equals(element.attribute("eId")))
-            .findFirst()
-            .orElseThrow();
-
-    assertThat(article.children())
-        .extracting(child ->
-            child.name().equals("occurrence")
-                ? "occurrence"
-                : child.attribute(ShownOccurrence.EARLIER) != null ? "deleted" : child.name())
-        .containsSubsequence("p", "deleted", "occurrence")
-        .endsWith("occurrence");
-  }
-
-  @Test
   void putsADeletionAtTheEndWhenThereAreNoLaterOccurrences() {
     var earlier = LegalTexts.stored("02015R1998-20260101");
     var later = LegalTexts.stored(LATER);
@@ -154,6 +122,51 @@ class InPositionTest {
     var tree = IN_POSITION.of(from, to, differences);
 
     assertThat(tree.children()).containsExactly(preface, marked(tree, differences, difference));
+  }
+
+  // Constructed: a provision loses one of its own paragraphs and keeps its point. The deleted
+  // paragraph keeps its place before or after the point, as in the earlier text.
+  @Test
+  void putsADeletedParagraphBeforeAChildOccurrenceThatStays() {
+    var point = BuiltTexts.paragraph("art_1/par_1", "1.", "The point stays.");
+    var goes = BuiltTexts.block("p", "The second paragraph goes.");
+
+    assertThat(ownOrder(List.of(stays(), goes, point), point))
+        .containsExactly("p", "deleted", "occurrence");
+  }
+
+  @Test
+  void putsADeletedParagraphAfterAChildOccurrenceThatStays() {
+    var point = BuiltTexts.paragraph("art_1/par_1", "1.", "The point stays.");
+    var goes = BuiltTexts.block("p", "The last paragraph goes.");
+
+    assertThat(ownOrder(List.of(stays(), point, goes), point))
+        .containsExactly("p", "occurrence", "deleted");
+  }
+
+  private static Element stays() {
+    return BuiltTexts.block("p", "The first paragraph stays.");
+  }
+
+  /**
+   * Returns the children of the article as the comparison shows them: an earlier article of {@code
+   * earlier} with a later article of its first paragraph and {@code point}.
+   */
+  private static List<String> ownOrder(List<Element> earlier, Element point) {
+    var from = BuiltTexts.text(BuiltTexts.occurrence("art_1", earlier.toArray(Element[]::new)));
+    var to = BuiltTexts.text(BuiltTexts.occurrence("art_1", stays(), point));
+    var differences = Comparing.differences(DIFFER, from, to).differences();
+    var article =
+        elements(IN_POSITION.of(from, to, differences))
+            .filter(element -> "art_1".equals(element.attribute("eId")))
+            .findFirst()
+            .orElseThrow();
+    return article.children().stream()
+        .map(child ->
+            child.name().equals("occurrence")
+                ? "occurrence"
+                : child.attribute(ShownOccurrence.EARLIER) != null ? "deleted" : child.name())
+        .toList();
   }
 
   /** Constructed earlier text: the real later text without its annexes. */

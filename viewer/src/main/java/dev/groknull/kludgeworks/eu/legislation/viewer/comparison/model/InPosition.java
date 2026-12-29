@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
@@ -69,6 +70,7 @@ public class InPosition {
   private static final class Placement {
     private final Edits edits;
     private final Element laterRoot;
+    private final Element earlierRoot;
     private final LaterNotes notes;
     private final Map<String, Change> replacements = new HashMap<>();
     private final Map<String, List<Change>> before = new HashMap<>();
@@ -77,6 +79,7 @@ public class InPosition {
     private final List<Change> last = new ArrayList<>();
     private final Set<String> seen = new HashSet<>();
     private @Nullable Occurrences laterOccurrences;
+    private @Nullable Occurrences earlierOccurrences;
     private int placed;
 
     Placement(
@@ -87,6 +90,7 @@ public class InPosition {
         List<Difference> differences) {
       this.edits = edits;
       this.laterRoot = laterRoot;
+      this.earlierRoot = earlier;
       this.notes = new LaterNotes(edits, wording, earlier, laterRoot);
       int number = 0;
       for (var difference : differences) {
@@ -123,7 +127,7 @@ public class InPosition {
         boolean whole = !"own".equals(raw.attribute(ShownOccurrence.CONTENT));
         shown =
             raw.attribute(ShownOccurrence.CONTENT) != null
-                ? restoreChildren(element, raw, whole)
+                ? restoreChildren(element, raw, whole, whole || eId == null ? null : earlier(eId))
                 : unfold(element, raw);
         if (hasFold(raw)) {
           // The rows that a fold stood for come from the later text. Their references get the
@@ -159,6 +163,15 @@ public class InPosition {
         addDeletionsBeforeFootnotes(children, shown, insideEnd.getOrDefault(eId, List.of()));
       }
       return children.equals(shown.children()) ? shown : Differ.copy(shown, children);
+    }
+
+    /** Returns the occurrence {@code eId} of the earlier text, or null if it has none. */
+    private @Nullable Element earlier(String eId) {
+      if (earlierOccurrences == null) {
+        earlierOccurrences = Occurrences.of(earlierRoot, Tagging.none());
+      }
+      var occurrence = earlierOccurrences.byEId().get(eId);
+      return occurrence == null ? null : occurrence.element();
     }
 
     private Element insertedWhole(Element element) {
@@ -218,9 +231,11 @@ public class InPosition {
    * Restores kept deletions, unfolds folded table rows, and, for an own-content difference,
    * restores the omitted child occurrences. The shown occurrence keeps the later containers.
    * Earlier-only pieces between later pieces are explicitly marked and do not consume a later
-   * child.
+   * child. A deleted block stands before or after a child occurrence as in {@code earlier}, the
+   * earlier occurrence of an own-content difference.
    */
-  private static Element restoreChildren(Element later, Element shown, boolean whole) {
+  private static Element restoreChildren(
+      Element later, Element shown, boolean whole, @Nullable Element earlier) {
     var children = new ArrayList<Element>();
     var edits = new ArrayDeque<>(shown.children());
     var deleted = new ArrayList<Element>();
@@ -239,9 +254,13 @@ public class InPosition {
         continue;
       }
       if (occurrence && !whole) {
-        // The deleted blocks stand after the last own block, so before this child.
-        children.addAll(deleted);
-        deleted.clear();
+        var standing =
+            earlier == null
+                ? OptionalInt.empty()
+                : Occurrences.blocksBefore(earlier, Objects.requireNonNull(Occurrences.eId(child)));
+        var before = deleted.stream().filter(block -> standsBefore(block, standing)).toList();
+        children.addAll(before);
+        deleted.removeAll(before);
         children.add(child);
         continue;
       }
@@ -257,15 +276,35 @@ public class InPosition {
       var matched = edits.removeFirst();
       children.add(
           container || matched.attribute(ShownOccurrence.CONTENT) != null
-              ? restoreChildren(child, matched, whole)
+              ? restoreChildren(child, matched, whole, container ? earlier : null)
               : unfold(child, matched));
     }
     children.addAll(deleted);
     children.addAll(edits);
+    children.replaceAll(InPosition::withoutPosition);
     var attributes = new HashMap<>(shown.attributes());
     attributes.remove(ShownOccurrence.CONTENT);
     attributes.remove(ShownOccurrence.CONTAINER);
     return new Element(shown.name(), attributes, children, shown.text());
+  }
+
+  /**
+   * Returns whether the deleted {@code block} stood before a child occurrence that has {@code
+   * standing} own blocks before it in the earlier occurrence. A block with no known position stands
+   * before it.
+   */
+  private static boolean standsBefore(Element block, OptionalInt standing) {
+    var was = block.attribute(ShownOccurrence.WAS);
+    return was == null || standing.isEmpty() || Integer.parseInt(was) < standing.getAsInt();
+  }
+
+  private static Element withoutPosition(Element element) {
+    if (element.attribute(ShownOccurrence.WAS) == null) {
+      return element;
+    }
+    var attributes = new HashMap<>(element.attributes());
+    attributes.remove(ShownOccurrence.WAS);
+    return new Element(element.name(), attributes, element.children(), element.text());
   }
 
   /**

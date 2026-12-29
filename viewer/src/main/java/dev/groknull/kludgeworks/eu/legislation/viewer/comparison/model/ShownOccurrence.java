@@ -33,6 +33,9 @@ final class ShownOccurrence {
   /** Marks what only the earlier text has: a deleted piece, occurrence or list. */
   static final String EARLIER = "diff:earlier";
 
+  /** Marks a deleted block with its position among the own blocks of the earlier occurrence. */
+  static final String WAS = "diff:was";
+
   /** Marks the footnotes that the comparison of an occurrence shows under it. */
   static final String NOTES = "diff:notes";
 
@@ -187,6 +190,10 @@ final class ShownOccurrence {
 
   static Element earlier(Element element) {
     return marked(element, EARLIER, "true");
+  }
+
+  static Element was(Element element, int position) {
+    return marked(element, WAS, Integer.toString(position));
   }
 
   private static Element marked(Element element, String mark, String value) {

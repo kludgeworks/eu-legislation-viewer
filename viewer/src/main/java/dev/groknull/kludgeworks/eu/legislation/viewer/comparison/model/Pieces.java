@@ -130,6 +130,17 @@ final class Pieces {
       count(edited);
     }
 
+    /**
+     * Shows {@code edited}, the deleted piece at the position {@code was} among the earlier pieces,
+     * before the later piece at the position {@code at}.
+     */
+    void delete(int at, Edited edited, int was) {
+      deletedAt
+          .computeIfAbsent(at, each -> new ArrayList<>())
+          .add(ShownOccurrence.was(ShownOccurrence.earlier(edited.element()), was));
+      count(edited);
+    }
+
     /** Counts the edited words of {@code edited}, which shows somewhere else. */
     void count(Edited edited) {
       inserted += edited.inserted();
