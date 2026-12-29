@@ -43,19 +43,20 @@ private fun LegalQuote(element: Element) {
     }
 }
 
-/** Writes the control that opens the history of the amended provision. */
+/**
+ * Writes the control that opens the history of the amended provision. On the page of an act and in
+ * a copy, a tag that is not the history control of its provision has no action, so it is not written.
+ */
 @Composable
 internal fun AmendmentTag(
     act: String?,
     modification: String?,
 ) {
-    val standalone = LocalHistoryTag.current == null && !LocalOmitSourceIds.current
+    if (LocalHistoryTag.current != null || LocalOmitSourceIds.current) return
     TagElement<HTMLElement>("text-tag", {
         classes("tag")
-        if (standalone) {
-            attr("role", "button")
-            tabIndex(0)
-        }
+        attr("role", "button")
+        tabIndex(0)
         act?.let { attr("data-act", it) }
         modification?.let { attr("data-modification", it) }
     }, null)
