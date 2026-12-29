@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 
+import static java.util.concurrent.TimeUnit.NANOSECONDS;
+
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ConsecutiveTextsBuilt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Timeline;
@@ -295,9 +297,9 @@ class ComparisonService implements Comparisons {
         to,
         version(pairedToo),
         comparison.differences().size(),
-        (diffed - start) / 1_000_000,
-        (read - start) / 1_000_000,
-        (diffed - read) / 1_000_000);
+        NANOSECONDS.toMillis(diffed - start),
+        NANOSECONDS.toMillis(read - start),
+        NANOSECONDS.toMillis(diffed - read));
     return Optional.of(comparison);
   }
 
