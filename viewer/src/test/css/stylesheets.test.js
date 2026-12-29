@@ -154,10 +154,7 @@ describe("the stylesheet of a component", () => {
  * legal text writes. A rule with such a class also applies in the legal text, and it wins over the
  * rule of the legal text. Thus each shared class is here on purpose:
  * - `tag` and `deleted`: the view hides or colours the tags and the kept deletions.
- * - `occurrence`: the Whole text puts each difference in its occurrence.
  * - `table-frame`: Read lays out only the tables near the screen.
- * - `ledger`, `from`, `to`, `difference` and `differences` are classes of the comparison that the
- *   stylesheet of the legal text names: it shows the edits of each column of the ledger.
  * - `change`: a class of the old pages in `change-sequence.css`. The legal text of the page of an
  *   act also writes it. The old pages do not show that legal text.
  *
@@ -167,19 +164,8 @@ describe("the stylesheet of a component", () => {
  * @type {Record<string, string[]>}
  */
 const WITH_LEGAL_TEXT = {
-  "components/annex-fold.css": [],
   "components/change-sequence.css": ["change", "deleted", "tag"],
-  "components/differences.css": [
-    "deleted",
-    "difference",
-    "differences",
-    "ledger",
-    "occurrence",
-    "tag",
-  ],
-  "components/ledger.css": ["deleted", "from", "ledger", "tag", "to"],
   "components/read-text.css": ["table-frame", "tag"],
-  "components/sidenote.css": [],
   "pages/act-page.css": [],
   "pages/outlined.css": [],
 };
