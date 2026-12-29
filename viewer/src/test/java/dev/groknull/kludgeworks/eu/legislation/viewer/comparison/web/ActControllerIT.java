@@ -16,12 +16,16 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.OneActCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.PreparationChanged;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Text;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPages.Selection;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.LegalImages;
@@ -68,6 +72,12 @@ class ActControllerIT {
   private static final ActIdentifier AMENDMENT = new ActIdentifier("32026R0449");
   private static final String AFTER = ACT + "/after/32026R0449";
   private static final Duration WAIT = Duration.ofSeconds(5);
+  private static final ProvisionId PROVISION = new ProvisionId.Occurrence("anx/pnt_1.2.2.2");
+
+  /** The provision in a query, and in the path of a fragment as the page writes it. */
+  private static final String KEY = "anx%2Fpnt_1.2.2.2";
+
+  private static final String KEY_PATH = "anx/pnt_1.2.2.2";
 
   @Autowired MockMvcTester mvc;
   @Autowired ApplicationEventPublisher events;
@@ -191,6 +201,134 @@ class ActControllerIT {
 
     assertThat(mvc.post().uri(URI.create(AFTER)).exchange(WAIT)).hasStatus(HttpStatus.SEE_OTHER);
     verify(texts, never()).retry(any(), any());
+  }
+
+  /** A detail opens only in texts that are ready: before, the page shows the state of its texts. */
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        AFTER + "?change=" + KEY,
+        AFTER + "?history=" + KEY,
+        AFTER + "?history=" + KEY + "&amendment=32026R0449",
+        AFTER + "/changes/" + KEY_PATH,
+        AFTER + "/history/" + KEY_PATH,
+        AFTER + "/history/title"
+      })
+  void givesThePageInItsStateForADetailWhileTheTextsArePrepared(String address)
+      throws UnsupportedEncodingException {
+    when(pages.open(any(), any(), any(), any()))
+        .thenReturn(page(new ActPage.Preparing(preparation(version -> new Text.Waiting(0)))));
+
+    var result = get(address);
+
+    assertThat(result).hasStatusOk();
+    assertThat(Jsoup.parse(result.getResponse().getContentAsString()).select(".preparing"))
+        .isNotEmpty();
+    verify(pages, never()).change(any(), any());
+    verify(pages, never()).history(any(), any());
+  }
+
+  @Test
+  void asksForTheChangeOfAChangeFragmentAndAnswersNotFoundWithoutIt() {
+    when(pages.open(any(), any(), any(), any())).thenReturn(page(ready()));
+
+    assertThat(get(AFTER + "/changes/" + KEY_PATH)).hasStatus(HttpStatus.NOT_FOUND);
+    verify(pages).change(any(), eq(DifferenceId.ofPath(PROVISION.path())));
+  }
+
+  @Test
+  void answersNotFoundForAnAmendingActWithoutAProvision() {
+    when(pages.open(any(), any(), any(), any())).thenReturn(page(ready()));
+
+    assertThat(get(AFTER + "?amendment=32026R0449")).hasStatus(HttpStatus.NOT_FOUND);
+  }
+
+  @Test
+  void opensNoHistoryOfAProvisionThatHasNone() {
+    when(pages.open(any(), any(), any(), any())).thenReturn(page(ready()));
+
+    assertThat(get(AFTER + "/history/" + KEY_PATH)).hasStatus(HttpStatus.NOT_FOUND);
+    verify(pages, never()).history(any(), any());
+  }
+
+  @Test
+  void givesTheHistoryOfAProvisionAsAFragment() throws UnsupportedEncodingException {
+    var page = page(ready());
+    when(pages.open(any(), any(), any(), any())).thenReturn(page);
+    when(pages.hasAHistory(page, PROVISION)).thenReturn(true);
+    when(pages.history(page, PROVISION)).thenReturn(Optional.of(history()));
+
+    var result = get(AFTER + "/history/" + KEY_PATH);
+
+    assertThat(result).hasStatusOk();
+    var doc = Jsoup.parse(result.getResponse().getContentAsString());
+    assertThat(doc.select(".provision-history")).hasSize(1);
+    assertThat(doc.select("header, main")).isEmpty();
+  }
+
+  /** A provision path of one segment, such as the title, is not the old form history/{celex}. */
+  @Test
+  void givesTheHistoryOfTheTitleAsAFragment() {
+    var page = page(ready());
+    var title = new ProvisionId.Title();
+    when(pages.open(any(), any(), any(), any())).thenReturn(page);
+    when(pages.hasAHistory(page, title)).thenReturn(true);
+    when(pages.history(page, title)).thenReturn(Optional.of(history()));
+
+    assertThat(get(AFTER + "/history/title")).hasStatusOk();
+  }
+
+  /** The texts after an amending act in the history are not ready, so its history opens. */
+  @Test
+  void opensTheHistoryWhenTheTextsOfTheAmendingActAreNotReady()
+      throws UnsupportedEncodingException {
+    var page = page(ready());
+    when(pages.open(OneActCellar.CELEX, Language.ENG, new Selection.Last(), null)).thenReturn(page);
+    when(pages.open(OneActCellar.CELEX, Language.ENG, new Selection.After(AMENDMENT), null))
+        .thenReturn(page(new ActPage.NoText()));
+    when(pages.hasAHistory(page, PROVISION)).thenReturn(true);
+    when(pages.history(page, PROVISION)).thenReturn(Optional.of(history()));
+
+    var result = get(ACT + "/history/" + KEY_PATH + "?amendment=32026R0449");
+
+    assertThat(result).hasStatusOk();
+    assertThat(Jsoup.parse(result.getResponse().getContentAsString()).select(".provision-history"))
+        .hasSize(1);
+    verify(pages, never()).historicalChange(any(), any(), any());
+  }
+
+  @Test
+  void answersNotFoundToTheStreamAndToTryAgainForAnAddressOfAGoneForm() {
+    assertThat(
+            mvc.get()
+                .uri(URI.create(ACT + "/history"))
+                .accept(MediaType.TEXT_EVENT_STREAM)
+                .exchange(WAIT))
+        .hasStatus(HttpStatus.NOT_FOUND);
+    assertThat(mvc.post().uri(URI.create(ACT + "/history")).exchange(WAIT))
+        .hasStatus(HttpStatus.NOT_FOUND);
+    verifyNoInteractions(lookups);
+  }
+
+  private static ActPage.Texts ready() {
+    var versions = OneActCellar.ACT.timeline().versions();
+    return new ActPage.Ready(
+        new ActPage.StoredText(versions.getFirst(), new TextId(1)),
+        new ActPage.StoredText(versions.getLast(), new TextId(2)));
+  }
+
+  private static ActPage.History history() {
+    var versions = OneActCellar.ACT.timeline().versions();
+    var amending =
+        new ActPage.Reference(
+            AMENDMENT,
+            "2026/449",
+            URI.create("https://eur-lex.europa.eu/eli/reg_impl/2026/449/oj"));
+    return new ActPage.History(
+        PROVISION,
+        new ActPage.StoredText(versions.getLast(), new TextId(2)),
+        new ActPage.Citation("point", "1.2.2.2"),
+        List.of(new ActPage.HistoryEntry(amending, List.of(Modification.REPLACED), null)));
   }
 
   private MvcTestResult get(String address) {

@@ -452,7 +452,20 @@ class ActController {
         || last.equals("history")
         || (segments.size() > 1
             && segments.get(segments.size() - 2).equals("history")
-            && ActIdentifier.isCelex(last));
+            && isAmendingAct(last));
+  }
+
+  /**
+   * Returns whether {@code segment} has the form of the CELEX number of an amending act. A
+   * provision path such as {@code title} or {@code art_5} also passes {@link
+   * ActIdentifier#isCelex}.
+   */
+  private static boolean isAmendingAct(String segment) {
+    if (!ActIdentifier.isCelex(segment)) {
+      return false;
+    }
+    var act = new ActIdentifier(segment);
+    return act.numbered().isPresent() || act.corrigendum();
   }
 
   private static ResponseEntity<ComposeHtml> gone(Frame frame) {
