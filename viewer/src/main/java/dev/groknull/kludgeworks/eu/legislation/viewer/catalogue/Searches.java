@@ -18,19 +18,12 @@ import org.jspecify.annotations.Nullable;
 @Repository
 public interface Searches {
   /**
-   * Returns the acts that {@code typed} names as the number of an act, in a citation ({@link
-   * Citation#read}, {@code Citations.named}). The acts with the number as typed come first. In each
-   * group, acts whose "No" agrees with the citation come first, then CELEX order. The list is empty
-   * if no act has the number. Returns empty if {@code typed} is no citation, or if this search
-   * cannot read numbers.
+   * Returns the first act that {@code typed} names as the number of an act, in a citation ({@link
+   * Citation#read}, {@code Citations.named}). Returns empty if {@code typed} is no citation, if no
+   * act has the number, or if this search cannot read numbers.
    */
-  default Optional<List<Match>> numbered(String typed) {
-    return Optional.empty();
-  }
-
-  /** Returns the first act that the citation names. */
   default Optional<ActIdentifier> identified(String typed) {
-    return numbered(typed).flatMap(acts -> acts.stream().findFirst()).map(Match::id);
+    return Optional.empty();
   }
 
   /** Returns a page of the acts that match {@code query}. */

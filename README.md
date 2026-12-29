@@ -2,21 +2,28 @@
 
 # EU Legislation Viewer
 
-Compare any two versions of an EU act, provision by provision, and see exactly what changed and when.
+Read an EU act as each amending act left it, and see what that act changed and from when.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
-  <img alt="Comparing two versions of Regulation (EU) 2015/1998: a timeline of its versions, the two compared, and the acts that changed it between them" src="docs/images/hero-light.webp">
+  <img alt="Regulation (EU) 2015/1998 after Regulation (EU) 2026/449: the title, the line that says which text this is and how many changes it has, the outline with the changed provisions, the text, and the list of amending acts" src="docs/images/hero-light.webp">
 </picture>
 
 ## Why
 
-EUR-Lex publishes each consolidated version of an act, but not what changed between two of them. Finding out means
-reading both side by side, then working back through the amending acts to learn which one made a change, and from when
-it applies.
+EUR-Lex publishes each consolidated version of an act, but not what each amending act changed in it. Finding out means
+reading two versions side by side, then working back through the amending acts to learn which one made a change, and
+from when it applies.
 
-The viewer does that work: pick two dates, and it shows each difference in place, the act that made it, and when it
-took effect, in any of the EU's official languages the act was published in.
+The viewer does that work. It has two places:
+
+- **Find**: type the number of an act, a CELEX number, an ELI, an address of EUR-Lex or words of its title, and get the
+  act after its last amending act.
+- **The act**: the text after one amending act, with the changes of that act in their position, the day from which
+  each applies, the outline with the changed provisions, the list of amending acts and the history of a provision. You
+  can also compare the text with the text after a different amending act.
+
+Each page is in any of the EU's official languages that the act was published in.
 
 ## How it works
 
@@ -35,8 +42,10 @@ every version shares, so an unchanged provision is stored once and two versions 
 
 Every viewer builds the shared Postgres search index from Cellar, one at a time: a Postgres advisory lock lets one
 instance build while the others skip. Each instance checks hourly, from an hour after it starts, for the first
-successful build after 02:00 UTC. It issues 39 sequential Cellar queries per build. All instances search the previous
-complete index during a refresh, and search Cellar until the first index is published. A CELEX number, an ELI or a citation such as 2015/1998 goes straight to its act.
+successful build after 02:00 UTC. An instance whose index has no act checks at once when it starts. It issues 39 sequential Cellar queries per build. All instances search the previous
+complete index during a refresh, and search Cellar by title words until the first index is published. On Find, a
+CELEX number, an ELI or a citation such as 2015/1998 goes straight to its act. A citation needs the search index:
+until its first successful build, Find says that no act matches a citation.
 
 Rebuild logs carry the MDC field `job=search-rebuild`. INFO records the start and the committed act count and duration.
 WARN records a failure once, with its duration and stack trace. DEBUG shows skipped runs and row counts for each Cellar extract.

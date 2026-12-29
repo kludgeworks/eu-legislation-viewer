@@ -15,9 +15,9 @@ dark one (the theme cookie), and left to load what htmx loads into it (its chang
 it is saved as it stands: its stylesheet inlined, its scripts and htmx's attributes removed, so the
 file opens anywhere, without the viewer, and shows what the reader saw. Beside each, a full-page PNG.
 ui-snapshots/ (ignored by git) gets them and index.json, which lists each page, its address and what
-it shows. The pages are those of PAGES, and Home before a search. Their
-acts are 2015/1998, 2018/1862, 767/2008 and 2016/679; the first run prepares them, which takes a
-while. Preparing is 185/2010, caught while it is prepared, so it shows only on the first run.
+it shows. The pages are Find, The act, About and the API docs. The act is 2015/1998, after its last
+amending act 2026/449, as adopted, and compared with a different amending act; the first run
+prepares it, which takes a while.
 """
 
 import argparse
@@ -36,11 +36,8 @@ WIDTH = 1440
 HEIGHT = 900
 THEMES = ("light", "dark")
 
-AVSEC = "/eli/reg_impl/2015/1998"
-SIS = "/eli/reg/2018/1862"
-VIS = "/eli/reg/2008/767"
-GDPR = "/eli/reg/2016/679"
-STEP = AVSEC + "/eng/compare?from=2021-07-01&to=2021-12-31"
+AVSEC = "/eli/reg_impl/2015/1998/eng"
+AFTER = AVSEC + "/after/32026R0449"
 
 
 @dataclass(frozen=True)
@@ -62,90 +59,25 @@ class Shown:
 
 
 PAGES = (
-    Shown("home", "Home", "Before a search", "/"),
-    Shown("home-results", "Home", "A search's results", "/?q=aviation+security"),
+    Shown("find", "Find", "Before the reader types", "/"),
+    Shown("find-words", "Find", "The acts whose title matches words", "/?q=aviation+security"),
+    Shown("find-none", "Find", "No act matches", "/?q=2015/1999"),
+    Shown("act", "The act", "The text after its last amending act", AVSEC),
+    Shown("act-after", "The act", "The text after 2026/449", AFTER),
+    Shown("act-adopted", "The act", "The act as adopted", AVSEC + "/adopted"),
     Shown(
-        "history",
-        "History",
-        "An act that applies from more than one day, and a day that the data does not give",
-        SIS + "/eng/history?on=2022-08-01",
+        "act-compared",
+        "The act",
+        "The text after 2026/449, compared with the text after 2021/255",
+        AFTER + "?with=32021R0255",
     ),
+    Shown("act-hidden", "The act", "The text without the changes", AFTER + "?changes=hidden"),
+    Shown("act-change", "The act", "One change, open", AFTER + "?change=anx%2Fpnt_1.2.2.2%2Fpnt_b"),
     Shown(
-        "history-two-days",
-        "History",
-        "Two days",
-        AVSEC + "/eng/history?from=2020-07-02&to=2021-03-15",
+        "act-history", "The act", "The history of a provision", AFTER + "?history=anx%2Fpnt_1.0.3"
     ),
-    Shown(
-        "amending",
-        "The page of an amending act",
-        "An act that applies from more than one day, two days",
-        SIS + "/eng/history/32022R1190?on=2022-08-01",
-    ),
-    Shown("read-unchanged", "Read", "An act that no act changed opens on Read", GDPR + "/eng"),
-    Shown("read", "Read", "The law on a day", AVSEC + "/2021-12-31/eng"),
-    Shown(
-        "read-pending",
-        "Read",
-        "A pending amendment: an act applies that the text does not have, with divergence notes",
-        AVSEC + "/2017-06-03/eng",
-    ),
-    Shown(
-        "read-not-applying", "Read", "The act itself does not apply yet", GDPR + "/2017-01-01/eng"
-    ),
-    Shown(
-        "read-prospective",
-        "Read",
-        "Prospective amendments: provisions that do not apply yet",
-        VIS + "/2018-01-01/eng",
-    ),
-    Shown("read-undated", "Read", "An undated pending amendment", SIS + "/2026-11-17/eng"),
-    Shown(
-        "read-provision",
-        "Read",
-        "The history of a provision: Article 6(2)",
-        VIS + "/2026-11-17/eng#art_6",
-        click='[id="art_6/par_2"] text-tag',
-    ),
-    Shown(
-        "read-deleted-provision",
-        "Read",
-        "The history of a deleted provision: Article 2",
-        "/eli/reg_impl/2018/2019/2025-06-23/eng",
-        click='[data-deleted="art_2"] text-tag',
-    ),
-    Shown(
-        "read-title",
-        "Read",
-        "The history of the title",
-        "/eli/dir/2013/36/2026-01-11/eng",
-        click=".preface .provision-link",
-    ),
-    Shown("read-missing", "Read", "No text in the language", AVSEC + "/2021-12-31/gle"),
-    Shown("compare-changes", "Compare", "Changes", STEP),
-    Shown("compare-whole", "Compare", "Whole text", STEP + "&view=whole"),
-    Shown("compare-synopsis", "Compare", "Synopsis", STEP + "&view=synopsis"),
-    Shown(
-        "compare-late",
-        "Compare",
-        "A day on which an act applies that the text of the day does not have",
-        AVSEC + "/eng/compare?from=2016-02-29&to=2017-06-03",
-    ),
-    Shown(
-        "compare-pending",
-        "Compare",
-        "Changes that do not yet apply on the later day",
-        SIS + "/eng/compare?from=2021-08-03&to=2022-08-01",
-    ),
-    Shown(
-        "compare-provision",
-        "Compare",
-        "One provision: the wording on the two days and the steps between them",
-        VIS + "/eng/compare?from=2017-12-29&to=2026-06-12&occurrence=art_6%2Fpar_2",
-    ),
-    Shown(
-        "preparing", "Preparing", "An act being prepared", "/eli/reg/2010/185/eng", settled=False
-    ),
+    Shown("about", "About", "The page", "/about"),
+    Shown("api-docs", "The API docs", "The page", "/api/docs"),
 )
 
 # what is removed before a page is saved: its scripts, and htmx's attributes (hx-*, and

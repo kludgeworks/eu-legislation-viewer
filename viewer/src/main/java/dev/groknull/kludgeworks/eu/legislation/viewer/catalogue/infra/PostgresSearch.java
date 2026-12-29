@@ -9,7 +9,6 @@ import static dev.groknull.kludgeworks.jooq.postgres.TextSearch.matches;
 import static dev.groknull.kludgeworks.jooq.postgres.TextSearch.plainToTsQuery;
 import static dev.groknull.kludgeworks.jooq.postgres.TextSearch.rankCd;
 import static dev.groknull.kludgeworks.jooq.postgres.TextSearch.wordSimilar;
-import static org.jooq.impl.DSL.coalesce;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -42,7 +41,6 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -109,50 +107,6 @@ class PostgresSearch implements Searches {
   }
 
   @Override
-  public Optional<List<Match>> numbered(String typed) {
-    var citation = Citation.read(typed);
-    if (citation.isEmpty()) {
-      return Optional.empty();
-    }
-    return Optional.of(
-        Objects.requireNonNull(
-            Observation.createNotStarted("catalogue.search.identify", observations)
-                .observe(() -> numbered(citation.orElseThrow()))));
-  }
-
-  private List<Match> numbered(Citation citation) {
-    var named = named(citation);
-    if (named.isEmpty()) {
-      return List.of();
-    }
-    var work = CATALOGUE_SEARCH_WORK;
-    var expression = CATALOGUE_SEARCH_EXPRESSION;
-    var amendment = CATALOGUE_SEARCH_AMENDMENT;
-    var rows =
-        catalogue
-            .select(
-                inline(false).as(TYPO),
-                work.CELEX,
-                work.ELI,
-                work.RESOURCE_TYPE,
-                work.IN_FORCE,
-                coalesce(expression.TITLE, inline("")),
-                amendment.AMENDS,
-                amendment.AMENDS_ELI)
-            .from(work)
-            .leftJoin(expression)
-            .on(expression.CELEX.eq(work.CELEX), expression.LANGUAGE_CODE.eq(Language.ENG))
-            .leftJoin(amendment)
-            .on(amendment.ACT.eq(work.CELEX))
-            .where(work.CELEX.in(named))
-            .orderBy(work.CELEX, amendment.AMENDS)
-            .fetch();
-    var acts = new ArrayList<>(read(rows, named.size()).acts());
-    acts.sort(Comparator.comparingInt(match -> named.indexOf(match.id())));
-    return List.copyOf(acts);
-  }
-
-  @Override
   public Optional<ActIdentifier> identified(String typed) {
     return Citation.read(typed)
         .flatMap(citation ->
@@ -166,7 +120,7 @@ class PostgresSearch implements Searches {
    * ({@link Citations#yearsAndNumbers}). Each has its number as written ({@link
    * Citations#written}).
    */
-  private List<ActIdentifier> named(Citation citation) {
+  List<ActIdentifier> named(Citation citation) {
     var work = CATALOGUE_SEARCH_WORK;
     var expression = CATALOGUE_SEARCH_EXPRESSION;
     List<Row2<Integer, Integer>> pairs =

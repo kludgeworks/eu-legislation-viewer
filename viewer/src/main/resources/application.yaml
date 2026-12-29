@@ -2,8 +2,8 @@
 server:
   # links at the host and path a proxy forwards (X-Forwarded-*, Forwarded), read by Spring itself
   forward-headers-strategy: framework
-  # gzip for the pages, fragments, stylesheets and scripts. A comparison's Changes of thousands of
-  # differences is tens of MB of HTML, and under 1 MB gzipped: its sidenotes and tables repeat. The
+  # gzip for the pages, fragments, stylesheets and scripts. The page of a long act is MBs of HTML,
+  # and about a seventh of that gzipped: /eli/reg/2006/1907/eng is 2.6 MB, and 0.37 MB gzipped. The
   # default types leave out text/event-stream, so the SSE pushes are not held in a gzip buffer.
   compression:
     enabled: true
@@ -104,12 +104,13 @@ management:
       probability: 1.0
 
 viewer:
+  find:
+    time-limit: 10s
   catalogue:
-    # the search index, built from Cellar once a day after 02:00 UTC (SearchRebuild): every instance
-    # checks each hour, from an hour after it starts, and one builds while the others skip
     search:
       start-delay: 1h
       check-every: 1h
+      start-when-empty: true
       tuning:
         typo-threshold: 0.60
         weights:
