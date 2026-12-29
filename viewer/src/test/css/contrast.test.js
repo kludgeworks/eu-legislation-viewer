@@ -32,7 +32,6 @@ const PAIRS = [
   ["--warn-ink", "--warn-bg"],
   ["--ins-ink", "--ins-bg"],
   ["--del-ink", "--del-bg"],
-  ["--corr-ink", "--corr-bg"],
   ["--code-name", "--surface"],
   ["--code-number", "--surface"],
   ["--code-keyword", "--surface"],
