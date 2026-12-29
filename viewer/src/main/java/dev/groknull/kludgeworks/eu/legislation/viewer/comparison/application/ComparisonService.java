@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparisons;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.StepTables;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
@@ -18,7 +19,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -41,7 +46,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
  *
  * <ul>
  *   <li>A kept comparison comes from the store, if the rules of this build worked it out ({@link
- *       DifferVersion}).
+ *       DifferVersion}) with the replacements that Cellar records now at a different place in each
+ *       text ({@link ReplacedOccurrences}). So a change to those replacements makes it again.
  *   <li>Otherwise the service reads both texts whole with {@link Content#read}, works out the
  *       comparison on the executor, and keeps it. It keeps it in place of one that other rules
  *       worked out. It does this for the request that asks for the comparison, or before the
@@ -64,11 +70,21 @@ class ComparisonService implements Comparisons {
   private final Executor executor;
   private final WhoMadeIt who;
   private final Differ differ;
-  private final ConcurrentMap<Pair, CompletableFuture<Optional<Comparison>>> running =
+  private final ReplacedOccurrences replaced;
+  private final ConcurrentMap<Asked, CompletableFuture<Optional<Comparison>>> asked =
+      new ConcurrentHashMap<>();
+  private final ConcurrentMap<Kept, CompletableFuture<Optional<Comparison>>> running =
       new ConcurrentHashMap<>();
 
-  /** The two texts of a comparison. */
-  private record Pair(TextId from, TextId to) {}
+  /**
+   * The two texts of a comparison, and the {@link ReplacedOccurrences#revision} when it was asked
+   * for. A request after a change to the amendments has a new revision, so it reads the
+   * replacements again.
+   */
+  private record Asked(TextId from, TextId to, long revision) {}
+
+  /** The two texts of a comparison, and the version that it is kept with. */
+  private record Kept(TextId from, TextId to, String version) {}
 
   /**
    * @param executor the executor that works out comparisons. It is the task executor of Spring
@@ -80,13 +96,15 @@ class ComparisonService implements Comparisons {
       ObservationRegistry observations,
       @Qualifier("applicationTaskExecutor") Executor executor,
       WhoMadeIt who,
-      Differ differ) {
+      Differ differ,
+      ReplacedOccurrences replaced) {
     this.content = content;
     this.comparisons = comparisons;
     this.observations = observations;
     this.executor = executor;
     this.who = who;
     this.differ = differ;
+    this.replaced = replaced;
   }
 
   @Override
@@ -142,7 +160,10 @@ class ComparisonService implements Comparisons {
       }
       var tables =
           comparisons
-              .findTables(earlier.text(), later.text(), DifferVersion.value())
+              .findTables(
+                  earlier.text(),
+                  later.text(),
+                  version(replaced.between(earlier.text(), later.text())))
               .or(() -> between(earlier.text(), later.text()).map(Comparison::tables));
       Version stepFrom = previous;
       tables.ifPresent(list -> {
@@ -172,31 +193,48 @@ class ComparisonService implements Comparisons {
    * Returns the future comparison of {@code from} with {@code to}. It is the kept one, the one that
    * is being worked out already, or one that is worked out now. The future fails in the same way
    * that {@link #between} throws.
+   *
+   * <p>The replacements of the two texts are found on the executor first, because they read the
+   * stored texts, as the working out does. A request meanwhile with the same revision waits for
+   * them. Then the work is joined by the key of the kept comparison, so a request after a change to
+   * the replacements does not wait for the work with the old ones.
    */
   CompletableFuture<Optional<Comparison>> comparing(TextId from, TextId to) {
-    var kept = comparisons.find(from, to, DifferVersion.value());
-    if (kept.isPresent()) {
-      LOG.debug("Comparison of {} with {} is kept", from, to);
-      return CompletableFuture.completedFuture(kept);
+    var key = new Asked(from, to, replaced.revision());
+    var lookup = new CompletableFuture<Set<Replaced>>();
+    var mine = lookup.thenCompose(pairedToo -> working(from, to, pairedToo));
+    var theirs = asked.putIfAbsent(key, mine);
+    if (theirs != null) {
+      LOG.debug("Waiting for the comparison of {} with {}, asked for already", from, to);
+      return theirs;
     }
-    var pair = new Pair(from, to);
+    var answered = mine.whenComplete((comparison, failure) -> asked.remove(key, mine));
+    try {
+      lookup.completeAsync(() -> replaced.between(from, to), executor);
+    } catch (RuntimeException e) {
+      // The executor refused the work.
+      lookup.completeExceptionally(e);
+    }
+    return answered;
+  }
+
+  /**
+   * Returns the future comparison of {@code from} with {@code to} with {@code pairedToo}: the work
+   * with the same kept key that runs already, or new work.
+   */
+  private CompletableFuture<Optional<Comparison>> working(
+      TextId from, TextId to, Set<Replaced> pairedToo) {
+    var version = version(pairedToo);
+    var key = new Kept(from, to, version);
     var mine = new CompletableFuture<Optional<Comparison>>();
-    var theirs = running.putIfAbsent(pair, mine);
+    var theirs = running.putIfAbsent(key, mine);
     if (theirs != null) {
       LOG.debug("Waiting for the comparison of {} with {}, being worked out already", from, to);
       return theirs;
     }
-    var answered = mine.whenComplete((comparison, failure) -> running.remove(pair, mine));
+    var answered = mine.whenComplete((comparison, failure) -> running.remove(key, mine));
     try {
-      // Another caller may have kept it between the first find and this start, so find it again.
-      mine.completeAsync(
-          () ->
-              comparisons
-                  .find(from, to, DifferVersion.value())
-                  .or(() ->
-                      Observation.createNotStarted("comparison.compare", observations)
-                          .observe(() -> compare(from, to))),
-          executor);
+      mine.completeAsync(() -> keptOrCompared(from, to, pairedToo, version), executor);
     } catch (RuntimeException e) {
       // The executor refused the work.
       mine.completeExceptionally(e);
@@ -204,8 +242,25 @@ class ComparisonService implements Comparisons {
     return answered;
   }
 
-  /** Works out the comparison of {@code from} with {@code to}, and keeps it. */
-  private Optional<Comparison> compare(TextId from, TextId to) {
+  /** Returns the kept comparison of {@code from} with {@code to}, or works it out and keeps it. */
+  private Optional<Comparison> keptOrCompared(
+      TextId from, TextId to, Set<Replaced> pairedToo, String version) {
+    var kept = comparisons.find(from, to, version);
+    if (kept.isPresent()) {
+      LOG.debug("Comparison of {} with {} is kept", from, to);
+      return kept;
+    }
+    return Observation.createNotStarted("comparison.compare", observations)
+        .observe(() -> compare(from, to, pairedToo, version));
+  }
+
+  /**
+   * Works out the comparison of {@code from} with {@code to}, and keeps it with {@code version}.
+   *
+   * @param pairedToo the replacements that also pair two occurrences
+   */
+  private Optional<Comparison> compare(
+      TextId from, TextId to, Set<Replaced> pairedToo, String version) {
     var start = System.nanoTime();
     var earlier = content.read(from);
     var later = content.read(to);
@@ -224,25 +279,49 @@ class ComparisonService implements Comparisons {
                       earlier.orElseThrow(),
                       earlierTags.orElseThrow(),
                       later.orElseThrow(),
-                      laterTags.orElseThrow());
+                      laterTags.orElseThrow(),
+                      pairedToo);
               return new Comparison(
                   from, to, compared.differences(), compared.closing(), compared.withoutPreamble());
             });
     var diffed = System.nanoTime();
-    var stored = comparisons.add(comparison, DifferVersion.value());
+    var stored = comparisons.add(comparison, version);
     var kept = System.nanoTime();
     LOG.info(
         "Compared text {} with {} (differ {}): {} differences in {} ms (read {} ms, diff {} ms,"
             + " keep {} ms)",
         from,
         to,
-        DifferVersion.value(),
+        version,
         comparison.differences().size(),
         (kept - start) / 1_000_000,
         (read - start) / 1_000_000,
         (diffed - read) / 1_000_000,
         (kept - diffed) / 1_000_000);
     return Optional.of(stored);
+  }
+
+  /**
+   * Returns the version that a comparison is kept with: {@link DifferVersion}, and the SHA-256 of
+   * the places of the replacements in Cellar, if there are any. A change to those places makes the
+   * comparison again.
+   */
+  private static String version(Set<Replaced> pairedToo) {
+    if (pairedToo.isEmpty()) {
+      return DifferVersion.value();
+    }
+    var places =
+        pairedToo.stream()
+            .map(each -> each.places().stream().sorted().collect(Collectors.joining(",")))
+            .sorted()
+            .collect(Collectors.joining(";"));
+    try {
+      var digest =
+          MessageDigest.getInstance("SHA-256").digest(places.getBytes(StandardCharsets.UTF_8));
+      return DifferVersion.value() + " replaced " + HexFormat.of().formatHex(digest);
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("Every JDK has SHA-256", e);
+    }
   }
 
   /**

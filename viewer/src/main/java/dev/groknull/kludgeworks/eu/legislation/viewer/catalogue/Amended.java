@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -33,6 +34,23 @@ public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
     var copy = new LinkedHashMap<String, List<Amendment>>();
     byOccurrence.forEach((occurrence, amendments) -> copy.put(occurrence, List.copyOf(amendments)));
     byOccurrence = Collections.unmodifiableMap(copy);
+  }
+
+  /**
+   * Returns the occurrences of each replacement, by the eIds where it is, in the order found. A
+   * replacement is at an occurrence of each text if the two texts have the provision at different
+   * places.
+   */
+  public List<Set<String>> placesOfEachReplacement() {
+    var places = new LinkedHashMap<Amendment, Set<String>>();
+    byOccurrence.forEach((occurrence, amendments) -> {
+      for (var amendment : amendments) {
+        if (amendment.role() == Amendment.Role.REPLACEMENT) {
+          places.computeIfAbsent(amendment, each -> new LinkedHashSet<>()).add(occurrence);
+        }
+      }
+    });
+    return places.values().stream().map(Set::copyOf).toList();
   }
 
   /**

@@ -201,8 +201,7 @@ public class OneActSteps {
 
   @When("the reader asks for the differences at {place}")
   public void differencesAt(Place place) {
-    var differences =
-        Comparing.keptDifferences(differ, comparing.earlier(), comparing.later()).differences();
+    var differences = comparing.keptDifferences(differ).differences();
     changes =
         theChanges
             .at(differences, List.of(eId(place)), null, Optional::empty)
@@ -212,8 +211,7 @@ public class OneActSteps {
 
   @When("the reader asks for the differences at the place of these provisions")
   public void differencesAtAPlaceOf(List<String> provisions) {
-    var differences =
-        Comparing.keptDifferences(differ, comparing.earlier(), comparing.later()).differences();
+    var differences = comparing.keptDifferences(differ).differences();
     changes =
         theChanges
             .at(differences, eIds(provisions), null, Optional::empty)
@@ -300,7 +298,7 @@ public class OneActSteps {
     var amended =
         CatalogueApis.histories()
             .amended(act, from, to, Comparing.tags(earlier), Comparing.tags(later), Language.ENG);
-    return Comparing.keptDifferences(differ, earlier, later).differences().stream()
+    return Comparing.keptDifferences(differ, act, from, to).differences().stream()
         .map(difference ->
             new Attributed(
                 difference,

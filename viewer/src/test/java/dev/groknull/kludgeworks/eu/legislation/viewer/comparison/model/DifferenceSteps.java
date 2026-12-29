@@ -824,7 +824,7 @@ public class DifferenceSteps {
 
   private Differ.Compared compared() {
     if (compared == null) {
-      compared = Comparing.keptDifferences(differ, comparing.earlier(), comparing.later());
+      compared = comparing.keptDifferences(differ);
     }
     return Objects.requireNonNull(compared);
   }

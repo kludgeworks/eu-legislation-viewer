@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.PublicText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextOfAVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextReplaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextStored;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.Decoder;
@@ -191,6 +192,12 @@ class ContentService implements Content {
   @Transactional(readOnly = true)
   public boolean contains(TextId text) {
     return store.contains(text);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<TextOfAVersion> versionOf(TextId text) {
+    return store.versionOf(text);
   }
 
   @Override

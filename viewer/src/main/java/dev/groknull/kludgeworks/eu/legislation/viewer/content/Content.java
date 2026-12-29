@@ -80,6 +80,9 @@ public interface Content {
   /** Returns whether the text is stored. */
   boolean contains(TextId text);
 
+  /** Returns the version and the language of the text. Returns none if no such text is stored. */
+  Optional<TextOfAVersion> versionOf(TextId text);
+
   /** Returns the texts that are stored for these versions in the language, by CELEX. */
   Map<String, TextId> texts(Collection<String> celexes, Language language);
 }

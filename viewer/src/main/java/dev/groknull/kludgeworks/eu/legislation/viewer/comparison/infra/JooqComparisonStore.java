@@ -33,7 +33,8 @@ import tools.jackson.databind.json.JsonMapper;
  * writes each comparison as JSON bytes ({@link Kept}), and Postgres compresses them. Each
  * difference is kept as {@link Difference#kept} gives it. The whole occurrence of each difference
  * that this cuts down is a row of {@code text_comparison_whole}, by its eId. Each comparison keeps
- * the version of the rules that worked it out, in {@code differ_version}.
+ * its version in {@code differ_version}: the rules that worked it out and the replacements in
+ * Cellar that it read.
  */
 @Repository
 class JooqComparisonStore implements ComparisonStore {

@@ -5,12 +5,14 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage.Citatio
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -113,9 +115,12 @@ public final class Differ {
    * @param fromTags the tags of the earlier text
    * @param to the later text
    * @param toTags the tags of the later text
+   * @param replaced the replacements in Cellar, which can also pair two occurrences (the rule
+   *     replaced-occurrence-pairs)
    */
-  public Compared differences(Element from, Tagging fromTags, Element to, Tagging toTags) {
-    var read = compared(from, fromTags, to, toTags);
+  public Compared differences(
+      Element from, Tagging fromTags, Element to, Tagging toTags, Set<Replaced> replaced) {
+    var read = compared(from, fromTags, to, toTags, replaced);
     var comparer =
         new Comparer(rules, edits, tags, wording, read.before(), read.after(), read.pairing());
     var show = Ordering.of(rules, edits, wording, comparer.occurrences(null, null));
@@ -214,10 +219,18 @@ public final class Differ {
     return new BeforeAndAfter(longTitle(earlier), longTitle(later));
   }
 
-  /** Returns the occurrence {@code eId} of the later text, and the occurrence that it was. */
+  /**
+   * Returns the occurrence {@code eId} of the later text, and the occurrence that it was. The pairs
+   * are those of {@link #differences}, with the same {@code replaced}.
+   */
   public BeforeAndAfter paired(
-      Element earlier, Tagging earlierTags, Element later, Tagging laterTags, String eId) {
-    var compared = compared(earlier, earlierTags, later, laterTags);
+      Element earlier,
+      Tagging earlierTags,
+      Element later,
+      Tagging laterTags,
+      String eId,
+      Set<Replaced> replaced) {
+    var compared = compared(earlier, earlierTags, later, laterTags, replaced);
     var is = compared.after().get(eId);
     var was = is == null ? compared.before().get(eId) : compared.pairing().was(is);
     return new BeforeAndAfter(was == null ? null : was.element(), is == null ? null : is.element());
@@ -225,7 +238,8 @@ public final class Differ {
 
   /**
    * Returns the eId that the occurrence {@code eId} of one text has in the other text, by the
-   * pairing of the two texts. Empty if the other text does not have it.
+   * pairing of the two texts. Empty if the other text does not have it. The pairs are those of
+   * {@link #differences}, with the same {@code replaced}.
    *
    * @param inLater whether {@code eId} is an occurrence of the later text
    */
@@ -235,8 +249,9 @@ public final class Differ {
       Element later,
       Tagging laterTags,
       String eId,
-      boolean inLater) {
-    var compared = compared(earlier, earlierTags, later, laterTags);
+      boolean inLater,
+      Set<Replaced> replaced) {
+    var compared = compared(earlier, earlierTags, later, laterTags, replaced);
     var from = inLater ? compared.after().get(eId) : compared.before().get(eId);
     var other =
         from == null
@@ -250,7 +265,12 @@ public final class Differ {
   private record Read(
       Occurrences before, Occurrences after, Pairing pairing, @Nullable Side withoutPreamble) {}
 
-  private Read compared(Element earlier, Tagging earlierTags, Element later, Tagging laterTags) {
+  private Read compared(
+      Element earlier,
+      Tagging earlierTags,
+      Element later,
+      Tagging laterTags,
+      Set<Replaced> replaced) {
     @Nullable Side withoutPreamble =
         rules.withoutPreamble(preamble(earlier), preamble(later)).orElse(null);
     var before =
@@ -258,19 +278,20 @@ public final class Differ {
             withoutPreamble == Side.LATER ? withoutPreamble(earlier) : earlier, earlierTags);
     var after =
         Occurrences.of(withoutPreamble == Side.EARLIER ? withoutPreamble(later) : later, laterTags);
-    return new Read(before, after, pairs.pairing(before, after), withoutPreamble);
+    return new Read(before, after, pairs.pairing(before, after, replaced), withoutPreamble);
   }
 
   /**
    * Returns the wording of {@code difference} in the two texts. A deletion or an insertion has one
-   * side.
+   * side. A change pairs as in {@link #differences}, with the same {@code replaced}.
    */
   public BeforeAndAfter wording(
       Element earlier,
       Tagging earlierTags,
       Element later,
       Tagging laterTags,
-      Difference difference) {
+      Difference difference,
+      Set<Replaced> replaced) {
     var eId = difference.eId();
     return switch (difference.kind()) {
       case DELETED -> {
@@ -282,7 +303,7 @@ public final class Differ {
         yield new BeforeAndAfter(null, is == null ? null : is.element());
       }
       case CHANGED -> {
-        var pair = paired(earlier, earlierTags, later, laterTags, eId);
+        var pair = paired(earlier, earlierTags, later, laterTags, eId, replaced);
         yield pair.after() == null ? new BeforeAndAfter(null, null) : pair;
       }
     };

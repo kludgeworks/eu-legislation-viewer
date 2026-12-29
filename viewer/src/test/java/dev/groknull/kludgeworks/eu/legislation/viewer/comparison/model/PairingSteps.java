@@ -7,6 +7,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
@@ -37,6 +38,7 @@ public class PairingSteps {
   private final Differ differ;
   private final Wording wording;
   private @Nullable Difference difference;
+  private boolean readsCellar = true;
 
   public PairingSteps(Comparing comparing, PairsOfTwoTexts pairs, Differ differ, Wording wording) {
     this.comparing = comparing;
@@ -58,7 +60,8 @@ public class PairingSteps {
   public void occurrencePairs(String later, String earlier) {
     var before = Comparing.occurrences(comparing.earlier());
     var after = Comparing.occurrences(comparing.later());
-    assertThat(pairs.pairing(before, after).was(Objects.requireNonNull(after.get(later))))
+    assertThat(
+            pairs.pairing(before, after, replaced()).was(Objects.requireNonNull(after.get(later))))
         .isEqualTo(before.get(earlier));
   }
 
@@ -66,7 +69,9 @@ public class PairingSteps {
   public void occurrenceHasNoPair(String later) {
     var before = Comparing.occurrences(comparing.earlier());
     var after = Comparing.occurrences(comparing.later());
-    assertThat(pairs.pairing(before, after).was(Objects.requireNonNull(after.get(later)))).isNull();
+    assertThat(
+            pairs.pairing(before, after, replaced()).was(Objects.requireNonNull(after.get(later))))
+        .isNull();
   }
 
   @Given(
@@ -104,13 +109,23 @@ public class PairingSteps {
     occurrencePairs(later, earlier);
   }
 
+  @Given("the comparison does not read the replacements in Cellar")
+  public void readsNoCellar() {
+    readsCellar = false;
+  }
+
+  /** The replacements in Cellar that the pairing reads, as in the viewer, unless a step says no. */
+  private Set<Replaced> replaced() {
+    return readsCellar ? comparing.replaced() : Set.of();
+  }
+
   @Then("{place} of the later text pairs with {place} of the earlier text")
   public void pairs(Place is, Place was) {
     var before = Comparing.occurrences(comparing.earlier());
     var after = Comparing.occurrences(comparing.later());
     var paired =
         pairs
-            .pairing(before, after)
+            .pairing(before, after, replaced())
             .was(Objects.requireNonNull(after.get(Comparing.eId(is, after))));
     assertThat(paired).as(is.words()).isNotNull();
     assertThat(Objects.requireNonNull(paired).eId())
@@ -124,7 +139,7 @@ public class PairingSteps {
     var after = Comparing.occurrences(comparing.later());
     assertThat(
             pairs
-                .pairing(before, after)
+                .pairing(before, after, replaced())
                 .was(Objects.requireNonNull(after.get(Comparing.eId(is, after)))))
         .as(is.words())
         .isNull();
@@ -136,7 +151,7 @@ public class PairingSteps {
     var after = Comparing.occurrences(comparing.later());
     assertThat(
             pairs
-                .pairing(before, after)
+                .pairing(before, after, replaced())
                 .is(Objects.requireNonNull(before.get(Comparing.eId(was, before)))))
         .as(was.words())
         .isNull();
@@ -177,9 +192,7 @@ public class PairingSteps {
         Comparing.occurrences(expected == Kind.DELETED ? comparing.earlier() : comparing.later());
     var eId = Comparing.eId(place, text);
     difference =
-        Comparing.keptDifferences(differ, comparing.earlier(), comparing.later())
-            .differences()
-            .stream()
+        comparing.keptDifferences(differ).differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
             .orElseThrow(

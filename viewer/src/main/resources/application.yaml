@@ -135,6 +135,9 @@ viewer:
     workers: 2
     takeover: 50m
     max-attempts: 3
+  comparison:
+    replaced-cache:
+      size: 1000
   content:
     outline-cache:
       size: 200

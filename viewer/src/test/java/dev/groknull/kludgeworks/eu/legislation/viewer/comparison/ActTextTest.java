@@ -10,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -64,7 +65,8 @@ class ActTextTest {
   private static List<Change> changes() {
     var differences =
         ComparisonServices.get(Differ.class)
-            .differences(EARLIER, LegalTexts.tagging(EARLIER), LATER, LegalTexts.tagging(LATER))
+            .differences(
+                EARLIER, LegalTexts.tagging(EARLIER), LATER, LegalTexts.tagging(LATER), Set.of())
             .differences();
     var changes = new ArrayList<Change>();
     for (var at = 0; at < differences.size(); at++) {

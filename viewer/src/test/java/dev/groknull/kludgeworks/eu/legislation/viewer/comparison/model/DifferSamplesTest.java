@@ -18,6 +18,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
@@ -96,7 +97,7 @@ class DifferSamplesTest {
       var to = text(pair.get(1));
       var before = Comparing.occurrences(from);
       var after = Comparing.occurrences(to);
-      var pairs = ComparisonServices.get(PairsOfTwoTexts.class).pairing(before, after);
+      var pairs = ComparisonServices.get(PairsOfTwoTexts.class).pairing(before, after, Set.of());
       var was = new HashMap<String, Occurrence>();
       for (var occurrence : after.byEId().values()) {
         Optional.ofNullable(pairs.was(occurrence))

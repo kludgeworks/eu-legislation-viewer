@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
@@ -31,7 +32,8 @@ class ActPageTest {
   void namesTheActsOfAChangeAndTheDaysThatAreNotTheDayOfTheAct() {
     var difference =
         ComparisonServices.get(Differ.class)
-            .differences(EARLIER, LegalTexts.tagging(EARLIER), LATER, LegalTexts.tagging(LATER))
+            .differences(
+                EARLIER, LegalTexts.tagging(EARLIER), LATER, LegalTexts.tagging(LATER), Set.of())
             .differences()
             .getFirst();
     var made =

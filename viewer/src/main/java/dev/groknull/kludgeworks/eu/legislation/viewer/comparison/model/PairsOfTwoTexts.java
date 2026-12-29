@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.KeptDeletionPairsFirst;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.RenumberedOccurrence;
@@ -10,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccu
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision.Around;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.ReplacedOccurrencePairs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.UnnumberedOccurrenceMovesByItsEid;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
@@ -36,9 +38,10 @@ final class PairsOfTwoTexts {
 
   /**
    * Pairs the occurrences of {@code after}, the later text, with the occurrences of {@code before}.
+   * The replacements in Cellar, {@code replaced}, can also pair two occurrences.
    */
-  Pairing pairing(Occurrences before, Occurrences after) {
-    return Pairing.of(this, before, after);
+  Pairing pairing(Occurrences before, Occurrences after, Set<Replaced> replaced) {
+    return Pairing.of(this, before, after, replaced);
   }
 
   /** Returns the eIds of the occurrences of {@code before} that pair with a kept deletion. */
@@ -65,6 +68,11 @@ final class PairsOfTwoTexts {
     return new LevelMergedIntoTheOneBefore(moved)
         .answer()
         .orElseGet(() -> new MovedOccurrence(moved).answer());
+  }
+
+  /** Returns the pair of the rule replaced-occurrence-pairs, if it gives one. */
+  List<Pair> replaced(Moved.Further further) {
+    return new ReplacedOccurrencePairs(further).answer();
   }
 
   /**

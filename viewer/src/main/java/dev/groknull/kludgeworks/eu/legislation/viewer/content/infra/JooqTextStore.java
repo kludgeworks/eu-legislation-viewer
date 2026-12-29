@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextOfAVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.application.TextStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.Collection;
@@ -175,6 +176,14 @@ class JooqTextStore implements TextStore {
   @Override
   public boolean contains(TextId text) {
     return db.fetchExists(TEXT, TEXT.ID.eq(text));
+  }
+
+  @Override
+  public Optional<TextOfAVersion> versionOf(TextId text) {
+    return db.select(TEXT.CELEX, TEXT.LANGUAGE_CODE)
+        .from(TEXT)
+        .where(TEXT.ID.eq(text))
+        .fetchOptional(row -> new TextOfAVersion(row.value1(), row.value2()));
   }
 
   @Override
