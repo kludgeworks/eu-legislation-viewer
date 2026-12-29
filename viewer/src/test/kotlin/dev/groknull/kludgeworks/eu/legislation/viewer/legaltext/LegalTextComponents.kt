@@ -6,7 +6,10 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import org.jetbrains.compose.web.composeHtmlToString
+import org.jetbrains.compose.web.dom.Button
 import org.jetbrains.compose.web.dom.Div
+import org.jetbrains.compose.web.dom.Span
+import org.jetbrains.compose.web.dom.Text
 
 /** Writes [element] with [images]; each occurrence in [hooked] in a `div.hooked`, after [onHook]. */
 public fun hookedHtml(
@@ -23,3 +26,32 @@ public fun hookedHtml(
         LegalTextScope(images, hooked.associateWith { hook }) { LegalElement(element) }
     }
 }
+
+/** Writes [element] with its changes: each sign is a `span.sign`; each eId of [history] has a `button.history`. */
+public fun withChangesHtml(
+    element: Element,
+    images: ImageBindings,
+    history: Set<String>,
+): String {
+    val historyTag: (String) -> (@Composable () -> Unit)? = { eId ->
+        if (eId in history) {
+            { Button({ classes("history") }) { Text(eId) } }
+        } else {
+            null
+        }
+    }
+    return composeHtmlToString(hydratable = false) {
+        LegalTextWithChanges(element, images.current, images.deleted, historyTag) { number ->
+            Span({ classes("sign") }) { Text(number.toString()) }
+        }
+    }
+}
+
+/** Writes [element] as one side of a change, with [images]. */
+public fun excerptHtml(
+    element: Element,
+    images: ImageBinding?,
+): String = composeHtmlToString(hydratable = false) { LegalExcerpt(element, images) }
+
+/** Returns [address] as the legal text writes it. */
+public fun address(address: String): String = legalAddress(address)

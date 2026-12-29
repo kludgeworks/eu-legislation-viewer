@@ -56,18 +56,18 @@ class DifferSamplesTest {
   /** The SHA-256 of each comparison of {@link #PAIRS} written out, in order. */
   private static final List<String> FOUND =
       List.of(
-          "f5c0ab8b1b9f0893b03643be85497c2fce84973c17791a57bc6a40e4fec8f818",
-          "596816d177d70853484d663a639fe39a6799494054fcb3db0eb2d5ebf741ae1b",
-          "9b9034fcf8a73ff2ee98a249ff6bd52d0d7ab8c1df46c8bffbd49c01b3ecfd85",
-          "35cd6bf06a78f445a7ca6048e02b327a98c11b951908f25e47a88d9d76835f69",
-          "146917916fb7793c2cf0b22772be9654b1234dccdc58909a2f061df3bd1f19f4",
-          "4cf89a81d19af22e3b0a1c1830ea4255be158778569323ef5e64370ed4d1ef62",
-          "30c4f12f0581e93e352fe208d421a84fb687d2565d804fdfe7d350437b349f1a",
-          "ef296ce16c0c85353fdfaa37a558bfc45fdd8b6e0eb76664c7713e43a67c3532",
-          "68c644d5cbf1b8f10df37ed412f1c7089aa1ccd035317f8fa3bb263577c38ad2",
-          "2a889f6ba018a784734ae572b18eb575a3e617e83dc7d41221748024f9427f2d",
-          "d45a363f27754c9fd0e5e551b9b1cbce9bc1ed0b78b4d2fefbe22a2bcc5c8db5",
-          "e344a951af01bf06b3248f05e71397bfff27462dc3d869406abfc3ecf3978764");
+          "4d469a8e5659d5666e6debe175c9b169cc9239f67e4396e9ca9548aac2078ad8",
+          "005e1eb50c7cf427e2a11261559d5462095e4cdb762cab93806e48e989ac8a63",
+          "3cafd0003c1a67c03c779bfa2f5392dae34d11101f577dcbe1b64d6e00494ab9",
+          "2a9edb3a64b90bf3d91c8a703dffeddd7324a93b7f56a61dfa28d6af83dbf254",
+          "d88c6c74ed6e2f62ab354ccb652fc5a1f73799a2ef76a95d4fa4e6ccefcbb9be",
+          "77038098035a9915a5e10bef653a013f4ead5de7bf7bdd7d04a49c9f062666a8",
+          "d3880f08b7e5e9d158c1e94401a328210c0a05cce45bffccc36c30e767c8f03a",
+          "ca6e4e1594667904cc7e9406b7ecfba3b309a71eb7580791f492ff3f6831c006",
+          "b3d326b71612db42522121493d8e8907532f447d9a8f6146644eacb843c55b82",
+          "2263f9c21db8bccdb4f8b22acf55d788e878a569ba74e830ea00e97555f5b70c",
+          "75901ff0899bf4a641f7f6de2b46cdf7979ee1314ce0681a0d88b3eab1063b67",
+          "878035456bbd058e1d2eb7e2730430dac453bee79dd3fe3ff0cd0daa7de8f6d5");
 
   @Test
   void findsWhatItFoundBefore() {

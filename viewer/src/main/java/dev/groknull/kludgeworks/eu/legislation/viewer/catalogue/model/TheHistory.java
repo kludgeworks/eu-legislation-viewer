@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
@@ -30,10 +31,12 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistory
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheChangesOfAnAmendingAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheCorrigendaOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheFirstTextOfAnAmendingAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheLastAmendingActInAText;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheOccurrencesOfAChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheOrderOfTheAmendingActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheOtherActsOfItsVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.ThePartsOfAnAmendingAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheHistoryOfAnAct.TheTextOfTheActAsAdopted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -125,6 +128,45 @@ public class TheHistory {
     return dates.amending(act, amending, language, changesOf(act, amending, language, null));
   }
 
+  /**
+   * Returns when {@code each}, the act itself or an act that amends it, applies at a place for
+   * which Cellar gives {@code placeDays} ({@link DatesOfAnAct#applying}).
+   */
+  public Optional<Applying> applying(Act act, ActIdentifier each, Set<LocalDate> placeDays) {
+    return dates.applying(dates.of(act, each), placeDays);
+  }
+
+  /**
+   * Returns when {@code each} applies in {@code history}: at the days of each of its changes and
+   * deletions there ({@link TheDaysOfAChangeOfAProvision}), together.
+   */
+  public Optional<Applying> applying(Act act, ActIdentifier each, ProvisionHistory history) {
+    var days =
+        Stream.concat(
+                history.changes().stream()
+                    .filter(change -> change.act().equals(each))
+                    .map(change -> new TheDaysOfAChangeOfAProvision(change, null).answer()),
+                history.deletions().stream()
+                    .filter(deletion -> deletion.act().equals(each))
+                    .map(deletion -> new TheDaysOfAChangeOfAProvision(null, deletion).answer()))
+            .flatMap(Set::stream)
+            .collect(Collectors.toUnmodifiableSet());
+    return applying(act, each, days);
+  }
+
+  /**
+   * Returns the day from which the whole of {@code each}, the act itself or an act that amends it,
+   * applies ({@link WholeActAppliesFrom}), with its date, or the dates that are known without it.
+   */
+  public Histories.WholeActDates wholeActDates(Act act, ActIdentifier each) {
+    return switch (dates.of(act, each).appliesFrom()) {
+      case WhenAnActApplies.WholeAct.From(var date) ->
+          new Histories.WholeActDates(date.date(), List.of(date));
+      case WhenAnActApplies.WholeAct.NotKnown unknown ->
+          new Histories.WholeActDates(null, unknown.dates());
+    };
+  }
+
   /** Returns the order of the amending acts of {@code act}: the oldest is first. */
   public Comparator<ActIdentifier> order(Act act) {
     return new TheOrderOfTheAmendingActs(act.publications()).answer();
@@ -196,6 +238,35 @@ public class TheHistory {
             .filter(version -> included.includes(version, selected))
             .collect(Collectors.toUnmodifiableSet());
     return new TheFirstTextOfAnAmendingAct(List.copyOf(versions), including).answer();
+  }
+
+  /**
+   * Returns the last amending act of {@code act} that a version in {@code language} includes, or
+   * the act itself if none.
+   *
+   * @param texts the tags of the texts in {@code language} that are built, by version
+   */
+  public ActIdentifier lastAmendingAct(Act act, Language language, Map<Version, TextTags> texts) {
+    var included =
+        versions
+            .in(act, language)
+            .map(timeline ->
+                versions.inclusions(timeline, texts).through(timeline.versions().getLast()))
+            .orElseGet(Set::of);
+    return new TheLastAmendingActInAText(act.id(), amendingActsOf(act, language), included)
+        .answer();
+  }
+
+  /**
+   * Returns the text after {@code selected}, the act itself as adopted or an amending act, among
+   * the versions of {@code included}, and the text before it. Empty if there is no such text.
+   */
+  public Optional<ActOverTime.AmendmentStart> textAfter(
+      Act act, ActIdentifier selected, Inclusions included) {
+    var all = included.timeline().versions();
+    return selected.equals(act.id())
+        ? new TheTextOfTheActAsAdopted(all).answer()
+        : firstTextOf(selected, included, all);
   }
 
   /**

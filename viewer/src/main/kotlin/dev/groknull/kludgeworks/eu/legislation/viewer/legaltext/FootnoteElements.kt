@@ -12,10 +12,11 @@ internal val footnoteElements: List<OwnElement> = listOf(OwnElement("footnote") 
 
 @Composable
 private fun Footnote(element: Element) {
+    val anchor = element.attribute("diff:note-id") ?: occurrenceId(element)
     Div({
         classes("footnote")
         element.attribute("diff")?.let { classes("footnote-$it") }
-        element.attribute("eId")?.let { id(it) }
+        anchor?.let { id(it) }
     }) {
         Span({ classes("footnote-marker") }) { Text("(${element.attribute("marker").orEmpty()})") }
         LegalChildren(element)

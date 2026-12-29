@@ -51,10 +51,12 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.SequencedSet;
 import java.util.Set;
 import java.util.function.Function;
@@ -221,6 +223,42 @@ public class WhoMadeIt {
       List<ActIdentifier> acts,
       Map<ActIdentifier, Modification> made) {
     return new ModificationOfEachStep(kind, first, last, acts, made).answer();
+  }
+
+  /**
+   * Returns what {@code each} did to a provision in its history, each modification one time. Each
+   * is the modification of one step of the act ({@link ModificationOfEachStep}): an insertion is
+   * its first step, a deletion its last. The tags name what the act did, else Cellar does ({@link
+   * #tagsElseCellar}).
+   *
+   * @param tagged the modification of each tag of {@code each} at the provision
+   * @param roles the role of each change of {@code each} that Cellar annotates at the provision
+   * @param deleted whether {@code each} deleted the provision, which the text keeps
+   */
+  public List<Modification> modificationsInAHistory(
+      ActIdentifier each, List<Modification> tagged, List<Amendment.Role> roles, boolean deleted) {
+    var byCellar = roles.stream().map(this::modificationOf).toList();
+    var tags = new LinkedHashMap<ActIdentifier, Modification>();
+    tagged.stream().findFirst().ifPresent(first -> tags.put(each, first));
+    var cellar = new LinkedHashMap<ActIdentifier, Modification>();
+    byCellar.stream().findFirst().ifPresent(first -> cellar.put(each, first));
+    // The rule names the act from one source: each modification of that source counts.
+    var made = tagsElseCellar(tags, cellar).equals(tags) ? List.copyOf(tagged) : byCellar;
+    var modifications = new LinkedHashSet<Modification>();
+    for (var modification : made) {
+      var kind =
+          switch (modification) {
+            case INSERTED -> Kind.INSERTED;
+            case DELETED -> Kind.DELETED;
+            default -> Kind.CHANGED;
+          };
+      modifications.add(
+          modificationOf(kind, true, true, List.of(each), Map.of(each, modification)));
+    }
+    if (deleted) {
+      modifications.add(modificationOf(Kind.DELETED, true, true, List.of(each), Map.of()));
+    }
+    return List.copyOf(modifications);
   }
 
   /** Returns {@code attribution}, with whether the difference is a correction. */
@@ -950,5 +988,16 @@ public class WhoMadeIt {
                 result.appeared(),
                 facts.included(),
                 modificationWithoutAnAct(kind))));
+  }
+
+  /** Returns the acts of the tags, then those that only Cellar names, each with what it did. */
+  public Map<ActIdentifier, Modification> tagsElseCellar(
+      SequencedMap<ActIdentifier, Modification> byTags,
+      SequencedMap<ActIdentifier, Modification> byCellar) {
+    return new WhoMadeADifference.TagsElseCellar(
+            new WhoMadeADifference.ActsNamed(byTags, byCellar, Map.of()))
+        .answer()
+        .map(WhoMadeADifference.Named::acts)
+        .orElseGet(Map::of);
   }
 }

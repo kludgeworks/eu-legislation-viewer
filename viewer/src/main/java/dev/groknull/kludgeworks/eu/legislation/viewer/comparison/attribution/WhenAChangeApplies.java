@@ -105,4 +105,26 @@ public record WhenAChangeApplies(
       return new Corrects(corrigendum, corrected, start.orElse(null), firstIn);
     }
   }
+
+  /**
+   * {@snippet
+   *  lang="properties" file="comparison/when-a-change-applies.feature" region="a-day-apart-from-the-act"
+   * }
+   *
+   * @param wholeAct the day from which the whole act applies. Null if the data does not tell it.
+   */
+  record ADayApartFromTheAct(Applying applying, @Nullable LocalDate wholeAct)
+      implements Rule<Optional<Applying>> {
+
+    @Override
+    public Optional<Applying> answer() {
+      return switch (applying) {
+        case Applying.From from ->
+            from.day().equals(wholeAct) ? Optional.empty() : Optional.of(from);
+        case Applying.InForce ignored -> Optional.empty();
+        case Applying.FromMoreThanOneDay parts -> Optional.of(parts);
+        case Applying.SetBy event -> Optional.of(event);
+      };
+    }
+  }
 }

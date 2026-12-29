@@ -20,10 +20,10 @@ import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Gives a handler the {@link ActAddress} of its request: the act and the language that the address
- * names. It reads the path variables {@code type}, {@code year}, {@code number} and {@code
- * language} of the mapping of the handler. A handler whose address names an act and no language
- * takes the {@link Eli} of the act.
+ * Gives a handler the {@link ActAddress} of its request: the text after the last amending act, in
+ * the act and the language that the address names. It reads the path variables {@code type}, {@code
+ * year}, {@code number} and {@code language} of the mapping of the handler. A handler whose address
+ * names an act and no language takes the {@link Eli} of the act.
  *
  * <p>The answer is 404 if no language has the code, and 400 if the year is not a number. A handler
  * whose mapping does not have the variables cannot take the argument.
@@ -66,7 +66,7 @@ class ActAddressResolver implements HandlerMethodArgumentResolver, WebMvcConfigu
       throw new IllegalStateException(
           "The mapping of " + parameter.getExecutable() + " does not name a language.");
     }
-    return new ActAddress(eli, Requests.language(language));
+    return ActAddress.last(eli, Requests.language(language));
   }
 
   private static int year(String year) {

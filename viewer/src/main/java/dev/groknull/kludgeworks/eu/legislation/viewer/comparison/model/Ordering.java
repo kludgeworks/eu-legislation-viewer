@@ -36,8 +36,8 @@ record Ordering(List<Difference> placed, List<Context> closing) {
    * occurrences show whole. {@code wording} reads the num of each occurrence.
    */
   static Ordering of(
-      EditsOfAnOccurrence rules, Wording wording, List<ComparedOccurrence> outermost) {
-    var walk = new Walk(rules, wording);
+      EditsOfAnOccurrence rules, Edits edits, Wording wording, List<ComparedOccurrence> outermost) {
+    var walk = new Walk(rules, edits, wording);
     walk.occurrences(outermost, null);
     return new Ordering(walk.placed, walk.context);
   }
@@ -45,12 +45,14 @@ record Ordering(List<Difference> placed, List<Context> closing) {
   /** One walk through the compared occurrences, with what it placed so far. */
   private static final class Walk {
     private final EditsOfAnOccurrence rules;
+    private final Edits edits;
     private final Wording wording;
     private final List<Difference> placed = new ArrayList<>();
     private List<Context> context = new ArrayList<>();
 
-    Walk(EditsOfAnOccurrence rules, Wording wording) {
+    Walk(EditsOfAnOccurrence rules, Edits edits, Wording wording) {
       this.rules = rules;
+      this.edits = edits;
       this.wording = wording;
     }
 
@@ -93,7 +95,10 @@ record Ordering(List<Difference> placed, List<Context> closing) {
       if (whole) {
         var inserted = node.inserted();
         var deleted = node.deleted();
-        difference.shown(ShownOccurrence.of(node, true)).inserted(inserted).deleted(deleted);
+        difference
+            .shown(edits.referring(ShownOccurrence.of(node, true)))
+            .inserted(inserted)
+            .deleted(deleted);
       }
       placed.add(
           difference.before(new Difference.Before(in == null ? null : lead(in), context)).build());

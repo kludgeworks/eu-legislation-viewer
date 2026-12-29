@@ -24,6 +24,21 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 final class ShownOccurrence {
+  /** Marks an occurrence: "whole" if the occurrences in it show too, else "own". */
+  static final String CONTENT = "diff:content";
+
+  /** Marks a container of occurrences with its position among the children of its parent. */
+  static final String CONTAINER = "diff:container";
+
+  /** Marks what only the earlier text has: a deleted piece, occurrence or list. */
+  static final String EARLIER = "diff:earlier";
+
+  /** Marks a deleted block with its position among the own blocks of the earlier occurrence. */
+  static final String WAS = "diff:was";
+
+  /** Marks the footnotes that the comparison of an occurrence shows under it. */
+  static final String NOTES = "diff:notes";
+
   private final boolean withOccurrences;
   private final Pieces.Shown blocks;
   private final int count;
@@ -87,12 +102,13 @@ final class ShownOccurrence {
     if (editing != null && editing.footnotes() != null) {
       children.add(editing.footnotes());
     }
-    return Edits.referring(Differ.copy(element, children));
+    return content(Differ.copy(element, children), withOccurrences);
   }
 
   private List<Element> in(Element element) {
     var out = new ArrayList<Element>();
-    for (var child : element.children()) {
+    for (int i = 0; i < element.children().size(); i++) {
+      var child = element.children().get(i);
       var eId = Occurrences.eId(child);
       if (child.name().equals("deleted")) {
         continue;
@@ -107,7 +123,7 @@ final class ShownOccurrence {
       } else if (Occurrences.holdsOccurrences(child)) {
         var inside = in(child);
         if (!inside.isEmpty()) {
-          out.add(Differ.copy(child, inside));
+          out.add(container(Differ.copy(child, inside), i));
         }
       } else {
         var at = next++;
@@ -127,10 +143,14 @@ final class ShownOccurrence {
    */
   private List<Element> occurrence(String eId, Element element) {
     var out = new ArrayList<Element>();
-    deletedBefore.getOrDefault(eId, List.of()).forEach(deleted -> out.add(deleted.within()));
+    deletedBefore
+        .getOrDefault(eId, List.of())
+        .forEach(deleted -> out.add(earlier(deleted.within())));
     var node = occurrences.get(eId);
     out.add(node == null ? element : node.within());
-    deletedAfter.getOrDefault(eId, List.of()).forEach(deleted -> out.add(deleted.within()));
+    deletedAfter
+        .getOrDefault(eId, List.of())
+        .forEach(deleted -> out.add(earlier(deleted.within())));
     return out;
   }
 
@@ -144,17 +164,41 @@ final class ShownOccurrence {
       var list = node.occurrence().list();
       var last = out.isEmpty() ? null : out.getLast();
       if (list == null) {
-        out.add(node.within());
+        out.add(earlier(node.within()));
       } else if (last != null
           && last.name().equals(list.name())
           && last.attributes().equals(list.attributes())) {
         var items = new ArrayList<>(last.children());
-        items.add(node.within());
+        items.add(earlier(node.within()));
         out.set(out.size() - 1, Differ.copy(last, items));
       } else {
-        out.add(Differ.copy(list, List.of(node.within())));
+        out.add(Differ.copy(list, List.of(earlier(node.within()))));
       }
     }
-    return out;
+    return out.stream()
+        .map(element -> element.name().equals("list") ? earlier(element) : element)
+        .toList();
+  }
+
+  static Element content(Element element, boolean whole) {
+    return marked(element, CONTENT, whole ? "whole" : "own");
+  }
+
+  static Element container(Element element, int index) {
+    return marked(element, CONTAINER, Integer.toString(index));
+  }
+
+  static Element earlier(Element element) {
+    return marked(element, EARLIER, "true");
+  }
+
+  static Element was(Element element, int position) {
+    return marked(element, WAS, Integer.toString(position));
+  }
+
+  private static Element marked(Element element, String mark, String value) {
+    var attributes = new HashMap<>(element.attributes());
+    attributes.put(mark, value);
+    return new Element(element.name(), attributes, element.children(), element.text());
   }
 }

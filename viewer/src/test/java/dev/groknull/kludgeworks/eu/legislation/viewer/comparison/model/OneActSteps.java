@@ -98,7 +98,8 @@ public class OneActSteps {
                   .toList(),
               (from, to) ->
                   attributed(act, found.included(), from, to).stream()
-                      .anyMatch(each -> each.made().attribution().acts().contains(selected)));
+                      .anyMatch(each ->
+                          theChanges.changeOf(selected, null, each.made().attribution().acts())));
         });
   }
 
@@ -136,6 +137,42 @@ public class OneActSteps {
   /** Returns the differences that the data names no act for, as the reader asked for them. */
   List<Attributed> unnamedDifferences() {
     return unnamed;
+  }
+
+  @Then("{int} differences count for {act}")
+  public void countFor(int count, ActIdentifier act) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .filteredOn(each -> theChanges.changeOf(act, null, each.made().attribution().acts()))
+        .hasSize(count);
+  }
+
+  @Then(
+      "each of its {int} differences counts in the comparison of the text after {act} with the"
+          + " text after {act}")
+  public void eachCounts(int count, ActIdentifier act, ActIdentifier comparedWith) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .hasSize(count)
+        .allSatisfy(each ->
+            assertThat(theChanges.changeOf(act, comparedWith, each.made().attribution().acts()))
+                .isTrue());
+  }
+
+  @Then("the data names no act for {int} of them")
+  public void namesNoActFor(int count) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .filteredOn(each -> each.made().attribution().acts().isEmpty())
+        .hasSize(count);
+  }
+
+  @Then("a difference made by {act} counts for {act} and not for {act}")
+  public void countsForTheAct(ActIdentifier made, ActIdentifier counts, ActIdentifier other) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .anySatisfy(each -> {
+          var acts = each.made().attribution().acts();
+          assertThat(acts).containsExactly(made);
+          assertThat(theChanges.changeOf(counts, null, acts)).isTrue();
+          assertThat(theChanges.changeOf(other, null, acts)).isFalse();
+        });
   }
 
   @Then("the sidenote names no act for each of them")

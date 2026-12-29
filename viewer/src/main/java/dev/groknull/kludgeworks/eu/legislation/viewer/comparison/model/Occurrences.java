@@ -14,8 +14,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.OptionalInt;
 import java.util.SequencedMap;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
@@ -293,6 +295,36 @@ public record Occurrences(
         blocks.add(child);
       }
     }
+  }
+
+  /**
+   * Returns how many own blocks of {@code element} come before the occurrence {@code eId} in it, as
+   * {@link #own} reads them. Empty if it has no such occurrence.
+   */
+  static OptionalInt blocksBefore(Element element, String eId) {
+    var count = new AtomicInteger();
+    return before(element, eId, count) ? OptionalInt.of(count.get()) : OptionalInt.empty();
+  }
+
+  private static boolean before(Element element, String eId, AtomicInteger count) {
+    for (var child : element.children()) {
+      var id = eId(child);
+      if (eId.equals(id)) {
+        return true;
+      }
+      if (id != null
+          || child.name().equals("tag")
+          || child.name().equals("deleted")
+          || child.name().equals("footnotes")) {
+        continue;
+      }
+      if (!holdsOccurrences(child)) {
+        count.incrementAndGet();
+      } else if (before(child, eId, count)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /**

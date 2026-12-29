@@ -281,6 +281,52 @@ public record TheHistoryOfAnAct(
 
   /**
    * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-last-amending-act-in-a-text"
+   * }
+   *
+   * @param amending the amending acts of {@code act}, in their order
+   * @param included the acts that a version of {@code act} includes
+   */
+  record TheLastAmendingActInAText(
+      ActIdentifier act, List<ActIdentifier> amending, Set<ActIdentifier> included)
+      implements Rule<ActIdentifier> {
+
+    TheLastAmendingActInAText {
+      amending = List.copyOf(amending);
+      included = Set.copyOf(included);
+    }
+
+    @Override
+    public ActIdentifier answer() {
+      return amending.reversed().stream().filter(included::contains).findFirst().orElse(act);
+    }
+  }
+
+  /**
+   * {@snippet
+   *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-text-of-the-act-as-adopted"
+   * }
+   *
+   * @param versions the versions of the act in the language, in date order
+   */
+  record TheTextOfTheActAsAdopted(List<Version> versions)
+      implements Rule<Optional<ActOverTime.AmendmentStart>> {
+
+    TheTextOfTheActAsAdopted {
+      versions = List.copyOf(versions);
+    }
+
+    @Override
+    public Optional<ActOverTime.AmendmentStart> answer() {
+      return versions.stream()
+          .filter(version -> version.kind() == Version.Kind.ORIGINAL)
+          .findFirst()
+          .map(original -> new ActOverTime.AmendmentStart(null, original));
+    }
+  }
+
+  /**
+   * {@snippet
    *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-occurrences-of-a-change"
    * }
    *

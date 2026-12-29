@@ -27,10 +27,12 @@ private fun Occurrence(element: Element) {
     val numbered = element.attribute("numbered") == "true"
     val runIn = numbered && element.children().any { it.name() == "heading" }
     val titled = rank != null || runIn
+    val occurrenceId = occurrenceId(element)
     Div({
-        occurrenceAttributes(element, numbered && !titled)
+        occurrenceAttributes(element, numbered && !titled, occurrenceId)
         element.attribute("box")?.let { attr("data-box", it) }
     }) {
+        ChangeSign(element)
         if (titled) {
             LegalChildren(element) { it.name() == "tag" }
             Title(element, rank, runIn)
@@ -72,7 +74,7 @@ private fun LegalList(element: Element) {
         } else {
             for (child in element.children()) {
                 if (child.name() == "occurrence") {
-                    Definition(child, separator)
+                    EarlierContent(child) { Definition(child, separator) }
                 } else {
                     LegalText(child)
                 }
@@ -86,7 +88,9 @@ private fun Definition(
     element: Element,
     separator: String,
 ) {
-    Div({ occurrenceAttributes(element, element.attribute("numbered") == "true") }) {
+    val occurrenceId = occurrenceId(element)
+    Div({ occurrenceAttributes(element, element.attribute("numbered") == "true", occurrenceId) }) {
+        ChangeSign(element)
         LegalChildren(element) { it.name() == "tag" }
         NumberAndHeading(element)
         Text(" ")
@@ -107,9 +111,11 @@ private fun NumberAndHeading(element: Element) {
 private fun AttrsScope<*>.occurrenceAttributes(
     element: Element,
     numbered: Boolean,
+    occurrenceId: String?,
 ) {
     classes("occurrence", "occurrence-${element.attribute("kind").orEmpty()}")
     if (numbered) classes("numbered")
-    element.attribute("eId")?.let { id(it) }
+    occurrenceId?.let { id(it) }
+    changeAttributes(element)
     element.attribute("depth")?.let { attr("data-depth", it) }
 }

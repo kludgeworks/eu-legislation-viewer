@@ -124,8 +124,9 @@ Feature: When an act applies
     An act applies from its date of application, or of taking effect, that is not for a part. If it
     has none, a directive applies from the day from which the Member States apply it, if Cellar
     gives one such day. If it has none, an act that is not a directive applies from its entry into
-    force. A directive with only its entry into force has no such day. If Cellar has a placeholder
-    for the date, the act has no such day.
+    force. A directive with only its entry into force has no such day, and its entry into force is
+    not a date of its application. If Cellar has a placeholder for the date, the act has no such
+    day.
     # @end
 
     Example: An act with a date of application for the whole act
@@ -152,6 +153,7 @@ Feature: When an act applies
       Given the act Directive 2013/36 as Cellar has it
       Then the only date of Directive 2015/2366 is its entry into force, on 12 January 2016
       And Directive 2015/2366 has no day from which the whole act applies
+      And no date of Directive 2015/2366 tells from which day the whole act applies
 
     Example: A placeholder for the date of application
       Given the act 2015/1998 as Cellar has it

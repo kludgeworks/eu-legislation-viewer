@@ -158,6 +158,8 @@ describe("the stylesheet of a component", () => {
  * - `table-frame`: Read lays out only the tables near the screen.
  * - `ledger`, `from`, `to`, `difference` and `differences` are classes of the comparison that the
  *   stylesheet of the legal text names: it shows the edits of each column of the ledger.
+ * - `change`: a class of the old pages in `change-sequence.css`. The legal text of the page of an
+ *   act also writes it. The old pages do not show that legal text.
  *
  * A stylesheet that has legal text below it and stops at it (`@scope (…) to (.legal-text)`) is not
  * here: its rules do not apply in the legal text.
@@ -166,7 +168,7 @@ describe("the stylesheet of a component", () => {
  */
 const WITH_LEGAL_TEXT = {
   "components/annex-fold.css": [],
-  "components/change-sequence.css": ["deleted", "tag"],
+  "components/change-sequence.css": ["change", "deleted", "tag"],
   "components/differences.css": [
     "deleted",
     "difference",

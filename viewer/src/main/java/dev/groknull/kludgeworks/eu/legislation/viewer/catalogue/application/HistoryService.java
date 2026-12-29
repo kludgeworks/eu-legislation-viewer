@@ -9,6 +9,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActsBetween;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
@@ -18,6 +19,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Laws;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ProvisionOnADay;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextTags;
@@ -35,6 +37,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -198,6 +201,63 @@ public class HistoryService implements Histories {
   @Override
   public ActsBetween actsBetween(Inclusions included, Collection<Timeline.TwoVersions> pairs) {
     return versions.between(included, pairs);
+  }
+
+  @Override
+  public List<ActIdentifier> amendingActs(Act act, Language language) {
+    return theHistory.amendingActsOf(act, language);
+  }
+
+  @Override
+  public List<ActIdentifier> corrigenda(Act act, ActIdentifier corrected, Language language) {
+    return theHistory.corrigendaOf(act, corrected, language);
+  }
+
+  @Override
+  public Optional<ActOverTime.AmendmentStart> firstText(
+      ActIdentifier amending, Inclusions included, List<Version> versions) {
+    return theHistory.firstTextOf(amending, included, versions);
+  }
+
+  @Override
+  public ActIdentifier lastAmendingAct(Act act, Language language, Map<Version, TextTags> texts) {
+    return theHistory.lastAmendingAct(act, language, texts);
+  }
+
+  @Override
+  public Optional<ActOverTime.AmendmentStart> textAfter(
+      Act act, ActIdentifier selected, Inclusions included) {
+    return theHistory.textAfter(act, selected, included);
+  }
+
+  @Override
+  public ProvisionHistory provisionHistory(
+      Act act,
+      Language language,
+      Version reading,
+      ProvisionId provision,
+      Map<Version, TextTags> texts) {
+    return theHistory.history(act, language, reading, provision, texts);
+  }
+
+  @Override
+  public Inclusions inclusions(Act act, Language language, Map<Version, TextTags> texts) {
+    return versions.inclusions(act, language, texts);
+  }
+
+  @Override
+  public Optional<Applying> applying(Act act, ActIdentifier each, Set<LocalDate> placeDays) {
+    return theHistory.applying(act, each, placeDays);
+  }
+
+  @Override
+  public Optional<Applying> applying(Act act, ActIdentifier each, ProvisionHistory history) {
+    return theHistory.applying(act, each, history);
+  }
+
+  @Override
+  public WholeActDates wholeActDates(Act act, ActIdentifier each) {
+    return theHistory.wholeActDates(act, each);
   }
 
   private LocalDate today() {

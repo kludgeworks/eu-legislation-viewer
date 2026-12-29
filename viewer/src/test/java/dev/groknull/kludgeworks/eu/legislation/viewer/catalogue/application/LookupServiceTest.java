@@ -21,8 +21,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests that a lookup of an act forgets a failure of the Publications Office. The acts are a fake
- * catalogue that fails once, because the stand-in for Cellar of the module tests cannot fail.
+ * Tests what a lookup of an act keeps: it forgets a failure of the Publications Office, and keeps
+ * the answer that no act has a consolidated text. The acts are a fake catalogue that answers in
+ * turn, because the stand-in for Cellar of the module tests cannot fail.
  */
 class LookupServiceTest {
   private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
@@ -50,6 +51,20 @@ class LookupServiceTest {
 
     assertThat(failed).isCompletedExceptionally();
     assertThat(again)
+        .succeedsWithin(Duration.ofSeconds(10))
+        .isEqualTo(Optional.of(OneActCellar.ACT));
+    assertThat(catalogue.asked).hasValue(2);
+  }
+
+  @Test
+  void looksUpAnActByItsConsolidatedTextAndKeepsTheAnswerThatNoActHasIt() {
+    catalogue.answers.addLast(Optional::empty);
+    catalogue.answers.addLast(() -> Optional.of(OneActCellar.ACT));
+
+    var missing = lookups.lookUpByVersion("02015R1998-20991231");
+    assertThat(missing).succeedsWithin(Duration.ofSeconds(10)).isEqualTo(Optional.empty());
+    assertThat(lookups.lookUpByVersion("02015R1998-20991231")).isSameAs(missing);
+    assertThat(lookups.lookUpByVersion("02015R1998-20261001"))
         .succeedsWithin(Duration.ofSeconds(10))
         .isEqualTo(Optional.of(OneActCellar.ACT));
     assertThat(catalogue.asked).hasValue(2);

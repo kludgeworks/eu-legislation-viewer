@@ -41,7 +41,7 @@ public record WholeActAppliesFrom(List<ActDate> forTheWholeAct, boolean directiv
     }
     if (directive) {
       return new WholeAct.NotKnown(
-          WholeAct.Why.DIRECTIVE_WITH_ONLY_ITS_ENTRY_INTO_FORCE, forTheWholeAct);
+          WholeAct.Why.DIRECTIVE_WITH_ONLY_ITS_ENTRY_INTO_FORCE, List.of());
     }
     var entryIntoForce = of(EnumSet.of(ActDate.Kind.ENTRY_INTO_FORCE));
     if (!entryIntoForce.isEmpty()) {

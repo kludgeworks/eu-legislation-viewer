@@ -315,7 +315,7 @@
     }
 
     :is(.list-dash, .list-ndash, .list-bullet)
-      > .occurrence-indent:has(> .tag:first-child)::before {
+      > .occurrence-indent:has(> .tag:first-child, > .change-sign)::before {
       grid-row: 2;
       grid-column: 1;
     }
@@ -654,6 +654,57 @@
     .corrected ins.diff {
       text-decoration-style: dotted;
       text-decoration-thickness: var(--border-medium);
+    }
+
+    /* The page of an act: the history control in place of a tag, the sign of a change and a removed
+     * provision. The bar goes on the outermost removed provision only. */
+    .list > .occurrence > .history-at-mark,
+    .occurrence > .history-at-mark {
+      grid-column: 1 / -1;
+      min-inline-size: 0;
+    }
+
+    [data-act-detail-slot]:empty {
+      display: none;
+    }
+
+    .footnote-ref.footnote-ins,
+    .footnote.footnote-ins > .footnote-marker {
+      color: var(--ins-ink);
+      background: var(--ins-bg);
+    }
+
+    .footnote-ref.footnote-del,
+    .footnote.footnote-del > .footnote-marker {
+      color: var(--del-ink);
+      background: var(--del-bg);
+    }
+
+    .change > .change-sign {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      scroll-margin-block-start: var(--scroll-top);
+    }
+
+    .change-sign:empty {
+      block-size: 0;
+    }
+
+    .removed:not(.removed .removed) {
+      border-inline-start: var(--border-medium) solid var(--del-ink);
+      padding-inline-start: var(--space-4);
+    }
+
+    .removed.occurrence-indent::before,
+    .removed .occurrence-indent::before,
+    .removed > .separator,
+    .removed .occurrence > .separator {
+      color: var(--del-ink);
+      text-decoration: line-through;
+    }
+
+    .table tr[data-cell^="del-"] > :is(td, th) {
+      background: var(--del-bg);
     }
 
     .quoted-structure {

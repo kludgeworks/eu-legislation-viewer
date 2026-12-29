@@ -18,6 +18,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.The
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesAtAPlace.DifferencesAtAPlace;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfOneAct.OneActHasNoDayOfTheLaw;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfOneAct.TheLaterTextOfAnAmendingAct;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfOneAct.ThisActOrADifferentAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhatThePageShows.ActThatMadeEachDifference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhatThePageShows.LegendNamesTheEditsShown;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhatThePageShows.LegendNamesTheEditsShown.Shown;
@@ -92,6 +93,18 @@ public class TheChangesOfAnAct {
     }
     return new AmendmentTexts(
         start.earlier(), new TheLaterTextOfAnAmendingAct(start.first(), changes).answer());
+  }
+
+  /**
+   * Returns whether a difference counts for {@code act} ({@link ThisActOrADifferentAct}).
+   *
+   * @param comparedWith the amending act after which the other text of a comparison of two texts
+   *     is, or null
+   * @param made the acts that the data names for the difference
+   */
+  public boolean changeOf(
+      ActIdentifier act, @Nullable ActIdentifier comparedWith, List<ActIdentifier> made) {
+    return new ThisActOrADifferentAct(act, comparedWith, made).answer();
   }
 
   /**

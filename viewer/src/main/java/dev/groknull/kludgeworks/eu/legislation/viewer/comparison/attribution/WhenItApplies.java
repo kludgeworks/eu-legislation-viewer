@@ -6,6 +6,7 @@ import static java.util.Comparator.naturalOrder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -15,6 +16,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability.C
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.LastChange;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Neighbours.LastChangeOfANeighbour;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenAChangeApplies.ADayApartFromTheAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenAChangeApplies.CorrigendumCorrectsFromTheStart;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenAChangeApplies.TheClauseOfTheDate;
 import java.time.LocalDate;
@@ -23,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 /**
@@ -166,5 +169,42 @@ public class WhenItApplies {
       case LastChangeOfANeighbour.Last.AsAdopted() ->
           new LastChange.Original(of(act.id(), Set.of(), applying).orElse(null));
     };
+  }
+
+  /**
+   * Returns when the changes of {@code each} in the history of a provision apply, in the texts up
+   * to {@code reading}. A corrigendum corrects from the start ({@link
+   * CorrigendumCorrectsFromTheStart}). For an amending act, the sidenote names the clause of {@code
+   * applying} ({@link TheClauseOfTheDate}).
+   *
+   * @param applying when the changes of {@code each} there apply, as the catalogue tells it. Null
+   *     if Cellar has no dates of it.
+   */
+  public Optional<Applicability> inAHistory(
+      Act act,
+      Inclusions included,
+      Version reading,
+      ActIdentifier each,
+      @Nullable Applying applying) {
+    if (each.corrigendum()) {
+      return Optional.of(
+          corrects(act, included, included.timeline().versions().getFirst(), reading, each));
+    }
+    return applying == null ? Optional.empty() : clause(each, applying);
+  }
+
+  /**
+   * Returns when a change applies, where that is not the day from which its whole act applies
+   * ({@link ADayApartFromTheAct}).
+   *
+   * @param wholeAct the day from which the whole act applies, or null if the data does not tell it
+   */
+  public Optional<Applying> apart(Applying applying, @Nullable LocalDate wholeAct) {
+    return new ADayApartFromTheAct(applying, wholeAct).answer();
+  }
+
+  /** Returns the clause that sets the date of {@code applying} ({@link TheClauseOfTheDate}). */
+  public Optional<Applicability> clause(ActIdentifier amending, Applying applying) {
+    return new TheClauseOfTheDate(amending, applying).answer();
   }
 }

@@ -23,3 +23,14 @@ public class ImageBinding(
     public val files: Set<String>,
     public val version: String?,
 )
+
+/** Writes the sign of the numbered change; null outside the page of an act. */
+internal val LocalChangeSign: ProvidableCompositionLocal<(@Composable (Int) -> Unit)?> =
+    staticCompositionLocalOf { null }
+
+/** Gives the control that opens the history of a provision, by eId, in place of its first tag. */
+internal val LocalHistoryTag: ProvidableCompositionLocal<((String) -> (@Composable () -> Unit)?)?> =
+    staticCompositionLocalOf { null }
+
+/** True where the text is a copy: an excerpt or earlier content keeps no eId, so the live anchors stay unique. */
+internal val LocalOmitSourceIds: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }

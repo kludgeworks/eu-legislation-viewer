@@ -205,6 +205,31 @@ public class HistorySteps {
     assertThat(textsOf(act).map(ActOverTime.AmendmentStart::earlier)).isEmpty();
   }
 
+  @Then("the last amending act in a text is {act}")
+  public void lastInAText(ActIdentifier act) {
+    assertThat(the.history().lastAmendingAct(the.act(), Language.ENG, the.texts())).isEqualTo(act);
+  }
+
+  @Then("the last amending act in a text is the act as adopted")
+  public void lastInATextIsAdopted() {
+    assertThat(the.history().lastAmendingAct(the.act(), Language.ENG, the.texts()))
+        .isEqualTo(the.act().id());
+  }
+
+  @Then("the text of the act as adopted is the text of {day}")
+  public void textAsAdopted(LocalDate day) {
+    assertThat(the.history().textAfter(the.act(), the.act().id(), included()))
+        .hasValueSatisfying(start -> {
+          assertThat(start.first().date()).isEqualTo(day);
+          assertThat(start.earlier()).isNull();
+        });
+  }
+
+  @Then("the act has no text as adopted")
+  public void noTextAsAdopted() {
+    assertThat(the.history().textAfter(the.act(), the.act().id(), included())).isEmpty();
+  }
+
   @Then("{act} has no first text")
   public void noFirstText(ActIdentifier act) {
     assertThat(textsOf(act)).isEmpty();
