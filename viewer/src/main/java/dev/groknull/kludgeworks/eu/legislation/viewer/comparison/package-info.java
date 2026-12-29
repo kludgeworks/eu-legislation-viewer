@@ -9,9 +9,11 @@
  * the texts of two neighbouring versions are built, the module works out their comparison before a
  * reader asks for it.
  *
- * <p>A comparison is kept with the version of the rules that worked it out, which the build takes
- * from their sources. A kept comparison of another version is worked out again when it is read.
- * When the content module replaces a text, the module deletes the comparisons of the old one.
+ * <p>A comparison is kept in Valkey for a time (a TTL), with its version. The version names the
+ * rules that worked it out, which the build takes from their sources, and the replacements in
+ * Cellar that it read. A comparison that Valkey does not have with this version is worked out again
+ * when it is read. A text that the content module replaces gets a new identity, so no kept
+ * comparison becomes wrong.
  *
  * <p>The module is a sliced onion:
  *
@@ -22,8 +24,8 @@
  *       run when a page is read: who made a change and from when it applies.
  *   <li>The {@code application} package is the application ring. It compares two stored texts and
  *       keeps the comparison.
- *   <li>The infrastructure keeps the comparisons in Postgres. It also serves the comparison page,
- *       in {@code web}, with what the page shows worked out in {@code web.view}.
+ *   <li>The infrastructure keeps the comparisons in Valkey. It also serves the comparison page, in
+ *       {@code web}, with what the page shows worked out in {@code web.view}.
  * </ul>
  */
 @ApplicationModule(displayName = "Comparison")

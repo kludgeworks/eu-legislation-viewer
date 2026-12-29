@@ -8,6 +8,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application.ComparisonStore;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,15 +37,16 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <ul>
  *   <li>A comparison has two entries. {@code comparison:{version}:{from}:{to}} is the comparison
- *       ({@link Kept}), and {@code comparison:{version}:{from}:{to}:index} is its {@link
- *       ComparisonStore.Index}, which is small.
- *   <li>The version names the rules and the replacements in Cellar that a comparison read. A text
- *       identity is never used again, and other rules or other replacements have another version,
- *       so no entry is ever wrong and none is invalidated.
+ *       ({@link Kept}), and {@code comparison:{version}:{from}:{to}:index} is its index ({@link
+ *       KeptIndex}), which is small.
+ *   <li>The version names the rules and the form of an entry, which {@code DifferVersion} digests,
+ *       and the replacements in Cellar that a comparison read. A text identity is never used again.
+ *       So a change to them gives a new key, and no entry is invalidated.
  *   <li>An entry lives for {@code viewer.comparison.cache.ttl}.
  *   <li>The values are JSON, compressed with zstd.
- *   <li>If Valkey fails, or an entry can not be read, the failure is logged, and the store is as if
- *       it did not have the entry.
+ *   <li>If Valkey fails, or an entry can not be read, the store logs a warning without the stack
+ *       trace and is as if it did not have the entry. After a write fails, {@link #add} does not
+ *       write the index.
  * </ul>
  */
 @Repository
@@ -72,7 +75,7 @@ class ValkeyComparisonStore implements ComparisonStore {
 
   @Override
   public Optional<Index> findIndex(TextId from, TextId to, String version) {
-    return read(indexKey(from, to, version), Index.class);
+    return read(indexKey(from, to, version), KeptIndex.class).map(KeptIndex::index);
   }
 
   @Override
@@ -84,8 +87,10 @@ class ValkeyComparisonStore implements ComparisonStore {
             comparison.differences().stream().map(Difference::kept).toList(),
             comparison.closing(),
             comparison.withoutPreamble());
-    write(key(stored.from(), stored.to(), version), Kept.of(stored));
-    write(indexKey(stored.from(), stored.to(), version), Index.of(stored));
+    // After one failed write, the next would wait for Valkey too.
+    if (write(key(stored.from(), stored.to(), version), Kept.of(stored))) {
+      write(indexKey(stored.from(), stored.to(), version), KeptIndex.of(Index.of(stored)));
+    }
     return stored;
   }
 
@@ -107,12 +112,13 @@ class ValkeyComparisonStore implements ComparisonStore {
         return Optional.of(json.readValue(in, type));
       }
     } catch (IOException | RuntimeException e) {
-      LOG.warn("Can't read {} from Valkey", key, e);
+      LOG.warn("Can't read {} from Valkey: {}", key, e.toString());
       return Optional.empty();
     }
   }
 
-  private void write(String key, Object value) {
+  /** Keeps {@code value} at {@code key}, and returns whether Valkey kept it. */
+  private boolean write(String key, Object value) {
     try {
       var bytes = new ByteArrayOutputStream();
       try (var out = new ZstdOutputStream(bytes)) {
@@ -121,8 +127,32 @@ class ValkeyComparisonStore implements ComparisonStore {
         throw new UncheckedIOException(e);
       }
       valkey.opsForValue().set(key, bytes.toByteArray(), properties.ttl());
+      return true;
     } catch (RuntimeException e) {
-      LOG.warn("Can't keep {} in Valkey", key, e);
+      LOG.warn("Can't keep {} in Valkey: {}", key, e.toString());
+      return false;
+    }
+  }
+
+  /**
+   * The index of a comparison as it is kept. It is apart from {@link Index}, so that its form is in
+   * the packages that {@code DifferVersion} digests.
+   *
+   * @param differences as {@link Index#differences}
+   * @param tables as {@link Index#tables}
+   */
+  record KeptIndex(Set<DifferenceId> differences, List<Difference.OccurrenceTables> tables) {
+    KeptIndex {
+      differences = Set.copyOf(differences);
+      tables = List.copyOf(tables);
+    }
+
+    static KeptIndex of(Index index) {
+      return new KeptIndex(index.differences(), index.tables());
+    }
+
+    Index index() {
+      return new Index(differences, tables);
     }
   }
 
