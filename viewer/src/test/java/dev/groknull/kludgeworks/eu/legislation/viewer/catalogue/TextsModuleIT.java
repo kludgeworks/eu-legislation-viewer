@@ -6,6 +6,7 @@ import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionRequested;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.TextConverted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
@@ -85,6 +86,15 @@ class TextsModuleIT {
                 .filter(step -> step.kind() == Preparation.Entry.Kind.BUILT)
                 .map(Preparation.Entry::took))
         .allSatisfy(took -> assertThat(took).isNotNull());
+  }
+
+  /** Cellar lists Formex of 2015/1998 in English and French only. */
+  @Test
+  void asksForNoTextInALanguageThatCellarDoesNotList() {
+    var preparing = texts.prepare(act(), Language.DEU);
+
+    assertThat(preparing.size()).isZero();
+    assertThat(heard.requested).noneMatch(requested -> requested.language() == Language.DEU);
   }
 
   @Test
@@ -205,10 +215,16 @@ class TextsModuleIT {
         .single();
   }
 
-  /** Keeps each {@link ConsecutiveTextsBuilt} that the module publishes. */
+  /** Keeps each {@link ConsecutiveTextsBuilt} and {@link ConversionRequested} that it publishes. */
   @TestConfiguration(proxyBeanMethods = false)
   static class Heard {
     final List<ConsecutiveTextsBuilt> consecutive = new CopyOnWriteArrayList<>();
+    final List<ConversionRequested> requested = new CopyOnWriteArrayList<>();
+
+    @EventListener
+    void on(ConversionRequested event) {
+      requested.add(event);
+    }
 
     @EventListener
     void on(ConsecutiveTextsBuilt event) {
