@@ -5,17 +5,24 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Bu
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.OCTOBER;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.articlesRenumbered;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.articlesWithPoint;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.block;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.compared;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.find;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.occurrence;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceBuilder;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 /**
  * Tests {@link Comparer}: how it makes each occurrence of the two texts a difference, with its
@@ -54,6 +61,23 @@ class ComparerTest {
     assertThat(deleted.where().parent()).isEqualTo("art_6/par_1");
     assertThat(deleted.tags().later())
         .containsExactly(new Tag("ActX", Modification.REPLACED, "art_6"));
+  }
+
+  @Test
+  @Timeout(value = 30, unit = TimeUnit.SECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+  void readsTheBlocksOfAProvisionOnceForAllTheParagraphsInsertedInIt() {
+    // Long wordings: to read them again for each inserted paragraph takes minutes.
+    var introduction = block("p", "The operator shall apply these rules. ".repeat(5_000));
+    var first = occurrence("art_1/par_1", block("p", "It shall keep a record. ".repeat(5_000)));
+    var later = new ArrayList<Element>(List.of(introduction, first));
+    for (var i = 2; i <= 3_001; i++) {
+      later.add(occurrence("art_1/par_" + i, block("p", "New paragraph " + i + ".")));
+    }
+    var compared =
+        compared(
+            text(occurrence("art_1", introduction, first)),
+            text(occurrence("art_1", later.toArray(Element[]::new))));
+    assertThat(difference(compared, "art_1/par_3001", false).kind()).isEqualTo(Kind.INSERTED);
   }
 
   private static DifferenceBuilder difference(
