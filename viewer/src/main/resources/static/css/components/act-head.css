@@ -89,13 +89,6 @@
       cursor: default;
     }
 
-    .mode {
-      border: var(--border-thin) solid var(--ink);
-      display: flex;
-      flex-wrap: nowrap;
-      font-size: var(--text-m);
-    }
-
     .tab {
       color: var(--ink);
       padding: var(--space-4) var(--space-6);
