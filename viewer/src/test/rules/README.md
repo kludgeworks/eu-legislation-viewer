@@ -35,6 +35,8 @@ other conventions.
 - A Background gives the first step of its examples. "But" starts a negative step.
 - A quote longer than a line is a doc string.
 - `@known-bug @ISS-<n>` marks an example that a filed bug makes fail.
+- `@principle:<name>` on a Rule names a principle of [principles.md](principles.md) that the
+  rule follows. On the Feature, it is on each rule of the feature.
 
 ## Rule records
 

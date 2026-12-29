@@ -11,6 +11,7 @@ Feature: The text and the law on a day
   The changes are those to the English text. The texts are those that the converter has a sample of:
   the viewer makes no text of a version without a sample.
 
+  @principle:one-version-unchanged
   Rule: the-text-of-a-day-is-a-version · The text of a day is a version, unchanged
     # @start region="the-text-of-a-day-is-a-version"
     For a day, the reader gets the newest version that starts on or before it. This also applies
@@ -28,6 +29,7 @@ Feature: The text and the law on a day
       Given the act 185/2010 as Cellar has it
       Then on 1 January 2020, the reader gets the version of 1 February 2016
 
+  @principle:where-a-change-shows
   Rule: the-version-date-of-a-change · The place date and the version date of a change
     # @start region="the-version-date-of-a-change"
     The place date is the day that Cellar gives for the changed place. The version date is the first
@@ -68,6 +70,7 @@ Feature: The text and the law on a day
       And the text of 3 August 2021 tags article 5a with 2021/1134
       And the version date of the change of 2021/1134 at article 5a paragraph 3 is 3 August 2021
 
+  @principle:entry-into-force-and-application
   Rule: a-place-date-the-act-can-apply-from · A place date counts only if the act can apply from it
     # @start region="a-place-date-the-act-can-apply-from"
     A place date counts if the act can apply from it: it is one of the dates of the act. A place
@@ -95,6 +98,7 @@ Feature: The text and the law on a day
       Then Cellar gives 31 December 2020 for the change of 2019/1583 at annex point 11.1.2
       And a provision of 2019/1583 cannot apply from 31 December 2020
 
+  @principle:where-the-text-is-not-the-law
   Rule: the-text-agrees-with-the-law · When the text agrees with the law
     # @start region="the-text-agrees-with-the-law"
     The text agrees with the law at a place if the place date counts and is the version date. The
@@ -124,6 +128,7 @@ Feature: The text and the law on a day
       And its divergence is not at article 26 paragraph 3a
       And its divergence is at 14 places
 
+  @principle:where-the-text-is-not-the-law
   Rule: pending-amendment · A pending amendment
     # @start region="pending-amendment"
     A place date before the version date makes a pending amendment. From the place date to the day
@@ -151,6 +156,7 @@ Feature: The text and the law on a day
       And 2017/815 is a pending amendment from 1 June 2017, until the version of 7 June 2017 includes it
       And its divergence is at annex point 4.1.3.4
 
+  @principle:where-the-text-is-not-the-law
   Rule: prospective-amendment · A prospective amendment
     # @start region="prospective-amendment"
     A place date after the version date makes a prospective amendment. From the version date to the
@@ -167,6 +173,7 @@ Feature: The text and the law on a day
       And on 11 October 2025, 2017/2226 makes the text and the law different
       And on 12 October 2025, 2017/2226 does not make the text and the law different
 
+  @principle:where-the-text-is-not-the-law
   Rule: deferred-application-of-the-act · The act itself is in force and does not apply yet
     # @start region="deferred-application-of-the-act"
     The deferred application of an act is a state of the act, not a divergence. In this period,
@@ -211,6 +218,7 @@ Feature: The text and the law on a day
       Then 2017/815 is a pending amendment from 1 June 2017, until the version of 7 June 2017 includes it
       And its divergence is at no place
 
+  @principle:where-the-text-is-not-the-law @principle:no-guess
   Rule: undated-pending-amendment · An undated pending amendment
     # @start region="undated-pending-amendment"
     An act is an undated pending amendment from its entry into force if these conditions are
@@ -246,6 +254,7 @@ Feature: The text and the law on a day
       Then the date of application of 2019/413 is a placeholder
       And 2019/413 makes no divergence
 
+  @principle:the-language-of-the-reader
   Rule: the-acts-that-made-a-text-in-the-language · The acts that made a text, in the language
     # @start region="the-acts-that-made-a-text-in-the-language"
     The acts that made the text of a version in a language are the acts and corrigenda with these
@@ -268,6 +277,7 @@ Feature: The text and the law on a day
       And in Swedish, these acts made the text of 29 February 2016: Corrigendum 2 to 2015/1998, 2015/2426
       And in German, these acts made the text of 29 February 2016: Corrigendum 2 to 2015/1998, Corrigendum 4 to 2015/1998, 2015/2426
 
+  @principle:where-the-text-is-not-the-law
   Rule: where-the-text-of-a-day-is-not-the-law · The acts for which the text of a day is not the law
     # @start region="where-the-text-of-a-day-is-not-the-law"
     The text of a day is not the law for these acts:
@@ -295,6 +305,7 @@ Feature: The text and the law on a day
 
   # The decisions of the viewer
 
+  @principle:the-language-of-the-reader
   Rule: the-acts-that-can-make-a-divergence · The acts that can make the text and the law different
     # @start region="the-acts-that-can-make-a-divergence"
     An amending act can make the text and the law different in a language in these conditions:

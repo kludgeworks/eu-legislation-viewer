@@ -7,6 +7,7 @@ Feature: Who made a change, and from when
   annex one after the other, but a level is in the level above it. For example, in 2015/1998,
   Attachment 3-B holds its level "Aircraft security".
 
+  @principle:acts-between-the-texts
   Rule: only-acts-between-the-texts · An act that the earlier text includes
     # @start region="only-acts-between-the-texts"
     The sidenote reads these sources:
@@ -85,6 +86,7 @@ Feature: Who made a change, and from when
 
   # Reason: the earlier text tags a deleted row or cell with the acts that made it, not with the act
   # that deleted it.
+  @principle:where-a-change-shows
   Rule: who-deleted-an-occurrence · Who deleted an occurrence
     # @start region="who-deleted-an-occurrence"
     The later text does not have a deleted occurrence, so the occurrence has no tags of its own that
@@ -133,6 +135,7 @@ Feature: Who made a change, and from when
         | text of      | modification | acts     |
         | 5 March 2014 | deleted      | 136/2014 |
 
+  @principle:tags-and-cellar
   Rule: tags-else-cellar · The tags, else Cellar, name the acts
     # @start region="tags-else-cellar"
     For each text, the tags tell which acts the sidenote names. Cellar names the acts of a text only
@@ -166,6 +169,7 @@ Feature: Who made a change, and from when
         | 26 May 2024 | deleted      | 2024/1255 |
 
   # Reason: Cellar records an amendment for an occurrence, not for a cell.
+  @principle:tags-and-cellar
   Rule: tags-name-the-acts-of-a-cell · The tags name the acts of a cell or a row
     # @start region="tags-name-the-acts-of-a-cell"
     A cell or a row of a table gets no act from Cellar as the act that made its change. If no tag
@@ -211,6 +215,7 @@ Feature: Who made a change, and from when
         | text of      | modification | acts      |
         | 23 June 2025 | replaced     | 2025/1091 |
 
+  @principle:no-guess
   Rule: no-act-named · If no data names the act
     # @start region="no-act-named"
     This rule applies if no tag and no amendment in Cellar names an act for a difference. The
@@ -234,6 +239,7 @@ Feature: Who made a change, and from when
       When the reader asks which acts made the differences that the data names no act for
       Then the sidenote names no act for each of them
 
+  @principle:no-guess
   Rule: first-text-with-the-change · The first text that has a change of no named act
     # @start region="first-text-with-the-change"
     The sidenote can name no act for a difference. It then names the first text
@@ -271,6 +277,7 @@ Feature: Who made a change, and from when
       Then it first appears in the text of 4 June 2012, which consolidates 459/2012
 
   # Reason: the occurrences in a changed occurrence are differences of their own.
+  @principle:where-a-change-shows
   Rule: amendments-around-and-in-an-occurrence · Amendments of the occurrences around an occurrence and in it
     # @start region="amendments-around-and-in-an-occurrence"
     The amendments of an occurrence in Cellar include those of an occurrence around it. If the
@@ -325,6 +332,7 @@ Feature: Who made a change, and from when
         | text of         | modification | acts     |
         | 1 February 2019 | replaced     | 2019/103 |
 
+  @principle:where-a-change-shows
   Rule: the-line-of-an-occurrence · The acts on the line of an occurrence
     # @start region="the-line-of-an-occurrence"
     The line of an occurrence names only the acts that changed its own words. An act that changed
@@ -359,6 +367,7 @@ Feature: Who made a change, and from when
         | text of      | modification | acts     |
         | 5 March 2014 | replaced     | 136/2014 |
 
+  @principle:a-corrigendum-corrects
   Rule: corrigendum-corrects · A corrigendum corrects
     # @start region="corrigendum-corrects"
     A difference that only corrigenda made is a correction, not an amendment. A difference that an
@@ -411,6 +420,7 @@ Feature: Who made a change, and from when
         | 19 June 2011  | replaced     | 566/2011 |
         | 2 August 2012 | replaced     | 630/2012 |
 
+  @principle:tags-and-cellar
   Rule: tagged-act-was-last · The act that the tags name was last
     # @start region="tagged-act-was-last"
     The act that the tags name was the last act to change the occurrence. So it comes after the acts
@@ -521,6 +531,7 @@ Feature: Who made a change, and from when
         | 1 January 2014 | amended      | 143/2013              |
         | 5 March 2014   | replaced     | 630/2012 and 136/2014 |
 
+  @principle:no-guess
   Rule: modification-without-an-act · The modification if the data names no act
     # @start region="modification-without-an-act"
     If the data names no act for a difference, the modification tells what happened to the
@@ -575,6 +586,7 @@ Feature: Who made a change, and from when
       And the line of the cell in row 15, column 8 names no act
       And the line of the cell in row 15, column 8 says amended
 
+  @principle:days-from-cellar @principle:acts-between-the-texts
   Rule: act-named-for-a-part · An act that an earlier text includes, named for a later part
     # @start region="act-named-for-a-part"
     An earlier text can include an act. The act can change the text again when a later part of the
@@ -593,6 +605,7 @@ Feature: Who made a change, and from when
         | 11 January 2026 | inserted     | Directive 2024/1619 |
       And the sidenote names Directive 2024/1619 for its part that applies from 11 January 2026
 
+  @principle:the-codes-of-cellar
   Rule: modification-from-cellar · The modification that Cellar gives
     # @start region="modification-from-cellar"
     If the text has no tag for an act, Cellar gives the act's amendment of the occurrence a role.
@@ -621,6 +634,7 @@ Feature: Who made a change, and from when
 
   # Reason: a consolidated text can still print an occurrence that an act deleted. For example, the
   # texts of 2015/1998 from 2020 to 2021 print points 6.5.5 and 6.5.6, which 2017/815 deleted.
+  @principle:where-a-change-shows
   Rule: act-changes-only-what-the-law-has · An act changes only what the law has
     # @start region="act-changes-only-what-the-law-has"
     An act can change an occurrence only while the law has the occurrence: until the act that
@@ -666,6 +680,7 @@ Feature: Who made a change, and from when
       And the later text keeps article 3, deleted by 2020/1087
       But the sidenote does not name 2020/1087
 
+  @principle:how-parts-pair
   Rule: the-same-cell-in-each-text · The same cell in each text
     # @start region="the-same-cell-in-each-text"
     The cells of two rows pair by their column while the two rows have the same number of cells.
@@ -768,6 +783,7 @@ Feature: Who made a change, and from when
         | text of          | modification | acts                             |
         | 16 December 2025 | corrected    | Corrigendum 1 to Decision 2025/2519 |
 
+  @principle:no-guess
   Rule: the-acts-before-the-first-text · The acts come before the first text
     # @start region="the-acts-before-the-first-text"
     The sidenote names the first text that has a change only if it names no act for the change. If

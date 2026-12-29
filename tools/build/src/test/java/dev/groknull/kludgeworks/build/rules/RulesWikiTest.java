@@ -161,7 +161,13 @@ class RulesWikiTest {
 
     var page =
         RulesWiki.page(
-            document, new RulesWiki.Run(List.of(document), Map.of()), null, null, null, Map.of());
+            document,
+            new RulesWiki.Run(List.of(document), Map.of()),
+            null,
+            null,
+            null,
+            Map.of(),
+            Map.of());
 
     assertThat(page.markdown())
         .contains(
@@ -207,7 +213,8 @@ class RulesWikiTest {
             null,
             null,
             "2c55d943",
-            Map.of(applied.rule(), List.of(applied)));
+            Map.of(applied.rule(), List.of(applied)),
+            Map.of());
 
     assertThat(page.markdown())
         .contains(
@@ -245,7 +252,8 @@ class RulesWikiTest {
             null,
             null,
             "2c55d943",
-            RulesApplied.byRule(RulesApplied.read(folder.resolve(RulesApplied.FILE))));
+            RulesApplied.byRule(RulesApplied.read(folder.resolve(RulesApplied.FILE))),
+            Map.of());
 
     assertThat(page.markdown()).contains("_Applied by_ [`Attribution`]");
   }
@@ -339,7 +347,13 @@ class RulesWikiTest {
 
     var page =
         RulesWiki.page(
-            document, new RulesWiki.Run(List.of(document), Map.of()), null, null, null, Map.of());
+            document,
+            new RulesWiki.Run(List.of(document), Map.of()),
+            null,
+            null,
+            null,
+            Map.of(),
+            Map.of());
 
     assertThat(page.markdown())
         .contains(
@@ -363,71 +377,158 @@ class RulesWikiTest {
   }
 
   @Test
-  void refusesALinkOfThePrinciplesToARuleThatIsNotInItsFeature() {
+  void refusesATagThatNamesNoPrincipleAndAPrincipleThatOneFeatureFollows() {
     var documents =
-        List.of(document(TAGS, "/work/viewer/src/test/rules/content/the-tags-of-a-text.feature"));
+        List.of(
+            document(
+                """
+                @principle:one-version
+                Feature: The tags of a text
+                  @principle:no-guess @principle:no-gues
+                  Rule: tags-of-an-occurrence · The tags of an occurrence
+                    @principle:no-guess
+                    Example: One
+                      Given a text
+                """,
+                "content/the-tags-of-a-text.feature"),
+            document(
+                """
+                @principle:tag-firs
+                Feature: Who made a change
+                  @principle:one-version
+                  Rule: tags-else-cellar · The tags, else Cellar
+                    Example: Two
+                      Given a text
+                """,
+                "comparison/who-made-a-change.feature"));
 
     assertThat(
             RulesWiki.principles(
                 """
-                - [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)
-                - [`tags-of-a-cell`](content/the-tags-of-a-text.feature)
-                - [`tags-of-an-occurrence`](comparison/who-made-a-change.feature)
-                - [`tags-of-an-occurrence`](the-tags-of-a-text.feature)
-                - [`tags-of-an-occurrence`](content/the-tags-of-a-text.featur)
+                # The principles
+
+                ## one-version · One version, unchanged
+
+                Each text is one version.
+
+                ## no-guess · No guess
+
+                The viewer does not guess.
+
+                ## tags-first · The tags first
+
+                The tags win.
+
+                ## The codes of Cellar
                 """,
                 documents))
         .containsExactly(
-            "the principles page links to tags-of-a-cell, which is no rule of"
-                + " content/the-tags-of-a-text.feature",
-            "the principles page links to comparison/who-made-a-change.feature, which is no feature"
-                + " file",
-            "the principles page links to the-tags-of-a-text.feature, which is no feature file",
-            "the principles page links to content/the-tags-of-a-text.featur, which is no feature"
-                + " file");
-    assertThat(RulesWiki.principles("No link.", documents))
-        .containsExactly("the principles page links to no rule");
+            "the principles page has the heading \"The codes of Cellar\", which has no name (name ·"
+                + " title, the name in kebab case)",
+            "content/the-tags-of-a-text.feature: tags-of-an-occurrence: the tag"
+                + " @principle:no-gues names no principle of the principles page",
+            "content/the-tags-of-a-text.feature: the example \"One\" has a tag of a principle: tag"
+                + " its rule or its feature",
+            "comparison/who-made-a-change.feature: the tag @principle:tag-firs names no principle"
+                + " of the principles page",
+            "the principle no-guess is followed by the rules of 1 feature: give it the rules of two"
+                + " or more features, or remove it",
+            "the principle tags-first is followed by the rules of 0 features: give it the rules of"
+                + " two or more features, or remove it");
+    assertThat(RulesWiki.principles("No principle.", documents))
+        .contains("the principles page has no principle");
   }
 
   @Test
-  void readsTheDestinationOfALinkAsMarkdownDoes() {
-    var documents = List.of(document(TAGS, "content/the-tags-of-a-text.feature"));
+  void combinesTheTagsOfTheFeatureWithTheTagsOfEachRule() {
+    var document =
+        document(
+            """
+            @principle:one-version
+            Feature: The tags of a text
+              @principle:no-guess @principle:my-own
+              Rule: tags-of-an-occurrence · The tags of an occurrence
+                Example: One
+                  Given a text
+
+              Rule: tags-of-a-row · The tags of a row
+                Example: Two
+                  Given a text
+            """,
+            "content/the-tags-of-a-text.feature");
+    var feature = document.getFeature().orElseThrow();
+    var rules = RulesWiki.rules(List.of(document));
+    var page =
+        """
+        # The principles
+
+        Intro.
+
+        ## one-version · One version, unchanged
+
+        Each text is one version.
+
+        ## no-guess · No guess
+
+        The viewer does not guess.
+        """;
 
     assertThat(
-            RulesWiki.principles(
-                """
-                - [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)
-                - [`tags-of-an-occurrence`](<content/the-tags-of-a-text.feature>)
-                - [`tags-of-an-occurrence`]( the-tags-of-a-text.feature )
-                - [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature "The tags")
-                """,
-                documents))
-        .containsExactly(
-            "the principles page links to the-tags-of-a-text.feature, which is no feature file",
-            "the principles page links to tags-of-an-occurrence in a form that the check does not"
-                + " read: give only the path of the feature file");
-  }
-
-  @Test
-  void findsTheFeatureOfALinkInTheFolderOrInARun() {
-    assertThat(RulesWiki.path("/work/viewer/src/test/rules/content/the-tags-of-a-text.feature"))
-        .isEqualTo("content/the-tags-of-a-text.feature");
-    assertThat(RulesWiki.path("classpath:rules/content/the-tags-of-a-text.feature"))
-        .isEqualTo("content/the-tags-of-a-text.feature");
-  }
-
-  @Test
-  void linksThePrinciplesToTheRuleOnThePageOfItsFeature() {
-    var documents = List.of(document(TAGS, "content/the-tags-of-a-text.feature"));
-
+            RulesWiki.followed(
+                feature,
+                Objects.requireNonNull(rules.get("THE_TAGS_OF_A_TEXT/tags-of-an-occurrence"))
+                    .rule()))
+        .containsExactly("one-version", "no-guess", "my-own");
     assertThat(
-            RulesWiki.home(
-                "- `the-tags-of-a-text`:"
-                    + " [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)\n",
-                documents))
+            RulesWiki.followed(
+                feature,
+                Objects.requireNonNull(rules.get("THE_TAGS_OF_A_TEXT/tags-of-a-row")).rule()))
+        .containsExactly("one-version");
+    assertThat(RulesWiki.home(page, List.of(document)))
         .isEqualTo(
-            "- `the-tags-of-a-text`: [`tags-of-an-occurrence`]"
-                + "(The-tags-of-a-text#tags-of-an-occurrence--the-tags-of-an-occurrence)\n");
+            """
+            # The principles
+
+            Intro.
+
+            ## one-version · One version, unchanged
+
+            Each text is one version.
+
+            - [The tags of a text](The-tags-of-a-text): [`tags-of-an-occurrence`](The-tags-of-a-text#tags-of-an-occurrence--the-tags-of-an-occurrence), [`tags-of-a-row`](The-tags-of-a-text#tags-of-a-row--the-tags-of-a-row)
+
+            ## no-guess · No guess
+
+            The viewer does not guess.
+
+            - [The tags of a text](The-tags-of-a-text): [`tags-of-an-occurrence`](The-tags-of-a-text#tags-of-an-occurrence--the-tags-of-an-occurrence)
+            """);
+    assertThat(
+            RulesWiki.page(
+                    document,
+                    new RulesWiki.Run(List.of(document), Map.of()),
+                    null,
+                    null,
+                    null,
+                    Map.of(),
+                    RulesWiki.onThePage(page))
+                .markdown())
+        .contains(
+            """
+            ## tags-of-an-occurrence · The tags of an occurrence
+
+            Principles: [One version, unchanged](Home#one-version--one-version-unchanged), [No \
+            guess](Home#no-guess--no-guess), `my-own`
+
+            """)
+        .contains(
+            """
+            ## tags-of-a-row · The tags of a row
+
+            Principles: [One version, unchanged](Home#one-version--one-version-unchanged)
+
+            """)
+        .doesNotContain("Tags:");
   }
 
   @Test
@@ -436,6 +537,7 @@ class RulesWikiTest {
     var now =
         document(
             """
+            @principle:one-version
             Feature: The tags of a text
               Rule: tags-of-an-occurrence · The tags of an occurrence
                 An occurrence's tags are its own.
@@ -456,12 +558,12 @@ class RulesWikiTest {
             RulesWiki.rules(List.of(released)),
             "v2026.12.9",
             null,
+            Map.of(),
             Map.of());
     var home =
         RulesWiki.home(
             """
-            [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)
-            [`tags-of-a-row`](content/the-tags-of-a-text.feature)
+            ## one-version · One version, unchanged
             """,
             List.of(now));
 
@@ -471,8 +573,9 @@ class RulesWikiTest {
     assertThat(home)
         .isEqualTo(
             """
-            [`tags-of-an-occurrence`](The-tags-of-a-text#tags-of-an-occurrence--the-tags-of-an-occurrence)
-            [`tags-of-a-row`](The-tags-of-a-text#tags-of-a-row--the-tags-of-a-row)
+            ## one-version · One version, unchanged
+
+            - [The tags of a text](The-tags-of-a-text): [`tags-of-an-occurrence`](The-tags-of-a-text#tags-of-an-occurrence--the-tags-of-an-occurrence), [`tags-of-a-row`](The-tags-of-a-text#tags-of-a-row--the-tags-of-a-row)
             """);
   }
 

@@ -13,6 +13,7 @@ Feature: When an act applies
 
   # How the viewer reads Cellar's dates
 
+  @principle:no-guess
   Rule: a-placeholder-is-no-day · A placeholder for a day is no day
     # @start region="a-placeholder-is-no-day"
     Cellar writes a day that it does not know as a placeholder: a day before 1900. A placeholder is
@@ -24,6 +25,7 @@ Feature: When an act applies
       Then the date of application of 2019/413 is a placeholder
       And a change of 2019/413 applies from a day that Article 3 of 2019/413 sets
 
+  @principle:the-codes-of-cellar
   Rule: the-type-of-a-date · Cellar's code for a date tells its type
     # @start region="the-type-of-a-date"
     The code that Cellar gives a date tells its type:
@@ -61,6 +63,7 @@ Feature: When an act applies
       And 2017/894 has a date of application on 1 January 2018
       And 2017/894 applies from 1 January 2018
 
+  @principle:the-codes-of-cellar
   Rule: what-sets-a-date · The comment on a date tells what sets the date
     # @start region="what-sets-a-date"
     Cellar's comment on a date tells what sets the date:
@@ -98,6 +101,7 @@ Feature: When an act applies
 
   # Cellar's comment on an end of validity marks an end for a part with a code of the authority
   # table fd_330: FIN/VAL/PART ("Partial end of validity") or REMPLPART ("Partial replacement").
+  @principle:entry-into-force-and-application
   Rule: an-end-for-a-part · An end of validity for a part is not the end of an act in force
     # @start region="an-end-for-a-part"
     An end of validity for a part is not the end of an act that Cellar says is in force.
@@ -119,6 +123,7 @@ Feature: When an act applies
 
   # A directive with only its entry into force: the Member States apply it through their own
   # measures.
+  @principle:entry-into-force-and-application
   Rule: whole-act-applies-from · The day from which a whole act applies
     # @start region="whole-act-applies-from"
     An act applies from its date of application, or of taking effect, that is not for a part. If it
@@ -160,6 +165,7 @@ Feature: When an act applies
       Then the date of application of 2019/413 is a placeholder
       And 2019/413 has no day from which the whole act applies
 
+  @principle:entry-into-force-and-application
   Rule: date-for-a-part · A date for a part does not move the whole act
     # @start region="date-for-a-part"
     A date for a part is an exception for that part only. The whole act applies from its own date.
@@ -175,6 +181,7 @@ Feature: When an act applies
       Then 2018/1862 has a date for a part on 28 December 2019
       And 2018/1862 applies from 7 March 2023
 
+  @principle:entry-into-force-and-application
   Rule: a-day-the-act-can-apply-from · A provision applies only from a day that the act can apply from
     # @start region="a-day-the-act-can-apply-from"
     The act can apply from a day if the day is one of the dates of the act. The entry into force
@@ -213,6 +220,7 @@ Feature: When an act applies
       And Cellar gives 1 November 2005 for the change of 22005A0210(01) at annex VII part A
       And on 1 November 2005, the change of 22005A0210(01) at annex VII part A applies
 
+  @principle:the-codes-of-cellar
   Rule: a-day-the-member-states-apply-a-directive · The days of transposition that are dates of the directive
     # @start region="a-day-the-member-states-apply-a-directive"
     Cellar gives the days of transposition of a directive with a code that tells what the Member
@@ -281,6 +289,7 @@ Feature: When an act applies
 
   # A directive with only its entry into force: the Member States apply it through their own
   # measures.
+  @principle:days-from-cellar
   Rule: date-from-the-act · The date of a change comes from the dates of its act
     # @start region="date-from-the-act"
     The date of a change comes from the dates of its act, not from the text that first has the
@@ -338,6 +347,7 @@ Feature: When an act applies
         | 22 March 2026   | its entry into force |
         | 1 October 2026  | a part               |
 
+  @principle:no-guess
   Rule: a-date-checked-against-the-text · A date with a publication anchor that contradicts Cellar
     # @start region="a-date-checked-against-the-text"
     When Cellar's stored date disagrees with the Official Journal publication date plus the days

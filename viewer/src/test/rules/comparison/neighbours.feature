@@ -3,6 +3,7 @@ Feature: The neighbours of a difference
   The Synopsis shows the occurrences near a difference that are the same in the two texts: the
   neighbours. Each neighbour says which act last made it as it is.
 
+  @principle:where-a-change-shows @principle:a-corrigendum-corrects @principle:days-from-cellar
   Rule: last-change-of-a-neighbour · What last made a neighbour as it is
     # @start region="last-change-of-a-neighbour"
     Next to a neighbour, the Synopsis says what last made it as it is. That is the act that its tags

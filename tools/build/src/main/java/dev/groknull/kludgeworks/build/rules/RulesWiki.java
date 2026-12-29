@@ -57,8 +57,9 @@ import org.jspecify.annotations.Nullable;
  * <p>Under each rule, a page names the record that applies it (saved beside each run in {@value
  * RulesApplied#FILE}), linked to its source on GitHub at the commit, or on main.
  *
- * <p>The principles page ({@code viewer/src/test/rules/principles.md}) is the home page. Its links
- * to a rule in a feature file go to the rule on the page of its feature.
+ * <p>The principles page ({@code viewer/src/test/rules/principles.md}) is the home page. A rule
+ * follows the principles of its tags {@code @principle:<name>} and of the tags of its feature. Home
+ * lists the rules of each principle, and the page of a feature names the principles of each rule.
  *
  * <pre>{@code
  * RulesWiki --out DIR [--principles FILE] [--released DIR --version v2026.11.17] [--commit SHA]
@@ -78,8 +79,14 @@ public final class RulesWiki {
   /** The tag of an issue's number in the Issues database. */
   private static final Pattern ISSUE = Pattern.compile("^@(ISS-\\d+)$");
 
-  /** A link of the principles page to a rule: the name of the rule, then its feature file. */
-  private static final Pattern RULE_LINK = Pattern.compile("\\[`([^`]+)`]\\(([^)]*)\\)");
+  /** The tag of a principle: this prefix, then the name of the principle. */
+  static final String PRINCIPLE = "@principle:";
+
+  /** A heading of a principle on the principles page. */
+  private static final Pattern HEADING = Pattern.compile("^## (.+)$");
+
+  /** Where a section of the principles page starts: at a heading of a principle. */
+  private static final Pattern SECTION = Pattern.compile("(?m)^(?=## )");
 
   /** A line that starts an item of a list: a dash, or a number and a full stop. */
   private static final Pattern ITEM = Pattern.compile("^(?:-|\\d+\\.) ");
@@ -152,6 +159,7 @@ public final class RulesWiki {
       return;
     }
     var before = released == null ? null : rules(features(released));
+    var named = onThePage(Objects.requireNonNullElse(home, ""));
     Files.createDirectories(out);
     var sidebar = new StringBuilder(1024).append("**Business rules**\n\n");
     if (home != null) {
@@ -160,7 +168,7 @@ public final class RulesWiki {
     }
     for (var document : run.documents()) {
       var feature = feature(document);
-      var page = page(document, run, before, version, commit, byRule);
+      var page = page(document, run, before, version, commit, byRule, named);
       var name = slug(feature.getName());
       Files.writeString(out.resolve(name + ".md"), page.markdown());
       sidebar
@@ -311,88 +319,159 @@ public final class RulesWiki {
     return errors;
   }
 
+  /** A principle of the principles page: its name, in kebab case, and its title. */
+  record Principle(String id, String title) {
+    /** The anchor of its heading on Home, as GitHub makes it from the heading. */
+    String anchor() {
+      return RulesWiki.anchor(id + " · " + title);
+    }
+  }
+
+  /** The principles of the principles page by their names, in the order of the page. */
+  static Map<String, Principle> onThePage(String page) {
+    var principles = new LinkedHashMap<String, Principle>();
+    page.lines()
+        .map(HEADING::matcher)
+        .filter(Matcher::matches)
+        .map(heading -> NAMED.matcher(heading.group(1)))
+        .filter(Matcher::matches)
+        .map(named -> new Principle(named.group(1), named.group(2)))
+        .forEach(principle -> principles.put(principle.id(), principle));
+    return principles;
+  }
+
+  /** The names of the principles that a rule follows: those of its feature, then its own. */
+  static List<String> followed(Feature feature, Rule rule) {
+    return Stream.concat(names(feature.getTags()), names(rule.getTags())).distinct().toList();
+  }
+
+  private static Stream<String> names(List<Tag> tags) {
+    return tags.stream()
+        .map(Tag::getName)
+        .filter(name -> name.startsWith(PRINCIPLE))
+        .map(name -> name.substring(PRINCIPLE.length()));
+  }
+
   /**
-   * Each link of the principles page to a rule names a rule of a feature file, by its path from the
-   * folder of the rules. The page links to one rule or more.
+   * Each heading of a principle has a name and a title, and each tag of a principle names one. A
+   * tag of a principle is on a rule or a feature, not on an example. The rules of two or more
+   * features follow each principle.
    */
   public static List<String> principles(String page, List<GherkinDocument> documents) {
     var errors = new ArrayList<String>();
-    var links = RULE_LINK.matcher(page).results().toList();
-    if (links.isEmpty()) {
-      errors.add("the principles page links to no rule");
+    page.lines()
+        .map(HEADING::matcher)
+        .filter(Matcher::matches)
+        .filter(heading -> !NAMED.matcher(heading.group(1)).matches())
+        .forEach(heading ->
+            errors.add(
+                "the principles page has the heading \""
+                    + heading.group(1)
+                    + "\", which has no name (name · title, the name in kebab case)"));
+    var principles = onThePage(page);
+    if (principles.isEmpty()) {
+      errors.add("the principles page has no principle");
     }
-    for (var link : links) {
-      var rule = link.group(1);
-      var file = destination(link.group(2));
-      var document = document(file, documents);
-      if (file.chars().anyMatch(Character::isWhitespace)) {
+    var followers = new HashMap<String, List<String>>();
+    for (var document : documents) {
+      var uri = document.getUri().orElse("?");
+      var feature = document.getFeature().orElse(null);
+      if (feature == null) {
+        continue;
+      }
+      names(feature.getTags())
+          .filter(name -> !principles.containsKey(name))
+          .forEach(name -> errors.add(uri + ": " + unknown(name)));
+      for (var child : feature.getChildren()) {
+        child
+            .getRule()
+            .ifPresent(rule -> {
+              var id = title(rule).map(named -> named.group(1)).orElseGet(rule::getName);
+              names(rule.getTags())
+                  .filter(name -> !principles.containsKey(name))
+                  .forEach(name -> errors.add(uri + ": " + id + ": " + unknown(name)));
+              followed(feature, rule)
+                  .forEach(name -> {
+                    var uris = followers.computeIfAbsent(name, key -> new ArrayList<>());
+                    if (!uris.contains(uri)) {
+                      uris.add(uri);
+                    }
+                  });
+              rule.getChildren().stream()
+                  .flatMap(each -> each.getScenario().stream())
+                  .filter(scenario -> names(scenario.getTags()).findAny().isPresent())
+                  .forEach(scenario ->
+                      errors.add(
+                          uri
+                              + ": the example \""
+                              + scenario.getName()
+                              + "\" has a tag of a principle: tag its rule or its feature"));
+            });
+      }
+    }
+    for (var id : principles.keySet()) {
+      var features = followers.getOrDefault(id, List.of()).size();
+      if (features < 2) {
         errors.add(
-            "the principles page links to "
-                + rule
-                + " in a form that the check does not read: give only the path of the feature"
-                + " file");
-      } else if (!file.endsWith(".feature") || document.isEmpty()) {
-        errors.add("the principles page links to " + file + ", which is no feature file");
-      } else if (!rules(List.of(document.orElseThrow()))
-          .containsKey(RulesApplied.key(RulesApplied.group(document.orElseThrow()), rule))) {
-        errors.add("the principles page links to " + rule + ", which is no rule of " + file);
+            "the principle "
+                + id
+                + " is followed by the rules of "
+                + features
+                + (features == 1 ? " feature" : " features")
+                + ": give it the rules of two or more features, or remove it");
       }
     }
     return errors;
   }
 
-  /** The principles page for the wiki: each link to a rule goes to the rule on its feature page. */
+  private static String unknown(String name) {
+    return "the tag " + PRINCIPLE + name + " names no principle of the principles page";
+  }
+
+  /** The principles page for the wiki: under each principle, the rules that follow it. */
   static String home(String page, List<GherkinDocument> documents) {
-    return RULE_LINK
-        .matcher(page)
-        .replaceAll(link -> {
-          var found = document(destination(link.group(2)), documents);
-          if (found.isEmpty()) {
-            return Matcher.quoteReplacement(link.group());
-          }
-          var document = found.orElseThrow();
-          var text =
-              rules(List.of(document))
-                  .get(RulesApplied.key(RulesApplied.group(document), link.group(1)));
-          return Matcher.quoteReplacement(
-              "[`"
-                  + link.group(1)
-                  + "`]("
-                  + slug(feature(document).getName())
-                  + "#"
-                  + anchor(Objects.requireNonNull(text))
-                  + ")");
-        });
+    var principles = onThePage(page);
+    var sections = SECTION.splitAsStream(page).toList();
+    var md = new StringBuilder(page.length() * 2);
+    for (var i = 0; i < sections.size(); i++) {
+      var section = sections.get(i);
+      var heading = HEADING.matcher(section.lines().findFirst().orElse(""));
+      var named = heading.matches() ? NAMED.matcher(heading.group(1)) : null;
+      if (named == null || !named.matches() || !principles.containsKey(named.group(1))) {
+        md.append(section);
+        continue;
+      }
+      md.append(section.stripTrailing()).append("\n\n");
+      followers(named.group(1), documents).forEach(line -> md.append(line).append('\n'));
+      if (i < sections.size() - 1) {
+        md.append('\n');
+      }
+    }
+    return md.toString();
   }
 
   /**
-   * The destination of a link, as Markdown reads it: without the spaces around it, and without the
-   * angle brackets around it. A title after the destination stays, and the check refuses it.
+   * The rules that follow a principle: a line for each feature, with a link to each rule on the
+   * page of the feature.
    */
-  private static String destination(String link) {
-    var destination = link.strip();
-    return destination.startsWith("<") && destination.endsWith(">")
-        ? destination.substring(1, destination.length() - 1)
-        : destination;
-  }
-
-  /** The document of a feature file, by its path from the folder of the rules. */
-  private static Optional<GherkinDocument> document(String file, List<GherkinDocument> documents) {
-    return documents.stream()
-        .filter(each -> path(each.getUri().orElse("")).equals(file))
-        .findFirst();
-  }
-
-  /**
-   * The path of a feature file from the folder of the rules: a file in the folder, or a resource of
-   * a run on the class path.
-   */
-  static String path(String uri) {
-    var file = uri.replaceFirst("^classpath:", "");
-    var folder = file.lastIndexOf("/rules/");
-    return folder >= 0
-        ? file.substring(folder + "/rules/".length())
-        : file.replaceFirst("^rules/", "");
+  private static List<String> followers(String principle, List<GherkinDocument> documents) {
+    var lines = new ArrayList<String>();
+    for (var document : documents) {
+      var feature = document.getFeature().orElse(null);
+      if (feature == null) {
+        continue;
+      }
+      var page = slug(feature.getName());
+      var links =
+          rules(List.of(document)).values().stream()
+              .filter(text -> followed(feature, text.rule()).contains(principle))
+              .map(text -> "[`" + text.id() + "`](" + page + "#" + anchor(text) + ")")
+              .toList();
+      if (!links.isEmpty()) {
+        lines.add("- [" + feature.getName() + "](" + page + "): " + String.join(", ", links));
+      }
+    }
+    return lines;
   }
 
   /**
@@ -400,10 +479,11 @@ public final class RulesWiki {
    * since the release is below the heading, so the anchor does not change with it.
    */
   private static String anchor(Text text) {
-    return (text.id() + " · " + text.title())
-        .toLowerCase(Locale.ROOT)
-        .replaceAll("[^\\p{L}\\p{N} _-]", "")
-        .replace(' ', '-');
+    return anchor(text.id() + " · " + text.title());
+  }
+
+  private static String anchor(String heading) {
+    return heading.toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N} _-]", "").replace(' ', '-');
   }
 
   /** The features in {@code folder} and the folders in it. */
@@ -541,7 +621,8 @@ public final class RulesWiki {
       @Nullable Map<String, Text> before,
       @Nullable String version,
       @Nullable String commit,
-      Map<String, List<RulesApplied.Applied>> applied) {
+      Map<String, List<RulesApplied.Applied>> applied,
+      Map<String, Principle> principles) {
     var feature = feature(document);
     var now = rules(List.of(document));
     var md = new StringBuilder(4096);
@@ -565,6 +646,7 @@ public final class RulesWiki {
       }
       body.append("## ").append(text.id()).append(" · ").append(text.title()).append("\n\n");
       body.append(state);
+      principleLine(body, followed(feature, text.rule()), principles);
       tags(body, text.rule().getTags());
       body.append(markdown(text.rule().getDescription())).append("\n\n");
       appliedBy(
@@ -667,6 +749,27 @@ public final class RulesWiki {
         .append("\n\n");
   }
 
+  /** Writes the principles that a rule follows, each linked to its heading on Home. */
+  private static void principleLine(
+      StringBuilder md, List<String> names, Map<String, Principle> principles) {
+    if (names.isEmpty()) {
+      return;
+    }
+    md.append("Principles: ")
+        .append(
+            String.join(
+                ", ",
+                names.stream()
+                    .map(name -> {
+                      var principle = principles.get(name);
+                      return principle == null
+                          ? "`" + name + "`"
+                          : "[" + principle.title() + "](Home#" + principle.anchor() + ")";
+                    })
+                    .toList()))
+        .append("\n\n");
+  }
+
   private static void example(StringBuilder md, Scenario scenario, Run run, String uri) {
     var result = run.results().get(Run.key(uri, scenario));
     md.append("**")
@@ -710,6 +813,7 @@ public final class RulesWiki {
     var others =
         names.stream()
             .filter(name -> !name.equals(KNOWN_BUG) && !ISSUE.matcher(name).matches())
+            .filter(name -> !name.startsWith(PRINCIPLE))
             .map(name -> "`" + name + "`")
             .toList();
     if (!others.isEmpty()) {

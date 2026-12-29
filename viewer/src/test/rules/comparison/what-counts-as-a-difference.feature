@@ -3,6 +3,7 @@ Feature: What counts as a difference, and how its edits show
   A comparison counts as a difference only a change of the words of the law. It shows the words
   that an act inserted and the words that it deleted: the edits.
 
+  @principle:where-a-change-shows
   Rule: one-difference-for-each-occurrence · One difference for each occurrence
     # @start region="one-difference-for-each-occurrence"
     A difference is an occurrence that the comparison shows as inserted or deleted, or one with
@@ -66,6 +67,7 @@ Feature: What counts as a difference, and how its edits show
       When the reader reads the difference at the inserted point 6.8.7
       Then it shows the occurrences in it whole, and none of them is a difference of its own
 
+  @principle:where-a-change-shows
   Rule: same-acts-one-difference · The changes of the same acts are one difference
     # @start region="same-acts-one-difference"
     A changed occurrence and the changed or deleted occurrences in it are one difference, shown
@@ -170,6 +172,7 @@ Feature: What counts as a difference, and how its edits show
       When the reader reads the difference at the changed article 18 point (e)
       Then it deletes "or"
 
+  @principle:how-parts-pair
   Rule: footnotes-belong-to-their-occurrence · Footnotes belong to their occurrence
     # @start region="footnotes-belong-to-their-occurrence"
     The comparison compares a footnote with the occurrence that refers to it, through the reference

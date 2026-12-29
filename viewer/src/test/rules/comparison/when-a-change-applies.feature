@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+@principle:days-from-cellar
 Feature: From when a change applies
   The sidenote of a difference says, for each act that made it, from when the change applies. The
   date comes from the act's dates in Cellar.
@@ -25,6 +26,7 @@ Feature: From when a change applies
       When the reader asks from when the change of 2026/449 applies
       Then it applies from 1 October 2026
 
+  @principle:no-guess
   Rule: the-clause-of-the-date · The clause that sets the date, and the acts that moved it
     # @start region="the-clause-of-the-date"
     The sidenote names the clause of the act that sets the date. The acts that amended that clause
@@ -58,6 +60,7 @@ Feature: From when a change applies
       When the reader asks from when the change of 1484/2004 applies
       Then the sidenote says nothing of when it applies
 
+  @principle:a-corrigendum-corrects
   Rule: corrigendum-corrects-from-the-start · A corrigendum corrects from the start
     # @start region="corrigendum-corrects-from-the-start"
     A corrigendum corrects its act from the start. The start is the earliest day from which the
@@ -79,6 +82,7 @@ Feature: From when a change applies
 
   # The decisions of the viewer
 
+  @principle:acts-between-the-texts
   Rule: the-days-of-a-part · The days of an act that the sidenote names for a part
     # @start region="the-days-of-a-part"
     The sidenote can name an act for a part of it that starts to apply between the two texts. Then
@@ -92,6 +96,7 @@ Feature: From when a change applies
       When the reader asks which acts made the change
       Then the sidenote names Directive 2024/1619 for its part that applies from 11 January 2026
 
+  @principle:entry-into-force-and-application
   Rule: a-day-apart-from-the-act · A change that does not apply from the day of its act
     # @start region="a-day-apart-from-the-act"
     The sidenote says from when a change applies if it does not apply from the day from which the

@@ -142,6 +142,7 @@ Feature: The state on a day
       And on 1 January 2014, the change of 22015A0508(01) at protocol 1 annex IV applies provisionally
       And on 1 March 2016, the change of 22015A0508(01) at protocol 1 annex IV applies
 
+  @principle:entry-into-force-and-application
   Rule: does-not-apply-yet · In force, before the first day from which it can apply
     # @start region="does-not-apply-yet"
     The act is in force, and the day is before the first day from which it can apply. For an act on
@@ -181,6 +182,7 @@ Feature: The state on a day
       And 2018/1862 applies from 7 March 2023
       And on 1 August 2022, 2018/1862 applies in part
 
+  @principle:no-guess
   Rule: not-known · The viewer does not know the state
     # @start region="not-known"
     The act is in force, and the data does not tell if it applies. The viewer does not know the
@@ -316,6 +318,7 @@ Feature: The state on a day
       And on 1 August 2022, a change of 2022/1190 for which Cellar gives no day has a state that is not known
 
   # Cellar has a placeholder for a day that a clause sets by an event, or leaves to a later act.
+  @principle:entry-into-force-and-application
   Rule: one-more-day · A date with no day is one more day
     # @start region="one-more-day"
     A date of the act that has no day is one more day from which a part of the act can apply.
@@ -332,6 +335,7 @@ Feature: The state on a day
       Then the entry into force of 22026A00184 is a placeholder
       But no clause of 22026A00184 sets one more day that Cellar does not give
 
+  @principle:entry-into-force-and-application
   Rule: the-earliest-entry-into-force · The entry into force is the earliest that has a day
     # @start region="the-earliest-entry-into-force"
     The entry into force of an act is the earliest of its dates of entry into force that has a
@@ -349,6 +353,7 @@ Feature: The state on a day
       Then the entry into force of 22026A00184 is a placeholder
       And on 1 June 2026, 22026A00184 applies provisionally
 
+  @principle:entry-into-force-and-application
   Rule: the-first-and-the-last-day · The first and the last day from which it can apply
     # @start region="the-first-and-the-last-day"
     An act on its own can have a day for the whole act. Then that day is the first and the last day
@@ -399,6 +404,7 @@ Feature: The state on a day
       Then Cellar has no dates of 1335/2008
       And on 1 January 2009, a change of 1335/2008 for which Cellar gives no day has a state that is not known
 
+  @principle:entry-into-force-and-application
   Rule: the-day-of-provisional-application · The day from which it applies provisionally
     # @start region="the-day-of-provisional-application"
     An act on its own applies provisionally from the first of its dates of provisional application
@@ -439,6 +445,7 @@ Feature: The state on a day
       Then Cellar gives 1 November 2005 for the change of 22005A0210(01) at annex VII part A
       And on 1 June 2004, the change of 22005A0210(01) at annex VII part A is not yet in force
 
+  @principle:entry-into-force-and-application @principle:no-guess
   Rule: provisional-in-part · The data does not tell if a change applies provisionally
     # @start region="provisional-in-part"
     Cellar can give no one day for a change of an act that has a date of provisional application.
