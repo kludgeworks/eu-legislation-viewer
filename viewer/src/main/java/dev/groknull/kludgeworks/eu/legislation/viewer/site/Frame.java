@@ -187,7 +187,6 @@ public record Frame(
               new Script(url(urls, request, "/js/words.js"), MODULE),
               new Script(url(urls, request, "/js/tags.js"), MODULE),
               new Script(url(urls, request, "/js/divergence-notes.js"), MODULE),
-              new Script(url(urls, request, "/js/sidenotes.js"), MODULE),
               new Script(url(urls, request, "/js/copy.js"), MODULE),
               new Script(url(urls, request, "/js/daypicker.js"), MODULE),
               new Script(url(urls, request, "/js/loading.js"), MODULE)),

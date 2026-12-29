@@ -655,27 +655,6 @@
       border: var(--border-medium) solid var(--ins-ink);
     }
 
-    /* The edits of a correction, in every view. Words that a corrigendum added have a dotted
- * underline. Words that it removed are struck through. Both are violet. */
-    .corrected ins.diff,
-    .corrected del.diff {
-      color: var(--corr-ink);
-      background: var(--corr-bg);
-      text-decoration-color: var(--corr-ink);
-    }
-
-    .corrected del.diff:has(> .figure),
-    .corrected ins.diff:has(> .figure),
-    .corrected del.diff img.img,
-    .corrected ins.diff img.img {
-      border-color: var(--corr-ink);
-    }
-
-    .corrected ins.diff {
-      text-decoration-style: dotted;
-      text-decoration-thickness: var(--border-medium);
-    }
-
     /* The page of an act: the history control in place of a tag, the sign of a change and a removed
      * provision. The bar goes on the outermost removed provision only. */
     .list > .occurrence > .history-at-mark,
