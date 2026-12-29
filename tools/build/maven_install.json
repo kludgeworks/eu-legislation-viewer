@@ -5,9 +5,9 @@
 
     ["androidx.collection:collection-jvm:1.5.0","70b35924e4babcdffa37d0e575ee039c56a2d97123342624c48b603233704341",-1796142000],
 
-    ["androidx.compose.runtime:runtime-annotation-jvm:1.12.0","e291a6ae01ab71a7f48a568ec9744c6bf9b3f46ef72fbcdeb28c3407ae531c5e",1315355080],
+    ["androidx.compose.runtime:runtime-annotation-jvm:1.12.1","e291a6ae01ab71a7f48a568ec9744c6bf9b3f46ef72fbcdeb28c3407ae531c5e",1788874023],
 
-    ["androidx.compose.runtime:runtime-desktop:1.12.0","ed390d7bf7bdba951359d127f4c1ddd223f535f5a6a63078c5c5ac6b6924eb08",-1642102344,{"requests":[{}]}],
+    ["androidx.compose.runtime:runtime-desktop:1.12.1","ed390d7bf7bdba951359d127f4c1ddd223f535f5a6a63078c5c5ac6b6924eb08",-1984986153,{"requests":[{}]}],
 
     ["ch.qos.logback:logback-classic:1.6.8","3fb623a3dd20bcc00790616165a0d53b40b3a7407d78e56d985ad3a7bd1d2ef0",-611618538],
 
