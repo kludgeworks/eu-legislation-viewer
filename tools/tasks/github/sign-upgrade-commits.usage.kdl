@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT
+// sign-upgrade-commits.bash's arguments and help (mise run github:sign-upgrade-commits --help). mise
+// rewraps the help to the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+
+long_about """
+    Make the commits of mise's open upgrade pull requests again through the API, so that GitHub signs them. The mise upgrade workflow runs it after mise's upgrade action, which pushes unsigned commits.
+
+    For each open pull request from a mise/upgrade* branch of the repository that has an unsigned commit, it:
+
+    1. makes each commit from the base to the head again, with the same message and tree, on the new parent
+    2. moves the branch to the new head, only if the branch is still at the old head
+
+    Anyone who can push to a mise/upgrade* branch gets their commit signed.
+    """
+
+after_long_help "GH_TOKEN must be a token of a GitHub App with Contents: write and Pull requests: read, and Workflows: write for a branch that changes .github/workflows."
+
+flag "--repo <repo>" env="GITHUB_REPOSITORY" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
+flag "--dry-run" help="Log what it would do, and make no commit and move no branch"
+
+example "mise run github:sign-upgrade-commits --repo kludgeworks/eu-legislation-viewer --dry-run" header="See what it would sign" help="With any token that can read the repository"

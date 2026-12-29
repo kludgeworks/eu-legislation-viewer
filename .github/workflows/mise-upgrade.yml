@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Opens and updates mise's upgrade pull requests as kludgebot, one per group of [upgrade_prs] in mise.toml.
+# Then it makes the commits of each open mise/upgrade* pull request again as kludgebot, so that GitHub signs them
+# (mise run github:sign-upgrade-commits).
 name: mise upgrade
 
 on:
@@ -55,3 +57,20 @@ jobs:
           update_workflows: true
           groups: ${{ inputs.groups }}
           version: ${{ steps.mise-version.outputs.version }}
+      # The upgrade action does not output its token, so this step makes its own.
+      - id: sign-token
+        if: always()
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.KLUDGEBOT_CLIENT_ID }}
+          private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: read
+          permission-workflows: write
+      - name: Make mise's commits again, signed by GitHub
+        if: always() && steps.sign-token.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.sign-token.outputs.token }}
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        # --no-deps: [deps.pnpm] of mise.toml runs pnpm before every task. The task needs only the runner's gh and jq.
+        run: mise run --no-deps github:sign-upgrade-commits
