@@ -5,6 +5,8 @@ exports_files(
     [
         "github/apply-rulesets.bash",
         "github/sign-upgrade-commits.bash",
+        "github/upgrade-pr-versions.bash",
+        "github/upgrade-pr-versions.jq",
         "lint/db-migrations.bash",
         "lint/deps.bash",
         "lint/maven-sbom.jq",

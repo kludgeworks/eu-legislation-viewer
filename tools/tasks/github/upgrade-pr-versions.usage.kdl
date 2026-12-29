@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// upgrade-pr-versions.bash's arguments and help (mise run github:upgrade-pr-versions --help). mise
+// rewraps the help to the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+
+long_about """
+    Add the versions of the actions to the tables of mise's open upgrade pull requests. mise writes the From and To of an action as its commit SHA. The mise upgrade workflow runs this task after mise's upgrade action.
+
+    For each open pull request from a mise/upgrade* branch of the repository, it writes each table cell that is the SHA of an action as "v5.7.0 (c722c74)". The version is the comment on that action's uses: line in the pull request's diff. A cell with no such comment, and the rest of the body, stay as they are. A second run changes nothing.
+    """
+
+after_long_help "GH_TOKEN must be a token of a GitHub App with Pull requests: write."
+
+flag "--repo <repo>" env="GITHUB_REPOSITORY" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
+flag "--dry-run" help="Print each body that it would write, and change nothing"
+
+example "mise run github:upgrade-pr-versions --repo kludgeworks/eu-legislation-viewer --dry-run" header="See the new bodies" help="With any token that can read the repository"
