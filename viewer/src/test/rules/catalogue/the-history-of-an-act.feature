@@ -630,13 +630,12 @@ Feature: The history of an act
     An amendment that applies only after the later text does not count. It is a later part of the
     act, and the later text does not have that part.
 
-    The viewer finds each amendment on one of the two texts:
+    The viewer finds each amendment on these texts:
     - a deletion or a repeal: on the earlier text, else on the later text, which keeps the deleted
       occurrence
-    - an addition or a replacement: on the later text
-
-    The two texts can have a replaced provision at different places. Then the viewer finds the
-    replacement on the two texts.
+    - an addition: on the later text
+    - a replacement: on the later text, and also on the earlier text if the two texts have the
+      replaced provision at different places
     # @end
 
     Background:

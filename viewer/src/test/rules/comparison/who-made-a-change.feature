@@ -29,6 +29,14 @@ Feature: Who made a change, and from when
         | 21 May 2025   | amended      | 2025/920  |
       But the sidenote does not name 2019/413
 
+    Example: A tag names an act that the earlier text includes, with a date after the earlier day
+      Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 2 July 2020
+      And the changed difference with eId "anx/level_ATTACHMENT-3-B/level_1/level_1/idt_10"
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of      | modification | acts     |
+        | 1 April 2020 | amended      | 2020/111 |
+
   Rule: tags-of-a-cell-and-a-row · The tags of a cell and of a row of a table
     # @start region="tags-of-a-cell-and-a-row"
     A cell or a row of a table that is different has tags. The own tags of a cell are the tags in
@@ -617,7 +625,7 @@ Feature: Who made a change, and from when
   # Reason: Cellar can list an act again for a later text, when a later part of the act applies.
   # Cellar's day cannot tell which amendments are of that part: it can be the day of the entry into
   # force of the act, or a day that a different act moved.
-  @principle:tags-and-cellar @principle:acts-between-the-texts
+  @principle:acts-between-the-texts
   Rule: the-earlier-text-has-the-change · The earlier text has the change of an act
     # @start region="the-earlier-text-has-the-change"
     Cellar can name an act that the earlier text includes. If the earlier text tags the occurrence
