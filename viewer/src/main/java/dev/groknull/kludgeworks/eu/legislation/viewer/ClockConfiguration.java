@@ -5,14 +5,13 @@ import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Configures the clock of the pages. */
+/** Configures the clock of the application. */
 @Configuration(proxyBeanMethods = false)
-class PagesConfiguration {
+class ClockConfiguration {
 
   /**
-   * Returns the one {@link Clock}, which the pages use to tell which version applies today. The
-   * rest of the code takes the time from it, as the {@code TimeZoneUsage} check asks. The clock is
-   * in UTC, and each user of it gives its own zone.
+   * Returns the one {@link Clock}. All code takes the time from it, as the {@code TimeZoneUsage}
+   * check asks. The clock is in UTC, and each user of it gives its own zone.
    */
   @Bean
   @SuppressWarnings("TimeZoneUsage") // TimeZoneUsage has the other classes inject this bean

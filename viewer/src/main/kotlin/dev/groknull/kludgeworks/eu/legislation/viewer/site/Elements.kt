@@ -33,9 +33,3 @@ public fun PageContents(
     attrs: AttrBuilderContext<HTMLElement>? = null,
     content: @Composable () -> Unit,
 ): Unit = TagElement<HTMLElement>("page-contents", attrs) { content() }
-
-@Composable
-public fun DayPicker(
-    attrs: AttrBuilderContext<HTMLElement>? = null,
-    content: @Composable () -> Unit,
-): Unit = TagElement<HTMLElement>("day-picker", attrs) { content() }
