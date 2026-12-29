@@ -10,7 +10,6 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.Sparql;
@@ -41,7 +40,6 @@ class SearchIndexAdapterIT {
   @Autowired MeterRegistry meters;
   @Autowired SearchRebuild job;
   @Autowired Searches search;
-  @Autowired NamedActs namedActs;
   @Autowired Citations citations;
   @Autowired JdbcTemplate database;
   @Autowired DSLContext catalogue;
@@ -339,8 +337,9 @@ class SearchIndexAdapterIT {
     insertNumberedActs();
     assertThat(named("2531/98")).containsExactly("31998R2531");
     assertThat(named("2015/1999")).isEmpty();
-    assertThat(namedActs.searched("2015/1998", Searches.Kind.ALL))
-        .hasValueSatisfying(act -> assertThat(act.name().number()).isEqualTo("2015/1998"));
+    var aviationSecurity = search.numbered("2015/1998").orElseThrow().getFirst();
+    assertThat(citations.number(aviationSecurity.id(), aviationSecurity.title()))
+        .hasValue("2015/1998");
     var regulation = search.numbered("2531/98").orElseThrow().getFirst();
     assertThat(citations.number(regulation.id(), regulation.title())).hasValue("2531/98");
     assertThat(regulation.eli()).isNotNull();

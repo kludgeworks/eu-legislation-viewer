@@ -51,12 +51,15 @@ import org.postgresql.PGConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.scheduling.annotation.SchedulingConfigurer;
+import org.springframework.scheduling.config.FixedRateTask;
+import org.springframework.scheduling.config.ScheduledTaskRegistrar;
 import org.springframework.stereotype.Component;
 
 /**
- * Builds the English index of acts from Cellar, and publishes it. Every viewer checks each hour,
- * from an hour after it starts. One viewer builds at a time.
+ * Builds the English index of acts from Cellar, and publishes it. Every viewer checks at the times
+ * of {@link SearchRebuildProperties}. One viewer builds at a time.
  *
  * <ol>
  *   <li>The build takes a session advisory lock on its own connection. A second viewer, or a second
@@ -73,7 +76,8 @@ import org.springframework.stereotype.Component;
  * </ol>
  */
 @Component
-class SearchRebuild {
+@EnableConfigurationProperties(SearchRebuildProperties.class)
+class SearchRebuild implements SchedulingConfigurer {
   private static final Logger LOG = LoggerFactory.getLogger(SearchRebuild.class);
 
   /** The key of the advisory lock: the identifier of the table of the build. */
@@ -118,17 +122,40 @@ class SearchRebuild {
   private final DataSource database;
   private final Sparql cellar;
   private final Clock clock;
+  private final SearchRebuildProperties properties;
 
-  SearchRebuild(DataSource database, Sparql cellar, ObservationRegistry observations, Clock clock) {
+  SearchRebuild(
+      DataSource database,
+      Sparql cellar,
+      ObservationRegistry observations,
+      Clock clock,
+      SearchRebuildProperties properties) {
     this.observations = observations;
     this.database = database;
     this.cellar = cellar;
     this.clock = clock;
+    this.properties = properties;
   }
 
-  @Scheduled(
-      initialDelayString = "${viewer.catalogue.search.start-delay:1h}",
-      fixedRateString = "${viewer.catalogue.search.check-every:1h}")
+  @Override
+  public void configureTasks(ScheduledTaskRegistrar registrar) {
+    var first = firstCheck();
+    LOG.info("The first check of the search index is in {}", first);
+    registrar.addFixedRateTask(new FixedRateTask(this::tick, properties.checkEvery(), first));
+  }
+
+  /**
+   * Returns the time from the start to the first check: none if the index has no act and {@link
+   * SearchRebuildProperties#startWhenEmpty}, else {@link SearchRebuildProperties#startDelay}.
+   */
+  Duration firstCheck() {
+    if (properties.startWhenEmpty()
+        && !DSL.using(database, SQLDialect.POSTGRES).fetchExists(CATALOGUE_SEARCH_WORK)) {
+      return Duration.ZERO;
+    }
+    return properties.startDelay();
+  }
+
   void tick() {
     try (var job = MDC.putCloseable("job", "search-rebuild")) {
       long start = System.nanoTime();
