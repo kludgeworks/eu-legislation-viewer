@@ -249,7 +249,7 @@ private fun TextOrState(
         }
 
         is ActPage.Failed -> {
-            FailedState(address, texts.preparation())
+            FailedState(address, texts)
         }
 
         is ActPage.NoText -> {

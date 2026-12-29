@@ -172,10 +172,44 @@ class TheActViewTest {
         render(AFTER, page(new ActPage.Failed(retry, failed, null, null), null), null, null);
     var not = render(AFTER, page(new ActPage.Failed(once, failed, null, null), null), null, null);
 
-    assertThat(again.select(".state").text()).isEqualTo("The preparation of this text failed.");
     assertThat(again.select("form.retry").attr("method")).isEqualTo("post");
-    assertThat(not.select(".state").text()).isEqualTo("The preparation of this text failed.");
     assertThat(not.select("form.retry")).isEmpty();
+  }
+
+  @Test
+  void aPageWhoseTextFailedNamesThatTextAndLinksToTheTextsOnEachSide() {
+    // The shape of 2015/1998 after 2025/920: its text of 21 May 2025 failed, between the texts
+    // after 2024/2108 and after 2026/449.
+    var failed = version(LocalDate.parse("2025-05-21"));
+    var before = line(reference("32024R2108", "2024/2108"), false, false, null);
+    var after = line(FEBRUARY_2026, false, false, MARCH);
+    var once = preparation(new Text.Failed(Failure.NO_FORMEX, null));
+    var address = AFTER.after(SEPTEMBER_2025.act());
+
+    var doc =
+        render(address, page(new ActPage.Failed(once, failed, before, after), null), null, null);
+
+    assertThat(doc.select(".act-text .state").text())
+        .isEqualTo(
+            "The preparation of the text of 21 May 2025 failed. EUR-Lex has this text ↗ (opens"
+                + " EUR-Lex).");
+    assertThat(doc.select(".act-text .state a").attr("href"))
+        .isEqualTo(failed.eurLex(Language.ENG).toString());
+    assertThat(doc.select(".act-text .sides a").eachText())
+        .containsExactly("Read the text after 2024/2108", "Read the text after 2026/449");
+    assertThat(doc.select(".act-text .sides a").eachAttr("href"))
+        .containsExactly(
+            address.after(new ActIdentifier("32024R2108")).href(),
+            address.after(FEBRUARY_2026.act()).href());
+    var adopted =
+        render(
+            address,
+            page(new ActPage.Failed(once, failed, line(ADOPTED, true, false, null), null), null),
+            null,
+            null);
+    assertThat(adopted.select(".act-text .sides a").text()).isEqualTo("Read 2015/1998 as adopted");
+    assertThat(adopted.select(".act-text .sides a").attr("href"))
+        .isEqualTo(address.adopted().href());
   }
 
   @Test
@@ -412,7 +446,7 @@ class TheActViewTest {
   }
 
   private static ActPage.ActLine line(
-      ActPage.Reference act, boolean adopted, boolean selected, LocalDate applies) {
+      ActPage.Reference act, boolean adopted, boolean selected, @Nullable LocalDate applies) {
     return new ActPage.ActLine(act, null, adopted, applies, List.of(), null, selected);
   }
 

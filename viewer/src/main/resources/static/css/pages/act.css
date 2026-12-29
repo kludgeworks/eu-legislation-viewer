@@ -264,6 +264,13 @@
       padding: var(--space-1) var(--space-2);
     }
 
+    /* The texts on each side of a text that failed. */
+    .sides {
+      list-style-type: "";
+      margin: var(--space-4) 0 0;
+      padding: 0;
+    }
+
     .retry {
       margin-block-start: var(--space-4);
     }
@@ -339,18 +346,31 @@
 
       .act-rails {
         align-self: start;
+        block-size: calc(100dvb - var(--scroll-top) - var(--space-6));
         display: flex;
         flex-direction: column;
         gap: var(--space-6);
         grid-area: rails;
         inset-block-start: var(--scroll-top);
-        max-block-size: calc(100dvb - var(--scroll-top) - var(--space-6));
         position: sticky;
+      }
+
+      /* The list takes at most half of the rail and scrolls as one. The outline takes the rest. */
+      .act-outline {
+        flex-basis: 0;
+        flex-grow: 1;
+      }
+
+      .act-acts {
+        max-block-size: 50%;
+      }
+
+      .lines {
+        max-block-size: none;
       }
 
       .act-outline,
       .act-acts {
-        flex-grow: 1;
         min-block-size: 0;
       }
     }
@@ -364,6 +384,7 @@
 
     .language-summary {
       cursor: pointer;
+      font-size: var(--text-s);
     }
 
     .languages {

@@ -6,6 +6,8 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web
 import androidx.compose.runtime.Composable
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActAddress
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Preparation
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage
+import dev.groknull.kludgeworks.eu.legislation.viewer.site.Link
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Message
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Say
 import dev.groknull.kludgeworks.eu.legislation.viewer.site.Swap
@@ -23,7 +25,9 @@ import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Button
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Form
+import org.jetbrains.compose.web.dom.Li
 import org.jetbrains.compose.web.dom.P
+import org.jetbrains.compose.web.dom.Ul
 
 /** The event of the stream after which the page loads its content (ActController.SETTLED). */
 private const val SETTLED = "settled"
@@ -78,16 +82,48 @@ internal fun Progress(preparation: Preparation) {
 }
 
 /**
- * Writes the state of a page whose preparation failed, and, if trying again may help, the form
- * that tries again (a `POST` to the address of the page).
+ * Writes the state of a page whose preparation failed: which text failed with its link to EUR-Lex,
+ * the links to the texts on each side of it, and, if trying again may help, the form that tries
+ * again (a `POST` to the address of the page).
  */
 @Composable
 internal fun FailedState(
     address: ActAddress,
-    preparation: Preparation?,
+    failed: ActPage.Failed?,
 ) {
-    P({ classes("state") }) { Say("act.text.failed") }
-    if (preparation?.retryable() == true) {
+    if (failed == null) {
+        P({ classes("state") }) { Say("act.text.failed") }
+        return
+    }
+    val version = failed.version()
+    val onEurLex = Link.saying(version.eurLex(address.language()).toString(), Message.of("act.text.failed.eurlex"))
+    P({ classes("state") }) {
+        Say(
+            Message
+                .of("act.text.failed.version")
+                .with("day", version.date())
+                .with("link", onEurLex.toEurLex()),
+        )
+    }
+    val sides = listOfNotNull(failed.before(), failed.after())
+    if (sides.isNotEmpty()) {
+        Ul({ classes("sides") }) {
+            for (line in sides) {
+                Li {
+                    if (line.adopted()) {
+                        A(href = address.adopted().href()) {
+                            Say(Message.of("act.text.failed.adopted").with("act", line.reference().cited()))
+                        }
+                    } else {
+                        A(href = address.after(line.reference().act()).href()) {
+                            Say(Message.of("act.text.failed.after").with("act", line.reference().cited()))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (failed.preparation().retryable()) {
         Form(attrs = {
             classes("retry")
             action(address.href())
