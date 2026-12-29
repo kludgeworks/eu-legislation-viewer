@@ -41,7 +41,7 @@ import org.springframework.test.context.TestPropertySource;
  *   <li>German: Formex that the converter does not handle.
  *   <li>Italian: the Formex of another version.
  *   <li>Swedish: Cellar does not answer.
- *   <li>Other languages: no Formex.
+ *   <li>Other languages: no Formex file, though each request is for a text that Cellar lists.
  * </ul>
  *
  * <p>{@code viewer.ingest.max-attempts} is 1, so a job is tried once. A job that cannot be built
@@ -86,7 +86,7 @@ class IngestModuleIT {
     "FRA, OUT_OF_SCOPE, false",
     "ITA, MISFILED, false",
     "DEU, UNSUPPORTED, false",
-    "GLE, NO_FORMEX, false",
+    "GLE, UNAVAILABLE, true",
     "SWE, UNAVAILABLE, true"
   })
   void failsAndTellsWhy(Language language, Failure failure, boolean retryable, Scenario scenario) {
@@ -136,6 +136,18 @@ class IngestModuleIT {
     assertThat(progress.failure()).isEqualTo(Failure.UNAVAILABLE);
     // The retry starts again from the first attempt.
     assertThat(progress.attempts()).isEqualTo(1);
+  }
+
+  @Test
+  void triesAgainATextThatCellarGaveNoFormexFileOf(Scenario scenario) {
+    requested(scenario, "32024R2867", Language.GLE, Reason.NEEDED)
+        .andWaitForStateChange(() -> finished("32024R2867", Language.GLE))
+        .andVerify(finished -> assertThat(finished).isPresent());
+
+    requested(scenario, "32024R2867", Language.GLE, Reason.RETRIED)
+        .andWaitForStateChange(
+            () -> failures("32024R2867", Language.GLE), failures -> failures == 2)
+        .andVerify(failures -> assertThat(starts("32024R2867", Language.GLE)).isEqualTo(2));
   }
 
   @Test

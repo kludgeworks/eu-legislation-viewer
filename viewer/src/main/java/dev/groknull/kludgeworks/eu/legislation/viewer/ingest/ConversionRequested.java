@@ -6,7 +6,8 @@ import org.jmolecules.event.annotation.DomainEvent;
 
 /**
  * The text of a version in a language is asked for: ingest is to convert its Formex. Another module
- * publishes this, and ingest answers with its own events.
+ * publishes this, and ingest answers with its own events. It asks only for a version that Cellar
+ * lists with Formex in the language.
  *
  * <ul>
  *   <li>If ingest queues the conversion, a worker runs it. {@link ConversionStarted} follows, then
