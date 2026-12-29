@@ -3,11 +3,14 @@ Feature: The neighbours of a difference
   The Synopsis shows the occurrences near a difference that are the same in the two texts: the
   neighbours. Each neighbour says which act last made it as it is.
 
+  @principle:where-a-change-shows
+  @principle:a-corrigendum-corrects
+  @principle:days-from-cellar
   Rule: last-change-of-a-neighbour · What last made a neighbour as it is
     # @start region="last-change-of-a-neighbour"
     Next to a neighbour, the Synopsis says what last made it as it is. That is the act that its tags
-    name and that was last (tagged-act-was-last). A corrigendum corrects and does not change the act
-    (corrigendum-corrects), so it does not count. If the tags name no such act, the neighbour is as
+    name and that was last. A corrigendum corrects and does not change the act, so it does not
+    count. If the tags name no such act, the neighbour is as
     in the original act. Its date comes from the dates of that act, or of the original act.
     # @end
 

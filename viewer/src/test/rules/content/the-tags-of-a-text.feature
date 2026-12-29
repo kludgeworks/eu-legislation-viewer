@@ -3,6 +3,7 @@ Feature: The tags of a text
   A tag of a consolidated text names an amending act and what it did to a part of the text:
   replaced, inserted, deleted or renumbered. The content module reads the tags of each text.
 
+  @principle:where-a-change-shows
   Rule: tags-of-an-occurrence · The tags of an occurrence
     # @start region="tags-of-an-occurrence"
     An occurrence's tags are its own, each one time and in order. An occurrence without tags gets

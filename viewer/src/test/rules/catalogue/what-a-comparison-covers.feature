@@ -4,6 +4,7 @@ Feature: What a comparison covers
   law on two days, From and To, in a language. The days are those of the timeline of the act in
   the language.
 
+  @principle:one-version-unchanged
   Rule: a-comparison-is-of-two-versions · A comparison is of two versions
     # @start region="a-comparison-is-of-two-versions"
     A comparison is between the first days of two versions, the earlier first.
@@ -21,6 +22,7 @@ Feature: What a comparison covers
       Given the act 2015/1998 as Cellar has it
       Then no comparison is at 7 June 2017 and 29 February 2016
 
+  @principle:one-version-unchanged
   Rule: one-version-a-day-in-each-language · One version a day in each language
     # @start region="one-version-a-day-in-each-language"
     The original text and a consolidation can start on the same day in different languages. The
@@ -68,12 +70,13 @@ Feature: What a comparison covers
       And the viewer makes its texts where the converter has a sample
       Then the text of 20 February 2025 tags 2019/2072 only at deleted provisions that it keeps
 
+  @principle:a-corrigendum-corrects
+  @principle:acts-between-the-texts
   Rule: the-acts-between-two-versions · The acts between two versions
     # @start region="the-acts-between-two-versions"
-    The acts between two versions are the acts that the versions after From include
-    (the-acts-a-version-includes). To is the last of these versions. The acts are in the order of
-    the versions. They include corrigenda. The amending acts between two days do not include the
-    corrigenda (the-amending-acts-between-two-days).
+    The acts between two versions are the acts that the versions after From include. To is the
+    last of these versions. The acts are in the order of the versions. They include corrigenda. The
+    amending acts between two days do not include the corrigenda.
     # @end
 
     Example: An act that a version between includes, and a corrigendum
@@ -94,6 +97,7 @@ Feature: What a comparison covers
       Given the act 767/2008 as Cellar has it
       Then the acts between the versions of 18 October 2013 and of 29 December 2017 do not include 2017/2226
 
+  @principle:acts-between-the-texts
   Rule: one-act-between-the-versions · The changes of one act
     # @start region="one-act-between-the-versions"
     A comparison can show the changes of one act only if that act is between its two versions.

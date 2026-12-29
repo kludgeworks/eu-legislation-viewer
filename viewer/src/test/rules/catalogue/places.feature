@@ -7,6 +7,7 @@ Feature: Places
 
   A live provision is a provision that is not a kept deletion and is not in a kept deletion.
 
+  @principle:where-a-change-shows
   Rule: a-place-is-the-occurrences-it-names · A place is the occurrences of the text that it names
     # @start region="a-place-is-the-occurrences-it-names"
     A place is the occurrence of the text that it names. A part of an occurrence that the text does
@@ -76,6 +77,7 @@ Feature: Places
       And the viewer makes its texts where the converter has a sample
       Then in the text of 31 December 2021, the change of 2022/1174 at annex appendix 8-B unnumbered paragraph 2 indent 1 point (b) is no occurrence
 
+  @principle:where-a-change-shows
   Rule: a-place-the-text-does-not-have · A place that the text does not have
     # @start region="a-place-the-text-does-not-have"
     A place that the text does not have is in the occurrence that holds it. For example, a point

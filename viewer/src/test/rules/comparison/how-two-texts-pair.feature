@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+@principle:how-parts-pair
 Feature: How the occurrences of two texts pair
   A comparison first finds which occurrence of the later text is which occurrence of the earlier
   text: the pairing. Then it compares each pair. It shows an occurrence of the later text that

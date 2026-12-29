@@ -5,6 +5,7 @@ Feature: The text a comparison shows
   and those that the converter has a sample of: the viewer makes no text of a version without a
   sample.
 
+  @principle:one-version-unchanged
   Rule: the-text-for-a-day · The text that a comparison shows for a day
     # @start region="the-text-for-a-day"
     The comparison shows the text of the version that applies on the day. There is one exception:
@@ -47,6 +48,8 @@ Feature: The text a comparison shows
       Given the act 2015/1998 as Cellar has it
       Then for 1 January 2015, a comparison shows no text
 
+  @principle:where-a-change-shows
+  @principle:where-the-text-is-not-the-law
   Rule: changes-that-do-not-apply-yet · Changes in a text that do not yet apply on the day
     # @start region="changes-that-do-not-apply-yet"
     A comparison can show a text with a change that does not yet apply on the day. That change

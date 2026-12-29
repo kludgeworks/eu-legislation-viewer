@@ -3,6 +3,7 @@ Feature: The changes of one act
   The reader can limit a comparison to the changes of one act. The page of an amending act shows
   them.
 
+  @principle:where-a-change-shows
   Rule: chapter-the-annex-keeps-flat · The changes of an act in a chapter that the annex keeps flat
     # @start region="chapter-the-annex-keeps-flat"
     Cellar can give a chapter of an annex as the place of a change, while the text keeps the chapter
@@ -16,6 +17,7 @@ Feature: The changes of one act
       When the reader asks for the changes of 2019/413 at annex chapter 5
       Then its changes are 2 differences in Attachment 5-A
 
+  @principle:where-a-change-shows
   Rule: differences-at-a-place · The differences at the place of a change
     # @start region="differences-at-a-place"
     The differences at a place are the differences of its occurrences and of the occurrences in
@@ -101,6 +103,7 @@ Feature: The changes of one act
   # The decisions of the viewer
 
   # The owner decided this rule on 7 December 2026.
+  @principle:no-guess
   Rule: this-act-or-a-different-act · The changes that count for one act
     # @start region="this-act-or-a-different-act"
     A difference is a change of the act that made it. It keeps the name of that act. A difference
