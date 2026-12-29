@@ -55,6 +55,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.SequencedSet;
 import java.util.Set;
 import java.util.function.Function;
@@ -950,5 +951,16 @@ public class WhoMadeIt {
                 result.appeared(),
                 facts.included(),
                 modificationWithoutAnAct(kind))));
+  }
+
+  /** Returns the acts of the tags, then those that only Cellar names, each with what it did. */
+  public Map<ActIdentifier, Modification> tagsElseCellar(
+      SequencedMap<ActIdentifier, Modification> byTags,
+      SequencedMap<ActIdentifier, Modification> byCellar) {
+    return new WhoMadeADifference.TagsElseCellar(
+            new WhoMadeADifference.ActsNamed(byTags, byCellar, Map.of()))
+        .answer()
+        .map(WhoMadeADifference.Named::acts)
+        .orElseGet(Map::of);
   }
 }

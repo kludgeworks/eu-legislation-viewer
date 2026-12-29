@@ -239,6 +239,11 @@ public class HistoryService implements Histories {
     return theHistory.applying(act, each, placeDays);
   }
 
+  @Override
+  public WholeActDates wholeActDates(Act act, ActIdentifier each) {
+    return theHistory.wholeActDates(act, each);
+  }
+
   private LocalDate today() {
     return today.today();
   }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ActPage.Citation;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Comparison.Side;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Context;
@@ -9,6 +10,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -157,5 +159,67 @@ public final class Differ {
    */
   static Element footnotes(List<Element> footnotes) {
     return new Element("footnotes", Map.of(ShownOccurrence.NOTES, "true"), footnotes, "");
+  }
+
+  /** Returns how the text cites the occurrence {@code eId}. Empty if the text does not have it. */
+  public Optional<Citation> citation(Element text, Tagging tags, String eId) {
+    return Optional.ofNullable(Occurrences.of(text, tags).get(eId))
+        .map(occurrence -> Comparer.sibling(wording, occurrence))
+        .map(sibling -> Citation.of(sibling.kind(), sibling.num()));
+  }
+
+  /** An occurrence in the two stored texts, without the marks of a comparison. */
+  @ValueObject
+  public record BeforeAndAfter(@Nullable Element before, @Nullable Element after) {}
+
+  /** Returns the title of the act in two texts. */
+  public BeforeAndAfter titles(Element earlier, Element later) {
+    return new BeforeAndAfter(longTitle(earlier), longTitle(later));
+  }
+
+  /** Returns the occurrence {@code eId} of the later text, and the occurrence that it was. */
+  public BeforeAndAfter paired(
+      Element earlier, Tagging earlierTags, Element later, Tagging laterTags, String eId) {
+    var before = Occurrences.of(earlier, earlierTags);
+    var after = Occurrences.of(later, laterTags);
+    var is = after.get(eId);
+    var was = is == null ? before.get(eId) : pairs.pairing(before, after).was(is);
+    return new BeforeAndAfter(was == null ? null : was.element(), is == null ? null : is.element());
+  }
+
+  /**
+   * Returns the wording of {@code difference} in the two texts. A deletion or an insertion has one
+   * side.
+   */
+  public BeforeAndAfter wording(
+      Element earlier,
+      Tagging earlierTags,
+      Element later,
+      Tagging laterTags,
+      Difference difference) {
+    var eId = difference.eId();
+    return switch (difference.kind()) {
+      case DELETED -> {
+        var was = Occurrences.of(earlier, earlierTags).get(eId);
+        yield new BeforeAndAfter(was == null ? null : was.element(), null);
+      }
+      case INSERTED -> {
+        var is = Occurrences.of(later, laterTags).get(eId);
+        yield new BeforeAndAfter(null, is == null ? null : is.element());
+      }
+      case CHANGED -> {
+        var pair = paired(earlier, earlierTags, later, laterTags, eId);
+        yield pair.after() == null ? new BeforeAndAfter(null, null) : pair;
+      }
+    };
+  }
+
+  private static @Nullable Element longTitle(Element text) {
+    return text.children().stream()
+        .filter(child -> child.name().equals("preface"))
+        .flatMap(preface -> preface.children().stream())
+        .filter(child -> child.name().equals("longTitle"))
+        .findFirst()
+        .orElse(null);
   }
 }

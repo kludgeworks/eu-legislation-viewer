@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.History;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.LawOverTime;
@@ -131,6 +132,19 @@ public class TheHistory {
    */
   public Optional<Applying> applying(Act act, ActIdentifier each, Set<LocalDate> placeDays) {
     return dates.applying(dates.of(act, each), placeDays);
+  }
+
+  /**
+   * Returns the day from which the whole of {@code each}, the act itself or an act that amends it,
+   * applies ({@link WholeActAppliesFrom}), with its date, or the dates that are known without it.
+   */
+  public Histories.WholeActDates wholeActDates(Act act, ActIdentifier each) {
+    return switch (dates.of(act, each).appliesFrom()) {
+      case WhenAnActApplies.WholeAct.From(var date) ->
+          new Histories.WholeActDates(date.date(), List.of(date));
+      case WhenAnActApplies.WholeAct.NotKnown(_, var known) ->
+          new Histories.WholeActDates(null, known);
+    };
   }
 
   /** Returns the order of the amending acts of {@code act}: the oldest is first. */

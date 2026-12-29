@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -180,4 +181,24 @@ public interface Histories {
    * @param placeDays the days that Cellar gives for the place. Empty for the act as a whole.
    */
   Optional<Applying> applying(Act act, ActIdentifier each, Set<LocalDate> placeDays);
+
+  /**
+   * Returns the day from which the whole of {@code each} applies, the act itself or an act that
+   * amends it.
+   */
+  WholeActDates wholeActDates(Act act, ActIdentifier each);
+
+  /**
+   * The day from which a whole act applies.
+   *
+   * @param from the day. Null if the data does not tell it.
+   * @param clauses the date of that day, or the dates that are known without it: a placeholder, or
+   *     the days of the Member States
+   */
+  @ValueObject
+  record WholeActDates(@Nullable LocalDate from, List<ActDate> clauses) {
+    public WholeActDates {
+      clauses = List.copyOf(clauses);
+    }
+  }
 }

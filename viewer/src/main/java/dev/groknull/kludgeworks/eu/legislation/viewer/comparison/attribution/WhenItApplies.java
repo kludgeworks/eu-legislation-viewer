@@ -6,6 +6,7 @@ import static java.util.Comparator.naturalOrder;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ChangeOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
@@ -166,5 +167,10 @@ public class WhenItApplies {
       case LastChangeOfANeighbour.Last.AsAdopted() ->
           new LastChange.Original(of(act.id(), Set.of(), applying).orElse(null));
     };
+  }
+
+  /** Returns the clause that sets the date of {@code applying} ({@link TheClauseOfTheDate}). */
+  public Optional<Applicability> clause(ActIdentifier amending, Applying applying) {
+    return new TheClauseOfTheDate(amending, applying).answer();
   }
 }
