@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -43,6 +44,8 @@ public record ActAddress(
   private static final String WITH = "with";
   private static final String CHANGES = "changes";
   private static final String HIDDEN = "hidden";
+  private static final String CORRIGENDUM = "corrigendum";
+  private static final Pattern DAY = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
   /** The text of an act that a page shows. */
   public sealed interface Text {
@@ -179,6 +182,9 @@ public record ActAddress(
     } else {
       return Optional.empty();
     }
+    if (endsWithADay(segments.subList(0, languageAt))) {
+      return Optional.empty();
+    }
     try {
       var language = Language.ofCode(segments.get(languageAt));
       var eli = new Eli(String.join("/", segments.subList(0, languageAt)));
@@ -186,5 +192,16 @@ public record ActAddress(
     } catch (IllegalArgumentException e) {
       return Optional.empty();
     }
+  }
+
+  /**
+   * Returns whether the ELI ends with a day, as the address of a text on a day does. The day of a
+   * corrigendum is part of its ELI.
+   */
+  private static boolean endsWithADay(List<String> eli) {
+    var size = eli.size();
+    return size > 0
+        && DAY.matcher(eli.get(size - 1)).matches()
+        && (size < 2 || !eli.get(size - 2).equals(CORRIGENDUM));
   }
 }

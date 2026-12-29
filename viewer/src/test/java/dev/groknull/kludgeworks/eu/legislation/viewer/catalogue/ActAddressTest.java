@@ -143,6 +143,15 @@ class ActAddressTest {
   }
 
   @Test
+  void readsTheDayOfACorrigendumAtTheEndOfAnEli() {
+    var address = ActAddress.parse("/eli/dir/2015/2366/corrigendum/2018-04-23/eng", null, null);
+
+    assertThat(address)
+        .hasValueSatisfying(each ->
+            assertThat(each.eli().path()).isEqualTo("dir/2015/2366/corrigendum/2018-04-23"));
+  }
+
+  @Test
   void readsTheCompareParameter() {
     assertThat(ActAddress.parse("/eli/reg_impl/2015/1998/eng/after/32026R0449", "32021R0255", null))
         .hasValue(
@@ -175,6 +184,8 @@ class ActAddressTest {
         "/eli/reg_impl/2015/1998/eng/before/32026R0449",
         "/eli/reg_impl/2015/1998/eng/adopted/2026-01-01",
         "/eli/reg_impl/2015/1998/eng/2026-03-22",
+        "/eli/reg_impl/2015/1998/2026-10-01/eng",
+        "/eli/reg_impl/2015/1998/2026-10-01/eng/after/32026R0449",
         "/eli//2015/1998/eng",
         "/eli/reg_impl/2015/1998/eng/adopted/extra/segments",
         "/act/reg_impl/2015/1998/eng",
