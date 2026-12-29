@@ -253,9 +253,8 @@ Feature: The history of an act
     The occurrences of a change are the occurrences of its place in the first text of its amending
     act. If that text does not have the place, they are the occurrences of the place in the text
     before it. A part that the text does not number, such as a sentence, is in the occurrence that
-    holds it (a-place-is-the-occurrences-it-names). If the two texts do not have the place, the
-    change has no occurrences, also if an occurrence of the text holds the place
-    (a-place-the-text-does-not-have).
+    holds it. If the two texts do not have the place, the change has no occurrences, also if an
+    occurrence of the text holds the place.
     # @end
 
     Example: The first text of the act has the place
@@ -509,11 +508,10 @@ Feature: The history of an act
 
   Rule: the-amending-acts-between-two-days · The amending acts between two days
     # @start region="the-amending-acts-between-two-days"
-    The amending acts between two days are the acts that some versions include
-    (the-acts-a-version-includes). These versions start after the version of the earlier day. The
-    last of them is the version of the later day. An earlier version can include an act. A later
-    part of the act can then start to apply on the first day of one of these versions
-    (the-days-of-change). Then the act is also between the two days.
+    The amending acts between two days are the acts that some versions include. These versions
+    start after the version of the earlier day. The last of them is the version of the later day.
+    An earlier version can include an act. A later part of the act can then start to apply on the
+    first day of one of these versions. Then the act is also between the two days.
 
     The acts are in the order of the versions. A corrigendum is not an amending act. If a day is
     before the first version of the act, there are none: the act has no text on that day. For one

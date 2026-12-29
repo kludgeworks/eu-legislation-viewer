@@ -9,8 +9,7 @@ Feature: The versions of an act
     The original text starts on the entry into force of the act.
 
     If the whole act applies provisionally before it enters into force, the original text starts
-    on the first day from which it applies provisionally. From that day, the act binds the parties
-    (applies-provisionally).
+    on the first day from which it applies provisionally. From that day, the act binds the parties.
 
     A consolidation can start before the entry into force, for example after a corrigendum. Then
     the original text starts on its date of document, if that day is before the consolidation. So

@@ -16,6 +16,14 @@ class RulesWikiTest {
   private static final String AROUND =
       "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution";
 
+  private static final String TAGS =
+      """
+      Feature: The tags of a text
+        Rule: tags-of-an-occurrence · The tags of an occurrence
+          Example: One
+            Given a text
+      """;
+
   @Test
   void refusesARuleWithoutANameOrAnExampleAndAnExampleOutsideARule() {
     var errors =
@@ -302,6 +310,91 @@ class RulesWikiTest {
     assertThat(Objects.requireNonNull(after.get("TAGS/tags-of-an-occurrence")).lines())
         .contains("@known-bug", "    two")
         .isNotEqualTo(Objects.requireNonNull(before.get("TAGS/tags-of-an-occurrence")).lines());
+  }
+
+  @Test
+  void keepsTheParagraphsAndTheListsOfADescription() {
+    var document =
+        document(
+            """
+            Feature: Tags
+              A tag names an act.
+              It is in the text.
+
+              A tag tells one of these:
+              - what the act replaced or
+                inserted
+              - what the act deleted
+              The content module reads the tags.
+
+              Rule: tags-of-an-occurrence · The tags of an occurrence
+                The first case that applies gives the tags:
+                1. its own tags
+                2. the tags of the occurrence
+                   that holds it
+
+                Example: One
+                  Given a text
+            """);
+
+    var page =
+        RulesWiki.page(
+            document, new RulesWiki.Run(List.of(document), Map.of()), null, null, null, Map.of());
+
+    assertThat(page.markdown())
+        .contains(
+            """
+            A tag names an act. It is in the text.
+
+            A tag tells one of these:
+
+            - what the act replaced or inserted
+            - what the act deleted
+
+            The content module reads the tags.
+            """)
+        .contains(
+            """
+            The first case that applies gives the tags:
+
+            1. its own tags
+            2. the tags of the occurrence that holds it
+            """);
+  }
+
+  @Test
+  void refusesALinkOfThePrinciplesToARuleThatIsNotInItsFeature() {
+    var documents = List.of(document(TAGS, "content/the-tags-of-a-text.feature"));
+
+    assertThat(
+            RulesWiki.principles(
+                """
+                - [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)
+                - [`tags-of-a-cell`](content/the-tags-of-a-text.feature)
+                - [`tags-of-an-occurrence`](comparison/who-made-a-change.feature)
+                """,
+                documents))
+        .containsExactly(
+            "the principles page links to tags-of-a-cell, which is no rule of"
+                + " content/the-tags-of-a-text.feature",
+            "the principles page links to comparison/who-made-a-change.feature, which is no feature"
+                + " file");
+    assertThat(RulesWiki.principles("No link.", documents))
+        .containsExactly("the principles page links to no rule");
+  }
+
+  @Test
+  void linksThePrinciplesToTheRuleOnThePageOfItsFeature() {
+    var documents = List.of(document(TAGS, "content/the-tags-of-a-text.feature"));
+
+    assertThat(
+            RulesWiki.home(
+                "- `the-tags-of-a-text`:"
+                    + " [`tags-of-an-occurrence`](content/the-tags-of-a-text.feature)\n",
+                documents))
+        .isEqualTo(
+            "- `the-tags-of-a-text`: [`tags-of-an-occurrence`]"
+                + "(The-tags-of-a-text#tags-of-an-occurrence--the-tags-of-an-occurrence)\n");
   }
 
   private static GherkinDocument document(String feature) {

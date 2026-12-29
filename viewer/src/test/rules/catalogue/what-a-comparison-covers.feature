@@ -70,10 +70,9 @@ Feature: What a comparison covers
 
   Rule: the-acts-between-two-versions · The acts between two versions
     # @start region="the-acts-between-two-versions"
-    The acts between two versions are the acts that the versions after From include
-    (the-acts-a-version-includes). To is the last of these versions. The acts are in the order of
-    the versions. They include corrigenda. The amending acts between two days do not include the
-    corrigenda (the-amending-acts-between-two-days).
+    The acts between two versions are the acts that the versions after From include. To is the
+    last of these versions. The acts are in the order of the versions. They include corrigenda. The
+    amending acts between two days do not include the corrigenda.
     # @end
 
     Example: An act that a version between includes, and a corrigendum

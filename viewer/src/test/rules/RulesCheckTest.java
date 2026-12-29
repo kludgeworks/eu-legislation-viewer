@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.build.rules.RuleDocs;
 import dev.groknull.kludgeworks.build.rules.RulesApplied;
 import dev.groknull.kludgeworks.build.rules.RulesWiki;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,13 @@ class RulesCheckTest {
 
     assertThat(features).isNotEmpty();
     assertThat(RulesWiki.check(features)).isEmpty();
+  }
+
+  @Test
+  void eachRuleThatThePrinciplesNameIsARuleOfItsFeature() throws Exception {
+    var page = Files.readString(folder().resolve("principles.md"));
+
+    assertThat(RulesWiki.principles(page, RulesWiki.features(folder()))).isEmpty();
   }
 
   @Test

@@ -57,8 +57,12 @@ import org.jspecify.annotations.Nullable;
  * <p>Under each rule, a page names the record that applies it (saved beside each run in {@value
  * RulesApplied#FILE}), linked to its source on GitHub at the commit, or on main.
  *
+ * <p>The principles page ({@code viewer/src/test/rules/principles.md}) is the home page. Its links
+ * to a rule in a feature file go to the rule on the page of its feature.
+ *
  * <pre>{@code
- * RulesWiki --out DIR [--released DIR --version v2026.11.17] [--commit SHA] RUN.ndjson...
+ * RulesWiki --out DIR [--principles FILE] [--released DIR --version v2026.11.17] [--commit SHA]
+ *     RUN.ndjson...
  * }</pre>
  */
 public final class RulesWiki {
@@ -73,6 +77,13 @@ public final class RulesWiki {
 
   /** The tag of an issue's number in the Issues database. */
   private static final Pattern ISSUE = Pattern.compile("^@(ISS-\\d+)$");
+
+  /** A link of the principles page to a rule: the name of the rule, then its feature file. */
+  private static final Pattern RULE_LINK =
+      Pattern.compile("\\[`([^`]+)`]\\(([^)\\s]+\\.feature)\\)");
+
+  /** A line that starts an item of a list: a dash, or a number and a full stop. */
+  private static final Pattern ITEM = Pattern.compile("^(?:-|\\d+\\.) ");
 
   /** Where Notion opens a page by its prefixed unique id. */
   private static final String NOTION = "https://www.notion.so/";
@@ -100,6 +111,7 @@ public final class RulesWiki {
 
   public static void main(String[] args) throws IOException {
     Path out = null;
+    Path principles = null;
     Path released = null;
     String version = null;
     String commit = null;
@@ -107,6 +119,7 @@ public final class RulesWiki {
     for (var i = 0; i < args.length; i++) {
       switch (args[i]) {
         case "--out" -> out = Path.of(args[++i]);
+        case "--principles" -> principles = Path.of(args[++i]);
         case "--released" -> released = Path.of(args[++i]);
         case "--version" -> version = args[++i];
         case "--commit" -> commit = args[++i];
@@ -115,8 +128,8 @@ public final class RulesWiki {
     }
     if (out == null || runs.isEmpty() || (released != null && version == null)) {
       System.err.println(
-          "Usage: RulesWiki --out DIR [--released DIR --version VERSION] [--commit SHA]"
-              + " RUN.ndjson...");
+          "Usage: RulesWiki --out DIR [--principles FILE] [--released DIR --version VERSION]"
+              + " [--commit SHA] RUN.ndjson...");
       System.exit(2);
       return;
     }
@@ -129,7 +142,11 @@ public final class RulesWiki {
       }
     }
     var byRule = RulesApplied.byRule(RulesApplied.grouped(applied, run.documents()));
-    var errors = check(run.documents());
+    var errors = new ArrayList<>(check(run.documents()));
+    var home = principles == null ? null : Files.readString(principles);
+    if (home != null) {
+      errors.addAll(principles(home, run.documents()));
+    }
     if (!errors.isEmpty()) {
       errors.forEach(error -> System.err.println("error: " + error));
       System.exit(1);
@@ -137,7 +154,11 @@ public final class RulesWiki {
     }
     var before = released == null ? null : rules(features(released));
     Files.createDirectories(out);
-    var sidebar = new StringBuilder("**Business rules**\n\n");
+    var sidebar = new StringBuilder(1024).append("**Business rules**\n\n");
+    if (home != null) {
+      Files.writeString(out.resolve("Home.md"), home(home, run.documents()));
+      sidebar.append("- [[Principles|Home]]\n");
+    }
     for (var document : run.documents()) {
       var feature = feature(document);
       var page = page(document, run, before, version, commit, byRule);
@@ -289,6 +310,68 @@ public final class RulesWiki {
       }
     }
     return errors;
+  }
+
+  /**
+   * Each link of the principles page to a rule names a rule of that feature file. The page links to
+   * one rule or more.
+   */
+  public static List<String> principles(String page, List<GherkinDocument> documents) {
+    var errors = new ArrayList<String>();
+    var links = RULE_LINK.matcher(page).results().toList();
+    if (links.isEmpty()) {
+      errors.add("the principles page links to no rule");
+    }
+    for (var link : links) {
+      var rule = link.group(1);
+      var file = link.group(2);
+      var document = document(file, documents);
+      if (document.isEmpty()) {
+        errors.add("the principles page links to " + file + ", which is no feature file");
+      } else if (!rules(List.of(document.orElseThrow()))
+          .containsKey(RulesApplied.key(RulesApplied.group(document.orElseThrow()), rule))) {
+        errors.add("the principles page links to " + rule + ", which is no rule of " + file);
+      }
+    }
+    return errors;
+  }
+
+  /** The principles page for the wiki: each link to a rule goes to the rule on its feature page. */
+  static String home(String page, List<GherkinDocument> documents) {
+    return RULE_LINK
+        .matcher(page)
+        .replaceAll(link -> {
+          var document = document(link.group(2), documents).orElseThrow();
+          var text =
+              rules(List.of(document))
+                  .get(RulesApplied.key(RulesApplied.group(document), link.group(1)));
+          return Matcher.quoteReplacement(
+              "[`"
+                  + link.group(1)
+                  + "`]("
+                  + slug(feature(document).getName())
+                  + "#"
+                  + anchor(Objects.requireNonNull(text))
+                  + ")");
+        });
+  }
+
+  /** The document of a feature file, by its path from the folder of the rules. */
+  private static Optional<GherkinDocument> document(String file, List<GherkinDocument> documents) {
+    return documents.stream()
+        .filter(each -> {
+          var uri = each.getUri().orElse("");
+          return uri.equals(file) || uri.endsWith("/" + file);
+        })
+        .findFirst();
+  }
+
+  /** The anchor of the heading of a rule, as GitHub makes it from the heading. */
+  private static String anchor(Text text) {
+    return (text.id() + " · " + text.title())
+        .toLowerCase(Locale.ROOT)
+        .replaceAll("[^\\p{L}\\p{N} _-]", "")
+        .replace(' ', '-');
   }
 
   /** The features in {@code folder} and the folders in it. */
@@ -451,7 +534,7 @@ public final class RulesWiki {
       body.append("## ").append(text.id()).append(" · ").append(text.title()).append(state);
       body.append("\n\n");
       tags(body, text.rule().getTags());
-      body.append(paragraph(text.rule().getDescription())).append("\n\n");
+      body.append(markdown(text.rule().getDescription())).append("\n\n");
       appliedBy(
           body,
           applied.getOrDefault(RulesApplied.key(text.group(), text.id()), List.of()),
@@ -508,7 +591,7 @@ public final class RulesWiki {
           .append(count(removed.size(), "removed"))
           .append(".\n\n");
     }
-    md.append(paragraph(feature.getDescription())).append("\n\n").append(body);
+    md.append(markdown(feature.getDescription())).append("\n\n").append(body);
     md.append("---\n\n_Generated from `")
         .append(document.getUri().orElse("?").replaceFirst("^classpath:", ""))
         .append('`')
@@ -623,6 +706,37 @@ public final class RulesWiki {
 
   private static String paragraph(String description) {
     return description.lines().map(String::strip).collect(Collectors.joining(" ")).strip();
+  }
+
+  /**
+   * A description as Markdown: its paragraphs, and its lists with one item on each line. A line
+   * indented more than its item continues the item.
+   */
+  static String markdown(String description) {
+    var md = new StringBuilder();
+    var item = false;
+    var blank = false;
+    var indent = 0;
+    for (var line : description.lines().toList()) {
+      var text = line.strip();
+      if (text.isEmpty()) {
+        blank = !md.isEmpty();
+        continue;
+      }
+      var at = line.length() - line.stripLeading().length();
+      if (ITEM.matcher(text).find()) {
+        md.append(md.isEmpty() ? "" : item && !blank ? "\n" : "\n\n").append(text);
+        item = true;
+        indent = at;
+      } else if (!blank && !md.isEmpty() && (!item || at > indent)) {
+        md.append(' ').append(text);
+      } else {
+        md.append(md.isEmpty() ? "" : "\n\n").append(text);
+        item = false;
+      }
+      blank = false;
+    }
+    return md.toString();
   }
 
   private static String count(int n, String what) {

@@ -236,7 +236,7 @@ Feature: Who made a change, and from when
 
   Rule: first-text-with-the-change · The first text that has a change of no named act
     # @start region="first-text-with-the-change"
-    The sidenote can name no act for a difference (no-act-named). It then names the first text
+    The sidenote can name no act for a difference. It then names the first text
     that has the change, and the acts that this text consolidates. To find this text:
     1. Start at the text of the earlier day.
     2. Compare each text with the next text. Stop at the text of the later day.
