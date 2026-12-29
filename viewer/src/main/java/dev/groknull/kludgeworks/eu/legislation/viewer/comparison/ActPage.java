@@ -99,10 +99,10 @@ public record ActPage(
    * The texts of the page are not known, because a text failed.
    *
    * @param version the version whose text failed
-   * @param before the act whose page reads a text before that version: the last act in the list of
-   *     amending acts whose first text comes before it. Null if none.
+   * @param before the last act in the list of amending acts whose first text comes before that
+   *     version and whose page can show a text. Null if none.
    * @param after the first act in the list of amending acts whose first text comes after that
-   *     version. Null if none.
+   *     version and whose page can show a text. Null if none.
    */
   @ValueObject
   public record Failed(

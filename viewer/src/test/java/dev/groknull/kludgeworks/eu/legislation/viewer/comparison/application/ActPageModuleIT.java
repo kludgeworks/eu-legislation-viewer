@@ -283,20 +283,21 @@ class ActPageModuleIT {
             ActPage.Failed.class,
             failed -> {
               assertThat(failed.version().celex()).isEqualTo("02015R1998-20250521");
-              // The page of the act just before fails too, so the act as adopted is the link.
-              assertThat(Objects.requireNonNull(failed.before()).reference().act())
-                  .isEqualTo(AVSEC);
+              // The pages of the acts before fail too, and the fixtures have no text as adopted.
+              assertThat(failed.before()).isNull();
               assertThat(Objects.requireNonNull(failed.after()).reference().act())
                   .isEqualTo(FEBRUARY_2026);
             });
   }
 
   @Test
-  void failsThePageOfAnActWhoseTextsRunThroughAFailedText() {
+  void failsThePagesOfTheActsBeforeAFailedText() {
     var page =
         pages.open(AVSEC, ENGLISH, new Selection.After(new ActIdentifier("32024R2108")), null);
 
     assertThat(page.texts()).isInstanceOf(ActPage.Failed.class);
+    assertThat(pages.open(AVSEC, ENGLISH, new Selection.Adopted(), null).texts())
+        .isInstanceOf(ActPage.Failed.class);
   }
 
   @Test
@@ -312,20 +313,12 @@ class ActPageModuleIT {
     assertThat(pages.hasAHistory(page, new ProvisionId.Deleted(POINT_C.eId()))).isFalse();
   }
 
-  /**
-   * The rules the-history-of-a-provision and the-link-to-a-history: an act replaced the point that
-   * holds the point whole.
-   */
+  /** An act replaced the point that holds the point whole: its line names the holder. */
   @Test
-  void opensTheHistoryOfAPointInAPointThatAnActReplacedWhole() {
+  void namesTheHolderInTheHistoryOfAPointInAPointThatAnActReplacedWhole() {
     var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
     var point = new ProvisionId.Occurrence("anx/pnt_1.2.3.1");
 
-    assertThat(pages.hasAHistory(page, point)).isTrue();
-    assertThat(page.withALink())
-        .contains(new ProvisionId.Occurrence("anx/pnt_1.2.3"))
-        .doesNotContain(point)
-        .hasSize(376);
     assertThat(pages.history(page, point))
         .hasValueSatisfying(history -> {
           assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "1.2.3.1"));

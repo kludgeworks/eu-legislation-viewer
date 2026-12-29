@@ -28,7 +28,10 @@ public class ImageBinding(
 internal val LocalChangeSign: ProvidableCompositionLocal<(@Composable (Int) -> Unit)?> =
     staticCompositionLocalOf { null }
 
-/** Gives the control that opens the history of a provision, by eId, in place of its first tag. */
+/**
+ * Gives the control that opens the history of a provision, in place of its first tag. The key is
+ * the path of the provision: its eId, `deleted/` and the eId for a kept deletion, or `title`.
+ */
 internal val LocalHistoryTag: ProvidableCompositionLocal<((String) -> (@Composable () -> Unit)?)?> =
     staticCompositionLocalOf { null }
 

@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.legaltext
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Span
@@ -13,15 +14,23 @@ internal val deletionElements: List<OwnElement> =
         OwnElement("footnotes/deleted") { DeletedFootnotes(it) },
     )
 
+/**
+ * Writes a kept deletion. The control of the history of each deleted provision is at the deletion:
+ * a live provision can have the same eId as an occurrence in it.
+ */
 @Composable
 private fun KeptDeletion(element: Element) {
     if (element.children().any { it.name() == "tag" }) {
-        val eIds = buildList { collectOutermostOccurrenceIds(element, this) }.joinToString(" ")
+        val eIds = buildList { collectOutermostOccurrenceIds(element, this) }
+        val historyTag = LocalHistoryTag.current
         Div({
             classes("deleted")
-            if (eIds.isNotEmpty()) attr("data-deleted", eIds)
+            if (eIds.isNotEmpty()) attr("data-deleted", eIds.joinToString(" "))
         }) {
-            LegalChildren(element) { it.name() == "tag" }
+            eIds.forEach { eId -> historyTag?.invoke("deleted/$eId")?.invoke() }
+            CompositionLocalProvider(LocalHistoryTag provides historyTag?.let { { _: String -> null } }) {
+                LegalChildren(element) { it.name() == "tag" }
+            }
         }
     } else {
         Span({ classes("deleted") }) {

@@ -84,6 +84,24 @@ test("keeps an other open detail in the address when a detail closes", () => {
   expect(window.location.pathname + window.location.search + window.location.hash).toBe("/eli/example?history=art_1#art_9");
 });
 
+test("closes an open detail on Escape and returns the focus to its opener", () => {
+  document.body.innerHTML = `
+    <a id="open" class="tag" href="/eli/example?history=art_3#detail">▼</a>
+    <div id="detail" data-act-detail-slot>
+      <section tabindex="-1" data-act-detail>
+        <a data-act-detail-close="open" href="/eli/example#open">Close</a>
+      </section>
+    </div>`;
+  const panel = document.querySelector("[data-act-detail]");
+  if (!(panel instanceof HTMLElement)) throw new Error("No panel");
+  panel.focus();
+  const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  panel.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+  expect(document.getElementById("detail")?.childElementCount).toBe(0);
+  expect(document.activeElement).toBe(document.getElementById("open"));
+});
+
 test("leaves a Close with a modifier key to the browser", () => {
   document.body.innerHTML = `
     <a id="open" href="/eli/example">Open change</a>

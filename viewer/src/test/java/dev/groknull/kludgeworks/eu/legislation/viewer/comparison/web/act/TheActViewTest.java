@@ -67,6 +67,9 @@ class TheActViewTest {
   private static final ProvisionId TAG_IN_PARAGRAPH = new ProvisionId.Occurrence("anx/pnt_1.1.2.2");
   private static final ProvisionId TAG_IN_DELETION = new ProvisionId.Occurrence("anx/pnt_1.2.6.2");
   private static final ProvisionId DIRECT_TAG = new ProvisionId.Occurrence("anx/pnt_1.2.3.1");
+  // The text keeps a deleted point 6.1.3 and has a live point 6.1.3 after it.
+  private static final ProvisionId KEPT = new ProvisionId.Deleted("anx/pnt_6.1.3");
+  private static final ProvisionId LIVE_AFTER_KEPT = new ProvisionId.Occurrence("anx/pnt_6.1.3");
 
   @Test
   void aReadyPageShowsEachChangeWithItsActAndCountsOnlyTheChangesOfItsAct() {
@@ -125,6 +128,19 @@ class TheActViewTest {
           assertThat(tag.attr("href")).contains("history=anx%2Fpnt_6.6.1.1");
         });
     assertThat(doc.select("text-tag")).isEmpty();
+  }
+
+  @Test
+  void aKeptDeletionWithALinkHasItsControlAndTheLiveProvisionWithItsEIdHasItsOwn() {
+    var doc = render(AFTER, page(ready(), null), ready(TEXT), null);
+
+    var deletion = doc.select("div.deleted[data-deleted=anx/pnt_6.1.3]");
+    assertThat(deletion.select("a.tag").eachAttr("href"))
+        .singleElement()
+        .satisfies(href -> assertThat(href).contains("history=deleted%2Fanx%2Fpnt_6.1.3"));
+    assertThat(doc.select("a.tag").eachAttr("href"))
+        .filteredOn(href -> href.matches(".*history=anx%2Fpnt_6\\.1\\.3[#&].*"))
+        .hasSize(1);
   }
 
   @Test
@@ -480,7 +496,7 @@ class TheActViewTest {
                 true,
                 List.of(
                     new ActPage.Section("anx/pnt_6", "point", "6.", "", true, false, List.of())))),
-        List.of(TAGGED, TAG_IN_PARAGRAPH, TAG_IN_DELETION, DIRECT_TAG),
+        List.of(TAGGED, TAG_IN_PARAGRAPH, TAG_IN_DELETION, DIRECT_TAG, KEPT, LIVE_AFTER_KEPT),
         List.of(
             line(ADOPTED, true, false, LocalDate.parse("2016-02-01")),
             line(SEPTEMBER_2025, false, false, LocalDate.parse("2025-06-01")),

@@ -443,6 +443,12 @@ public class HistorySteps {
         .isNotEqualTo(HistoryLink.NONE);
   }
 
+  @Then("the text of {day} has a link to the history of the title of the act")
+  public void titleHistoryLink(LocalDate day) {
+    assertThat(the.history().withALink(the.act(), Language.ENG, the.version(day), the.texts()))
+        .contains(new ProvisionId.Title());
+  }
+
   @Then("the text of {day} has a link to the history of the deleted {place}")
   public void deletedHistoryLink(LocalDate day, Place place) {
     var provision = new ProvisionId.Deleted(occurrence(day, place));

@@ -240,14 +240,18 @@ public final class TheHistoryOfAProvision {
    * }
    *
    * @param acts the acts that the history of the provision names
+   * @param itself the acts that Cellar names a change of at the provision itself, or in a part of
+   *     it that the text does not number
    * @param holder the acts that the history of the provision that holds it names. Null if no
    *     provision of the text holds it.
    */
-  record TheLinkToAHistory(List<ActIdentifier> acts, @Nullable List<ActIdentifier> holder)
+  record TheLinkToAHistory(
+      List<ActIdentifier> acts, List<ActIdentifier> itself, @Nullable List<ActIdentifier> holder)
       implements Rule<HistoryLink> {
 
     TheLinkToAHistory {
       acts = List.copyOf(acts);
+      itself = List.copyOf(itself);
       holder = holder == null ? null : List.copyOf(holder);
     }
 
@@ -256,7 +260,7 @@ public final class TheHistoryOfAProvision {
       if (acts.isEmpty()) {
         return HistoryLink.NONE;
       }
-      return acts.equals(holder) ? HistoryLink.OPENS : HistoryLink.SHOWN;
+      return itself.isEmpty() && acts.equals(holder) ? HistoryLink.OPENS : HistoryLink.SHOWN;
     }
   }
 

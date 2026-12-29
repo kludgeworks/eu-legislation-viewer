@@ -148,6 +148,21 @@ test("steps to each change also where the scroll stops at the end of the documen
   expect(status().textContent).toBe("Change 2 of 3");
 });
 
+test("steps to each change on a page that does not scroll", () => {
+  Object.defineProperty(document, "scrollingElement", {
+    configurable: true,
+    value: { scrollHeight: 600, clientHeight: 600 },
+  });
+  vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  start(document);
+  next().click();
+  expect(status().textContent).toBe("Change 1 of 3");
+  next().click();
+  expect(status().textContent).toBe("Change 2 of 3");
+  previous().click();
+  expect(status().textContent).toBe("Change 1 of 3");
+});
+
 test("starts one time only, also after a swap", () => {
   start(document);
   start(document);

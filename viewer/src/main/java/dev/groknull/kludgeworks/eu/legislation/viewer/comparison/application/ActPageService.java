@@ -318,8 +318,8 @@ class ActPageService implements ActPages {
   /**
    * Returns the state of a page whose text of {@code version} failed, with the acts of the list
    * whose first texts come just before and just after that version. An act counts only if its page
-   * can show a text: the page of an amending act fails if a text from its first text to the last
-   * version failed.
+   * can show a text. The page of an amending act fails if a text from its first text to the last
+   * version failed. The page of the act as adopted fails if its own text failed.
    */
   private ActPage.Failed failed(
       Act act, Versions versions, Version version, Map<ActIdentifier, ActPage.ActLine> lines) {
@@ -336,8 +336,9 @@ class ActPageService implements ActPages {
         continue;
       }
       var text = first.orElseThrow();
-      if (!each.getKey().equals(act.id())
-          && firstFailed(versions, text, versions.timeline().versions().getLast()).isPresent()) {
+      var through =
+          each.getKey().equals(act.id()) ? text : versions.timeline().versions().getLast();
+      if (firstFailed(versions, text, through).isPresent()) {
         continue;
       }
       if (text.date().isBefore(version.date())

@@ -609,12 +609,11 @@ public class TheHistory {
     var included = versions.inclusions(act, language, texts).through(reading);
     var placed = places.places(act, text);
     var live = text.eIds().stream().distinct().filter(text::live).toList();
-    var histories = new HashMap<String, List<ActIdentifier>>();
+    var histories = new HashMap<String, ProvisionHistory>();
     live.forEach(eId ->
         histories.put(
             eId,
-            history(act, language, new ProvisionId.Occurrence(eId), text, () -> placed, included)
-                .acts()));
+            history(act, language, new ProvisionId.Occurrence(eId), text, () -> placed, included)));
     var provisions = new ArrayList<ProvisionId>();
     live.forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     text.deletedOccurrences().values().stream()
@@ -625,13 +624,12 @@ public class TheHistory {
     provisions.add(new ProvisionId.Title());
     return provisions.stream()
         .filter(provision -> {
-          var acts =
-              provision instanceof ProvisionId.Occurrence(var eId)
-                  ? histories.getOrDefault(eId, List.of())
-                  : history(act, language, provision, text, () -> placed, included).acts();
+          var history =
+              provision instanceof ProvisionId.Occurrence(var eId) && histories.containsKey(eId)
+                  ? histories.get(eId)
+                  : history(act, language, provision, text, () -> placed, included);
           var holder = holder(provision, live).map(histories::get).orElse(null);
-          return new TheHistoryOfAProvision.TheLinkToAHistory(acts, holder).answer()
-              == HistoryLink.SHOWN;
+          return link(Objects.requireNonNull(history), holder) == HistoryLink.SHOWN;
         })
         .toList();
   }
@@ -655,19 +653,28 @@ public class TheHistory {
     var included = versions.inclusions(act, language, texts).through(reading);
     var placed = places.places(act, text);
     var live = text.eIds().stream().distinct().filter(text::live).toList();
+    return link(
+        history(act, language, provision, text, () -> placed, included),
+        holder(provision, live)
+            .map(eId ->
+                history(
+                    act, language, new ProvisionId.Occurrence(eId), text, () -> placed, included))
+            .orElse(null));
+  }
+
+  /**
+   * Gives the rule the acts of {@code history}, the acts that Cellar names a change of at the
+   * provision itself, and the acts of the history of the provision that holds it.
+   */
+  private static HistoryLink link(ProvisionHistory history, @Nullable ProvisionHistory holder) {
+    var itself =
+        history.changes().stream()
+            .map(Amendment::act)
+            .filter(each -> !history.holders().containsKey(each))
+            .distinct()
+            .toList();
     return new TheHistoryOfAProvision.TheLinkToAHistory(
-            history(act, language, provision, text, () -> placed, included).acts(),
-            holder(provision, live)
-                .map(eId ->
-                    history(
-                            act,
-                            language,
-                            new ProvisionId.Occurrence(eId),
-                            text,
-                            () -> placed,
-                            included)
-                        .acts())
-                .orElse(null))
+            history.acts(), itself, holder == null ? null : holder.acts())
         .answer();
   }
 

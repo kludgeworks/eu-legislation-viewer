@@ -429,7 +429,6 @@ Feature: The history of an act
       And the text of 22 March 2026 has only the deleted annex point 6.8.1.7
       And in the text of 22 March 2026, the acts that changed the deleted annex point 6.8.1.7 are, newest first, 2026/449, 2021/255, 2020/910
       And 2020/910 changed it at annex point 6.8.1.7
-      And the text of 22 March 2026 has a link to the history of the deleted annex point 6.8.1.7
 
     Example: A deleted provision with no change of its act at it
       Given the act 767/2008 as Cellar has it
@@ -462,9 +461,12 @@ Feature: The history of an act
 
   Rule: the-link-to-a-history · The link to the history of a provision
     # @start region="the-link-to-a-history"
-    A provision has a link to its history if the history names an act and the provision that
-    holds it has a different history. The history of a provision opens at its address if it names
-    an act.
+    A provision has a link to its history if the history names an act, and if one of these applies:
+    - No provision of the text holds it.
+    - Cellar names a change at the provision itself.
+    - The history of the provision that holds it names different acts.
+
+    The history of a provision opens at its address if it names an act.
     # @end
 
     Example: A point with the same history as the point that holds it
@@ -475,6 +477,26 @@ Feature: The history of an act
       And the text of 22 March 2026 has a link to the history of annex point 1.2.3
       And the text of 22 March 2026 has no link to the history of annex point 1.2.3.1
       And in the text of 22 March 2026, the history of annex point 1.2.3.1 opens at its address
+
+    Example: A point that an act changed, in a point with the same acts in its history
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 22 March 2026, the acts that changed annex point 6.6.2 are, newest first, 2017/815
+      And in the text of 22 March 2026, the acts that changed annex point 6.6.2.2 are, newest first, 2017/815
+      And Cellar names a change of 2017/815 at annex point 6.6.2.2
+      And the text of 22 March 2026 has a link to the history of annex point 6.6.2.2
+
+    Example: A deleted point that the text keeps
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then the text of 22 March 2026 keeps annex point 6.8.1.7, deleted by 2026/449
+      And the text of 22 March 2026 has a link to the history of the deleted annex point 6.8.1.7
+
+    Example: The title, which no provision holds
+      Given the act Directive 2013/36 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 11 January 2026, the acts that changed the title of the act are, newest first, Directive 2019/2034
+      And the text of 11 January 2026 has a link to the history of the title of the act
 
   Rule: the-amending-acts-between-two-days · The amending acts between two days
     # @start region="the-amending-acts-between-two-days"

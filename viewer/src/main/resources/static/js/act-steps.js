@@ -73,8 +73,8 @@ export const start = (root) => {
   const total = steps.dataset.count ?? String(signs.length);
   const last = signs.length - 1;
   let current = -1;
-  // The change that a button asked for. At the end of the document the scroll stops before that
-  // change reaches the reading line.
+  // The change that a button asked for. At the start or the end of the document the scroll stops
+  // before that change reaches the reading line.
   let requested = -1;
 
   /** @param {number} index */
@@ -96,8 +96,7 @@ export const start = (root) => {
   const follow = () => {
     const scroller = document.scrollingElement;
     if (window.scrollY <= 0 || !scroller) {
-      requested = -1;
-      show(-1);
+      show(requested);
       return;
     }
     if (scroller.scrollHeight - scroller.clientHeight - window.scrollY <= 1) {

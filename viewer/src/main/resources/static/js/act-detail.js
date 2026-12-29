@@ -66,13 +66,21 @@ const openLanguages = (target) => {
 };
 
 // The list of languages is a native details element. It closes on Escape, with the focus on its
-// summary, and when the focus or a click goes to a place outside it.
+// summary, and when the focus or a click goes to a place outside it. Escape in an open change or
+// history closes it as its Close does.
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape" || event.defaultPrevented) return;
   const menu = openLanguages(event.target);
-  if (!menu) return;
-  menu.open = false;
-  menu.querySelector("summary")?.focus();
+  if (menu) {
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+    return;
+  }
+  const slot = event.target instanceof Element ? event.target.closest(slotSelector) : null;
+  const close = slot?.querySelector("[data-act-detail-close]");
+  if (!(close instanceof HTMLAnchorElement)) return;
+  event.preventDefault();
+  close.click();
 });
 
 document.addEventListener("focusout", (event) => {
