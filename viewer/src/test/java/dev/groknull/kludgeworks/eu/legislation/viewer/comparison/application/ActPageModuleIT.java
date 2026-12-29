@@ -283,11 +283,20 @@ class ActPageModuleIT {
             ActPage.Failed.class,
             failed -> {
               assertThat(failed.version().celex()).isEqualTo("02015R1998-20250521");
+              // The page of the act just before fails too, so the act as adopted is the link.
               assertThat(Objects.requireNonNull(failed.before()).reference().act())
-                  .isEqualTo(new ActIdentifier("32024R2108"));
+                  .isEqualTo(AVSEC);
               assertThat(Objects.requireNonNull(failed.after()).reference().act())
                   .isEqualTo(FEBRUARY_2026);
             });
+  }
+
+  @Test
+  void failsThePageOfAnActWhoseTextsRunThroughAFailedText() {
+    var page =
+        pages.open(AVSEC, ENGLISH, new Selection.After(new ActIdentifier("32024R2108")), null);
+
+    assertThat(page.texts()).isInstanceOf(ActPage.Failed.class);
   }
 
   @Test
