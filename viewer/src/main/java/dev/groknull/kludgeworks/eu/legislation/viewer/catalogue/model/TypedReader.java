@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -95,6 +96,7 @@ public final class TypedReader {
       }
       var query = UriComponentsBuilder.fromUri(uri).build().getQueryParams();
       return query.getOrDefault("uri", List.of()).stream()
+          .filter(Objects::nonNull)
           .map(value -> UriUtils.decode(value, StandardCharsets.UTF_8))
           .flatMap(value -> celex(value).stream())
           .findFirst();
@@ -102,21 +104,17 @@ public final class TypedReader {
     return ActAddress.parse(path, null, null).map(address -> new ByEli(address.eli()));
   }
 
-  /**
-   * Returns the ELI of an ELI address of the Journal: the segments after {@code /eli/} and before
-   * {@code /oj}, if there is one.
-   */
+  /** Returns the ELI of an ELI address, read as an ELI path ({@link #eliPath}). */
   private static Optional<Typed> journalEli(String path) {
     var segments =
         Arrays.stream(path.split("/"))
             .filter(not(String::isEmpty))
             .map(segment -> UriUtils.decode(segment, StandardCharsets.UTF_8))
             .toList();
-    if (segments.size() < 2 || !segments.getFirst().equals(ELI_ROOT)) {
+    if (segments.size() < 2 || !segments.getFirst().equalsIgnoreCase(ELI_ROOT)) {
       return Optional.empty();
     }
-    var end = segments.indexOf(JOURNAL);
-    return eli(String.join("/", segments.subList(1, end < 0 ? segments.size() : end)));
+    return eliPath(String.join("/", segments));
   }
 
   private static Optional<Typed> identifier(String typed) {

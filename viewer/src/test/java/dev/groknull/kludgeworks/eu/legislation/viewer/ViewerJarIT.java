@@ -9,6 +9,7 @@ import static org.jooq.impl.DSL.table;
 import com.google.devtools.build.runfiles.AutoBazelRepository;
 import com.google.devtools.build.runfiles.Runfiles;
 import dev.groknull.kludgeworks.build.flyway.PendingMigrations;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.TestcontainersConfiguration;
 import java.io.File;
 import java.io.IOException;
@@ -84,6 +85,7 @@ class ViewerJarIT {
           List.of(
               "--server.port=0",
               "--logging.structured.format.console=ecs",
+              "--" + Kind.NO_SEARCH_BUILD_AT_START,
               "--spring.datasource.url=" + postgres.getJdbcUrl(),
               "--spring.datasource.username=" + postgres.getUsername(),
               "--spring.datasource.password=" + postgres.getPassword(),

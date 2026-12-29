@@ -126,12 +126,23 @@ class FindController {
     return reply
         .whenComplete((answered, failure) ->
             LOG.info(
-                "Find by {}: {}{}, in {} ms",
+                "Find by {}{}: {}{}, in {} ms",
                 typed.orElseThrow().getClass().getSimpleName(),
+                named(typed.orElseThrow()),
                 answered == null ? "failed" : answered.response().getStatusCode(),
                 answered == null ? "" : answered.detail(),
                 Duration.ofNanos(System.nanoTime() - started).toMillis()))
         .thenApply(Reply::response);
+  }
+
+  /** Returns the identifier that {@code typed} gives, for the log line, or nothing for words. */
+  private static String named(Typed typed) {
+    return switch (typed) {
+      case Typed.ByEli(var eli) -> " " + eli.path();
+      case Typed.ByCelex(var act) -> " " + act.celex();
+      case Typed.ByConsolidatedText(var celex) -> " " + celex;
+      case Typed.Words _ -> "";
+    };
   }
 
   /** A response, and what the log line of Find adds to its status: the act or the matches. */

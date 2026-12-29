@@ -22,6 +22,8 @@ class TypedTest {
         "http://data.europa.eu/eli/reg_impl/2015/1998",
         "https://eur-lex.europa.eu/eli/reg_impl/2015/1998/oj",
         "https://eur-lex.europa.eu/eli/reg_impl/2015/1998/oj/eng",
+        "https://eur-lex.europa.eu/eli/REG_IMPL/2015/1998/oj",
+        "https://eur-lex.europa.eu/eli/reg_impl/2015/1998/eng",
         "reg_impl/2015/1998",
         "reg_impl/2015/1998/oj",
         "eli/reg_impl/2015/1998",
@@ -61,7 +63,13 @@ class TypedTest {
    * The language and /oj after it go.
    */
   @ParameterizedTest
-  @ValueSource(strings = {"C/2017/350/3", "eli/C/2017/350/3/oj", "C/2017/350/3/ENG"})
+  @ValueSource(
+      strings = {
+        "C/2017/350/3",
+        "eli/C/2017/350/3/oj",
+        "C/2017/350/3/ENG",
+        "http://data.europa.eu/eli/C/2017/350/3/oj"
+      })
   void keepsTheCaseOfASeriesOfOneLetter(String typed) {
     assertThat(Typed.read(typed)).hasValue(new Typed.ByEli(new Eli("C/2017/350/3")));
   }
@@ -100,6 +108,7 @@ class TypedTest {
         "185/2010",
         "aviation security",
         "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:L_201529",
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri",
         "/about",
         "/eli/reg_impl/2015/1998/2026-10-01/eng",
         "1998"
