@@ -19,9 +19,14 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     text if the two texts have the provision at different places.
  * @param unplaced how many of the amendments have a location that is not an occurrence of those
  *     texts
+ * @param replacedAtTwoPlaces the replacements that are at one occurrence of each text: the eId in
+ *     the earlier text, which the later text does not have, to the eId in the later text
  */
 @ValueObject
-public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
+public record Amended(
+    Map<String, List<Amendment>> byOccurrence,
+    int unplaced,
+    Map<String, String> replacedAtTwoPlaces) {
 
   /**
    * Matches the eId of a numbered point, for example {@code pnt_3} or {@code pnt_11.2}. legal-text
@@ -33,6 +38,7 @@ public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
     var copy = new LinkedHashMap<String, List<Amendment>>();
     byOccurrence.forEach((occurrence, amendments) -> copy.put(occurrence, List.copyOf(amendments)));
     byOccurrence = Collections.unmodifiableMap(copy);
+    replacedAtTwoPlaces = Map.copyOf(replacedAtTwoPlaces);
   }
 
   /**

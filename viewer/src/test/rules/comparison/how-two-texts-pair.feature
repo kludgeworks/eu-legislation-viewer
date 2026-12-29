@@ -154,12 +154,25 @@ Feature: How the occurrences of two texts pair
 
     Example: A point that moved to a different place, with less than half of its words the same
       Given the comparison of the texts of 2015/1998 of 16 February 2020 and of 15 March 2021
+      And the comparison does not read the replacements in Cellar
       Then point 6.8.3.7 of the later text has no pair in the earlier text
 
     Example: A point that moved in its annex, while a different annex deleted a point of the same number
       Given the comparison of the texts of 692/2008 of 16 May 2016 and of 27 July 2017
       Then annex XVIII point 3.2.12.2.1.11 of the later text pairs with annex XVIII point 3.2.12.2.1.11 of the earlier text
       And annex I appendix 3 point 3.2.12.2.1.11 of the earlier text has no pair in the later text
+
+  # Reason: Cellar records one replacement for the two, so they are one provision with new words.
+  Rule: replaced-occurrence-pairs-by-number · An occurrence that an act replaced at a different place
+    # @start region="replaced-occurrence-pairs-by-number"
+    An occurrence that moved to a different place pairs by its number also if its words are not
+    alike. One replacement in Cellar must be at the earlier occurrence and at the later occurrence.
+    # @end
+
+    Example: A point that an act replaced and moved into the list of the point before it
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 15 March 2021
+      When the comparison also reads the replacements in Cellar
+      Then point 6.8.3.7 of the later text pairs with point 6.8.3.7 of the earlier text
 
   Rule: level-merged-into-the-one-before · A level merged into the level before it
     # @start region="level-merged-into-the-one-before"

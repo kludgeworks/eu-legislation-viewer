@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.content.application;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outlined;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextOfAVersion;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.Collection;
 import java.util.Map;
@@ -65,6 +66,9 @@ public interface TextStore {
 
   /** Returns whether the text is kept. */
   boolean contains(TextId text);
+
+  /** Returns the version and the language of the text, if it is kept. */
+  Optional<TextOfAVersion> versionOf(TextId text);
 
   /** Returns the texts kept for these versions in the language, by CELEX. */
   Map<String, TextId> texts(Collection<String> celexes, Language language);

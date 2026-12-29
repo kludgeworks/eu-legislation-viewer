@@ -42,7 +42,7 @@ class WhoMadeItTest {
     assertThat(atTheNumber)
         .extracting(Amendment::role)
         .containsExactlyInAnyOrder(Role.ADDITION, Role.DELETION);
-    var amended = new Amended(Map.of(eId, atTheNumber), 0);
+    var amended = new Amended(Map.of(eId, atTheNumber), 0, Map.of());
     var later =
         new TextTags(
             List.of(eId, eId),

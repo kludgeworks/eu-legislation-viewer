@@ -102,9 +102,7 @@ public class MadeBySteps {
   public void differenceAtOccurrence(String kind, String eId) {
     var expected = Kind.valueOf(kind.toUpperCase(Locale.ROOT));
     var found =
-        Comparing.keptDifferences(differ, comparing.earlier(), comparing.later())
-            .differences()
-            .stream()
+        comparing.keptDifferences(differ).differences().stream()
             .filter(each -> each.eId().equals(eId) && each.kind() == expected)
             .findFirst()
             .orElseThrow(() -> new AssertionError("No " + kind + " difference at " + eId));
@@ -316,7 +314,7 @@ public class MadeBySteps {
         .filter(this::isBuilt)
         .filter(before -> isBuilt(version))
         .map(before ->
-            Comparing.keptDifferences(differ, Comparing.text(before), Comparing.text(version))
+            Comparing.keptDifferences(differ, comparing.act(), before, version)
                 .differences()
                 .stream()
                 .map(DifferenceId::of)
@@ -344,8 +342,7 @@ public class MadeBySteps {
    */
   @Then("{act} deleted each of these levels, by its tag on the level around it")
   public void deletedByTheLevelAround(ActIdentifier act, List<String> levels) {
-    var differences =
-        Comparing.keptDifferences(differ, comparing.earlier(), comparing.later()).differences();
+    var differences = comparing.keptDifferences(differ).differences();
     var amended =
         CatalogueApis.histories()
             .amended(
@@ -627,7 +624,7 @@ public class MadeBySteps {
         continue;
       }
       var byEId =
-          Comparing.keptDifferences(differ, Comparing.text(previous), Comparing.text(version))
+          Comparing.keptDifferences(differ, comparing.act(), previous, version)
               .differences()
               .stream()
               .filter(each -> !each.tables().isEmpty())

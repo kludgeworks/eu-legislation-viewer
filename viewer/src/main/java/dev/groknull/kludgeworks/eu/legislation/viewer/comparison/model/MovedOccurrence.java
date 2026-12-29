@@ -92,6 +92,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
      * @param words what the two say in their own blocks without their num ({@link Words}). A
      *     function, because the reading is costly: the rule asks it last, only for a pair that
      *     meets the other conditions.
+     * @param replaced whether one replacement that Cellar records is found at the two
      */
     @ValueObject
     record Further(
@@ -102,7 +103,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
         boolean eachAroundPairs,
         boolean sameCitation,
         boolean theOnlyOnes,
-        Supplier<Words> words)
+        Supplier<Words> words,
+        boolean replaced)
         implements Moved {}
 
     /**
@@ -205,6 +207,27 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
           "level".equals(merged.kind()) && merged.num().isEmpty()
               ? HowTwoTextsPair.inOrder(merged.earlier(), merged.later())
               : List.of());
+    }
+  }
+
+  /**
+   * Cellar records a replacement of the provision, so the different words do not make two
+   * provisions.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="replaced-occurrence-pairs-by-number"
+   * }
+   */
+  record ReplacedOccurrencePairsByNumber(Moved.Further further) implements Rule<List<Pair>> {
+    @Override
+    public List<Pair> answer() {
+      return further.replaced()
+              && further.theOnlyOnes()
+              && !further.isNum().isEmpty()
+              && further.wasNum().equals(further.isNum())
+              && further.sameCitation()
+          ? List.of(new Pair(further.was(), further.is()))
+          : List.of();
     }
   }
 

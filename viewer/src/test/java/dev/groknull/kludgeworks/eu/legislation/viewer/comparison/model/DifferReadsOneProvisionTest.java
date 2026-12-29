@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.ComparisonServi
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -54,7 +55,8 @@ class DifferReadsOneProvisionTest {
                 OCTOBER,
                 LegalTexts.tagging(OCTOBER),
                 "anx/pnt_6.8.3/list_1/pnt_6.8.3.6",
-                true))
+                true,
+                Set.of()))
         .hasValue("anx/pnt_6.8.3.6");
     assertThat(
             DIFFER.eIdInTheOther(
@@ -63,7 +65,8 @@ class DifferReadsOneProvisionTest {
                 OCTOBER,
                 LegalTexts.tagging(OCTOBER),
                 "anx/pnt_6.8.3.6",
-                false))
+                false,
+                Set.of()))
         .hasValue("anx/pnt_6.8.3/list_1/pnt_6.8.3.6");
   }
 
@@ -78,7 +81,12 @@ class DifferReadsOneProvisionTest {
   void pairsAProvisionWithWhatItWas() {
     var paired =
         DIFFER.paired(
-            MARCH, LegalTexts.tagging(MARCH), OCTOBER, LegalTexts.tagging(OCTOBER), POINT_C);
+            MARCH,
+            LegalTexts.tagging(MARCH),
+            OCTOBER,
+            LegalTexts.tagging(OCTOBER),
+            POINT_C,
+            Set.of());
     assertThat(paired.before()).isNotNull().isNotEqualTo(paired.after());
     assertThat(paired.after()).isNotNull();
   }
@@ -95,7 +103,8 @@ class DifferReadsOneProvisionTest {
               LegalTexts.tagging(JANUARY),
               OCTOBER,
               LegalTexts.tagging(OCTOBER),
-              difference);
+              difference,
+              Set.of());
       assertThat(wording.before() != null)
           .as("%s has an earlier side", kind)
           .isEqualTo(kind != Difference.Kind.INSERTED);

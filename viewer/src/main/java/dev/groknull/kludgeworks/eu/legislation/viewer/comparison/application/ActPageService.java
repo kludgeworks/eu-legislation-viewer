@@ -73,6 +73,7 @@ class ActPageService implements ActPages {
   private final WhenItApplies when;
   private final Differ differ;
   private final InPosition inPosition;
+  private final ReplacedOccurrences replaced;
   private final TheChangesOfAnAct theChanges;
 
   ActPageService(
@@ -86,7 +87,8 @@ class ActPageService implements ActPages {
       WhenItApplies when,
       Differ differ,
       InPosition inPosition,
-      TheChangesOfAnAct theChanges) {
+      TheChangesOfAnAct theChanges,
+      ReplacedOccurrences replaced) {
     this.acts = acts;
     this.lookups = lookups;
     this.texts = texts;
@@ -98,6 +100,7 @@ class ActPageService implements ActPages {
     this.differ = differ;
     this.inPosition = inPosition;
     this.theChanges = theChanges;
+    this.replaced = replaced;
   }
 
   @Override
@@ -578,7 +581,8 @@ class ActPageService implements ActPages {
                                       tags(earlier),
                                       after,
                                       tags(later),
-                                      change.difference());
+                                      change.difference(),
+                                      replaced.between(earlier.id(), later.id()));
                               var occurrence = change.difference().occurrence();
                               return new ActPage.OpenChange(
                                   change,
@@ -689,7 +693,13 @@ class ActPageService implements ActPages {
                   var wording =
                       provision instanceof ProvisionId.Title
                           ? differ.titles(before, after)
-                          : differ.paired(before, tags(earlier), after, tags(later), eId);
+                          : differ.paired(
+                              before,
+                              tags(earlier),
+                              after,
+                              tags(later),
+                              eId,
+                              replaced.between(earlier.id(), later.id()));
                   if (wording.before() == null && wording.after() == null) {
                     return Optional.empty();
                   }
@@ -726,7 +736,13 @@ class ActPageService implements ActPages {
                 .read(after.id())
                 .flatMap(element ->
                     differ.eIdInTheOther(
-                        before, tags(earlier), element, tags(after), id.eId(), inLater)))
+                        before,
+                        tags(earlier),
+                        element,
+                        tags(after),
+                        id.eId(),
+                        inLater,
+                        replaced.between(earlier.id(), after.id()))))
         .orElseGet(id::eId);
   }
 

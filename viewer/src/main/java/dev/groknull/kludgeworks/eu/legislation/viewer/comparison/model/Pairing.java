@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Siblings;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision.Around;
@@ -52,32 +53,37 @@ final class Pairing {
   private final Map<String, Occurrence> laterOf;
   private final Set<String> withKeptDeletions;
   private final Map<Occurrence, String> nums;
+  private final Set<Replaced> replaced;
 
   private Pairing(
       PairsOfTwoTexts rules,
       Map<String, Occurrence> earlierOf,
       Map<String, Occurrence> laterOf,
       Set<String> withKeptDeletions,
-      Map<Occurrence, String> nums) {
+      Map<Occurrence, String> nums,
+      Set<Replaced> replaced) {
     this.rules = rules;
     this.earlierOf = earlierOf;
     this.laterOf = laterOf;
     this.withKeptDeletions = withKeptDeletions;
     this.nums = nums;
+    this.replaced = replaced;
   }
 
   /**
    * Pairs the occurrences of {@code after}, the later text, with the occurrences of {@code before},
    * with the rules that {@code rules} asks.
    */
-  static Pairing of(PairsOfTwoTexts rules, Occurrences before, Occurrences after) {
+  static Pairing of(
+      PairsOfTwoTexts rules, Occurrences before, Occurrences after, Set<Replaced> replaced) {
     var none =
         new Pairing(
             rules,
             Map.of(),
             Map.of(),
             rules.keptDeletionPairsFirst(before, after),
-            new IdentityHashMap<>());
+            new IdentityHashMap<>(),
+            Set.copyOf(replaced));
     var pairing = settled(before, after, none, none.amongSiblings(before, after, null));
     while (true) {
       var further = movedFurther(before, after, pairing);
@@ -153,7 +159,7 @@ final class Pairing {
       earlier.put(pair.is().eId(), pair.was());
       later.put(pair.was().eId(), pair.is());
     }
-    return new Pairing(rules, earlier, later, withKeptDeletions, nums);
+    return new Pairing(rules, earlier, later, withKeptDeletions, nums, replaced);
   }
 
   /**
@@ -389,8 +395,12 @@ final class Pairing {
                   eachAroundPairs,
                   wasNum.equals(isNum) && pairing.sameCitation(before, after, was, is, isNum),
                   pairing.alone(before, after, was, is, from, segment.getValue()),
-                  () -> HowTwoTextsPair.words(was, is, pairing.rules::words));
+                  () -> HowTwoTextsPair.words(was, is, pairing.rules::words),
+                  pairing.replaced.contains(new Replaced(was.eId(), is.eId())));
           var pairs = pairing.rules.moved(further);
+          if (pairs.isEmpty()) {
+            pairs = pairing.rules.replaced(further);
+          }
           if (!pairs.isEmpty()) {
             found.add(pairs.getFirst());
             break;

@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Version;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.VersionsCompared;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.RecordedActs;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -129,16 +131,65 @@ public class Comparing {
    * content is a different key.
    */
   static Differ.Compared keptDifferences(Differ differ, Element from, Element to) {
-    // The run of tests per method (tools/testsperline) turns the memo off: each test runs its code.
-    if ("false".equals(System.getProperty("testsperline.memo"))) {
-      return differences(differ, from, to);
-    }
-    return COMPARED.computeIfAbsent(
-        new Pair(differ, from, to), pair -> differences(pair.differ(), pair.from(), pair.to()));
+    return keptDifferences(differ, from, to, Set.of());
   }
 
-  /** All that the result of a comparison depends on: the rules of the differ, and the texts. */
-  private record Pair(Differ differ, Element from, Element to) {}
+  /**
+   * Returns the {@link #keptDifferences} of the texts of two versions of {@code act}. The
+   * replacements that Cellar records at a different place in each text also pair two occurrences,
+   * as in the viewer.
+   */
+  static Differ.Compared keptDifferences(Differ differ, Act act, Version from, Version to) {
+    var earlier = text(from);
+    var later = text(to);
+    return keptDifferences(differ, earlier, later, replaced(act, from, to, earlier, later));
+  }
+
+  /**
+   * Returns the {@link #keptDifferences} of the texts of the comparison. Two texts of versions are
+   * also paired by the replacements in Cellar.
+   */
+  Differ.Compared keptDifferences(Differ differ) {
+    return earlier == null && later == null
+        ? keptDifferences(differ, act(), from(), to())
+        : keptDifferences(differ, earlier(), later());
+  }
+
+  private static Differ.Compared keptDifferences(
+      Differ differ, Element from, Element to, Set<Replaced> replaced) {
+    // The run of tests per method (tools/testsperline) turns the memo off: each test runs its code.
+    if ("false".equals(System.getProperty("testsperline.memo"))) {
+      return compared(differ, from, to, replaced);
+    }
+    return COMPARED.computeIfAbsent(
+        new Pair(differ, from, to, replaced),
+        pair -> compared(pair.differ(), pair.from(), pair.to(), pair.replaced()));
+  }
+
+  /**
+   * Returns the replacements that Cellar records at one occurrence of each of the texts of two
+   * versions of {@code act}.
+   */
+  static Set<Replaced> replaced(Act act, Version from, Version to, Element earlier, Element later) {
+    return CatalogueApis.histories()
+        .amended(act, from, to, tags(earlier), tags(later), Language.ENG)
+        .replacedAtTwoPlaces()
+        .entrySet()
+        .stream()
+        .map(each -> new Replaced(each.getKey(), each.getValue()))
+        .collect(Collectors.toUnmodifiableSet());
+  }
+
+  private static Differ.Compared compared(
+      Differ differ, Element from, Element to, Set<Replaced> replaced) {
+    return differ.differences(from, LegalTexts.tagging(from), to, LegalTexts.tagging(to), replaced);
+  }
+
+  /**
+   * All that the result of a comparison depends on: the rules of the differ, the texts and the
+   * replacements that pair two occurrences.
+   */
+  private record Pair(Differ differ, Element from, Element to, Set<Replaced> replaced) {}
 
   /** Returns the occurrences {@code eIds} of {@code later}, with the tags of {@code later}. */
   static Map<String, NeighboursOfAText.Neighbour> neighbours(

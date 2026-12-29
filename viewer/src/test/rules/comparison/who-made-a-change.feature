@@ -167,13 +167,14 @@ Feature: Who made a change, and from when
         | text of       | modification | acts     |
         | 22 March 2026 | deleted      | 2026/449 |
 
-    Example: Cellar names the act at the old place of a replaced point
+    Example: A tag names the act that replaced a point and moved it into a list
       Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
-      And the deleted difference with eId "anx/pnt_6.8.3.7"
+      And the changed difference with eId "anx/pnt_6.8.3/list_1/pnt_6.8.3.7"
       When the reader asks which acts made the change
       Then the sidenote shows these steps
         | text of       | modification | acts     |
-        | 15 March 2021 | deleted      | 2021/255 |
+        | 15 March 2021 | replaced     | 2021/255 |
+      But the sidenote does not name 2019/413
 
     Example: Cellar names two acts
       Given the comparison of the texts of 2015/1998 of 31 December 2021 and of 1 January 2026
@@ -347,6 +348,15 @@ Feature: Who made a change, and from when
       Then the sidenote shows these steps
         | text of         | modification | acts     |
         | 1 February 2019 | replaced     | 2019/103 |
+
+    Example: A record for the text of a chapter is not an amendment of a deleted point in the chapter
+      Given the comparison of the texts of 2015/1998 of 2 July 2020 and of 31 December 2021
+      And the difference at the deleted point 6.1.3
+      When the reader asks which acts made the change
+      Then the sidenote shows these steps
+        | text of          | modification | acts     |
+        | 31 December 2021 | deleted      | 2019/103 |
+      But the sidenote does not name 2019/413
 
   @principle:where-a-change-shows
   Rule: the-line-of-an-occurrence · The acts on the line of an occurrence
