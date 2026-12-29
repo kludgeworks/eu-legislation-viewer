@@ -122,7 +122,7 @@ public class Comparing {
 
   /** Returns the differences of {@code to} from {@code from}, each text with its tags. */
   public static Differ.Compared differences(Differ differ, Element from, Element to) {
-    return differ.differences(from, LegalTexts.tagging(from), to, LegalTexts.tagging(to));
+    return differ.differences(from, LegalTexts.tagging(from), to, LegalTexts.tagging(to), Set.of());
   }
 
   /**
@@ -167,17 +167,26 @@ public class Comparing {
   }
 
   /**
-   * Returns the replacements that Cellar records at one occurrence of each of the texts of two
-   * versions of {@code act}.
+   * Returns the replacements that Cellar records for the texts of two versions of {@code act}, at
+   * the occurrences of the texts where each is.
    */
   static Set<Replaced> replaced(Act act, Version from, Version to, Element earlier, Element later) {
     return CatalogueApis.histories()
         .amended(act, from, to, tags(earlier), tags(later), Language.ENG)
-        .replacedAtTwoPlaces()
-        .entrySet()
+        .placesOfEachReplacement()
         .stream()
-        .map(each -> new Replaced(each.getKey(), each.getValue()))
+        .map(Replaced::new)
         .collect(Collectors.toUnmodifiableSet());
+  }
+
+  /**
+   * Returns the replacements in Cellar for the texts of the comparison, as the viewer reads them.
+   * Two texts that a scenario gives are not texts of versions, so they have none.
+   */
+  Set<Replaced> replaced() {
+    return earlier == null && later == null
+        ? replaced(act(), from(), to(), earlier(), later())
+        : Set.of();
   }
 
   private static Differ.Compared compared(

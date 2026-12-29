@@ -12,6 +12,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +34,7 @@ class ReplacedOccurrences {
   private final Acts acts;
   private final Texts texts;
   private final Histories histories;
+  private final AtomicLong revision = new AtomicLong();
 
   ReplacedOccurrences(Content content, Acts acts, Texts texts, Histories histories) {
     this.content = content;
@@ -42,56 +44,83 @@ class ReplacedOccurrences {
   }
 
   /**
-   * Returns the replacements that are at one occurrence of each text. Returns none if the texts are
-   * not two stored versions of one act in one language.
+   * Returns each replacement that Cellar records for the two texts, at the occurrences of the texts
+   * where it is. Returns none if the texts are not two stored versions of one act in one language.
+   * The cache key has the {@link #revision}, so a result that read amendments that changed
+   * meanwhile is never read.
    */
   @Cacheable(
       cacheNames = ComparisonCaches.REPLACED,
-      key = "#earlier.value() + ':' + #later.value()")
+      key = "#earlier.value() + ':' + #later.value() + ':' + #root.target.revision()")
   public Set<Replaced> between(TextId earlier, TextId later) {
+    var start = System.nanoTime();
     var from = content.versionOf(earlier);
     var to = content.versionOf(later);
     if (from.isEmpty()
         || to.isEmpty()
         || from.orElseThrow().language() != to.orElseThrow().language()) {
-      return Set.of();
+      return none(earlier, later, "they are not two stored texts in one language");
     }
     var language = to.orElseThrow().language();
-    var act = acts.findByVersion(to.orElseThrow().celex());
+    var act = acts.cataloguedByVersion(to.orElseThrow().celex());
     if (act.isEmpty()) {
-      return Set.of();
+      return none(earlier, later, "the catalogue has no act of " + to.orElseThrow().celex());
     }
     var versions = texts.preparation(act.orElseThrow(), language).texts().keySet();
     var fromVersion = version(versions, from.orElseThrow().celex());
     var toVersion = version(versions, to.orElseThrow().celex());
+    if (fromVersion.isEmpty() || toVersion.isEmpty()) {
+      return none(earlier, later, "they are not texts of versions of " + act.orElseThrow().id());
+    }
     var earlierOutlined = content.outlined(earlier);
     var laterOutlined = content.outlined(later);
-    if (fromVersion.isEmpty()
-        || toVersion.isEmpty()
-        || earlierOutlined.isEmpty()
-        || laterOutlined.isEmpty()) {
-      return Set.of();
+    if (earlierOutlined.isEmpty() || laterOutlined.isEmpty()) {
+      return none(earlier, later, "a text has no outline");
     }
-    return histories
-        .amended(
-            act.orElseThrow(),
-            fromVersion.orElseThrow(),
-            toVersion.orElseThrow(),
-            TextTags.of(earlierOutlined.orElseThrow()),
-            TextTags.of(laterOutlined.orElseThrow()),
-            language)
-        .replacedAtTwoPlaces()
-        .entrySet()
-        .stream()
-        .map(each -> new Replaced(each.getKey(), each.getValue()))
-        .collect(Collectors.toUnmodifiableSet());
+    var found =
+        histories
+            .amended(
+                act.orElseThrow(),
+                fromVersion.orElseThrow(),
+                toVersion.orElseThrow(),
+                TextTags.of(earlierOutlined.orElseThrow()),
+                TextTags.of(laterOutlined.orElseThrow()),
+                language)
+            .placesOfEachReplacement()
+            .stream()
+            .map(Replaced::new)
+            .collect(Collectors.toUnmodifiableSet());
+    LOG.debug(
+        "Found {} replacements for texts {} and {} in {} ms",
+        found.size(),
+        earlier,
+        later,
+        (System.nanoTime() - start) / 1_000_000);
+    return found;
   }
 
-  /** Empties the cache: the replacements of the act can be different now. */
+  /**
+   * Returns how many times the amendments of an act changed since the start. It is part of each
+   * cache key.
+   */
+  public long revision() {
+    return revision.get();
+  }
+
+  /** Makes each result in the cache old: the replacements of the act can be different now. */
   @ApplicationModuleListener
   @CacheEvict(cacheNames = ComparisonCaches.REPLACED, allEntries = true)
   public void on(AmendmentsUpdated updated) {
-    LOG.info("The amendments of {} changed: the replacements are found again", updated.act());
+    var now = revision.incrementAndGet();
+    LOG.info(
+        "The amendments of {} changed: the replacements are found again (revision {})",
+        updated.act(),
+        now);
+  }
+
+  private static Set<Replaced> none(TextId earlier, TextId later, String reason) {
+    LOG.debug("No replacements for texts {} and {}: {}", earlier, later, reason);
+    return Set.of();
   }
 
   private static Optional<Version> version(Set<Version> versions, String celex) {

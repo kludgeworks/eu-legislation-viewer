@@ -19,7 +19,11 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -261,19 +265,26 @@ class ComparisonService implements Comparisons {
   }
 
   /**
-   * Returns the version that a comparison is kept with: {@link DifferVersion}, and the replacements
-   * that pair two occurrences, if there are any.
+   * Returns the version that a comparison is kept with: {@link DifferVersion}, and the SHA-256 of
+   * the places of the replacements in Cellar, if there are any. A change to those places makes the
+   * comparison again.
    */
   private static String version(Set<Replaced> pairedToo) {
     if (pairedToo.isEmpty()) {
       return DifferVersion.value();
     }
-    return DifferVersion.value()
-        + " replaced "
-        + pairedToo.stream()
-            .map(each -> each.earlier() + ">" + each.later())
+    var places =
+        pairedToo.stream()
+            .map(each -> each.places().stream().sorted().collect(Collectors.joining(",")))
             .sorted()
-            .collect(Collectors.joining(","));
+            .collect(Collectors.joining(";"));
+    try {
+      var digest =
+          MessageDigest.getInstance("SHA-256").digest(places.getBytes(StandardCharsets.UTF_8));
+      return DifferVersion.value() + " replaced " + HexFormat.of().formatHex(digest);
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("Every JDK has SHA-256", e);
+    }
   }
 
   /**

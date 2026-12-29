@@ -74,6 +74,11 @@ class CatalogueService implements Acts {
     return store.find(eli);
   }
 
+  @Override
+  public Optional<Act> cataloguedByVersion(String celex) {
+    return store.findByVersion(celex);
+  }
+
   private void keep(Act act) {
     var start = System.nanoTime();
     if (store.add(act)) {

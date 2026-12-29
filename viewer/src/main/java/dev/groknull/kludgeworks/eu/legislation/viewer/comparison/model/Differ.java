@@ -115,14 +115,8 @@ public final class Differ {
    * @param fromTags the tags of the earlier text
    * @param to the later text
    * @param toTags the tags of the later text
-   */
-  public Compared differences(Element from, Tagging fromTags, Element to, Tagging toTags) {
-    return differences(from, fromTags, to, toTags, Set.of());
-  }
-
-  /**
-   * Returns the {@link #differences} of the two texts, where {@code replaced} can also pair two
-   * occurrences: the rule replaced-occurrence-pairs-by-number.
+   * @param replaced the replacements in Cellar, which can also pair two occurrences (the rule
+   *     replaced-occurrence-pairs)
    */
   public Compared differences(
       Element from, Tagging fromTags, Element to, Tagging toTags, Set<Replaced> replaced) {

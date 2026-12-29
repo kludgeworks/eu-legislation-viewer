@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -296,7 +297,7 @@ final class BuiltTexts {
         ComparisonServices.get(Wording.class),
         before,
         after,
-        ComparisonServices.get(PairsOfTwoTexts.class).pairing(before, after));
+        ComparisonServices.get(PairsOfTwoTexts.class).pairing(before, after, Set.of()));
   }
 
   private static void add(List<ComparedOccurrence> occurrences, List<ComparedOccurrence> all) {

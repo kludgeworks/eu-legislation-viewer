@@ -396,7 +396,10 @@ final class Pairing {
                   wasNum.equals(isNum) && pairing.sameCitation(before, after, was, is, isNum),
                   pairing.alone(before, after, was, is, from, segment.getValue()),
                   () -> HowTwoTextsPair.words(was, is, pairing.rules::words),
-                  pairing.replaced.contains(new Replaced(was.eId(), is.eId())));
+                  pairing.replaced.stream()
+                      .filter(each ->
+                          each.places().contains(was.eId()) || each.places().contains(is.eId()))
+                      .toList());
           var pairs = pairing.rules.moved(further);
           if (pairs.isEmpty()) {
             pairs = pairing.rules.replaced(further);

@@ -28,4 +28,10 @@ public interface Acts {
 
   /** Returns the act that this ELI names if the catalogue has it already, without asking Cellar. */
   Optional<Act> catalogued(Eli eli);
+
+  /**
+   * Returns the act that has a consolidated version with the CELEX number {@code celex} if the
+   * catalogue has it already, without asking Cellar.
+   */
+  Optional<Act> cataloguedByVersion(String celex);
 }

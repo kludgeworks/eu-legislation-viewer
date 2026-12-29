@@ -538,7 +538,8 @@ class TheActViewTest {
   private static List<ActPage.Change> changes() {
     var differences =
         ComparisonServices.get(Differ.class)
-            .differences(EARLIER, LegalTexts.tagging(EARLIER), LATER, LegalTexts.tagging(LATER))
+            .differences(
+                EARLIER, LegalTexts.tagging(EARLIER), LATER, LegalTexts.tagging(LATER), Set.of())
             .differences();
     var changes = new ArrayList<ActPage.Change>();
     for (var at = 0; at < differences.size(); at++) {

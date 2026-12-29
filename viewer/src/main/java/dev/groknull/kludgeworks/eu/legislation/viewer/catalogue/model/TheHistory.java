@@ -10,7 +10,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amended;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.AmendingHistory;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment.Role;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ComparedDays;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
@@ -357,7 +356,6 @@ public class TheHistory {
     var after = TextOccurrences.of(later.eIds());
     var eIdsOfTheLaterText = Set.copyOf(later.eIds());
     var byOccurrence = new LinkedHashMap<String, List<Amendment>>();
-    var replacedAtTwoPlaces = new HashMap<String, String>();
     var unplaced = 0;
     for (var amendment : act.amendments()) {
       var counts =
@@ -379,16 +377,8 @@ public class TheHistory {
       for (var eId : counts.orElseThrow()) {
         byOccurrence.computeIfAbsent(eId, occurrence -> new ArrayList<>()).add(amendment);
       }
-      if (amendment.role() == Role.REPLACEMENT) {
-        var was =
-            counts.orElseThrow().stream().filter(eId -> !eIdsOfTheLaterText.contains(eId)).toList();
-        var is = counts.orElseThrow().stream().filter(eIdsOfTheLaterText::contains).toList();
-        if (was.size() == 1 && is.size() == 1) {
-          replacedAtTwoPlaces.put(was.getFirst(), is.getFirst());
-        }
-      }
     }
-    return new Amended(byOccurrence, unplaced, replacedAtTwoPlaces);
+    return new Amended(byOccurrence, unplaced);
   }
 
   /**

@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison;
 
+import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
- * An occurrence of each of two texts at which one replacement that Cellar records is found.
+ * One replacement that Cellar records, at the occurrences of two texts where it is.
  *
- * @param earlier the eId of the occurrence of the earlier text, which the later text does not have
- * @param later the eId of the occurrence of the later text
+ * @param places the eIds of those occurrences, in the earlier text and in the later text
  */
 @ValueObject
-public record Replaced(String earlier, String later) {}
+public record Replaced(Set<String> places) {
+  public Replaced {
+    places = Set.copyOf(places);
+  }
+}

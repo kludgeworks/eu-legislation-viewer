@@ -100,6 +100,11 @@ class LookupServiceTest {
       return Optional.empty();
     }
 
+    @Override
+    public Optional<Act> cataloguedByVersion(String celex) {
+      return Optional.empty();
+    }
+
     private Optional<Act> ask() {
       asked.incrementAndGet();
       var answer = answers.pollFirst();

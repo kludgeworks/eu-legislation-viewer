@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -282,7 +283,7 @@ class PairingTest {
     var before = Comparing.occurrences(earlier);
     var after = Comparing.occurrences(later);
     return Optional.ofNullable(
-            PAIRS.pairing(before, after).was(Objects.requireNonNull(after.get(eId), eId)))
+            PAIRS.pairing(before, after, Set.of()).was(Objects.requireNonNull(after.get(eId), eId)))
         .map(Occurrence::eId);
   }
 
@@ -294,7 +295,7 @@ class PairingTest {
     var before = Comparing.occurrences(earlier);
     var after = Comparing.occurrences(later);
     return Optional.ofNullable(
-            PAIRS.pairing(before, after).is(Objects.requireNonNull(before.get(eId), eId)))
+            PAIRS.pairing(before, after, Set.of()).is(Objects.requireNonNull(before.get(eId), eId)))
         .map(Occurrence::eId);
   }
 }

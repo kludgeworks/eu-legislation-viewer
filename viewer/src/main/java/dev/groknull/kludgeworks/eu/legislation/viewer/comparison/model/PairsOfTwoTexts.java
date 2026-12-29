@@ -11,7 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccu
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.LocalNumberRefersToItsProvision.Around;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.Moved;
-import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.ReplacedOccurrencePairsByNumber;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.ReplacedOccurrencePairs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.MovedOccurrence.UnnumberedOccurrenceMovesByItsEid;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.ArrayList;
@@ -38,13 +38,7 @@ final class PairsOfTwoTexts {
 
   /**
    * Pairs the occurrences of {@code after}, the later text, with the occurrences of {@code before}.
-   */
-  Pairing pairing(Occurrences before, Occurrences after) {
-    return pairing(before, after, Set.of());
-  }
-
-  /**
-   * Pairs the occurrences of the two texts, where {@code replaced} can also pair two occurrences.
+   * The replacements in Cellar, {@code replaced}, can also pair two occurrences.
    */
   Pairing pairing(Occurrences before, Occurrences after, Set<Replaced> replaced) {
     return Pairing.of(this, before, after, replaced);
@@ -76,9 +70,9 @@ final class PairsOfTwoTexts {
         .orElseGet(() -> new MovedOccurrence(moved).answer());
   }
 
-  /** Returns the pair of the rule replaced-occurrence-pairs-by-number, if it gives one. */
+  /** Returns the pair of the rule replaced-occurrence-pairs, if it gives one. */
   List<Pair> replaced(Moved.Further further) {
-    return new ReplacedOccurrencePairsByNumber(further).answer();
+    return new ReplacedOccurrencePairs(further).answer();
   }
 
   /**

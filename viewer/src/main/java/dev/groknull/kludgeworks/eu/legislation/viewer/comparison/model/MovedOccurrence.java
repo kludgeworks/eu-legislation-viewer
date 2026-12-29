@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Replaced;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.HowTwoTextsPair.Pair;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
@@ -92,7 +94,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
      * @param words what the two say in their own blocks without their num ({@link Words}). A
      *     function, because the reading is costly: the rule asks it last, only for a pair that
      *     meets the other conditions.
-     * @param replaced whether one replacement that Cellar records is found at the two
+     * @param replacements the replacements that Cellar records at {@code was} or at {@code is}
      */
     @ValueObject
     record Further(
@@ -104,8 +106,12 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
         boolean sameCitation,
         boolean theOnlyOnes,
         Supplier<Words> words,
-        boolean replaced)
-        implements Moved {}
+        List<Replaced> replacements)
+        implements Moved {
+      public Further {
+        replacements = List.copyOf(replacements);
+      }
+    }
 
     /**
      * Two occurrences that pair with none and say the same, without their num and their headings.
@@ -211,21 +217,21 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /**
-   * Cellar records a replacement of the provision, so the different words do not make two
-   * provisions.
+   * Cellar records one replacement of the provision at the two places, so the different words do
+   * not make two provisions.
    *
    * {@snippet
-   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="replaced-occurrence-pairs-by-number"
+   *  lang="properties" file="comparison/how-two-texts-pair.feature" region="replaced-occurrence-pairs"
    * }
    */
-  record ReplacedOccurrencePairsByNumber(Moved.Further further) implements Rule<List<Pair>> {
+  record ReplacedOccurrencePairs(Moved.Further further) implements Rule<List<Pair>> {
     @Override
     public List<Pair> answer() {
-      return further.replaced()
-              && further.theOnlyOnes()
-              && !further.isNum().isEmpty()
-              && further.wasNum().equals(further.isNum())
-              && further.sameCitation()
+      var was = further.was().eId();
+      var is = further.is().eId();
+      return !was.equals(is)
+              && further.replacements().stream()
+                  .anyMatch(each -> each.places().equals(Set.of(was, is)))
           ? List.of(new Pair(further.was(), further.is()))
           : List.of();
     }

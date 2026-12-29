@@ -11,15 +11,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * The comparisons that were worked out, by the compared texts, each with the version of the rules
- * that worked it out.
+ * The comparisons that were worked out, by the compared texts, each with its version. The version
+ * names the rules that worked it out and the replacements in Cellar that it read.
  */
 public interface ComparisonStore {
 
   /**
-   * Returns how the text {@code from} became the text {@code to}, if it is kept and the rules of
-   * {@code version} worked it out. Each difference is as the store keeps it ({@link
-   * Difference#kept}).
+   * Returns how the text {@code from} became the text {@code to}, if it is kept with {@code
+   * version}. Each difference is as the store keeps it ({@link Difference#kept}).
    */
   Optional<Comparison> find(TextId from, TextId to, String version);
 
@@ -40,10 +39,10 @@ public interface ComparisonStore {
   Optional<Element> whole(TextId from, TextId to, DifferenceId id);
 
   /**
-   * Keeps the comparison that the rules of {@code version} worked out, in place of one of another
-   * version. It keeps each difference as {@link Difference#kept} gives it, and the whole occurrence
-   * of each that this cuts down apart. The comparison can be kept already if another caller also
-   * worked it out. If it was not, it publishes {@link ComparisonKept} in the same transaction.
+   * Keeps the comparison with {@code version}, in place of one of another version. It keeps each
+   * difference as {@link Difference#kept} gives it, and the whole occurrence of each that this cuts
+   * down apart. The comparison can be kept already if another caller also worked it out. If it was
+   * not, it publishes {@link ComparisonKept} in the same transaction.
    *
    * @return the comparison as the store keeps it, as {@link #find} gives it
    */

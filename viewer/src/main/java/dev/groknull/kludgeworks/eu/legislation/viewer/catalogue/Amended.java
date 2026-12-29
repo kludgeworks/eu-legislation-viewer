@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
 
@@ -19,14 +20,9 @@ import org.jmolecules.ddd.annotation.ValueObject;
  *     text if the two texts have the provision at different places.
  * @param unplaced how many of the amendments have a location that is not an occurrence of those
  *     texts
- * @param replacedAtTwoPlaces the replacements that are at one occurrence of each text: the eId in
- *     the earlier text, which the later text does not have, to the eId in the later text
  */
 @ValueObject
-public record Amended(
-    Map<String, List<Amendment>> byOccurrence,
-    int unplaced,
-    Map<String, String> replacedAtTwoPlaces) {
+public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
 
   /**
    * Matches the eId of a numbered point, for example {@code pnt_3} or {@code pnt_11.2}. legal-text
@@ -38,7 +34,23 @@ public record Amended(
     var copy = new LinkedHashMap<String, List<Amendment>>();
     byOccurrence.forEach((occurrence, amendments) -> copy.put(occurrence, List.copyOf(amendments)));
     byOccurrence = Collections.unmodifiableMap(copy);
-    replacedAtTwoPlaces = Map.copyOf(replacedAtTwoPlaces);
+  }
+
+  /**
+   * Returns the occurrences of each replacement, by the eIds where it is, in the order found. A
+   * replacement is at an occurrence of each text if the two texts have the provision at different
+   * places.
+   */
+  public List<Set<String>> placesOfEachReplacement() {
+    var places = new LinkedHashMap<Amendment, Set<String>>();
+    byOccurrence.forEach((occurrence, amendments) -> {
+      for (var amendment : amendments) {
+        if (amendment.role() == Amendment.Role.REPLACEMENT) {
+          places.computeIfAbsent(amendment, each -> new LinkedHashSet<>()).add(occurrence);
+        }
+      }
+    });
+    return places.values().stream().map(Set::copyOf).toList();
   }
 
   /**
