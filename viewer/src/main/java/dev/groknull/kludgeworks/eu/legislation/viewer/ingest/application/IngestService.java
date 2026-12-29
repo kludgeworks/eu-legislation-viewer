@@ -77,8 +77,13 @@ class IngestService implements Ingest {
 
   @ApplicationModuleListener
   void on(VersionWithdrawn withdrawn) {
+    var start = System.nanoTime();
     var deleted = jobs.delete(withdrawn.celex());
-    LOG.info("Removed {} jobs of withdrawn version {}", deleted, withdrawn.celex());
+    LOG.info(
+        "Removed {} jobs of withdrawn version {} in {} ms",
+        deleted,
+        withdrawn.celex(),
+        (System.nanoTime() - start) / 1_000_000);
   }
 
   @Override
@@ -127,8 +132,7 @@ class IngestService implements Ingest {
           case BUILT -> new TextConverted(celex, language);
           case FAILED -> {
             var failed = Objects.requireNonNull(job.failed());
-            yield new ConversionFailed(
-                celex, language, failed.failure(), failed.detail(), failed.trace());
+            yield new ConversionFailed(celex, language, failed.failure(), failed.detail(), null);
           }
         };
     if (told != null) {

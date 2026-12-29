@@ -40,7 +40,7 @@ class EndsTest {
     return Stream.of(
         arguments(
             "failed: the comparison fails",
-            new Text.Failed(Failure.UNAVAILABLE, null),
+            new Text.Failed(Failure.UNAVAILABLE),
             Ends.Failed.class),
         arguments("not settled: not built yet", new Text.Waiting(0), Ends.NotBuiltYet.class));
   }

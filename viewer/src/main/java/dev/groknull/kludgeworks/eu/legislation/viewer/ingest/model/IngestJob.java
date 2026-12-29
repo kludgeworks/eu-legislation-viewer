@@ -55,10 +55,9 @@ public record IngestJob(
    *
    * @param failure the kind of failure
    * @param detail what the failure says, for the log and the page
-   * @param trace the trace id of the attempt, if tracing recorded one
    */
   @ValueObject
-  public record Failed(Failure failure, String detail, @Nullable String trace) {}
+  public record Failed(Failure failure, String detail) {}
 
   public IngestProgress ingestProgress() {
     return new IngestProgress(
@@ -67,16 +66,15 @@ public record IngestJob(
         failed == null ? null : failed.failure(),
         reason,
         requestedAt,
-        finishedAt,
-        failed == null ? null : failed.trace());
+        finishedAt);
   }
 
   public IngestJob built() {
     return withProgress(Progress.BUILT);
   }
 
-  public IngestJob failed(Failure failure, String detail, @Nullable String trace) {
-    return with(job -> job.progress(Progress.FAILED).failed(new Failed(failure, detail, trace)));
+  public IngestJob failed(Failure failure, String detail) {
+    return with(job -> job.progress(Progress.FAILED).failed(new Failed(failure, detail)));
   }
 
   /** Returns the job back in the queue, for another attempt. */

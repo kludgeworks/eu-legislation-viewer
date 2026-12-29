@@ -203,7 +203,6 @@ class JooqIngestJobs implements IngestJobs {
     var columns = new HashMap<Field<?>, @Nullable Object>();
     columns.put(INGEST_JOB.FAILURE, failed == null ? null : failed.failure());
     columns.put(INGEST_JOB.DETAIL, failed == null ? null : failed.detail());
-    columns.put(INGEST_JOB.FAILURE_TRACE, failed == null ? null : failed.trace());
     return columns;
   }
 
@@ -218,8 +217,7 @@ class JooqIngestJobs implements IngestJobs {
         row.getTraceparent(),
         failure == null
             ? null
-            : new IngestJob.Failed(
-                failure, Objects.requireNonNullElse(row.getDetail(), ""), row.getFailureTrace()),
+            : new IngestJob.Failed(failure, Objects.requireNonNullElse(row.getDetail(), "")),
         row.getReason(),
         row.getRequestedAt(),
         row.getFinishedAt(),

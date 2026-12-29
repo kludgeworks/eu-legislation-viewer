@@ -6,17 +6,22 @@ import static org.awaitility.Awaitility.await;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Content;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.model.LegalTexts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.ConversionRequested;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Failure;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Ingest;
+import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.TextConverted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -44,6 +49,7 @@ class TextsModuleIT {
   @Autowired ApplicationEventPublisher events;
   @Autowired TransactionTemplate transaction;
   @Autowired Heard heard;
+  @Autowired Ingest ingest;
 
   @Test
   void preparesEveryVersionOfAnActInTheLanguageAtOnceAndKeepsThem() {
@@ -77,13 +83,47 @@ class TextsModuleIT {
     assertThat(prepared.took()).isPresent();
   }
 
+  @Test
+  void asksForAVersionThatAppearsAfterTheActSettledAsAdded() {
+    var act = act();
+    await()
+        .atMost(Duration.ofMinutes(2))
+        .until(
+            () -> texts.prepare(act, Language.ENG), preparation -> preparation.settledAt() != null);
+    // A version that no other test asks for, so that no job of an earlier test stands in for its
+    // job.
+    var appeared =
+        new Version(
+            Version.Kind.CONSOLIDATED,
+            LocalDate.of(2023, 5, 1),
+            "02015R1998-20230501",
+            false,
+            List.of(),
+            Set.of(Language.ENG, Language.FRA),
+            OneActCellar.formex(Instant.parse("2023-05-10T08:00:00Z")));
+    var later =
+        OneActCellar.with(
+            Stream.concat(act.timeline().versions().stream(), Stream.of(appeared))
+                .sorted(Comparator.comparing(Version::date))
+                .toList());
+
+    var preparing = texts.prepare(later, Language.ENG);
+
+    assertThat(ingest.progress(appeared.celex(), Language.ENG))
+        .hasValueSatisfying(job -> assertThat(job.reason()).isEqualTo(Reason.ADDED));
+    assertThat(preparing.settledAt()).isNotNull();
+    assertThat(preparing.preparing()).isFalse();
+  }
+
   /** Cellar lists Formex of 2015/1998 in English and French only. */
   @Test
   void asksForNoTextInALanguageThatCellarDoesNotList() {
-    var preparing = texts.prepare(act(), Language.DEU);
+    var act = act();
+    var preparing = texts.prepare(act, Language.DEU);
 
     assertThat(preparing.size()).isZero();
-    assertThat(heard.requested).noneMatch(requested -> requested.language() == Language.DEU);
+    var celexes = act.timeline().versions().stream().map(Version::celex).toList();
+    assertThat(ingest.progress(celexes, Language.DEU)).isEmpty();
   }
 
   @Test
@@ -175,16 +215,10 @@ class TextsModuleIT {
         status -> events.publishEvent(new TextConverted(version.celex(), Language.ENG)));
   }
 
-  /** Keeps each {@link ConsecutiveTextsBuilt} and {@link ConversionRequested} that it publishes. */
+  /** Keeps each {@link ConsecutiveTextsBuilt} that the module publishes. */
   @TestConfiguration(proxyBeanMethods = false)
   static class Heard {
     final List<ConsecutiveTextsBuilt> consecutive = new CopyOnWriteArrayList<>();
-    final List<ConversionRequested> requested = new CopyOnWriteArrayList<>();
-
-    @EventListener
-    void on(ConversionRequested event) {
-      requested.add(event);
-    }
 
     @EventListener
     void on(ConsecutiveTextsBuilt event) {

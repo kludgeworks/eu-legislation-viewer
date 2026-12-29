@@ -170,7 +170,7 @@ class ApiTextControllerIT {
 
   @Test
   void answersATextThatFailedWithAProblem() throws UnsupportedEncodingException {
-    textIs(new Text.Failed(Failure.UNAVAILABLE, null));
+    textIs(new Text.Failed(Failure.UNAVAILABLE));
 
     var result = mvc.get().uri(TEXT).exchange();
 

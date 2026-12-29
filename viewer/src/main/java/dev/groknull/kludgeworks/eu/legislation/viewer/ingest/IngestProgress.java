@@ -13,7 +13,6 @@ import org.jspecify.annotations.Nullable;
  * @param reason why it was last queued
  * @param requestedAt when it was last queued
  * @param finishedAt once built or failed, when
- * @param failureTrace once failed, the trace id of the attempt. Null if tracing recorded none.
  */
 @ValueObject
 public record IngestProgress(
@@ -22,8 +21,7 @@ public record IngestProgress(
     @Nullable Failure failure,
     Reason reason,
     Instant requestedAt,
-    @Nullable Instant finishedAt,
-    @Nullable String failureTrace) {
+    @Nullable Instant finishedAt) {
 
   /** How far the job is: queued, running, built, or failed. */
   public enum Progress {

@@ -69,7 +69,7 @@ class ApiPreparationControllerIT {
         new Text.Ready(new TextId(7)),
         new Text.Converting(2),
         new Text.Waiting(0),
-        new Text.Failed(Failure.NO_FORMEX, null),
+        new Text.Failed(Failure.NO_FORMEX),
         new Text.Waiting(1));
 
     var preparation = json(mvc.get().uri(PREPARATION).exchange());
@@ -97,7 +97,7 @@ class ApiPreparationControllerIT {
   @Test
   void triesAgainTheTextsThatFailedInAWayThatTryingAgainMayHelp()
       throws UnsupportedEncodingException {
-    preparationIs(Instant.parse("2021-06-01T08:05:00Z"), new Text.Failed(Failure.ERROR, null));
+    preparationIs(Instant.parse("2021-06-01T08:05:00Z"), new Text.Failed(Failure.ERROR));
 
     var preparation = json(mvc.get().uri(PREPARATION).exchange());
     assertThat(preparation.at("/_links/av:retry/href").asString())
@@ -109,8 +109,7 @@ class ApiPreparationControllerIT {
 
   @Test
   void refusesToTryAgainWhenTryingAgainCannotHelp() {
-    preparationIs(
-        Instant.parse("2021-06-01T08:05:00Z"), new Text.Failed(Failure.UNSUPPORTED, null));
+    preparationIs(Instant.parse("2021-06-01T08:05:00Z"), new Text.Failed(Failure.UNSUPPORTED));
 
     assertThat(mvc.post().uri(PREPARATION)).hasStatus(HttpStatus.CONFLICT);
     verify(texts, never()).retry(any(), any());

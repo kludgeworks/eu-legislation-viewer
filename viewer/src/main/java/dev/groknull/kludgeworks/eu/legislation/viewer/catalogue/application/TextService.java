@@ -25,7 +25,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.IngestProgress;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.Reason;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.TextConverted;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -71,7 +70,6 @@ class TextService implements Texts {
   private final ActStore acts;
   private final Ingest ingest;
   private final ApplicationEventPublisher events;
-  private final Clock clock;
   private final TheVersions theVersions;
 
   TextService(
@@ -79,13 +77,11 @@ class TextService implements Texts {
       ActStore acts,
       Ingest ingest,
       ApplicationEventPublisher events,
-      Clock clock,
       TheVersions theVersions) {
     this.content = content;
     this.acts = acts;
     this.ingest = ingest;
     this.events = events;
-    this.clock = clock;
     this.theVersions = theVersions;
   }
 
@@ -179,19 +175,16 @@ class TextService implements Texts {
     }
     var asked = asked(jobs.values());
     var started =
-        asked.stream()
-            .map(IngestProgress::requestedAt)
-            .max(Comparator.naturalOrder())
-            .orElseGet(clock::instant);
-    // With no job that a reader asked for, an act with a text to read has settled.
+        asked.stream().map(IngestProgress::requestedAt).max(Comparator.naturalOrder()).orElse(null);
     Instant settledAt = null;
-    if (texts.values().stream().anyMatch(Text::settled)
+    if (started != null
+        && texts.values().stream().anyMatch(Text::settled)
         && asked.stream().allMatch(job -> job.finishedAt() != null)) {
       settledAt =
           asked.stream()
               .map(job -> Objects.requireNonNull(job.finishedAt()))
               .max(Comparator.naturalOrder())
-              .orElse(started);
+              .orElseThrow();
     }
     var waiting =
         texts.values().stream().noneMatch(Text.Converting.class::isInstance)
@@ -207,9 +200,35 @@ class TextService implements Texts {
 
   /** Returns the jobs that a reader asked for. */
   private static List<IngestProgress> asked(Collection<IngestProgress> jobs) {
-    return jobs.stream()
-        .filter(job -> job.reason() == Reason.NEEDED || job.reason() == Reason.RETRIED)
-        .toList();
+    return jobs.stream().filter(TextService::asked).toList();
+  }
+
+  private static boolean asked(IngestProgress job) {
+    return job.reason() == Reason.NEEDED || job.reason() == Reason.RETRIED;
+  }
+
+  /**
+   * Logs the preparation of the act in the language once, if the job of {@code celex} was the last
+   * job that a reader waited for.
+   */
+  private void logIfSettled(Act act, String celex, Language language) {
+    var finished =
+        ingest.progress(celex, language).filter(TextService::asked).map(IngestProgress::finishedAt);
+    if (finished.isEmpty()) {
+      return;
+    }
+    var preparation = read(act, language);
+    if (!finished.orElseThrow().equals(preparation.settledAt())) {
+      return;
+    }
+    LOG.info(
+        "Prepared {} in {}: {} of {} versions built, {} failed, in {} ms",
+        act.id(),
+        language.code(),
+        preparation.ready(),
+        preparation.size(),
+        preparation.failed(),
+        preparation.took().orElseThrow().toMillis());
   }
 
   @ApplicationModuleListener
@@ -229,7 +248,11 @@ class TextService implements Texts {
         failed.celex(),
         failed.language().code(),
         failed.failure());
-    changed(failed.celex(), failed.language());
+    acts.findByVersion(failed.celex())
+        .ifPresent(act -> {
+          events.publishEvent(new PreparationChanged(act.id(), failed.language()));
+          logIfSettled(act, failed.celex(), failed.language());
+        });
   }
 
   @ApplicationModuleListener
@@ -262,6 +285,7 @@ class TextService implements Texts {
     }
     LOG.info("{} in {} is ready", built.celex(), built.language().code());
     events.publishEvent(new PreparationChanged(act.orElseThrow().id(), built.language()));
+    logIfSettled(act.orElseThrow(), built.celex(), built.language());
     var timeline = theVersions.in(act.orElseThrow(), built.language());
     if (timeline.isEmpty()) {
       return;
@@ -333,7 +357,7 @@ class TextService implements Texts {
       case QUEUED -> new Text.Waiting(job.attempts());
       case RUNNING -> new Text.Converting(job.attempts());
       case BUILT -> new Text.Waiting(0);
-      case FAILED -> new Text.Failed(Objects.requireNonNull(job.failure()), job.failureTrace());
+      case FAILED -> new Text.Failed(Objects.requireNonNull(job.failure()));
     };
   }
 

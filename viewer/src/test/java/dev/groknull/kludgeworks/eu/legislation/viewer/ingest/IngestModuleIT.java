@@ -163,7 +163,7 @@ class IngestModuleIT {
   void failsAsUnavailableWhenCellarGivesNoFormexFileAndBuildsItOnARetry(Scenario scenario) {
     fixtures.withholdOnce(EARLIER, Language.ENG);
 
-    requested(scenario, EARLIER, Language.ENG, Reason.NEEDED)
+    requested(scenario, EARLIER, Language.ENG, ConversionRequested.Reason.NEEDED)
         .andWaitForStateChange(() -> finished(EARLIER, Language.ENG))
         .andVerify(finished -> {
           var progress = finished.orElseThrow();
@@ -177,7 +177,7 @@ class IngestModuleIT {
         .satisfies(failed -> assertThat(failed.failure()).isEqualTo(Failure.UNAVAILABLE));
     assertThat(Failure.UNAVAILABLE.retryable()).as("another attempt").isTrue();
 
-    requested(scenario, EARLIER, Language.ENG, Reason.RETRIED)
+    requested(scenario, EARLIER, Language.ENG, ConversionRequested.Reason.RETRIED)
         .andWaitForStateChange(() ->
             ingest
                 .progress(EARLIER, Language.ENG)
@@ -311,9 +311,9 @@ class IngestModuleIT {
     if (progress != null) {
       jdbc.sql(
               """
-              insert into ingest_job (celex, language_code, progress, failure, failure_trace,
-                attempts, started_at, created_at, requested_at, reason, revision)
-              values (?, 'ENG', ?, nullif(?, ''), 'trace', 1, now(), now() - interval '1 hour',
+              insert into ingest_job (celex, language_code, progress, failure, attempts,
+                started_at, created_at, requested_at, reason, revision)
+              values (?, 'ENG', ?, nullif(?, ''), 1, now(), now() - interval '1 hour',
                 now() - interval '1 hour', 'ADDED', 1)
               """)
           .param(celex)
@@ -354,19 +354,13 @@ class IngestModuleIT {
           assertThat(progress).containsOnlyKeys(celexes);
           assertThat(progress.values())
               .allSatisfy(job -> {
-                assertThat(job.failure()).isEqualTo(Failure.NO_FORMEX);
+                assertThat(job.failure()).isEqualTo(Failure.UNAVAILABLE);
                 assertThat(job.finishedAt()).isNotNull();
               });
           assertThat(progress.values())
               .extracting(IngestProgress::requestedAt)
               .containsOnly(Objects.requireNonNull(progress.get("32000R0001")).requestedAt());
         });
-    assertThat(events.failed)
-        .filteredOn(failed -> failed.celex().equals("32000R0001"))
-        .singleElement()
-        .satisfies(failed ->
-            assertThat(ingest.progress("32000R0001", Language.ENG).orElseThrow().failureTrace())
-                .isEqualTo(failed.trace()));
   }
 
   @Test

@@ -130,17 +130,19 @@ class JobRunner {
   /** Runs the started job. Returns the reason why the job was deferred, or null if it was not. */
   private @Nullable RuntimeException run(IngestJob job) {
     var span = span(job);
+    var start = System.nanoTime();
     try (var id = MDC.putCloseable("job", String.valueOf(job.id()));
         var celex = MDC.putCloseable("celex", job.celex());
         var language = MDC.putCloseable("language", job.language().code());
         var scope = tracer.withSpan(span)) {
-      return build(job);
+      return build(job, start);
     } catch (OptimisticLockingFailureException e) {
       // Nothing of this attempt is written. The job is another worker's now, or is gone.
       LOG.warn(
-          "Gave up {} in {}: started again by another worker, or removed",
+          "Gave up {} in {}: started again by another worker, or removed, after {} ms",
           job.celex(),
-          job.language().code());
+          job.language().code(),
+          millis(start));
       return null;
     } catch (RuntimeException e) {
       span.error(e);
@@ -164,8 +166,7 @@ class JobRunner {
         .start();
   }
 
-  private @Nullable RuntimeException build(IngestJob job) {
-    var start = System.nanoTime();
+  private @Nullable RuntimeException build(IngestJob job, long start) {
     try {
       var converted = conversions.convert(job.celex(), job.language());
       if (converted.isEmpty()) {
@@ -231,10 +232,9 @@ class JobRunner {
 
   private void fail(IngestJob job, Failure failure, String detail) {
     transactions.executeWithoutResult(status -> {
-      var trace = traceId();
-      jobs.save(job.failed(failure, detail, trace));
+      jobs.save(job.failed(failure, detail));
       events.publishEvent(
-          new ConversionFailed(job.celex(), job.language(), failure, detail, trace));
+          new ConversionFailed(job.celex(), job.language(), failure, detail, traceId()));
     });
     LOG.info(
         "Couldn't build {} in {}: {}, {}", job.celex(), job.language().code(), failure, detail);

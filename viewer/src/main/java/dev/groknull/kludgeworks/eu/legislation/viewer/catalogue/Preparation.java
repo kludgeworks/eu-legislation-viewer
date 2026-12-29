@@ -22,8 +22,10 @@ import org.jspecify.annotations.Nullable;
  * prepared on its own, as an arriving version. The pages of the act do not wait for it.
  *
  * @param act the act
- * @param started when a reader last asked for its texts
- * @param settledAt when its last text was built or failed, or null while it is being prepared
+ * @param started when a reader last had texts of it queued: a text that the viewer did not have, or
+ *     a text to try again. Null if no reader had a text of it queued.
+ * @param settledAt when the last of the texts that readers had queued was built or failed. Null
+ *     while it is being prepared, and when {@code started} is null.
  * @param texts the text of each of its versions in the language, in date order
  * @param ahead about how many texts are ahead of its own texts in the queue, counting the texts of
  *     all acts. This applies while none of its texts is being built.
@@ -32,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 public record Preparation(
     ActIdentifier act,
     Language language,
-    Instant started,
+    @Nullable Instant started,
     @Nullable Instant settledAt,
     SequencedMap<Version, Text> texts,
     int ahead) {
@@ -75,7 +77,10 @@ public record Preparation(
 
   /** Returns how long it took, once it is settled. */
   public Optional<Duration> took() {
-    return Optional.ofNullable(settledAt).map(at -> Duration.between(started, at));
+    if (started == null || settledAt == null) {
+      return Optional.empty();
+    }
+    return Optional.of(Duration.between(started, settledAt));
   }
 
   /** Returns how many texts are built. */

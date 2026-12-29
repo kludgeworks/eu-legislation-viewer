@@ -207,7 +207,7 @@ class ActControllerIT {
   @Test
   void triesAgainTheTextsThatFailedAndSendsTheReaderBackToThePage() {
     when(texts.preparation(OneActCellar.ACT, Language.ENG))
-        .thenReturn(preparation(version -> new Text.Failed(Failure.ERROR, null)));
+        .thenReturn(preparation(version -> new Text.Failed(Failure.ERROR)));
 
     assertThat(mvc.post().uri(URI.create(AFTER)).exchange(WAIT))
         .hasStatus(HttpStatus.SEE_OTHER)
@@ -362,8 +362,7 @@ class ActControllerIT {
         .timeline()
         .versions()
         .forEach(version -> statuses.put(version, each.apply(version)));
-    return new Preparation(
-        OneActCellar.CELEX, Language.ENG, Instant.EPOCH, null, statuses, List.of(), 0);
+    return new Preparation(OneActCellar.CELEX, Language.ENG, Instant.EPOCH, null, statuses, 0);
   }
 
   /** A page of the act with 2026/449 as its only amending act. */

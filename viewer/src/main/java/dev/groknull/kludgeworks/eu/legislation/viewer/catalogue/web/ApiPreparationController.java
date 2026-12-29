@@ -178,8 +178,9 @@ class ApiPreparationController {
    * A preparation, as the API shows it.
    *
    * @param language the language, by the EU's code. For example, {@code eng}.
-   * @param started when the act was first asked for in the language
-   * @param settledAt when its last text was built or failed, or null while it is being prepared
+   * @param started when a reader last had texts of it queued, or null if no reader had
+   * @param settledAt when the last of those texts was built or failed. Null while it is being
+   *     prepared, and when {@code started} is null.
    * @param ready how many texts are built
    * @param failed how many texts failed
    * @param converting how many texts are being built now
@@ -188,7 +189,7 @@ class ApiPreparationController {
    */
   record PreparationModel(
       String language,
-      Instant started,
+      @Nullable Instant started,
       @Nullable Instant settledAt,
       int ready,
       int failed,
