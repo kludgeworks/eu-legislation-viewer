@@ -11,6 +11,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Inclusions;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Location;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Place;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.CatalogueApis;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Applicability;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.Asking;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
@@ -21,6 +22,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
@@ -36,6 +38,7 @@ public class ApplicabilitySteps {
   private final List<Amendment> amendments = new ArrayList<>();
 
   private @Nullable Applicability applicability;
+  private @Nullable ActIdentifier asked;
 
   public ApplicabilitySteps(Comparing comparing, WhenItApplies whenItApplies) {
     this.comparing = comparing;
@@ -57,6 +60,7 @@ public class ApplicabilitySteps {
 
   @When("the reader asks from when the change of {act} applies")
   public void when(ActIdentifier amending) {
+    asked = amending;
     applicability =
         Asking.of(
                 whenItApplies,
@@ -121,6 +125,22 @@ public class ApplicabilitySteps {
   @Then("the first text between the two days that has it is of {day}")
   public void firstIn(LocalDate day) {
     assertThat(correction().firstIn()).isEqualTo(day);
+  }
+
+  @Then("the change applies from a day apart from its act")
+  public void apart() {
+    assertThat(apartFromTheAct()).isPresent();
+  }
+
+  @Then("the change applies from no day apart from its act")
+  public void notApart() {
+    assertThat(apartFromTheAct()).isEmpty();
+  }
+
+  private Optional<Applying> apartFromTheAct() {
+    var wholeAct =
+        CatalogueApis.histories().wholeActDates(act(), Objects.requireNonNull(asked)).from();
+    return whenItApplies.apart(applying(), wholeAct);
   }
 
   private Applicability.Applies applies() {

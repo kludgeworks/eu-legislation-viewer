@@ -86,6 +86,11 @@ public final class CatalogueApis {
         .overTime(any(Act.class), any());
     doAnswer(a ->
             CatalogueServices.get(TheHistory.class)
+                .wholeActDates(a.getArgument(0), a.getArgument(1)))
+        .when(histories)
+        .wholeActDates(any(), any());
+    doAnswer(a ->
+            CatalogueServices.get(TheHistory.class)
                 .comparedDays(
                     a.getArgument(0),
                     a.getArgument(1),
