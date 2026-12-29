@@ -50,6 +50,7 @@ class ActPageModuleIT {
   private static final ActIdentifier FEBRUARY_2026 = new ActIdentifier("32026R0449");
   private static final ActIdentifier EVENT = new ActIdentifier("32019R0413");
   private static final ActIdentifier JUNE_2025 = new ActIdentifier("32025R0920");
+  private static final ActIdentifier REPLACING = new ActIdentifier("32019R0103");
   private static final DifferenceId POINT_C = new DifferenceId(false, "anx/pnt_8.1.2.3/pnt_c");
   private static final LocalDate OCTOBER = LocalDate.parse("2026-10-01");
   // 2026/449 replaced the point: the later text nests it in an inserted level.
@@ -300,6 +301,24 @@ class ActPageModuleIT {
     assertThat(pages.hasAHistory(page, deleted)).isTrue();
     assertThat(pages.hasAHistory(page, new ProvisionId.Occurrence(POINT_C.eId()))).isTrue();
     assertThat(pages.hasAHistory(page, new ProvisionId.Deleted(POINT_C.eId()))).isFalse();
+  }
+
+  /** The rule the-history-of-a-provision: an act replaced the point that holds the point whole. */
+  @Test
+  void opensTheHistoryOfAPointInAPointThatAnActReplacedWhole() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var point = new ProvisionId.Occurrence("anx/pnt_1.2.3.1");
+
+    assertThat(pages.hasAHistory(page, point)).isTrue();
+    assertThat(page.withAHistory()).hasSize(1022);
+    assertThat(pages.history(page, point))
+        .hasValueSatisfying(history -> {
+          assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "1.2.3.1"));
+          assertThat(entryOf(history, REPLACING).holder())
+              .isEqualTo(new ActPage.Citation("level", "1.2.3"));
+          assertThat(entryOf(history, REPLACING).modifications())
+              .containsExactly(Modification.REPLACED);
+        });
   }
 
   @Test

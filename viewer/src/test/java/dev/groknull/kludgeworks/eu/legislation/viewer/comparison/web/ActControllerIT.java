@@ -328,7 +328,7 @@ class ActControllerIT {
         PROVISION,
         new ActPage.StoredText(versions.getLast(), new TextId(2)),
         new ActPage.Citation("point", "1.2.2.2"),
-        List.of(new ActPage.HistoryEntry(amending, List.of(Modification.REPLACED), null)));
+        List.of(new ActPage.HistoryEntry(amending, List.of(Modification.REPLACED), null, null)));
   }
 
   private MvcTestResult get(String address) {

@@ -61,7 +61,7 @@ internal fun ProvisionHistory(detail: ActDetail.History) {
                                     .of("act.change.made")
                                     .with("act", act)
                                     .with("what", modifications)
-                                    .with("provision", citation),
+                                    .with("provision", entry.holder()?.let { cited(it) } ?: citation),
                             )
                         }
                         Applies(entry.applicability(), act)

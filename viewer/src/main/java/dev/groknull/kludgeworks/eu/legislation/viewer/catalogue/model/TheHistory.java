@@ -595,10 +595,9 @@ public class TheHistory {
   }
 
   /**
-   * Returns the provisions of the text of {@code reading} that have a history to show: the live
-   * occurrences with a change of their own, the deleted provisions that the text keeps and whose
-   * history names an act, and the title of the act if it has a history. Empty if the text of {@code
-   * reading} is not built.
+   * Returns the provisions of the text of {@code reading} that have a link to their history: the
+   * live occurrences, the deleted provisions that the text keeps and the title, each if its history
+   * names an act. Empty if the text of {@code reading} is not built.
    */
   public List<ProvisionId> withAHistory(
       Act act, Language language, Version reading, Map<Version, TextTags> texts) {
@@ -609,22 +608,20 @@ public class TheHistory {
     var included = versions.inclusions(act, language, texts).through(reading);
     var placed = places.places(act, text);
     var provisions = new ArrayList<ProvisionId>();
-    TheHistoryOfAnAct.changedOccurrences(placed, language, included).keySet().stream()
+    text.eIds().stream()
+        .distinct()
         .filter(text::live)
         .forEach(eId -> provisions.add(new ProvisionId.Occurrence(eId)));
     text.deletedOccurrences().values().stream()
         .flatMap(Set::stream)
         .distinct()
         .sorted()
-        .map(ProvisionId.Deleted::new)
-        .filter(deleted ->
-            !history(act, language, deleted, text, () -> placed, included).acts().isEmpty())
-        .forEach(provisions::add);
-    var title = new ProvisionId.Title();
-    if (!history(act, language, title, text, included).acts().isEmpty()) {
-      provisions.add(title);
-    }
-    return provisions;
+        .forEach(eId -> provisions.add(new ProvisionId.Deleted(eId)));
+    provisions.add(new ProvisionId.Title());
+    return provisions.stream()
+        .filter(provision ->
+            !history(act, language, provision, text, () -> placed, included).acts().isEmpty())
+        .toList();
   }
 
   /**

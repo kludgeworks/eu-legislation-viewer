@@ -282,12 +282,15 @@ public record ActPage(
    *
    * @param applicability when its changes there apply, with the clause that sets the day. Null
    *     where the data says nothing.
+   * @param holder the provision that holds the provision, where the act made its change. Null if
+   *     the act changed the provision itself.
    */
   @ValueObject
   public record HistoryEntry(
       Reference reference,
       List<Modification> modifications,
-      @Nullable Applicability applicability) {
+      @Nullable Applicability applicability,
+      @Nullable Citation holder) {
     public HistoryEntry {
       modifications = List.copyOf(modifications);
     }

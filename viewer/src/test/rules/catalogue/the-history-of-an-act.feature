@@ -311,6 +311,8 @@ Feature: The history of an act
 
     The history names only acts that the text includes. The history names each act one time.
     The newest act is first.
+
+    A provision has a link to its history if its history names an act.
     # @end
 
     Example: The changes of a provision and of the occurrence that holds it
@@ -320,6 +322,13 @@ Feature: The history of an act
       And 2021/1134 changed it at article 6
       And 2021/1152 changed it at article 6 paragraph 2
       And the text of 12 October 2025 tags article 6 paragraph 2 with 2021/1152
+
+    Example: A point in a point that an act replaced whole has a link to its history
+      Given the act 2015/1998 as Cellar has it
+      And the viewer makes its texts where the converter has a sample
+      Then in the text of 22 March 2026, the acts that changed annex point 1.2.3.1 are, newest first, 2019/103
+      And 2019/103 changed it at annex point 1.2.3
+      And the text of 22 March 2026 has a link to the history of annex point 1.2.3.1
 
     Example: A change in the provision is not in its history
       Given the act 767/2008 as Cellar has it

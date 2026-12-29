@@ -287,11 +287,13 @@ class TheActViewTest {
                     List.of(Modification.INSERTED),
                     applies(
                         SEPTEMBER_2025,
-                        new Applying.From(LocalDate.parse("2025-06-01"), false, List.of()))),
+                        new Applying.From(LocalDate.parse("2025-06-01"), false, List.of())),
+                    null),
                 new ActPage.HistoryEntry(
                     FEBRUARY_2026,
                     List.of(Modification.REPLACED),
-                    applies(FEBRUARY_2026, new Applying.From(MARCH, false, List.of())))));
+                    applies(FEBRUARY_2026, new Applying.From(MARCH, false, List.of())),
+                    null)));
     var detail = new ActDetail.History(new ActDetailAddress(AFTER, null, TAGGED, null), history);
 
     var doc = render(AFTER, page(ready(), null), ready(TEXT), detail);
@@ -304,6 +306,36 @@ class TheActViewTest {
             "2026/449 replaced point 6.6.1.1. Applies from 22 March 2026");
     assertThat(open.select(".history-entries a").eachAttr("href"))
         .allMatch(href -> href.contains("amendment="));
+  }
+
+  /**
+   * An act replaced the point that holds the point whole, and so wrote its words. The second act is
+   * constructed: it changed the point itself.
+   */
+  @Test
+  void aLineOfAChangeAtAProvisionThatHoldsTheProvisionNamesTheHolder() {
+    var replacing = reference("32019R0103", "2019/103");
+    var history =
+        new ActPage.History(
+            DIRECT_TAG,
+            ready().later(),
+            new ActPage.Citation("level", "1.2.3.1"),
+            List.of(
+                new ActPage.HistoryEntry(FEBRUARY_2026, List.of(Modification.REPLACED), null, null),
+                new ActPage.HistoryEntry(
+                    replacing,
+                    List.of(Modification.REPLACED),
+                    null,
+                    new ActPage.Citation("level", "1.2.3"))));
+    var detail =
+        new ActDetail.History(new ActDetailAddress(AFTER, null, DIRECT_TAG, null), history);
+
+    var open =
+        render(AFTER, page(ready(), null), ready(TEXT), detail).select("section.provision-history");
+
+    assertThat(open.select(".history-title").text()).isEqualTo("History of 1.2.3.1");
+    assertThat(open.select(".history-entries li").eachText())
+        .containsExactly("2026/449 replaced 1.2.3.1.", "2019/103 replaced 1.2.3.");
   }
 
   @Test

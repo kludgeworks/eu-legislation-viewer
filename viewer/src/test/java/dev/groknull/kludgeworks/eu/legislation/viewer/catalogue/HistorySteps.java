@@ -32,7 +32,8 @@ public class HistorySteps {
   private final TheVersions versions;
   private final Citations citations;
   private ProvisionHistory history =
-      new ProvisionHistory(new ProvisionId.Title(), List.of(), List.of(), List.of(), List.of());
+      new ProvisionHistory(
+          new ProvisionId.Title(), List.of(), List.of(), List.of(), List.of(), Map.of());
   private @Nullable LocalDate historyDay;
   private @Nullable LocalDate from;
   private @Nullable LocalDate to;
@@ -425,6 +426,13 @@ public class HistorySteps {
     assertThat(the.text(day).has(provision)).isTrue();
     assertThat(the.history().withAHistory(the.act(), Language.ENG, the.version(day), the.texts()))
         .doesNotContain(provision);
+  }
+
+  @Then("the text of {day} has a link to the history of {place}")
+  public void historyLink(LocalDate day, Place place) {
+    var provision = new ProvisionId.Occurrence(occurrence(day, place));
+    assertThat(the.history().withAHistory(the.act(), Language.ENG, the.version(day), the.texts()))
+        .contains(provision);
   }
 
   @Then("the text of {day} has a link to the history of the deleted {place}")

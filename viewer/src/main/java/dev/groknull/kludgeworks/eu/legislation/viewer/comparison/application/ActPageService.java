@@ -42,6 +42,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -725,14 +726,46 @@ class ActPageService implements ActPages {
       List<Tag> tags,
       Inclusions included) {
     var cited = histories.cited(act, language, facts.acts());
+    var holders = holders(text, facts);
     return new ActPage.History(
         provision,
         text,
         citation,
         facts.acts().stream()
             .map(each ->
-                historyEntry(act, cited, language, each, facts, tags, included, text.version()))
+                historyEntry(
+                    act,
+                    cited,
+                    language,
+                    each,
+                    facts,
+                    tags,
+                    included,
+                    text.version(),
+                    holders.get(each)))
             .toList());
+  }
+
+  /** Returns how {@code text} cites each occurrence where an act changed what it holds. */
+  private Map<ActIdentifier, ActPage.Citation> holders(
+      ActPage.StoredText text, ProvisionHistory facts) {
+    if (facts.holders().isEmpty()) {
+      return Map.of();
+    }
+    var tagging = tags(text);
+    return content
+        .read(text.id())
+        .map(element -> {
+          var cited = new HashMap<ActIdentifier, ActPage.Citation>();
+          facts
+              .holders()
+              .forEach((each, eId) ->
+                  differ
+                      .citation(element, tagging, eId, false)
+                      .ifPresent(citation -> cited.put(each, citation)));
+          return Map.copyOf(cited);
+        })
+        .orElseGet(Map::of);
   }
 
   private static List<Tag> tagsOf(Tagging tags, ProvisionId provision) {
@@ -751,7 +784,8 @@ class ActPageService implements ActPages {
       ProvisionHistory facts,
       List<Tag> tags,
       Inclusions included,
-      Version reading) {
+      Version reading,
+      ActPage.@Nullable Citation holder) {
     var modifications =
         who.modificationsInAHistory(
             each,
@@ -769,6 +803,7 @@ class ActPageService implements ActPages {
         modifications,
         when.inAHistory(
                 act, included, reading, each, histories.applying(act, each, facts).orElse(null))
-            .orElse(null));
+            .orElse(null),
+        holder);
   }
 }
