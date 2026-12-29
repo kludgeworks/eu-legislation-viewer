@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Opens and updates mise's upgrade pull requests as kludgebot, one per group of [upgrade_prs] in mise.toml.
-# Then it makes the commits of each open mise/upgrade* pull request again as kludgebot, so that GitHub signs them.
+# Then it makes the commits of each open mise/upgrade* pull request again as kludgebot, so that GitHub signs them
+# (mise run github:sign-upgrade-commits).
 name: mise upgrade
 
 on:
@@ -66,30 +67,10 @@ jobs:
           permission-contents: write
           permission-pull-requests: read
           permission-workflows: write
-      # Uses only the runner's gh and jq, not tools that mise installed or code from the checkout.
       - name: Make mise's commits again, signed by GitHub
         if: always() && steps.sign-token.outcome == 'success'
         env:
           GH_TOKEN: ${{ steps.sign-token.outputs.token }}
-          R: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          gh=/usr/bin/gh jq=/usr/bin/jq
-          repo=$($gh api "repos/$R" --jq .node_id)
-          move="mutation(\$id: ID!, \$u: [RefUpdate!]!) { updateRefs(input: {repositoryId: \$id, refUpdates: \$u}) { clientMutationId } }"
-          $gh api "repos/$R/pulls?state=open&per_page=100" --jq '.[] | select(.head.repo.full_name == env.R and (.head.ref | startswith("mise/upgrade"))) | "\(.head.ref) \(.base.sha) \(.head.sha)"' |
-          while read -r branch base head; do
-            commits=$($gh api "repos/$R/compare/$base...$head" --jq '.commits')
-            if [[ $($jq 'all(.commit.verification.verified)' <<<"$commits") == true ]]; then echo "$branch: already signed"; continue; fi
-            # Each commit is made again on the new parent. GitHub signs a commit with no custom author or committer.
-            tip=$($jq -r '.[0].parents[0].sha' <<<"$commits")
-            while read -r tree; read -r msg; do
-              tip=$($gh api "repos/$R/git/commits" -f message="$($jq -r . <<<"$msg")" -f tree="$tree" -f "parents[]=$tip" --jq .sha)
-            done < <($jq -r '.[] | .commit.tree.sha, (.commit.message | tojson)' <<<"$commits")
-            # GitHub refuses the update if the branch is no longer at the old head, so a new push is not lost.
-            if $jq -n --arg q "$move" --arg id "$repo" --arg n "refs/heads/$branch" --arg a "$tip" --arg b "$head" \
-                "{query: \$q, variables: {id: \$id, u: [{name: \$n, afterOid: \$a, beforeOid: \$b, force: true}]}}" |
-              $gh api graphql --input - --silent; then echo "$branch: re-signed $head as $tip"
-            else echo "$branch: skipped, GitHub refused the update (the branch moved, or see the error above)"
-            fi
-          done
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        # --no-deps: [deps.pnpm] of mise.toml runs pnpm before every task. The task needs only the runner's gh and jq.
+        run: mise run --no-deps github:sign-upgrade-commits

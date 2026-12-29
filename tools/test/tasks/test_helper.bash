@@ -103,3 +103,8 @@ load_github_apply_rulesets() {
 	# shellcheck source=/dev/null # the task itself, checked on its own
 	REPO_ROOT="$repo" source "$project/tools/tasks/github/apply-rulesets.bash"
 }
+
+load_github_sign_upgrade_commits() {
+	# shellcheck source=/dev/null # the task itself, checked on its own
+	source "$project/tools/tasks/github/sign-upgrade-commits.bash"
+}
