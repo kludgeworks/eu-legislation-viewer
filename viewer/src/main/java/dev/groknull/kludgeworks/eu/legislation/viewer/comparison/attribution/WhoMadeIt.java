@@ -51,6 +51,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -222,6 +223,37 @@ public class WhoMadeIt {
       List<ActIdentifier> acts,
       Map<ActIdentifier, Modification> made) {
     return new ModificationOfEachStep(kind, first, last, acts, made).answer();
+  }
+
+  /**
+   * Returns what {@code each} did to a provision in its history, each modification one time. Each
+   * is the modification of one step of the act ({@link ModificationOfEachStep}): an insertion is
+   * its first step, a deletion its last. The tags name what the act did, else Cellar does, as for
+   * tags-else-cellar.
+   *
+   * @param tagged the modification of each tag of {@code each} at the provision
+   * @param roles the role of each change of {@code each} that Cellar annotates at the provision
+   * @param deleted whether {@code each} deleted the provision, which the text keeps
+   */
+  public List<Modification> modificationsInAHistory(
+      ActIdentifier each, List<Modification> tagged, List<Amendment.Role> roles, boolean deleted) {
+    var made =
+        tagged.isEmpty() ? roles.stream().map(this::modificationOf).toList() : List.copyOf(tagged);
+    var modifications = new LinkedHashSet<Modification>();
+    for (var modification : made) {
+      var kind =
+          switch (modification) {
+            case INSERTED -> Kind.INSERTED;
+            case DELETED -> Kind.DELETED;
+            default -> Kind.CHANGED;
+          };
+      modifications.add(
+          modificationOf(kind, true, true, List.of(each), Map.of(each, modification)));
+    }
+    if (deleted) {
+      modifications.add(modificationOf(Kind.DELETED, true, true, List.of(each), Map.of()));
+    }
+    return List.copyOf(modifications);
   }
 
   /** Returns {@code attribution}, with whether the difference is a correction. */

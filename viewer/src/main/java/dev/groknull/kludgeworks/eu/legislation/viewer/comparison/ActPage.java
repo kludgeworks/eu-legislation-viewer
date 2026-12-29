@@ -169,7 +169,6 @@ public record ActPage(
     public @Nullable LocalDate differentDay() {
       return switch (different) {
         case Applying.From from -> from.day();
-        case Applying.InForce inForce -> inForce.day();
         case null, default -> null;
       };
     }
@@ -191,11 +190,7 @@ public record ActPage(
 
   /** The kind and number of a provision as the legal text cites it. */
   @ValueObject
-  public record Citation(String kind, String number) {
-    public static Citation of(String kind, String number) {
-      return new Citation(kind, number.strip().replaceFirst("(?<=\\d)\\.$", ""));
-    }
-  }
+  public record Citation(String kind, String number) {}
 
   /** The wording and attribution of an opened change. */
   public sealed interface Wording permits OpenChange, HistoricalChange {
@@ -214,7 +209,8 @@ public record ActPage(
 
   /** The wording on each side in the stored text. An insertion or deletion has one side. */
   @ValueObject
-  public record OpenChange(Change change, @Nullable Element before, @Nullable Element after)
+  public record OpenChange(
+      Change change, Citation citation, @Nullable Element before, @Nullable Element after)
       implements Wording {
     @Override
     public List<ByAct> madeBy() {
@@ -229,12 +225,6 @@ public record ActPage(
     @Override
     public Modification modificationWithoutAnAct() {
       return change.without();
-    }
-
-    @Override
-    public Citation citation() {
-      var occurrence = change.difference().occurrence();
-      return Citation.of(occurrence.kind(), occurrence.num());
     }
 
     public ProvisionId provision() {
@@ -262,16 +252,30 @@ public record ActPage(
     }
   }
 
+  /**
+   * The acts that changed a provision.
+   *
+   * @param text the text that has the provision
+   */
   @ValueObject
-  public record History(ProvisionId provision, Citation citation, List<HistoryEntry> changes) {
+  public record History(
+      ProvisionId provision, StoredText text, Citation citation, List<HistoryEntry> changes) {
     public History {
       changes = List.copyOf(changes);
     }
   }
 
+  /**
+   * An act in the history of a provision.
+   *
+   * @param applicability when its changes there apply, with the clause that sets the day. Null
+   *     where the data says nothing.
+   */
   @ValueObject
   public record HistoryEntry(
-      Reference reference, List<Modification> modifications, @Nullable Applying applying) {
+      Reference reference,
+      List<Modification> modifications,
+      @Nullable Applicability applicability) {
     public HistoryEntry {
       modifications = List.copyOf(modifications);
     }

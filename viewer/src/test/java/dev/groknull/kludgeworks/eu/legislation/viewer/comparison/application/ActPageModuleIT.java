@@ -49,6 +49,7 @@ class ActPageModuleIT {
   private static final ActIdentifier AVSEC = new ActIdentifier("32015R1998");
   private static final ActIdentifier FEBRUARY_2026 = new ActIdentifier("32026R0449");
   private static final ActIdentifier EVENT = new ActIdentifier("32019R0413");
+  private static final ActIdentifier JUNE_2025 = new ActIdentifier("32025R0920");
   private static final DifferenceId POINT_C = new DifferenceId(false, "anx/pnt_8.1.2.3/pnt_c");
   private static final LocalDate OCTOBER = LocalDate.parse("2026-10-01");
 
@@ -181,9 +182,13 @@ class ActPageModuleIT {
     var latest = history.changes().getFirst();
     assertThat(latest.reference().act()).isEqualTo(FEBRUARY_2026);
     assertThat(latest.modifications()).contains(Modification.REPLACED);
-    assertThat(latest.applying())
+    assertThat(latest.applicability())
         .isInstanceOfSatisfying(
-            Applying.From.class, from -> assertThat(from.day()).isEqualTo(OCTOBER));
+            Applicability.Applies.class,
+            applies ->
+                assertThat(applies.applying())
+                    .isInstanceOfSatisfying(
+                        Applying.From.class, from -> assertThat(from.day()).isEqualTo(OCTOBER)));
     assertThat(pages.historicalChange(page, history, latest))
         .hasValueSatisfying(change -> {
           assertThat(change.citation()).isEqualTo(opened.citation());
@@ -191,6 +196,45 @@ class ActPageModuleIT {
           assertThat(change.after()).isEqualTo(opened.after());
           assertThat(change.madeBy()).containsExactlyElementsOf(opened.madeBy());
         });
+  }
+
+  @Test
+  void opensTheActAsAdoptedAndFailsWithoutItsText() {
+    // The fixtures have no Formex of the act as adopted in English, so its text failed.
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Adopted(), null);
+
+    assertThat(page.selected().adopted()).isTrue();
+    assertThat(page.selected().reference().act()).isEqualTo(AVSEC);
+    assertThat(page.texts()).isInstanceOf(ActPage.Failed.class);
+    assertThat(page.changes()).isEmpty();
+    assertThat(pages.plainText(page)).isEmpty();
+  }
+
+  @Test
+  void comparesTheTextsAfterTwoActsInEitherOrderAndGivesThePlainTextOfTheSelectedAct() {
+    // The first text that includes 2025/920 has no Formex in the fixtures, so its texts failed.
+    var later = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), JUNE_2025);
+    var earlier = pages.open(AVSEC, ENGLISH, new Selection.After(JUNE_2025), FEBRUARY_2026);
+
+    assertThat(Objects.requireNonNull(later.comparedWith()).reference().act()).isEqualTo(JUNE_2025);
+    assertThat(Objects.requireNonNull(earlier.comparedWith()).reference().act())
+        .isEqualTo(FEBRUARY_2026);
+    assertThat(later.texts()).isInstanceOf(ActPage.Failed.class);
+    assertThat(earlier.texts()).isInstanceOf(ActPage.Failed.class);
+    // The plain text of a comparison is the text after the selected act alone.
+    assertThat(pages.plainText(later))
+        .hasValueSatisfying(
+            plain -> assertThat(plain.text().version().celex()).isEqualTo("02015R1998-20261001"));
+    assertThat(pages.plainText(earlier)).isEmpty();
+  }
+
+  @Test
+  void citesAKeptDeletionInTheHistoryOfItsProvision() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+
+    assertThat(pages.history(page, new ProvisionId.Deleted("anx/pnt_6.8.5.5")))
+        .hasValueSatisfying(history ->
+            assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "6.8.5.5")));
   }
 
   @Test

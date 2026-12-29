@@ -4,11 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.application;
 import static java.util.Objects.requireNonNullElseGet;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActDates;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActOverTime;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Acts;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Applying;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Amendment;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CataloguedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.CitedActs;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Histories;
@@ -31,6 +29,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.DifferenceId;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Ends;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Versions;
+import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.TheChangesOfAnAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhenItApplies;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.attribution.WhoMadeIt;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Differ;
@@ -42,7 +41,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Tagging;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -72,6 +70,7 @@ class ActPageService implements ActPages {
   private final WhenItApplies when;
   private final Differ differ;
   private final InPosition inPosition;
+  private final TheChangesOfAnAct theChanges;
 
   ActPageService(
       Acts acts,
@@ -83,7 +82,8 @@ class ActPageService implements ActPages {
       WhoMadeIt who,
       WhenItApplies when,
       Differ differ,
-      InPosition inPosition) {
+      InPosition inPosition,
+      TheChangesOfAnAct theChanges) {
     this.acts = acts;
     this.lookups = lookups;
     this.texts = texts;
@@ -94,6 +94,7 @@ class ActPageService implements ActPages {
     this.when = when;
     this.differ = differ;
     this.inPosition = inPosition;
+    this.theChanges = theChanges;
   }
 
   @Override
@@ -115,7 +116,8 @@ class ActPageService implements ActPages {
         switch (selection) {
           case Selection.Adopted ignored -> act.id();
           case Selection.After(var amendment) -> amendment;
-          case Selection.Last ignored -> last(act, ordered, included.orElse(null));
+          case Selection.Last ignored ->
+              included.isPresent() ? histories.lastAmendingAct(act, language, tags) : act.id();
         };
     var corrected =
         Stream.concat(Stream.of(act.id()), ordered.stream())
@@ -188,24 +190,6 @@ class ActPageService implements ActPages {
         .anyMatch(version -> version.languages().contains(language));
   }
 
-  /**
-   * Returns the text after the selected act: the last amending act in the order of the list that a
-   * text includes, or the act as adopted if a text includes none.
-   *
-   * @param included what the versions in the language include. Null if no version is in it.
-   */
-  private static ActIdentifier last(
-      Act act, List<ActIdentifier> ordered, @Nullable Inclusions included) {
-    if (included == null) {
-      return act.id();
-    }
-    var versions = included.timeline().versions();
-    return ordered.reversed().stream()
-        .filter(each -> versions.stream().anyMatch(version -> included.includes(version, each)))
-        .findFirst()
-        .orElseGet(act::id);
-  }
-
   private Reading reading(
       Act act,
       CitedActs cited,
@@ -221,10 +205,10 @@ class ActPageService implements ActPages {
     var language = versions.language();
     var all = versions.timeline().versions();
     var through = all.getLast();
-    var start = firstText(act, selected, versions.included());
+    var start = histories.textAfter(act, selected, versions.included());
     var otherStart =
         Optional.ofNullable(comparedWith)
-            .flatMap(each -> firstText(act, each, versions.included()));
+            .flatMap(each -> histories.textAfter(act, each, versions.included()));
     if (start.isEmpty() || (comparedWith != null && otherStart.isEmpty())) {
       return Reading.state(new ActPage.NoText());
     }
@@ -236,6 +220,16 @@ class ActPageService implements ActPages {
                 .filter(each -> !AmendmentTexts.settledFrom(versions, each.first(), through))
                 .isPresent())) {
       return Reading.state(new ActPage.Preparing(preparation));
+    }
+    // A failed text can be the later text of an amending act, so its texts are not known.
+    if ((!selected.equals(act.id())
+            && AmendmentTexts.failedFrom(versions, start.orElseThrow().first(), through))
+        || (comparedWith != null
+            && !comparedWith.equals(act.id())
+            && otherStart
+                .filter(each -> AmendmentTexts.failedFrom(versions, each.first(), through))
+                .isPresent())) {
+      return Reading.state(new ActPage.Failed(preparation));
     }
     var pair = compared.amendmentTexts(act, versions, selected, start.orElseThrow(), through);
     var selectedText = pair.later();
@@ -308,18 +302,6 @@ class ActPageService implements ActPages {
         .orElseGet(() -> Reading.state(new ActPage.Failed(preparation)));
   }
 
-  /** Returns the first text that includes {@code selected}, or the original text for the act. */
-  private Optional<ActOverTime.AmendmentStart> firstText(
-      Act act, ActIdentifier selected, Inclusions included) {
-    var all = included.timeline().versions();
-    return selected.equals(act.id())
-        ? all.stream()
-            .filter(version -> version.kind() == Version.Kind.ORIGINAL)
-            .findFirst()
-            .map(original -> new ActOverTime.AmendmentStart(null, original))
-        : histories.firstText(selected, included, all);
-  }
-
   private record Reading(
       ActPage.Texts texts,
       List<ActPage.Change> changes,
@@ -386,10 +368,10 @@ class ActPageService implements ActPages {
         possible,
         made.appeared(),
         without,
-        all || attribution.acts().contains(selected));
+        all || theChanges.changeOf(selected, attribution.acts()));
   }
 
-  private static ActPage.ByAct byAct(
+  private ActPage.ByAct byAct(
       Act act,
       CitedActs cited,
       Language language,
@@ -406,12 +388,7 @@ class ActPageService implements ActPages {
         Optional.ofNullable(lines.get(each)).map(ActPage.ActLine::appliesFrom).orElse(null);
     var different =
         applicability instanceof Applicability.Applies applied
-            ? switch (applied.applying()) {
-              case Applying.From from -> from.day().equals(general) ? null : from;
-              case Applying.InForce inForce -> inForce.day().equals(general) ? null : inForce;
-              case Applying.FromMoreThanOneDay choice -> choice;
-              case Applying.SetBy event -> event;
-            }
+            ? when.apart(applied.applying(), general).orElse(null)
             : null;
     return new ActPage.ByAct(
         reference(act, cited, language, each), modification, applicability, different);
@@ -524,8 +501,12 @@ class ActPageService implements ActPages {
                                       after,
                                       tags(later),
                                       change.difference());
+                              var occurrence = change.difference().occurrence();
                               return new ActPage.OpenChange(
-                                  change, wording.before(), wording.after());
+                                  change,
+                                  differ.citation(occurrence.kind(), occurrence.num()),
+                                  wording.before(),
+                                  wording.after());
                             })));
     LOG.info(
         "Read change {} of {} in {}: {} results, {} ms",
@@ -555,13 +536,15 @@ class ActPageService implements ActPages {
                     act,
                     page.language(),
                     provision,
+                    later,
                     citation(page, later, provision),
                     histories.provisionHistory(
                         act, page.language(), later.version(), provision, tags),
                     content
                         .outlined(later.id())
                         .map(outlined -> tagsOf(outlined.tags(), provision))
-                        .orElseGet(List::of)));
+                        .orElseGet(List::of),
+                    histories.inclusions(act, page.language(), tags)));
     LOG.info(
         "Read history of {} of {} in {}: {} acts, {} ms",
         provision,
@@ -574,19 +557,20 @@ class ActPageService implements ActPages {
 
   private ActPage.Citation citation(ActPage page, ActPage.StoredText later, ProvisionId provision) {
     if (provision instanceof ProvisionId.Title) {
-      return ActPage.Citation.of("title", "");
+      return new ActPage.Citation("title", "");
     }
     var difference = DifferenceId.ofPath(provision.path());
     for (var change : page.changes()) {
       if (change.id().equals(difference)) {
         var occurrence = change.difference().occurrence();
-        return ActPage.Citation.of(occurrence.kind(), occurrence.num());
+        return differ.citation(occurrence.kind(), occurrence.num());
       }
     }
     return content
         .read(later.id())
-        .flatMap(element -> differ.citation(element, tags(later), difference.eId()))
-        .orElseGet(() -> ActPage.Citation.of("", ""));
+        .flatMap(element ->
+            differ.citation(element, tags(later), difference.eId(), difference.deleted()))
+        .orElseGet(() -> new ActPage.Citation("", ""));
   }
 
   @Override
@@ -597,13 +581,13 @@ class ActPageService implements ActPages {
     }
     var amendment = entry.reference().act();
     var provision = history.provision();
-    var id = DifferenceId.ofPath(provision.path());
+    var eId = eIdIn(history, later, DifferenceId.ofPath(provision.path()));
+    var deleted = entry.modifications().contains(Modification.DELETED);
     var exact =
         historical.changes().stream()
             .filter(each ->
-                each.id().equals(id)
-                    || (entry.modifications().contains(Modification.DELETED)
-                        && each.id().equals(new DifferenceId(true, id.eId()))))
+                each.id().equals(new DifferenceId(false, eId))
+                    || (deleted && each.id().equals(new DifferenceId(true, eId))))
             .filter(each ->
                 each.madeBy().stream().anyMatch(by -> by.reference().act().equals(amendment)))
             .findFirst();
@@ -627,14 +611,11 @@ class ActPageService implements ActPages {
                   var wording =
                       provision instanceof ProvisionId.Title
                           ? differ.titles(before, after)
-                          : differ.paired(before, tags(earlier), after, tags(later), id.eId());
+                          : differ.paired(before, tags(earlier), after, tags(later), eId);
                   if (wording.before() == null && wording.after() == null) {
                     return Optional.empty();
                   }
-                  var applicability =
-                      Optional.ofNullable(entry.applying())
-                          .flatMap(applying -> when.clause(amendment, applying))
-                          .orElse(null);
+                  var applicability = entry.applicability();
                   var by =
                       entry.modifications().stream()
                           .map(modification ->
@@ -647,6 +628,30 @@ class ActPageService implements ActPages {
                 }));
   }
 
+  /**
+   * Returns the eId that the provision of {@code history} has in {@code later}. A live provision
+   * can have a different eId there, because a consolidated text can nest it differently. A kept
+   * deletion keeps its eId.
+   */
+  private String eIdIn(ActPage.History history, ActPage.StoredText later, DifferenceId id) {
+    var text = history.text();
+    if (id.deleted() || text.id().equals(later.id())) {
+      return id.eId();
+    }
+    var inLater = text.version().date().isAfter(later.version().date());
+    var earlier = inLater ? later : text;
+    var after = inLater ? text : later;
+    return content
+        .read(earlier.id())
+        .flatMap(before ->
+            content
+                .read(after.id())
+                .flatMap(element ->
+                    differ.eIdInTheOther(
+                        before, tags(earlier), element, tags(after), id.eId(), inLater)))
+        .orElseGet(id::eId);
+  }
+
   private Tagging tags(ActPage.StoredText text) {
     return content.tags(text.id()).orElseGet(Tagging::none);
   }
@@ -655,15 +660,19 @@ class ActPageService implements ActPages {
       Act act,
       Language language,
       ProvisionId provision,
+      ActPage.StoredText text,
       ActPage.Citation citation,
       ProvisionHistory facts,
-      List<Tag> tags) {
+      List<Tag> tags,
+      Inclusions included) {
     var cited = histories.cited(act, language, facts.acts());
     return new ActPage.History(
         provision,
+        text,
         citation,
         facts.acts().stream()
-            .map(each -> historyEntry(act, cited, language, each, facts, tags))
+            .map(each ->
+                historyEntry(act, cited, language, each, facts, tags, included, text.version()))
             .toList());
   }
 
@@ -675,36 +684,32 @@ class ActPageService implements ActPages {
     };
   }
 
-  /**
-   * Returns the entry of {@code each} in the history: what it did, by its tags at the provision,
-   * else by its changes in Cellar ({@link WhoMadeIt#tagsElseCellar}), and from when.
-   */
   private ActPage.HistoryEntry historyEntry(
       Act act,
       CitedActs cited,
       Language language,
       ActIdentifier each,
       ProvisionHistory facts,
-      List<Tag> tags) {
-    var changes = facts.changes().stream().filter(change -> change.act().equals(each)).toList();
-    var days = new LinkedHashSet<LocalDate>();
-    changes.forEach(change -> days.addAll(ActDates.days(change)));
-    var byTags = new LinkedHashMap<ActIdentifier, Modification>();
-    tags.stream()
-        .filter(tag -> tag.act().equals(each.celex()))
-        .forEach(tag -> byTags.putIfAbsent(each, tag.modification()));
-    var byCellar = new LinkedHashMap<ActIdentifier, Modification>();
-    changes.forEach(change -> byCellar.putIfAbsent(each, who.modificationOf(change.role())));
-    var modifications = new LinkedHashSet<>(who.tagsElseCellar(byTags, byCellar).values());
-    for (var deletion : facts.deletions()) {
-      if (deletion.act().equals(each)) {
-        modifications.add(Modification.DELETED);
-        deletion.around().forEach(change -> days.addAll(ActDates.days(change)));
-      }
-    }
+      List<Tag> tags,
+      Inclusions included,
+      Version reading) {
+    var modifications =
+        who.modificationsInAHistory(
+            each,
+            tags.stream()
+                .filter(tag -> tag.act().equals(each.celex()))
+                .map(Tag::modification)
+                .toList(),
+            facts.changes().stream()
+                .filter(change -> change.act().equals(each))
+                .map(Amendment::role)
+                .toList(),
+            facts.deletions().stream().anyMatch(deletion -> deletion.act().equals(each)));
     return new ActPage.HistoryEntry(
         reference(act, cited, language, each),
-        List.copyOf(modifications),
-        histories.applying(act, each, days).orElse(null));
+        modifications,
+        when.inAHistory(
+                act, included, reading, each, histories.applying(act, each, facts).orElse(null))
+            .orElse(null));
   }
 }

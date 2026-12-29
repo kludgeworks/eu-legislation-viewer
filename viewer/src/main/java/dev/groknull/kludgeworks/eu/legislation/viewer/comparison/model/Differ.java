@@ -57,6 +57,7 @@ public final class Differ {
   private final TagsOfAnOccurrence tags;
   private final PairsOfTwoTexts pairs;
   private final Wording wording;
+  private final WordsOfAText words;
 
   /**
    * Makes the comparer of texts.
@@ -66,18 +67,21 @@ public final class Differ {
    * @param tags the rules of the tags of an occurrence
    * @param pairs the rules that pair the occurrences of two texts
    * @param wording the reader of blocks
+   * @param words the rules about numbers and words
    */
   Differ(
       EditsOfAnOccurrence rules,
       Edits edits,
       TagsOfAnOccurrence tags,
       PairsOfTwoTexts pairs,
-      Wording wording) {
+      Wording wording,
+      WordsOfAText words) {
     this.rules = rules;
     this.edits = edits;
     this.tags = tags;
     this.pairs = pairs;
     this.wording = wording;
+    this.words = words;
   }
 
   /**
@@ -111,15 +115,11 @@ public final class Differ {
    * @param toTags the tags of the later text
    */
   public Compared differences(Element from, Tagging fromTags, Element to, Tagging toTags) {
-    @Nullable Side withoutPreamble =
-        rules.withoutPreamble(preamble(from), preamble(to)).orElse(null);
-    var before =
-        Occurrences.of(withoutPreamble == Side.LATER ? withoutPreamble(from) : from, fromTags);
-    var after = Occurrences.of(withoutPreamble == Side.EARLIER ? withoutPreamble(to) : to, toTags);
+    var read = compared(from, fromTags, to, toTags);
     var comparer =
-        new Comparer(rules, edits, tags, wording, before, after, pairs.pairing(before, after));
+        new Comparer(rules, edits, tags, wording, read.before(), read.after(), read.pairing());
     var show = Ordering.of(rules, edits, wording, comparer.occurrences(null, null));
-    return new Compared(show.placed(), show.closing(), withoutPreamble);
+    return new Compared(show.placed(), show.closing(), read.withoutPreamble());
   }
 
   /**
@@ -161,11 +161,48 @@ public final class Differ {
     return new Element("footnotes", Map.of(ShownOccurrence.NOTES, "true"), footnotes, "");
   }
 
-  /** Returns how the text cites the occurrence {@code eId}. Empty if the text does not have it. */
-  public Optional<Citation> citation(Element text, Tagging tags, String eId) {
+  /**
+   * Returns how the text cites the occurrence {@code eId}. Empty if the text does not have it.
+   *
+   * @param deleted whether the occurrence is a kept deletion, which the comparison does not read
+   */
+  public Optional<Citation> citation(Element text, Tagging tags, String eId, boolean deleted) {
+    if (deleted) {
+      return keptDeletion(text, eId, false)
+          .map(element -> {
+            var kind = element.attribute("kind");
+            var num =
+                element.children().stream()
+                    .filter(child -> child.name().equals("num"))
+                    .findFirst()
+                    .map(wording::joined)
+                    .orElse("");
+            return citation(kind == null ? "" : kind, num);
+          });
+    }
     return Optional.ofNullable(Occurrences.of(text, tags).get(eId))
         .map(occurrence -> Comparer.sibling(wording, occurrence))
-        .map(sibling -> Citation.of(sibling.kind(), sibling.num()));
+        .map(sibling -> citation(sibling.kind(), sibling.num()));
+  }
+
+  /** Returns how a text cites an occurrence of {@code kind} whose num says {@code num}. */
+  public Citation citation(String kind, String num) {
+    return new Citation(kind, words.num(num.strip()));
+  }
+
+  /** Returns the occurrence {@code eId} in a kept deletion of {@code element}. */
+  private static Optional<Element> keptDeletion(Element element, String eId, boolean inDeletion) {
+    var deletion = inDeletion || element.name().equals("deleted");
+    if (deletion && eId.equals(Occurrences.eId(element))) {
+      return Optional.of(element);
+    }
+    for (var child : element.children()) {
+      var found = keptDeletion(child, eId, deletion);
+      if (found.isPresent()) {
+        return found;
+      }
+    }
+    return Optional.empty();
   }
 
   /** An occurrence in the two stored texts, without the marks of a comparison. */
@@ -180,11 +217,48 @@ public final class Differ {
   /** Returns the occurrence {@code eId} of the later text, and the occurrence that it was. */
   public BeforeAndAfter paired(
       Element earlier, Tagging earlierTags, Element later, Tagging laterTags, String eId) {
-    var before = Occurrences.of(earlier, earlierTags);
-    var after = Occurrences.of(later, laterTags);
-    var is = after.get(eId);
-    var was = is == null ? before.get(eId) : pairs.pairing(before, after).was(is);
+    var compared = compared(earlier, earlierTags, later, laterTags);
+    var is = compared.after().get(eId);
+    var was = is == null ? compared.before().get(eId) : compared.pairing().was(is);
     return new BeforeAndAfter(was == null ? null : was.element(), is == null ? null : is.element());
+  }
+
+  /**
+   * Returns the eId that the occurrence {@code eId} of one text has in the other text, by the
+   * pairing of the two texts. Empty if the other text does not have it.
+   *
+   * @param inLater whether {@code eId} is an occurrence of the later text
+   */
+  public Optional<String> eIdInTheOther(
+      Element earlier,
+      Tagging earlierTags,
+      Element later,
+      Tagging laterTags,
+      String eId,
+      boolean inLater) {
+    var compared = compared(earlier, earlierTags, later, laterTags);
+    var from = inLater ? compared.after().get(eId) : compared.before().get(eId);
+    var other =
+        from == null
+            ? (inLater ? compared.before() : compared.after()).get(eId)
+            : inLater ? compared.pairing().was(from) : compared.pairing().is(from);
+    return Optional.ofNullable(other).map(Occurrences.Occurrence::eId);
+  }
+
+  /** The occurrences of two texts, without a preamble that only one text has, and their pairs. */
+  @ValueObject
+  private record Read(
+      Occurrences before, Occurrences after, Pairing pairing, @Nullable Side withoutPreamble) {}
+
+  private Read compared(Element earlier, Tagging earlierTags, Element later, Tagging laterTags) {
+    @Nullable Side withoutPreamble =
+        rules.withoutPreamble(preamble(earlier), preamble(later)).orElse(null);
+    var before =
+        Occurrences.of(
+            withoutPreamble == Side.LATER ? withoutPreamble(earlier) : earlier, earlierTags);
+    var after =
+        Occurrences.of(withoutPreamble == Side.EARLIER ? withoutPreamble(later) : later, laterTags);
+    return new Read(before, after, pairs.pairing(before, after), withoutPreamble);
   }
 
   /**
