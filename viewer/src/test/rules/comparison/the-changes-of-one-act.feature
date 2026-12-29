@@ -107,6 +107,7 @@ Feature: The changes of one act
     that a different act made is not a change of the act. A difference for which the data names no
     act is not a change of the act. The number of changes of the act is the number of differences
     that are its changes.
+    In a comparison of the texts after two amending acts, each difference counts.
     # @end
 
     Example: A different act made a change
@@ -123,6 +124,11 @@ Feature: The changes of one act
     Example: The number of changes of 2026/449 between its two texts
       Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 1 October 2026
       Then 71 differences count for 2026/449
+
+    Example: A comparison of the texts after two amending acts
+      Given the comparison of the texts of 2015/1998 of 1 January 2026 and of 1 October 2026
+      Then 0 differences count for 2021/255
+      But each of its 71 differences counts in the comparison of the text after 2021/255 with the text after 2026/449
 
   # A comparison of the changes of one act is of the two texts of its changes, not of the law on a
   # day.

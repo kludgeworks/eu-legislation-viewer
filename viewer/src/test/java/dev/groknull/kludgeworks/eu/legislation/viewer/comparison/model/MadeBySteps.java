@@ -334,7 +334,7 @@ public class MadeBySteps {
 
   @Then("the difference is not a change of {act}")
   public void notAChangeOf(ActIdentifier act) {
-    assertThat(theChanges.changeOf(act, attribution.acts())).isFalse();
+    assertThat(theChanges.changeOf(act, null, attribution.acts())).isFalse();
   }
 
   /**

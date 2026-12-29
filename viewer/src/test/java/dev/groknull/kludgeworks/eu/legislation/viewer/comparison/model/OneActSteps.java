@@ -98,8 +98,8 @@ public class OneActSteps {
                   .toList(),
               (from, to) ->
                   attributed(act, found.included(), from, to).stream()
-                      .anyMatch(
-                          each -> theChanges.changeOf(selected, each.made().attribution().acts())));
+                      .anyMatch(each ->
+                          theChanges.changeOf(selected, null, each.made().attribution().acts())));
         });
   }
 
@@ -142,8 +142,19 @@ public class OneActSteps {
   @Then("{int} differences count for {act}")
   public void countFor(int count, ActIdentifier act) {
     assertThat(attributed(comparing.from(), comparing.to()))
-        .filteredOn(each -> theChanges.changeOf(act, each.made().attribution().acts()))
+        .filteredOn(each -> theChanges.changeOf(act, null, each.made().attribution().acts()))
         .hasSize(count);
+  }
+
+  @Then(
+      "each of its {int} differences counts in the comparison of the text after {act} with the"
+          + " text after {act}")
+  public void eachCounts(int count, ActIdentifier act, ActIdentifier comparedWith) {
+    assertThat(attributed(comparing.from(), comparing.to()))
+        .hasSize(count)
+        .allSatisfy(each ->
+            assertThat(theChanges.changeOf(act, comparedWith, each.made().attribution().acts()))
+                .isTrue());
   }
 
   @Then("a difference made by {act} counts for {act} and not for {act}")
@@ -152,8 +163,8 @@ public class OneActSteps {
         .anySatisfy(each -> {
           var acts = each.made().attribution().acts();
           assertThat(acts).containsExactly(made);
-          assertThat(theChanges.changeOf(counts, acts)).isTrue();
-          assertThat(theChanges.changeOf(other, acts)).isFalse();
+          assertThat(theChanges.changeOf(counts, null, acts)).isTrue();
+          assertThat(theChanges.changeOf(other, null, acts)).isFalse();
         });
   }
 

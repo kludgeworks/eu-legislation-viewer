@@ -288,7 +288,7 @@ class ActPageService implements ActPages {
                           cited,
                           language,
                           selected,
-                          comparedWith != null,
+                          comparedWith,
                           each.difference(),
                           each.made(),
                           lines))
@@ -340,7 +340,7 @@ class ActPageService implements ActPages {
       CitedActs cited,
       Language language,
       ActIdentifier selected,
-      boolean all,
+      @Nullable ActIdentifier comparedWith,
       Difference difference,
       Attributed.Made made,
       Map<ActIdentifier, ActPage.ActLine> lines) {
@@ -368,7 +368,7 @@ class ActPageService implements ActPages {
         possible,
         made.appeared(),
         without,
-        all || theChanges.changeOf(selected, attribution.acts()));
+        theChanges.changeOf(selected, comparedWith, attribution.acts()));
   }
 
   private ActPage.ByAct byAct(

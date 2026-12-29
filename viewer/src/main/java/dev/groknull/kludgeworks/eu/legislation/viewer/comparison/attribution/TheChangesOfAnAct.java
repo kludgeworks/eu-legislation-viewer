@@ -96,12 +96,15 @@ public class TheChangesOfAnAct {
   }
 
   /**
-   * Returns whether a difference is a change of {@code act} ({@link ThisActOrADifferentAct}).
+   * Returns whether a difference counts for {@code act} ({@link ThisActOrADifferentAct}).
    *
+   * @param comparedWith the amending act after which the other text of a comparison of two texts
+   *     is, or null
    * @param made the acts that the data names for the difference
    */
-  public boolean changeOf(ActIdentifier act, List<ActIdentifier> made) {
-    return new ThisActOrADifferentAct(act, made).answer();
+  public boolean changeOf(
+      ActIdentifier act, @Nullable ActIdentifier comparedWith, List<ActIdentifier> made) {
+    return new ThisActOrADifferentAct(act, comparedWith, made).answer();
   }
 
   /**
