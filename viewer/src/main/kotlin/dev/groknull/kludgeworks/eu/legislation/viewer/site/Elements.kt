@@ -51,27 +51,3 @@ public fun ProvisionLinks(
     attrs: AttrBuilderContext<HTMLElement>? = null,
     content: @Composable () -> Unit,
 ): Unit = TagElement<HTMLElement>("provision-links", attrs) { content() }
-
-@Composable
-public fun DivergenceNotes(
-    attrs: AttrBuilderContext<HTMLElement>? = null,
-    content: @Composable () -> Unit,
-): Unit = TagElement<HTMLElement>("divergence-notes", attrs) { content() }
-
-@Composable
-public fun CopyText(
-    attrs: AttrBuilderContext<HTMLElement>? = null,
-    content: @Composable () -> Unit,
-): Unit = TagElement<HTMLElement>("copy-text", attrs) { content() }
-
-@Composable
-public fun RotatingAside(
-    attrs: AttrBuilderContext<HTMLElement>? = null,
-    content: @Composable () -> Unit,
-): Unit = TagElement<HTMLElement>("rotating-aside", attrs) { content() }
-
-@Composable
-public fun ElapsedTime(
-    attrs: AttrBuilderContext<HTMLElement>? = null,
-    content: @Composable () -> Unit,
-): Unit = TagElement<HTMLElement>("elapsed-time", attrs) { content() }

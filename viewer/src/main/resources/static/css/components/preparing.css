@@ -1,13 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 
-/* The page of an act while the viewer prepares it (catalogue/web/Preparing.kt): the progress of the
- * preparation, and beside it what the catalogue knows about the act. A phase that is complete has
- * a check mark. The aside of an act that waits its turn changes with a fade. */
+/* The page of an act while the viewer prepares its texts (comparison/web/PreparingText.kt). */
 @layer components {
   @scope (.preparing) {
     :scope {
-      --joke-time: 0.4s;
-
       display: grid;
       gap: var(--space-8);
       grid-template-columns: [work] minmax(0, var(--measure-text)) [known] var(
@@ -34,11 +30,6 @@
       max-inline-size: var(--measure-text);
     }
 
-    .exit {
-      color: var(--muted);
-      font-size: var(--text-m);
-    }
-
     .queue {
       background: var(--bg);
       border-inline-start: var(--border-thick) solid var(--line-strong);
@@ -46,48 +37,10 @@
       padding: var(--space-5);
     }
 
-    .calm {
-      margin: 0;
-    }
-
-    .joke {
-      color: var(--muted);
-      display: block;
-      font-style: italic;
-      margin-block-start: var(--space-3);
-      transition-duration: var(--joke-time);
-      transition-property: opacity;
-      transition-timing-function: ease;
-    }
-
-    .joke.turning {
-      opacity: 0;
-    }
-
-    .phases {
-      margin: 0;
-      padding-inline-start: var(--space-7);
-    }
-
-    .phase + .phase {
-      margin-block-start: var(--space-5);
-    }
-
-    .complete > .step::after {
-      color: var(--accent);
-      content: " ✓";
-    }
-
     .now {
       color: var(--muted);
       font-size: var(--text-m);
       margin: var(--space-2) 0;
-    }
-
-    .meter {
-      block-size: var(--space-4);
-      inline-size: 100%;
-      margin-block-start: var(--space-3);
     }
 
     .time {
@@ -116,12 +69,6 @@
 
     .other {
       font-size: var(--text-m);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .joke {
-        transition-duration: 0s;
-      }
     }
   }
 }

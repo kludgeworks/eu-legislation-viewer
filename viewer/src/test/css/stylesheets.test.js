@@ -154,7 +154,6 @@ describe("the stylesheet of a component", () => {
  * legal text writes. A rule with such a class also applies in the legal text, and it wins over the
  * rule of the legal text. Thus each shared class is here on purpose:
  * - `tag` and `deleted`: the view hides or colours the tags and the kept deletions.
- * - `table-frame`: Read lays out only the tables near the screen.
  * - `change`: a class of the old pages in `change-sequence.css`. The legal text of the page of an
  *   act also writes it. The old pages do not show that legal text.
  *
@@ -165,9 +164,7 @@ describe("the stylesheet of a component", () => {
  */
 const WITH_LEGAL_TEXT = {
   "components/change-sequence.css": ["change", "deleted", "tag"],
-  "components/read-text.css": ["table-frame", "tag"],
   "pages/act-page.css": [],
-  "pages/outlined.css": [],
 };
 
 describe("a stylesheet with legal text in its scope", () => {
