@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
-# Valkey: the broadcast events between the viewer's instances (Redis Streams), and the cache of
-# the rendered HTML of texts. What it holds is passing, so it keeps nothing on disk. When the cache
-# is full, Valkey drops the keys read longest ago. Its sidecar, redis_exporter, gives Valkey's own
-# statistics on the port metrics: slow commands, latency, clients, memory, evictions. A cluster
-# with the VictoriaMetrics operator collects them with components/victoriametrics.
+# Valkey: the broadcast events between the viewer's instances (Redis Streams), the cache of the
+# rendered HTML of texts, and the comparisons. What it holds is passing, so it keeps nothing on
+# disk. When it is full, Valkey drops the keys read longest ago. Its sidecar, redis_exporter,
+# gives Valkey's own statistics on the port metrics: slow commands, latency, clients, memory,
+# evictions. A cluster with the VictoriaMetrics operator collects them with
+# components/victoriametrics.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
