@@ -39,15 +39,3 @@ public fun DayPicker(
     attrs: AttrBuilderContext<HTMLElement>? = null,
     content: @Composable () -> Unit,
 ): Unit = TagElement<HTMLElement>("day-picker", attrs) { content() }
-
-@Composable
-public fun ActOutline(
-    attrs: AttrBuilderContext<HTMLElement>? = null,
-    content: @Composable () -> Unit,
-): Unit = TagElement<HTMLElement>("act-outline", attrs) { content() }
-
-@Composable
-public fun ProvisionLinks(
-    attrs: AttrBuilderContext<HTMLElement>? = null,
-    content: @Composable () -> Unit,
-): Unit = TagElement<HTMLElement>("provision-links", attrs) { content() }
