@@ -30,6 +30,8 @@ import org.jspecify.annotations.Nullable;
  * Investigation Team, which has no number. The steps reach the comparison's domain only.
  */
 public class PairingSteps {
+  private static final String ROWS = "rows";
+
   /** The CELEX of the Council Resolution on a Model Agreement for a Joint Investigation Team. */
   private static final String RESOLUTION = "32017G0119";
 
@@ -211,7 +213,7 @@ public class PairingSteps {
   public void show(String what, String expected) {
     var shown = Objects.requireNonNull(difference, "no difference given").shown();
     var pieces = new ArrayList<Element>();
-    if ("rows".equals(what)) {
+    if (ROWS.equals(what)) {
       collect(shown, "tr", pieces);
     } else {
       for (var block : shown.children()) {

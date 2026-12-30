@@ -169,6 +169,9 @@ class RowFoldsTest {
     return new Element("td", attributes, List.of(p), "");
   }
 
+  private static final String ROW = "tr";
+  private static final String TEXT = "t";
+
   /** Returns each row as it shows: its text, or a fold as its count and rows. */
   private static List<String> shown(Element element) {
     var shown = new ArrayList<String>();
@@ -178,7 +181,7 @@ class RowFoldsTest {
 
   private static void collect(Element element, List<String> shown) {
     for (var child : element.children()) {
-      if ("tr".equals(child.name())) {
+      if (ROW.equals(child.name())) {
         shown.add(text(child));
       } else if (RowFolds.FOLD.equals(child.name())) {
         shown.add(
@@ -204,7 +207,7 @@ class RowFoldsTest {
 
   /** Returns the first word of {@code row}: its name. */
   private static @Nullable String text(Element row) {
-    if ("t".equals(row.name())) {
+    if (TEXT.equals(row.name())) {
       return row.attribute("v");
     }
     for (var child : row.children()) {

@@ -125,6 +125,8 @@ public class Comparing {
     return differ.differences(from, LegalTexts.tagging(from), to, LegalTexts.tagging(to), Set.of());
   }
 
+  private static final String MEMO_OFF = "false";
+
   /**
    * Returns the {@link #differences} of {@code to} from {@code from}. Two texts are compared one
    * time in a run, because many scenarios are about the same sample texts. A text with other
@@ -158,7 +160,7 @@ public class Comparing {
   private static Differ.Compared keptDifferences(
       Differ differ, Element from, Element to, Set<Replaced> replaced) {
     // The run of tests per method (tools/testsperline) turns the memo off: each test runs its code.
-    if ("false".equals(System.getProperty("testsperline.memo"))) {
+    if (MEMO_OFF.equals(System.getProperty("testsperline.memo"))) {
       return compared(differ, from, to, replaced);
     }
     return COMPARED.computeIfAbsent(

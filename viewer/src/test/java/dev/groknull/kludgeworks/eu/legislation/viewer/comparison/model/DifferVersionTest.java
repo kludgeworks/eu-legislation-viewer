@@ -31,6 +31,14 @@ class DifferVersionTest {
 
   @Test
   void theDigestHasEachPackageThatTheRulesUse() {
+    var reached = reachedFromDiffer();
+
+    assertThat(reached).extracting(JavaClass::getPackageName).isSubsetOf(IN_THE_DIGEST);
+    assertThat(reached).hasSizeGreaterThan(100);
+  }
+
+  /** Returns the classes of the viewer that the {@link Differ} can reach. */
+  private static Set<JavaClass> reachedFromDiffer() {
     var classes = new ClassFileImporter().importPackages(VIEWER);
     var reached = new HashSet<>(Set.of(classes.get(Differ.class)));
     var open = new ArrayDeque<>(reached);
@@ -46,8 +54,6 @@ class DifferVersionTest {
           .filter(reached::add)
           .forEach(open::addLast);
     }
-
-    assertThat(reached).extracting(JavaClass::getPackageName).isSubsetOf(IN_THE_DIGEST);
-    assertThat(reached).hasSizeGreaterThan(100);
+    return reached;
   }
 }

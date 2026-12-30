@@ -91,41 +91,45 @@ class DifferSamplesTest {
    */
   @Test
   void showsWhatBothTextsSay() {
+    var wrong = PAIRS.stream().flatMap(pair -> wrongIn(pair).stream()).toList();
+    assertThat(wrong).isEmpty();
+  }
+
+  /** Returns where the differences of {@code pair} do not show what its texts say. */
+  private static List<String> wrongIn(List<String> pair) {
     var wrong = new ArrayList<String>();
-    for (var pair : PAIRS) {
-      var from = text(pair.getFirst());
-      var to = text(pair.get(1));
-      var before = Comparing.occurrences(from);
-      var after = Comparing.occurrences(to);
-      var pairs = ComparisonServices.get(PairsOfTwoTexts.class).pairing(before, after, Set.of());
-      var was = new HashMap<String, Occurrence>();
-      for (var occurrence : after.byEId().values()) {
-        Optional.ofNullable(pairs.was(occurrence))
-            .ifPresent(earlier -> was.put(occurrence.eId(), earlier));
+    var from = text(pair.getFirst());
+    var to = text(pair.get(1));
+    var before = Comparing.occurrences(from);
+    var after = Comparing.occurrences(to);
+    var pairs = ComparisonServices.get(PairsOfTwoTexts.class).pairing(before, after, Set.of());
+    var was = new HashMap<String, Occurrence>();
+    for (var occurrence : after.byEId().values()) {
+      Optional.ofNullable(pairs.was(occurrence))
+          .ifPresent(earlier -> was.put(occurrence.eId(), earlier));
+    }
+    for (var difference : Comparing.differences(DIFFER, from, to).differences()) {
+      var later = new TreeMap<String, String>();
+      var earlier = new TreeMap<String, String>();
+      if (difference.kind() != Kind.DELETED) {
+        said(after, difference, later);
       }
-      for (var difference : Comparing.differences(DIFFER, from, to).differences()) {
-        var later = new TreeMap<String, String>();
-        var earlier = new TreeMap<String, String>();
-        if (difference.kind() != Kind.DELETED) {
-          said(after, difference, later);
-        }
-        if (difference.kind() == Kind.DELETED) {
-          said(before, difference, earlier);
-        } else if (difference.kind() == Kind.CHANGED) {
-          saidBefore(before, was, difference, earlier);
-        }
-        if (!read(difference.shown(), Edits.DELETED).equals(later)) {
-          wrong.add(
-              footnote(pair, difference, "later", read(difference.shown(), Edits.DELETED), later));
-        }
-        if (!read(difference.shown(), Edits.INSERTED).equals(earlier)) {
-          wrong.add(
-              footnote(
-                  pair, difference, "earlier", read(difference.shown(), Edits.INSERTED), earlier));
-        }
+      if (difference.kind() == Kind.DELETED) {
+        said(before, difference, earlier);
+      } else if (difference.kind() == Kind.CHANGED) {
+        saidBefore(before, was, difference, earlier);
+      }
+      if (!read(difference.shown(), Edits.DELETED).equals(later)) {
+        wrong.add(
+            footnote(pair, difference, "later", read(difference.shown(), Edits.DELETED), later));
+      }
+      if (!read(difference.shown(), Edits.INSERTED).equals(earlier)) {
+        wrong.add(
+            footnote(
+                pair, difference, "earlier", read(difference.shown(), Edits.INSERTED), earlier));
       }
     }
-    assertThat(wrong).isEmpty();
+    return wrong;
   }
 
   /** Returns where {@code difference}, read as one text, first says other than that text. */
