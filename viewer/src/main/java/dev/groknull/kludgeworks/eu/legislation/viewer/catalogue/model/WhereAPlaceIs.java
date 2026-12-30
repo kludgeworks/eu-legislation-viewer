@@ -88,13 +88,14 @@ public final class WhereAPlaceIs {
       var at = "";
       String outer = null;
       var within = false;
-      for (var i = 0; i < tokens.size(); i++) {
+      var i = 0;
+      while (i < tokens.size()) {
         var token = tokens.get(i);
         var next = i + 1 < tokens.size() ? tokens.get(i + 1) : null;
         var numbered = Location.isNumber(next);
         if (Location.FINER.contains(token)) {
           within = true;
-          i += numbered ? 1 : 0;
+          i += numbered ? 2 : 1;
           continue;
         }
         var names = Location.NAMES.get(token);
@@ -104,6 +105,7 @@ public final class WhereAPlaceIs {
         if (!numbered || next == null) {
           if (!token.equals("AN")) {
             within = true;
+            i++;
             continue;
           }
           var annex = text.annex();
@@ -111,9 +113,10 @@ public final class WhereAPlaceIs {
             return new Walk.DeadEnd();
           }
           at = annex;
+          i++;
           continue;
         }
-        i++;
+        i += 2;
         var number = Location.number(next);
         if (number.contains("-") && (token.equals("PO") || token.equals("PTA"))) {
           return range(text, at, outer, names, number, within);
@@ -127,13 +130,9 @@ public final class WhereAPlaceIs {
         if (found.isEmpty() && token.equals("PA") && text.has(at + "/pnt_" + number)) {
           found = List.of(at + "/pnt_" + number);
         }
-        var in = at;
-        outer = null;
+        outer = outerAfter(token, found, at);
         if (found.size() == 1) {
           at = found.getFirst();
-          if (FRAMES.contains(token)) {
-            outer = in;
-          }
         } else if (found.size() > 1) {
           return new Walk.DeadEnd();
         } else if (!FRAMES.contains(token)) {
@@ -147,6 +146,11 @@ public final class WhereAPlaceIs {
         }
       }
       return at.isEmpty() ? new Walk.DeadEnd() : new Walk.Reached(List.of(at), within);
+    }
+
+    /** Returns the place around the next one: {@code at}, if {@code token} found a frame in it. */
+    private static @Nullable String outerAfter(String token, List<String> found, String at) {
+      return found.size() == 1 && FRAMES.contains(token) ? at : null;
     }
 
     /**

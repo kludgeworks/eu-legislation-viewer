@@ -3,6 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiActResources.ACTS;
 
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Searches;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -126,16 +127,20 @@ class ApiSearchController {
     }
 
     static MatchModel of(Searches.Match match) {
+      var type = match.type();
       return new MatchModel(
           match.id().celex(),
-          match.eli() == null ? null : match.eli().path(),
-          match.type() == null ? null : match.type().code(),
+          path(match.eli()),
+          type == null ? null : type.code(),
           match.title(),
           match.inForce(),
           match.amends().stream()
-              .map(each ->
-                  new AmendsModel(each.id().celex(), each.eli() == null ? null : each.eli().path()))
+              .map(each -> new AmendsModel(each.id().celex(), path(each.eli())))
               .toList());
+    }
+
+    private static @Nullable String path(@Nullable Eli eli) {
+      return eli == null ? null : eli.path();
     }
   }
 

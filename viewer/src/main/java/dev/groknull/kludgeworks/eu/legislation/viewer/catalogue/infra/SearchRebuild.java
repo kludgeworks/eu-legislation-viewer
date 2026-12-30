@@ -157,7 +157,7 @@ class SearchRebuild implements SchedulingConfigurer {
   }
 
   void tick() {
-    try (var job = MDC.putCloseable("job", "search-rebuild")) {
+    try (var _ = MDC.putCloseable("job", "search-rebuild")) {
       long start = System.nanoTime();
       try {
         rebuildNow();

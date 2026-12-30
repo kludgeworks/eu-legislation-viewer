@@ -26,6 +26,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -193,10 +194,8 @@ final class CellarDates {
       Map<ActIdentifier, List<ActDate>> checked,
       Map<ActIdentifier, Map<LocalDate, LocalDate>> corrections) {
     var publication = publications.get(act);
-    var published =
-        publication != null && publication.journal() != null
-            ? publication.journal().published()
-            : null;
+    var journal = publication == null ? null : publication.journal();
+    var published = journal == null ? null : journal.published();
     var list = new ArrayList<ActDate>(actDates.size());
     var targetsByRaw = new HashMap<LocalDate, Set<LocalDate>>();
     for (var actDate : actDates) {
@@ -249,7 +248,7 @@ final class CellarDates {
       return actDate;
     }
     var resolved = answer.orElseThrow();
-    int days = actDate.clause().days() == null ? 0 : actDate.clause().days();
+    int days = Objects.requireNonNullElse(actDate.clause().days(), 0);
     if (resolved.source() == ActDate.Source.NOT_CONFIRMED) {
       LOG.info(
           "{}: Cellar's date {} does not match publication date {} + {} day(s) ({}), and"
@@ -324,23 +323,27 @@ final class CellarDates {
     /** The code after a type of date, for a date of provisional application: {@code MA/PROV}. */
     private static final String PROVISIONAL = "PROV";
 
+    /** A type of date with a code after it: {@code MA/PART}. */
+    private static final Pattern TYPE = Pattern.compile("([^/]*)/(.*)", Pattern.DOTALL);
+
     @Override
     public Optional<DateType> answer() {
-      var split = type.split("/", 2);
+      var parts = TYPE.matcher(type);
+      var code = parts.matches() ? parts.group(1) : type;
+      var suffix = parts.matches() ? parts.group(2) : "";
       var kind =
-          switch (split[0]) {
+          switch (code) {
             case "EV" -> Kind.ENTRY_INTO_FORCE;
             case "MA", "APPLICATION" -> Kind.APPLICATION;
             case "PE" -> Kind.TAKING_EFFECT;
             default -> null;
           };
-      var suffix = split.length > 1 ? split[1] : "";
       if (kind == null
           || !(suffix.isEmpty() || suffix.equals(PART) || suffix.equals(PROVISIONAL))) {
         return Optional.empty();
       }
-      var forPart = suffix.equals(PART) || startsWithCode(text, split[0], PART);
-      var provisional = suffix.equals(PROVISIONAL) || startsWithCode(text, split[0], PROVISIONAL);
+      var forPart = suffix.equals(PART) || startsWithCode(text, code, PART);
+      var provisional = suffix.equals(PROVISIONAL) || startsWithCode(text, code, PROVISIONAL);
       return Optional.of(new DateType(kind, forPart, provisional));
     }
 
@@ -378,9 +381,11 @@ final class CellarDates {
     /** The code from the authority table {@code fd_361} for a day of application. */
     private static final String APPLICATION = "APPLICATION";
 
+    private static final Pattern FIRST_CODE = Pattern.compile(APPLICATION + "(?=\\s|$)");
+
     @Override
     public Boolean answer() {
-      return text.split("\\s+", 2)[0].equals(APPLICATION);
+      return FIRST_CODE.matcher(text).lookingAt();
     }
   }
 
@@ -473,6 +478,7 @@ final class CellarDates {
     private static final Pattern PLAIN_DAYS = Pattern.compile("\\d{1,3}");
     private static final Pattern DIGITS = Pattern.compile("\\d+");
     private static final Pattern ROMAN = Pattern.compile("[IVXLC]+");
+    private static final Pattern SPACES = Pattern.compile("\\s+");
 
     @Override
     public ReadClause answer() {
@@ -481,8 +487,9 @@ final class CellarDates {
       var provisions = new ArrayList<Provision>();
       var named = new ArrayList<ActIdentifier>();
       Provision.Type last = null;
-      var tokens = text.isEmpty() ? new String[0] : text.split("\\s+");
-      for (var i = 0; i < tokens.length; i++) {
+      var tokens = text.isEmpty() ? new String[0] : SPACES.split(text);
+      var i = 0;
+      while (i < tokens.length) {
         var token = tokens[i];
         var next = i + 1 < tokens.length ? tokens[i + 1] : null;
         switch (token) {
@@ -541,6 +548,7 @@ final class CellarDates {
             // codes. The clause keeps them in its text.
           }
         }
+        i++;
       }
       return new ReadClause(from, days, provisions, named);
     }

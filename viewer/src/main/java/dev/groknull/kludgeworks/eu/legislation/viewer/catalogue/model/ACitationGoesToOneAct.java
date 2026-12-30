@@ -29,13 +29,17 @@ public record ACitationGoesToOneAct(Citation citation, List<Citation.Candidate> 
     return candidates.stream()
         .filter(each ->
             citation.kind().isEmpty() || each.act().celex().substring(5, 6).equals(citation.kind()))
-        .filter(each ->
-            citation.subtype().isEmpty()
-                || each.type() != null && each.type().code().endsWith("_" + citation.subtype()))
+        .filter(each -> {
+          var type = each.type();
+          return citation.subtype().isEmpty()
+              || type != null && type.code().endsWith("_" + citation.subtype());
+        })
         .sorted(
             Comparator.<Citation.Candidate, Boolean>comparing(each -> !asTyped(citation, each))
-                .thenComparing(
-                    each -> each.written() == null || each.written().no() != citation.no())
+                .thenComparing(each -> {
+                  var written = each.written();
+                  return written == null || written.no() != citation.no();
+                })
                 .thenComparing(each -> each.act().celex()))
         .map(Citation.Candidate::act)
         .distinct()

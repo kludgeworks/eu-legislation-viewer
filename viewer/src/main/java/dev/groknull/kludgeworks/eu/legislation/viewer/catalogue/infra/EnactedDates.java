@@ -159,6 +159,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
     Optional<FormexManifestation> find();
   }
 
+  @FunctionalInterface
   interface XmlReader {
     <T> T read(URI uri, Function<InputStream, T> reader);
   }
@@ -235,7 +236,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
           } else if (inMainPub && "REF.PHYS".equals(name)) {
             var type = reader.getAttributeValue(null, "TYPE");
             var file = reader.getAttributeValue(null, "FILE");
-            if ("DOC.XML".equals(type) && file != null) {
+            if (file != null && "DOC.XML".equals(type)) {
               return Optional.of(file);
             }
           }

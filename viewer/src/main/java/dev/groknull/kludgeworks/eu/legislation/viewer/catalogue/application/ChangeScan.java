@@ -68,7 +68,7 @@ class ChangeScan {
       fixedRateString = "${viewer.catalogue.changes.every}",
       initialDelayString = "${viewer.catalogue.changes.every}")
   void tick() {
-    try (var job = MDC.putCloseable("job", "change-scan")) {
+    try (var _ = MDC.putCloseable("job", "change-scan")) {
       scan();
     }
   }

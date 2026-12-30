@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.List;
 
 /** Where the changes come from. This is Cellar, the system of record. */
+@FunctionalInterface
 public interface ChangeSource {
 
   /**

@@ -266,7 +266,10 @@ public final class TheTextAndTheLawOnADay {
               : firstVersion;
       return appliesFrom
           .from()
-          .filter(inFull -> inFull.date() != null && inFull.date().isAfter(from))
+          .filter(inFull -> {
+            var day = inFull.date();
+            return day != null && day.isAfter(from);
+          })
           .map(inFull -> new DeferredApplicationPeriod(from, inFull));
     }
   }
