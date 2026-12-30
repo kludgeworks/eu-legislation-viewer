@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<ruleset name="Custom PMD Ruleset"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+  <description>
+    The target settings of the strategic plan (mise run lint:exclusions --target). Five rules stay
+    off; the others allow one narrow thing.
+  </description>
+  <rule ref="category/java/security.xml" />
+  <rule ref="category/java/multithreading.xml">
+    <exclude name="DoNotUseThreads" />
+    <exclude name="UseConcurrentHashMap" />
+  </rule>
+  <rule ref="category/java/performance.xml">
+    <exclude name="AvoidInstantiatingObjectsInLoops" />
+  </rule>
+  <rule ref="category/java/errorprone.xml">
+    <exclude name="AvoidFieldNameMatchingMethodName" />
+    <exclude name="MissingSerialVersionUID" />
+    <exclude name="AvoidDuplicateLiterals" />
+    <exclude name="AvoidCatchingGenericException" />
+    <exclude name="AvoidLiteralsInIfCondition" />
+    <exclude name="AssignmentInOperand" />
+    <exclude name="MissingStaticMethodInNonInstantiatableClass" />
+  </rule>
+  <rule ref="category/java/bestpractices.xml">
+    <exclude name="GuardLogStatement" />
+    <exclude name="ControlFlowInTest" />
+    <exclude name="AvoidUsingHardCodedIP" />
+    <exclude name="ForLoopVariableCount" />
+    <exclude name="SystemPrintln" />
+    <exclude name="AvoidReassigningLoopVariables" />
+    <exclude name="UnitTestContainsTooManyAsserts" />
+    <exclude name="LooseCoupling" />
+  </rule>
+  <!-- Only Spring beans, which threads share. -->
+  <rule ref="category/java/multithreading.xml/UseConcurrentHashMap">
+    <properties>
+      <property name="violationSuppressXPath" value=".[not(ancestor::ClassDeclaration[1]/ModifierList/Annotation[@SimpleName=('Service','Component','Repository','Controller','RestController','Configuration')])]" />
+    </properties>
+  </rule>
+  <!-- Main code only. -->
+  <rule ref="category/java/errorprone.xml/AvoidDuplicateLiterals">
+    <properties>
+      <property name="maxDuplicateLiterals" value="6" />
+      <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|Tests|IT|Fixtures|TestLib|TestSupport)\.java$') or ancestor::CompilationUnit/ImportDeclaration[matches(@ImportedName,'^(org\.junit|org\.assertj|io\.cucumber|org\.testcontainers|com\.tngtech\.archunit)\.')]]" />
+    </properties>
+  </rule>
+  <!-- A catch that throws again. -->
+  <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException">
+    <properties>
+      <property name="violationSuppressXPath" value=".[ancestor-or-self::CatchClause[1]/Block/ThrowStatement]" />
+    </properties>
+  </rule>
+  <rule ref="category/java/errorprone.xml/AvoidLiteralsInIfCondition">
+    <properties>
+      <property name="ignoreMagicNumbers" value="-1,0,1,2" />
+    </properties>
+  </rule>
+  <rule ref="category/java/errorprone.xml/AssignmentInOperand">
+    <properties>
+      <property name="allowIncrementDecrement" value="true" />
+    </properties>
+  </rule>
+  <!-- A class that holds nested types. -->
+  <rule ref="category/java/errorprone.xml/MissingStaticMethodInNonInstantiatableClass">
+    <properties>
+      <property name="violationSuppressXPath" value=".[ClassBody/(RecordDeclaration|ClassDeclaration|EnumDeclaration|InterfaceDeclaration|AnnotationTypeDeclaration)]" />
+    </properties>
+  </rule>
+  <!-- Inside a fake. -->
+  <rule ref="category/java/bestpractices.xml/ControlFlowInTest">
+    <properties>
+      <property name="violationSuppressXPath" value=".[ancestor::LambdaExpression or ancestor::AnonymousClassDeclaration]" />
+    </properties>
+  </rule>
+  <!-- In tests, 8.1.2.3 is a point of a law. -->
+  <rule ref="category/java/bestpractices.xml/AvoidUsingHardCodedIP">
+    <properties>
+      <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|IT|Fixtures)\.java$')]" />
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/ForLoopVariableCount">
+    <properties>
+      <property name="maximumVariables" value="2" />
+    </properties>
+  </rule>
+  <!-- The command-line tools and the tests. -->
+  <rule ref="category/java/bestpractices.xml/SystemPrintln">
+    <properties>
+      <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|Tests|IT|Fixtures|TestLib|TestSupport|KnownBugs)\.java$') or matches(pmd:fileName(),'^(RenderTexts|ConvertTexts|UpdateExpected|ModuleDocumentation)\.java$') or matches(ancestor::CompilationUnit/PackageDeclaration/@Name,'^(build|dev\.groknull\.kludgeworks\.(build|testsperline))(\.|$)')]" />
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables">
+    <properties>
+      <property name="forReassign" value="skip" />
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/UnitTestContainsTooManyAsserts">
+    <properties>
+      <property name="maximumAsserts" value="10" />
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/LooseCoupling">
+    <properties>
+      <property name="allowedTypes" value="java.util.Properties,com.tngtech.archunit.core.domain.JavaClasses" />
+    </properties>
+  </rule>
+</ruleset>

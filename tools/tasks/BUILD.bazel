@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+load("@rules_python//python:defs.bzl", "py_test")
 
 # The task scripts, for their tests (tools/test/tasks)
 exports_files(
@@ -19,4 +20,21 @@ exports_files(
         "release/publish.bash",
     ],
     visibility = ["//tools/test/tasks:__pkg__"],
+)
+
+# lint:exclusions on small Java files, with the real PMD: the target settings' exceptions
+py_test(
+    name = "exclusions_test",
+    size = "small",
+    srcs = [
+        "lint/exclusions.py",
+        "lint/exclusions_test.py",
+    ],
+    data = glob(["lint/exclusions_cases/*.java"]) + [
+        # A link to tools/build/pmd-target.xml, which that package does not export
+        "lint/exclusions_cases/pmd-target.xml",
+        "//tools/build:pmd_cli",
+    ],
+    main = "lint/exclusions_test.py",
+    tags = ["block-network"],
 )
