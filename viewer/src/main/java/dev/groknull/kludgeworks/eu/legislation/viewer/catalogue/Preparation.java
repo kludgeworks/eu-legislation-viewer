@@ -43,6 +43,12 @@ public record Preparation(
     texts = Collections.unmodifiableSequencedMap(new LinkedHashMap<>(texts));
   }
 
+  /** Returns the texts in date order. The map cannot be changed. */
+  @Override
+  public SequencedMap<Version, Text> texts() {
+    return Collections.unmodifiableSequencedMap(texts);
+  }
+
   /**
    * Returns whether it is being prepared, so that its pages wait. This is true if it has not
    * settled, the first time or again after Try again, and some text is not settled.

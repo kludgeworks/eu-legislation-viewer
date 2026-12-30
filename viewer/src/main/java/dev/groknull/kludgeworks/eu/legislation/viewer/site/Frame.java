@@ -79,6 +79,11 @@ public record Frame(Theme theme, String here, Assets assets, Words words) {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
+    public Assets {
+      css = List.copyOf(css);
+      scripts = List.copyOf(scripts);
+    }
+
     static Assets of(HttpServletRequest request) {
       // Spring MVC sets this attribute on every request that its handlers serve.
       var urls =

@@ -53,11 +53,11 @@ public record TextTags(
   public TextTags {
     eIds = List.copyOf(eIds);
     live = Set.copyOf(live);
-    occurrences = copy(occurrences);
-    deletedOccurrences = copy(deletedOccurrences);
+    occurrences = Map.copyOf(copy(occurrences));
+    deletedOccurrences = Map.copyOf(copy(deletedOccurrences));
     named = Set.copyOf(named);
-    takenFromAround = copy(takenFromAround);
-    insertedWhole = copy(insertedWhole);
+    takenFromAround = Map.copyOf(copy(takenFromAround));
+    insertedWhole = Map.copyOf(copy(insertedWhole));
     title = Set.copyOf(title);
   }
 

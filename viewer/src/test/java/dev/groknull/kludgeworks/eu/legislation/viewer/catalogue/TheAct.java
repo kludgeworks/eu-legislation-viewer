@@ -15,6 +15,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.TheVersion
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import io.cucumber.java.en.Given;
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -75,7 +76,7 @@ public class TheAct {
 
   /** The tags of the texts of the act's versions that are built, by version. */
   public Map<Version, TextTags> texts() {
-    return texts;
+    return Collections.unmodifiableMap(texts);
   }
 
   /** The tags of the built text of the version that starts on {@code day}. */

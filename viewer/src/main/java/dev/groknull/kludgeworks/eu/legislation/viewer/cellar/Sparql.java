@@ -15,6 +15,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -86,8 +87,7 @@ public class Sparql {
     var answered = mine.whenComplete((result, failure) -> running.remove(query, mine));
     try {
       mine.completeAsync(() -> ask(query, templateName), executor);
-    } catch (RuntimeException e) {
-      // The executor refused the task.
+    } catch (RejectedExecutionException e) {
       mine.completeExceptionally(e);
     }
     return answered.copy();

@@ -82,7 +82,11 @@ public record Fixture(
    * @param text the text of the fixture in the pseudo-language, without its data
    * @param letters the letters of the text that have no mark
    */
-  public record NotFromTheBundle(String text, List<String> letters) {}
+  public record NotFromTheBundle(String text, List<String> letters) {
+    public NotFromTheBundle {
+      letters = List.copyOf(letters);
+    }
+  }
 
   /**
    * Adds each string of data in {@code value}, a part of the input of a fixture, to {@code data}.

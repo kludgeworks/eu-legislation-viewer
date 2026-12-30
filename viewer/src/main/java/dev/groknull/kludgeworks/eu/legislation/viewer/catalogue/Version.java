@@ -51,7 +51,7 @@ public record Version(
     languages =
         Collections.unmodifiableSet(
             languages.isEmpty() ? EnumSet.noneOf(Language.class) : EnumSet.copyOf(languages));
-    formex = formex.isEmpty() ? Map.of() : Collections.unmodifiableMap(new EnumMap<>(formex));
+    formex = Collections.unmodifiableMap(formex.isEmpty() ? Map.of() : new EnumMap<>(formex));
     if (!languages.containsAll(formex.keySet())) {
       throw new IllegalArgumentException("Formex of a language that the version is not in");
     }

@@ -156,6 +156,8 @@ class SearchRebuild implements SchedulingConfigurer {
     return properties.startDelay();
   }
 
+  // The schedule must survive a failed rebuild: it is logged here, and the next check tries again.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   void tick() {
     try (var _ = MDC.putCloseable("job", "search-rebuild")) {
       long start = System.nanoTime();

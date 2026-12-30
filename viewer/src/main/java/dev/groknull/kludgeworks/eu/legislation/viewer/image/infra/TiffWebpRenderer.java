@@ -17,6 +17,8 @@ import javax.imageio.ImageReader;
 import javax.imageio.metadata.IIOMetadataNode;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
@@ -25,6 +27,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 class TiffWebpRenderer implements ImageRenderer {
+  private static final Logger LOG = LoggerFactory.getLogger(TiffWebpRenderer.class);
   private static final double MM_PER_INCH = 25.4;
   private static final double MIN_DPI = 10.0;
   private static final double MAX_DPI = 10_000.0;
@@ -86,6 +89,8 @@ class TiffWebpRenderer implements ImageRenderer {
     }
   }
 
+  // An image must still show when only its resolution cannot be read.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private static Resolution readResolution(ImageReader reader) {
     try {
       var metadata = reader.getImageMetadata(0);
@@ -100,6 +105,7 @@ class TiffWebpRenderer implements ImageRenderer {
       return new Resolution(
           horizontal != null ? horizontal : either, vertical != null ? vertical : either);
     } catch (IOException | RuntimeException e) {
+      LOG.warn("No resolution read from a TIFF image, so its preview is not scaled by DPI", e);
       return new Resolution(null, null);
     }
   }

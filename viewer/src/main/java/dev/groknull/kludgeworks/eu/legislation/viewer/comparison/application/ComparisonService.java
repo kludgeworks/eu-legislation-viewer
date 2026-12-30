@@ -34,6 +34,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -214,8 +215,7 @@ class ComparisonService implements Comparisons {
     var answered = mine.whenComplete((comparison, failure) -> asked.remove(key, mine));
     try {
       lookup.completeAsync(() -> replaced.between(from, to), executor);
-    } catch (RuntimeException e) {
-      // The executor refused the work.
+    } catch (RejectedExecutionException e) {
       lookup.completeExceptionally(e);
     }
     return answered;
@@ -238,8 +238,7 @@ class ComparisonService implements Comparisons {
     var answered = mine.whenComplete((comparison, failure) -> running.remove(key, mine));
     try {
       mine.completeAsync(() -> keptOrCompared(from, to, pairedToo, version), executor);
-    } catch (RuntimeException e) {
-      // The executor refused the work.
+    } catch (RejectedExecutionException e) {
       mine.completeExceptionally(e);
     }
     return answered;

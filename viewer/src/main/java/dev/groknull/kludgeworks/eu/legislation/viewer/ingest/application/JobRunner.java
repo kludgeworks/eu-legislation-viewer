@@ -166,6 +166,8 @@ class JobRunner {
         .start();
   }
 
+  // Any failure defers or fails this one job, and the worker goes on with the next.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private @Nullable RuntimeException build(IngestJob job, long start) {
     try {
       var converted = conversions.convert(job.celex(), job.language());

@@ -32,6 +32,9 @@ import tools.jackson.databind.json.JsonMapper;
  * error of a check that is not selected, or Bazel failed) and 130 when stopped with Ctrl-C.
  */
 public record ErrorProneFix(Path root, List<String> paths) {
+  public ErrorProneFix {
+    paths = List.copyOf(paths);
+  }
 
   /** The check name of a finding that is javac's own, not an Error Prone check's. */
   private static final String COMPILER_CHECK = "javac";
@@ -104,6 +107,8 @@ public record ErrorProneFix(Path root, List<String> paths) {
     }
   }
 
+  // The end of the tool: every failure is reported and becomes its exit status.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public static void main(String[] args) {
     int status;
     try {
@@ -248,6 +253,8 @@ public record ErrorProneFix(Path root, List<String> paths) {
   }
 
   /** Applies the fixes, then formats the changed files, also when a pass fails. */
+  // The formatter's failure, of any kind, must not hide the failure of the fixes.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private void fixAndFormat(Set<String> checks, List<String> targets)
       throws IOException, InterruptedException {
     Set<String> changed = new TreeSet<>();

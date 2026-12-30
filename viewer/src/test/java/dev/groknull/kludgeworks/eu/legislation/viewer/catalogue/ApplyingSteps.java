@@ -392,7 +392,7 @@ public class ApplyingSteps {
 
   @Given("the check against the text gives {days} for the dates of the act on that day")
   public void checkedDays(List<LocalDate> days) {
-    checkedDays = days;
+    checkedDays = List.copyOf(days);
   }
 
   @Then("the amendments apply from {day}")

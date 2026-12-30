@@ -39,8 +39,8 @@ public record Tagging(
     Map<String, TagsOf> outsideTables) {
 
   public Tagging {
-    occurrences = copy(occurrences);
-    deletedOccurrences = copy(deletedOccurrences);
+    occurrences = Map.copyOf(copy(occurrences));
+    deletedOccurrences = Map.copyOf(copy(deletedOccurrences));
     title = List.copyOf(title);
     elsewhere = List.copyOf(elsewhere);
     tags = Map.copyOf(tags);

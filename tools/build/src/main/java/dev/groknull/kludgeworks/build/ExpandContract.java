@@ -78,6 +78,11 @@ public final class ExpandContract {
 
   /** What the check found: its problems, and the reasons a pending migration gives for breaking. */
   public record Report(List<String> problems, List<String> breaking) {
+    public Report {
+      problems = List.copyOf(problems);
+      breaking = List.copyOf(breaking);
+    }
+
     /** Whether the release may be deployed while the previous one runs. */
     public boolean passes() {
       return problems.isEmpty() || !breaking.isEmpty();

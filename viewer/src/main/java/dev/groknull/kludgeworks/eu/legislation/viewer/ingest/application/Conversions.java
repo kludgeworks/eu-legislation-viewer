@@ -31,5 +31,9 @@ public interface Conversions {
    * @param manifestation the Cellar manifestation URI
    * @param images the image sources found in the manifestation
    */
-  record Converted(XdmNode legalText, URI manifestation, List<Images.Source> images) {}
+  record Converted(XdmNode legalText, URI manifestation, List<Images.Source> images) {
+    public Converted {
+      images = List.copyOf(images);
+    }
+  }
 }

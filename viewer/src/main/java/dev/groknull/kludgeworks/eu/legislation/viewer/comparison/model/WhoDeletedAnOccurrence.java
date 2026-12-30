@@ -4,7 +4,9 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Difference.Tag;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +37,11 @@ public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>>
         ofTheKeptDeletion = List.copyOf(ofTheKeptDeletion);
       }
       around = List.copyOf(around);
+    }
+
+    @Override
+    public @Nullable List<Tag> ofTheKeptDeletion() {
+      return Optional.ofNullable(ofTheKeptDeletion).map(Collections::unmodifiableList).orElse(null);
     }
   }
 
@@ -72,8 +79,9 @@ public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>>
   }
 
   private static List<Tag> ofAnOccurrence(AnOccurrence occurrence) {
-    if (occurrence.ofTheKeptDeletion() != null) {
-      return occurrence.ofTheKeptDeletion();
+    var kept = occurrence.ofTheKeptDeletion();
+    if (kept != null) {
+      return kept;
     }
     return occurrence.around().stream()
         .map(WhoDeletedAnOccurrence::replacedWhole)
