@@ -11,6 +11,7 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
@@ -24,6 +25,7 @@ import javax.xml.validation.SchemaFactory;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.SaxonApiException;
 import net.sf.saxon.s9api.XdmNode;
+import net.sf.saxon.s9api.XdmValue;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
@@ -117,8 +119,10 @@ class FormexConverterFixturesTest {
     assertThat(expected)
         .as("%s: no expected output; run mise run gen:converter-expected", fixture)
         .exists();
-    var actual = ExpectedOutput.serialize(SAXON, fixture.legalText());
-    var wanted = Files.readString(expected);
+    assertSameXml(ExpectedOutput.serialize(SAXON, fixture.legalText()), Files.readString(expected));
+  }
+
+  private void assertSameXml(String actual, String wanted) {
     if (actual.equals(wanted)) {
       return; // the comparison of the XML is slow
     }
@@ -138,15 +142,21 @@ class FormexConverterFixturesTest {
   void writesValidMathML() throws SaxonApiException, Stylesheet.Failure {
     var xpath = SAXON.newXPathCompiler();
     xpath.declareNamespace("m", "http://www.w3.org/1998/Math/MathML");
+    assertThat(mathMLProblems(xpath.evaluate("//m:math", fixture.legalText())))
+        .as("%s: formulas that aren't valid MathML 3", fixture)
+        .isEmpty();
+  }
+
+  private static List<String> mathMLProblems(XdmValue formulas) {
     var problems = new ArrayList<String>();
-    for (var formula : xpath.evaluate("//m:math", fixture.legalText())) {
+    for (var formula : formulas) {
       try {
         MATHML.newValidator().validate(new StreamSource(new StringReader(formula.toString())));
       } catch (SAXException | IOException e) {
         problems.add(e.getMessage() + " in " + formula);
       }
     }
-    assertThat(problems).as("%s: formulas that aren't valid MathML 3", fixture).isEmpty();
+    return problems;
   }
 
   @Test

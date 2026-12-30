@@ -21,10 +21,12 @@ import net.sf.saxon.s9api.SaxonApiException;
  */
 public final class ConvertTexts {
 
+  private static final int ARGUMENTS = 3;
+
   private ConvertTexts() {}
 
   public static void main(String[] args) throws IOException, SaxonApiException {
-    if (args.length != 3) {
+    if (args.length != ARGUMENTS) {
       throw new IllegalArgumentException("usage: convert_texts {mirror} {list} {folder}");
     }
     var mirror = Path.of(args[0]);

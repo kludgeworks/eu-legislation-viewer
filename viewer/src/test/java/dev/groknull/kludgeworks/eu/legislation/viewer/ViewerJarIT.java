@@ -70,17 +70,7 @@ class ViewerJarIT {
         var valkey = ContainersConfiguration.valkey()) {
       postgres.start();
       valkey.start();
-      var command = new ArrayList<>(List.of(java));
-      if (standInsFor(migrations)) {
-        command.addAll(
-            List.of(
-                "-cp",
-                standIns + File.pathSeparator + jar,
-                "org.springframework.boot.loader.launch.JarLauncher",
-                "--spring.flyway.validate-migration-naming=false"));
-      } else {
-        command.addAll(List.of("-jar", jar));
-      }
+      var command = launch(java, jar, migrations);
       command.addAll(
           List.of(
               "--server.port=0",
@@ -98,6 +88,25 @@ class ViewerJarIT {
           .as("the migrations applied, in every module's history")
           .isEqualTo(count(migrations));
     }
+  }
+
+  /**
+   * The command that starts the jar, with the stand-in migrations on the classpath if it needs
+   * them.
+   */
+  private List<String> launch(String java, String jar, Path migrations) throws IOException {
+    var command = new ArrayList<>(List.of(java));
+    if (standInsFor(migrations)) {
+      command.addAll(
+          List.of(
+              "-cp",
+              standIns + File.pathSeparator + jar,
+              "org.springframework.boot.loader.launch.JarLauncher",
+              "--spring.flyway.validate-migration-naming=false"));
+    } else {
+      command.addAll(List.of("-jar", jar));
+    }
+    return command;
   }
 
   /**

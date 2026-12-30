@@ -25,10 +25,12 @@ import java.util.Objects;
  */
 public final class RenderTexts {
 
+  private static final int ARGUMENTS = 3;
+
   private RenderTexts() {}
 
   public static void main(String[] args) throws IOException {
-    if (args.length != 3) {
+    if (args.length != ARGUMENTS) {
       throw new IllegalArgumentException("usage: render_texts {folder} {out} {language}");
     }
     var out = Path.of(args[1]);
