@@ -5,7 +5,7 @@
      each run with the CELEX number the application passes. -->
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
     xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
-    stylesheet="../../main/resources/dev/groknull/kludgeworks/formex/converter/xslt/formex-to-legal-text.xsl">
+    stylesheet="../../main/resources/dev/kludgeworks/formex/xslt/formex-to-legal-text.xsl">
 
   <!-- the CELEX number the application passes: Cellar's; worked-example-original.xspec has the OJ act -->
   <x:param name="celex" select="'02015R1998-20260322'"/>
