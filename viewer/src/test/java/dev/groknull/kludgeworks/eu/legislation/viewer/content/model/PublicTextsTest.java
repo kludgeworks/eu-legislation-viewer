@@ -198,7 +198,7 @@ class PublicTextsTest {
     var occurrence =
         PublicTexts.occurrence(
             element(
-                "occurrence",
+                OCCURRENCE,
                 Map.of("eId", "art_1", "kind", "article"),
                 element(
                     "p",
@@ -217,7 +217,7 @@ class PublicTextsTest {
     var edited =
         PublicTexts.edited(
             element(
-                "occurrence",
+                OCCURRENCE,
                 Map.of("eId", "art_1", "kind", "article"),
                 element("num", Map.of(), t("Article 1")),
                 element(
@@ -228,7 +228,7 @@ class PublicTextsTest {
                     element("diff:ins", Map.of(), t("EUR 12")),
                     element("footnoteRef", Map.of("href", "#note_1", "marker", "1"))),
                 element(
-                    "occurrence",
+                    OCCURRENCE,
                     Map.of("eId", "art_1/pnt_a", "kind", "point"),
                     element("num", Map.of(), t("(a)")),
                     element("p", Map.of(), element("diff:ins", Map.of(), t("new point"))))));

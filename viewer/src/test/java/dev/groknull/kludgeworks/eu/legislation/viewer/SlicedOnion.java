@@ -33,14 +33,14 @@ final class SlicedOnion {
   static ArchRule packagesDeclareARing(ApplicationModules modules) {
     return classes()
         .that(
-            new DescribedPredicate<JavaClass>("are in a module") {
+            new DescribedPredicate<>("are in a module") {
               @Override
               public boolean test(JavaClass type) {
                 return module(modules, type) != null;
               }
             })
         .should(
-            new ArchCondition<JavaClass>("be in a package that declares its ring") {
+            new ArchCondition<>("be in a package that declares its ring") {
               @Override
               public void check(JavaClass type, ConditionEvents events) {
                 var pkg = type.getPackage();

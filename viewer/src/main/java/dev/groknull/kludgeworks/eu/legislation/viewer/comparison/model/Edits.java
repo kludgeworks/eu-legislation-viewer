@@ -136,11 +136,8 @@ final class Edits {
           var diffed = editor.diff(laterTable++, earlierTable++, was, is);
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
-        } else if (rules.figure(was, is) == FigureComparison.BEFORE_AND_AFTER) {
-          blocks.delete(a, shown(was, null), b - 1);
-          blocks.replace(a, shown(null, is));
         } else {
-          blocks.replace(a, shown(was, is));
+          changed(blocks, a, b - 1, was, is);
         }
       } else {
         var was = before.get(b++);
@@ -152,13 +149,34 @@ final class Edits {
         }
       }
     }
-    @Nullable Element footnotes = null;
-    if (rules.footnotesDiffer(wording.keys(from.footnotes()), wording.keys(to.footnotes()))) {
-      var edited = shown(Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
-      footnotes = edited.element();
-      blocks.count(edited);
-    }
+    var footnotes = footnotes(from, to, blocks);
     return new OccurrenceEdits(blocks, footnotes, tables);
+  }
+
+  /**
+   * Puts the changed block {@code is}, which was the block {@code earlier} of the earlier text, at
+   * {@code a} of {@code blocks}.
+   */
+  private void changed(Pieces.Shown blocks, int a, int earlier, Element was, Element is) {
+    if (rules.figure(was, is) == FigureComparison.BEFORE_AND_AFTER) {
+      blocks.delete(a, shown(was, null), earlier);
+      blocks.replace(a, shown(null, is));
+    } else {
+      blocks.replace(a, shown(was, is));
+    }
+  }
+
+  /**
+   * Returns the footnotes of the two occurrences with their edits, and counts them in {@code
+   * blocks}. Returns null if the footnotes do not differ.
+   */
+  private @Nullable Element footnotes(Occurrence from, Occurrence to, Pieces.Shown blocks) {
+    if (!rules.footnotesDiffer(wording.keys(from.footnotes()), wording.keys(to.footnotes()))) {
+      return null;
+    }
+    var edited = shown(Differ.footnotes(from.footnotes()), Differ.footnotes(to.footnotes()));
+    blocks.count(edited);
+    return edited.element();
   }
 
   /**

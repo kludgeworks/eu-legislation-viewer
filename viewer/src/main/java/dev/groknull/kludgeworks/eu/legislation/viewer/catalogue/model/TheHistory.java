@@ -329,7 +329,7 @@ public class TheHistory {
     return days;
   }
 
-  private void addDaysOfChange(
+  private static void addDaysOfChange(
       SortedMap<LocalDate, List<ActIdentifier>> days,
       ActIdentifier amending,
       @Nullable Applying applying) {
@@ -425,7 +425,7 @@ public class TheHistory {
    * @param later the version of the later day, or null if the act has no text on that day
    * @param provision the history of the one provision, or null for the whole act
    */
-  private Optional<List<ActIdentifier>> amendingActsBetween(
+  private static Optional<List<ActIdentifier>> amendingActsBetween(
       Inclusions included,
       @Nullable Version earlier,
       @Nullable Version later,

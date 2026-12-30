@@ -39,6 +39,7 @@ java_library(
     ),
     deps = [
         ":listener",
+        "@maven//:com_google_errorprone_error_prone_annotations",
         "@maven//:io_cucumber_messages",
         "@maven//:io_cucumber_messages_ndjson",
         "@maven//:org_jacoco_org_jacoco_core",

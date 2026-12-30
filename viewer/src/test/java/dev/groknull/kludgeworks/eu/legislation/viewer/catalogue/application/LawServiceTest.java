@@ -50,7 +50,9 @@ class LawServiceTest {
     }
 
     @Override
-    public void retry(Act act, Language language) {}
+    public void retry(Act act, Language language) {
+      // no test retries through this stub
+    }
 
     @Override
     public Preparation preparation(Act act, Language language) {

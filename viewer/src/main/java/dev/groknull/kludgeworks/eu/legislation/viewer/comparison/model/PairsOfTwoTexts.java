@@ -71,7 +71,7 @@ final class PairsOfTwoTexts {
   }
 
   /** Returns the pair of the rule replaced-occurrence-pairs, if it gives one. */
-  List<Pair> replaced(Moved.Further further) {
+  List<Pair> replaced(MovedOccurrence.Further further) {
     return new ReplacedOccurrencePairs(further).answer();
   }
 

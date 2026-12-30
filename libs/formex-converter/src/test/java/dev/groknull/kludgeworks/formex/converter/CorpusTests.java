@@ -14,6 +14,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.sf.saxon.s9api.Processor;
+import net.sf.saxon.s9api.SaxonApiException;
 import net.sf.saxon.s9api.XdmNode;
 import org.xmlunit.assertj3.XmlAssert;
 
@@ -62,7 +63,8 @@ final class CorpusTests {
     return corpus;
   }
 
-  static void check(Manifestation manifestation, String celex) throws Exception {
+  static void check(Manifestation manifestation, String celex)
+      throws IOException, SaxonApiException, Stylesheet.Failure {
     if (manifestation.input().isEmpty()) {
       // more than one document, and no file says which is the text: the viewer refuses it
       abort("more than one XML file and no CONS.ACT, CONS.OTH or DOC file");

@@ -641,11 +641,11 @@ public final class RulesWiki {
       } else if (old == null) {
         state = "`New`\n\n";
         added++;
-      } else if (!old.lines().equals(text.lines())) {
+      } else if (old.lines().equals(text.lines())) {
+        state = "";
+      } else {
         state = "`Changed`\n\n";
         changed++;
-      } else {
-        state = "";
       }
       body.append("## ")
           .append(text.id())

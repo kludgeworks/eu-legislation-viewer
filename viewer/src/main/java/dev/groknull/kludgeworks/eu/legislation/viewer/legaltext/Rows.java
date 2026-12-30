@@ -30,6 +30,8 @@ final class Rows {
   record Tag(String name, List<Attribute> attributes, Body body) implements Row {}
 
   /** A tag with no end and nothing in it, for example {@code <br>}. */
+  @SuppressWarnings(
+      "AvoidCommonTypeNames") // the element is HTML's "void element"; Kotlin reads this name
   record Void(String name) implements Row {}
 
   /** Nothing: the page does not show the element. */
@@ -76,6 +78,16 @@ final class Rows {
 
   private static Map<String, Row> rows() {
     var rows = new HashMap<String, Row>();
+    structure(rows);
+    blocks(rows);
+    tablesAndFigures(rows);
+    runningText(rows);
+    signatures(rows);
+    formulas(rows);
+    return Map.copyOf(rows);
+  }
+
+  private static void structure(Map<String, Row> rows) {
     // the structure of a text
     for (var name :
         List.of("annexes", "body", "citations", "content", "file", "intro", "recitals")) {
@@ -99,6 +111,9 @@ final class Rows {
     // a tag in a table or in a row of a table has no place there: the row shows it
     rows.put("table/tag", new Hidden());
     rows.put("tr/tag", new Hidden());
+  }
+
+  private static void blocks(Map<String, Row> rows) {
     // blocks
     rows.put("p", block("p", "norm"));
     rows.put("num", block("span", "num"));
@@ -123,6 +138,9 @@ final class Rows {
     rows.put("formula", tag("div", Body.CHILDREN, new Ending("class", "formula formula-", "name")));
     rows.put("new", block("div", "correction-new"));
     rows.put("old", block("div", "correction-old"));
+  }
+
+  private static void tablesAndFigures(Map<String, Row> rows) {
     // tables and figures
     rows.put("tableGroup", block("div", "table-group"));
     rows.put("table/caption", tag("caption", Body.CHILDREN));
@@ -137,6 +155,9 @@ final class Rows {
     rows.put("figure/caption", tag("figcaption", Body.CHILDREN));
     rows.put("caption", block("div", "caption"));
     rows.put("description", block("div", "description"));
+  }
+
+  private static void runningText(Map<String, Row> rows) {
     // running text
     rows.put("t", new Value("v"));
     rows.put("eol", new Void("br"));
@@ -160,6 +181,9 @@ final class Rows {
             new Copied("data-modification", "modification")));
     // the edits of a comparison
     rows.put("diff/ins", block("ins", "diff"));
+  }
+
+  private static void signatures(Map<String, Row> rows) {
     // signatures
     rows.put("signature", block("div", "signature"));
     rows.put("signatory", block("div", "signatory"));
@@ -167,6 +191,9 @@ final class Rows {
     rows.put("organization", block("div", "signatory-organization"));
     rows.put("person", block("div", "signatory-person"));
     rows.put("role", block("div", "signatory-role"));
+  }
+
+  private static void formulas(Map<String, Row> rows) {
     // formulas: MathML, as the browser reads it
     rows.put("math", block("span", "math"));
     rows.put("m/math", tag("math", Body.CHILDREN, new Copied("display", "display")));
@@ -187,7 +214,6 @@ final class Rows {
             new Copied("fence", "fence"),
             new Copied("largeop", "largeop"),
             new Copied("accent", "accent")));
-    return Map.copyOf(rows);
   }
 
   private static Row block(String tag, String classes) {

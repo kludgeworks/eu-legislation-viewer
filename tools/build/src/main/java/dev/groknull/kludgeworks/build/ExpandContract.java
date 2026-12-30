@@ -179,23 +179,23 @@ public final class ExpandContract {
                         + " is dropped or renamed, but the released schema does not"
                         + " deprecate it");
               }
-            } else if (!after.type().equals(before.type())) {
-              if (!gone) {
+            } else if (after.type().equals(before.type())) {
+              if (after.required() && !before.required()) {
                 problems.add(
                     "column "
                         + qualified
-                        + " changes type from "
-                        + before.type()
-                        + " to "
-                        + after.type()
-                        + ", which the released code still reads");
+                        + " becomes not null without a default, which the released code"
+                        + " may not write");
               }
-            } else if (after.required() && !before.required()) {
+            } else if (!gone) {
               problems.add(
                   "column "
                       + qualified
-                      + " becomes not null without a default, which the released code"
-                      + " may not write");
+                      + " changes type from "
+                      + before.type()
+                      + " to "
+                      + after.type()
+                      + ", which the released code still reads");
             }
           });
       now.columns()
@@ -295,18 +295,18 @@ public final class ExpandContract {
     report.problems().forEach(problem -> System.out.println("✗ " + problem));
     if (report.problems().isEmpty()) {
       System.out.println("✔ The pending migrations keep the schema the released code uses");
-    } else if (!report.breaking().isEmpty()) {
-      System.out.println(
-          "The release after v2026.11.4 breaks the running one on purpose: deploy it with"
-              + " downtime");
-      report.breaking().forEach(reason -> System.out.println("  " + reason));
-    } else {
+    } else if (report.breaking().isEmpty()) {
       System.out.println(
           """
           Expand, then contract, a release apart: deprecate it (comment on … is 'deprecated: …')
           in this release and drop it in the next\
           """);
       System.exit(1);
+    } else {
+      System.out.println(
+          "The release after v2026.11.4 breaks the running one on purpose: deploy it with"
+              + " downtime");
+      report.breaking().forEach(reason -> System.out.println("  " + reason));
     }
   }
 }

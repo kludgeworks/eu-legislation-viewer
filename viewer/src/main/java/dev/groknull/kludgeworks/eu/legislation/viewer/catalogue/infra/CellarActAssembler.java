@@ -88,17 +88,21 @@ class CellarActAssembler {
    */
   Optional<ActIdentifier> identity(String named, SparqlResult works) {
     try {
-      var celexes = new TreeSet<String>();
-      for (var row : works.rows()) {
-        celexes.add(row.get("celex"));
-      }
-      if (celexes.size() > 1) {
-        throw new IllegalArgumentException("several acts have it: " + celexes);
-      }
-      return celexes.stream().findFirst().map(ActIdentifier::new);
+      return theOnly(works);
     } catch (IllegalArgumentException e) {
       throw new CellarException("Cellar's data for " + named + ": " + e.getMessage(), e);
     }
+  }
+
+  private static Optional<ActIdentifier> theOnly(SparqlResult works) {
+    var celexes = new TreeSet<String>();
+    for (var row : works.rows()) {
+      celexes.add(row.get("celex"));
+    }
+    if (celexes.size() > 1) {
+      throw new IllegalArgumentException("several acts have it: " + celexes);
+    }
+    return celexes.stream().findFirst().map(ActIdentifier::new);
   }
 
   /**
@@ -142,6 +146,8 @@ class CellarActAssembler {
    * @throws CellarException if the answers do not make an act. For example, a value is missing,
    *     repeated or of the wrong kind, or the timeline refuses the versions.
    */
+  // One parameter for the answer of Cellar to each query.
+  @SuppressWarnings("PMD.ExcessiveParameterList")
   Optional<Act> act(
       ActIdentifier id,
       SparqlResult work,
@@ -162,8 +168,7 @@ class CellarActAssembler {
               id,
               work,
               titles(titles),
-              consolidations,
-              formexByVersion(languages),
+              new Consolidated(consolidations, formexByVersion(languages)),
               cellarDates.byAct(id, dates),
               cellarAmendments.of(id, amendments),
               publications(publications, setting),
@@ -173,17 +178,21 @@ class CellarActAssembler {
     }
   }
 
-  private boolean isTreaty(SparqlResult work) {
+  private static boolean isTreaty(SparqlResult work) {
     return distinct(work, "type").stream().map(ResourceType::ofUri).anyMatch(TREATY::equals);
   }
 
   /** Returns the publications in the answers to {@code publications.rq} and {@code setting}. */
-  private Map<ActIdentifier, Publication> publications(
+  private static Map<ActIdentifier, Publication> publications(
       SparqlResult publications, SparqlResult setting) {
     var all = new HashMap<>(CellarPublications.byAct(publications));
     CellarPublications.byAct(setting).forEach(all::putIfAbsent);
     return all;
   }
+
+  /** The answer to {@code versions.rq}, and the Formex of each version in each language. */
+  private record Consolidated(
+      SparqlResult versions, Map<String, Map<Language, Version.Formex>> formex) {}
 
   /**
    * Reads the act. It throws an {@code IllegalArgumentException} or a {@code DateTimeException} if
@@ -193,8 +202,7 @@ class CellarActAssembler {
       ActIdentifier id,
       SparqlResult work,
       Map<Language, String> titles,
-      SparqlResult consolidations,
-      Map<String, Map<Language, Version.Formex>> formex,
+      Consolidated consolidated,
       Map<ActIdentifier, List<ActDate>> rawDates,
       List<Amendment> rawAmendments,
       Map<ActIdentifier, Publication> publications,
@@ -213,7 +221,7 @@ class CellarActAssembler {
     }
     var listedEntryIntoForce =
         dates(work, "entryIntoForce").stream().filter(d -> !d.equals(UNKNOWN)).toList();
-    var inForce = row.find("inForce").filter(this::isTrue).isPresent();
+    var inForce = row.find("inForce").filter(CellarActAssembler::isTrue).isPresent();
     var endOfValidity = new AnEndForAPart(inForce, ends(work)).answer();
     var dateOfDocument = row.find("dateOfDocument").map(cellarDates::day).orElse(null);
     var type = ResourceType.ofUri(types.getFirst());
@@ -223,8 +231,8 @@ class CellarActAssembler {
             dates.getOrDefault(id, List.of()),
             listedEntryIntoForce,
             dateOfDocument,
-            consolidations,
-            formex);
+            consolidated.versions(),
+            consolidated.formex());
     // The acts that the versions integrate, and the acts that amend the act. An act that amends it
     // can be in no version yet.
     var amending = new HashSet<ActIdentifier>();
@@ -265,7 +273,7 @@ class CellarActAssembler {
    * Moves the day of each amendment to the day that {@code corrections} gives for the act and the
    * day ({@link CellarDates.CheckedDates#corrections}).
    */
-  private List<Amendment> reconcileAmendments(
+  private static List<Amendment> reconcileAmendments(
       List<Amendment> rawAmendments, Map<ActIdentifier, Map<LocalDate, LocalDate>> corrections) {
     return rawAmendments.stream()
         .map(amendment -> {
@@ -281,7 +289,7 @@ class CellarActAssembler {
    * Returns the ELI of the act. If the URI is not below {@code http://data.europa.eu/eli/}, it logs
    * a warning and returns none. The viewer still reads the act, by its CELEX number.
    */
-  private @Nullable Eli eli(ActIdentifier id, String uri) {
+  private static @Nullable Eli eli(ActIdentifier id, String uri) {
     var eli = Eli.parse(uri);
     if (eli.isEmpty()) {
       LOG.warn("{}'s ELI isn't one, so it is read without it: {}", id, uri);
@@ -394,7 +402,7 @@ class CellarActAssembler {
    * Reads the answer to {@code titles.rq} as the titles of the act, by language. It keeps official
    * languages only. It throws an {@code IllegalArgumentException} if one language has two titles.
    */
-  private Map<Language, String> titles(SparqlResult answer) {
+  private static Map<Language, String> titles(SparqlResult answer) {
     var titles = new EnumMap<Language, String>(Language.class);
     for (var row : answer.rows()) {
       var code = row.get("code");
@@ -410,7 +418,7 @@ class CellarActAssembler {
     return titles;
   }
 
-  private List<String> distinct(SparqlResult result, String variable) {
+  private static List<String> distinct(SparqlResult result, String variable) {
     return result.rows().stream()
         .flatMap(r -> r.find(variable).stream())
         .distinct()
@@ -419,7 +427,7 @@ class CellarActAssembler {
   }
 
   /** Returns the ends of validity in the answer to {@code act.rq}, without 9999-12-31. */
-  private List<AnEndForAPart.End> ends(SparqlResult work) {
+  private static List<AnEndForAPart.End> ends(SparqlResult work) {
     return work.rows().stream()
         .flatMap(r ->
             r.find("endOfValidity").stream()
@@ -430,7 +438,7 @@ class CellarActAssembler {
         .toList();
   }
 
-  private List<LocalDate> dates(SparqlResult result, String variable) {
+  private static List<LocalDate> dates(SparqlResult result, String variable) {
     return distinct(result, variable).stream().map(LocalDate::parse).toList();
   }
 
@@ -438,7 +446,7 @@ class CellarActAssembler {
    * Reads an {@code xsd:boolean} as SPARQL JSON writes it. True is {@code "true"}, or {@code "1"}
    * from Virtuoso.
    */
-  private boolean isTrue(@Nullable String value) {
+  private static boolean isTrue(@Nullable String value) {
     return "true".equals(value) || "1".equals(value);
   }
 }

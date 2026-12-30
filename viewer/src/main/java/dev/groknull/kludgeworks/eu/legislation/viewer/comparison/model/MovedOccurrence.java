@@ -30,7 +30,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
    */
   @ValueObject
   record ReadOccurrence(Occurrence occurrence, String num, Map<String, Integer> words) {
-    public ReadOccurrence {
+    ReadOccurrence {
       words = Map.copyOf(words);
     }
   }
@@ -43,77 +43,77 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   @ValueObject
   record Words(boolean same, double likeness) {}
 
+  /**
+   * Occurrences that one text has in an occurrence, and the other text has right after that
+   * occurrence, as its siblings. None of them pairs yet.
+   *
+   * @param earlier those of the earlier text, in order, as the comparison reads them
+   * @param later those of the later text, in order, as the comparison reads them
+   */
+  @ValueObject
+  record IntoOrOutOf(List<ReadOccurrence> earlier, List<ReadOccurrence> later) implements Moved {
+    IntoOrOutOf {
+      earlier = List.copyOf(earlier);
+      later = List.copyOf(later);
+    }
+  }
+
+  /**
+   * An earlier occurrence that pairs with none and stands right after an occurrence that pairs.
+   * None of the occurrences in the two lists pairs yet.
+   *
+   * @param kind the attribute {@code kind} of the earlier occurrence. Empty if it has none.
+   * @param num what its num says, as the comparison reads it. Empty if it has no num.
+   * @param earlier the occurrences directly in it, in order, as the comparison reads them
+   * @param later the occurrences directly in the later occurrence of the pair, in order, as the
+   *     comparison reads them
+   */
+  @ValueObject
+  record MergedIntoTheOneBefore(
+      String kind, String num, List<ReadOccurrence> earlier, List<ReadOccurrence> later)
+      implements Moved {
+    MergedIntoTheOneBefore {
+      earlier = List.copyOf(earlier);
+      later = List.copyOf(later);
+    }
+  }
+
+  /**
+   * Two occurrences that pair with none and have the same last segment of their eIds.
+   *
+   * @param wasNum what the num of {@code was} says, as the comparison reads it. Empty if it has no
+   *     num.
+   * @param isNum the same for {@code is}
+   * @param sameCitation whether their numbers cite the same provision ({@link
+   *     LocalNumberRefersToItsProvision})
+   * @param theOnlyOnes whether no other occurrence that pairs with none has that segment in the two
+   *     occurrences that hold the two, the nearest that pair with each other. A function, because
+   *     the answer is costly: the rule asks it only for a pair that meets the other conditions that
+   *     need no words.
+   * @param words what the two say in their own blocks without their num ({@link Words}). A
+   *     function, because the reading is costly: the rule asks it last, only for a pair that meets
+   *     the other conditions.
+   * @param replacements the replacements that Cellar records at {@code was} or at {@code is}
+   */
+  @ValueObject
+  record Further(
+      Occurrence was,
+      Occurrence is,
+      String wasNum,
+      String isNum,
+      boolean eachAroundPairs,
+      boolean sameCitation,
+      Supplier<Boolean> theOnlyOnes,
+      Supplier<Words> words,
+      List<Replaced> replacements)
+      implements Moved {
+    Further {
+      replacements = List.copyOf(replacements);
+    }
+  }
+
   /** The occurrences that can be one occurrence, moved. */
   sealed interface Moved {
-
-    /**
-     * Occurrences that one text has in an occurrence, and the other text has right after that
-     * occurrence, as its siblings. None of them pairs yet.
-     *
-     * @param earlier those of the earlier text, in order, as the comparison reads them
-     * @param later those of the later text, in order, as the comparison reads them
-     */
-    @ValueObject
-    record IntoOrOutOf(List<ReadOccurrence> earlier, List<ReadOccurrence> later) implements Moved {
-      public IntoOrOutOf {
-        earlier = List.copyOf(earlier);
-        later = List.copyOf(later);
-      }
-    }
-
-    /**
-     * An earlier occurrence that pairs with none and stands right after an occurrence that pairs.
-     * None of the occurrences in the two lists pairs yet.
-     *
-     * @param kind the attribute {@code kind} of the earlier occurrence. Empty if it has none.
-     * @param num what its num says, as the comparison reads it. Empty if it has no num.
-     * @param earlier the occurrences directly in it, in order, as the comparison reads them
-     * @param later the occurrences directly in the later occurrence of the pair, in order, as the
-     *     comparison reads them
-     */
-    @ValueObject
-    record MergedIntoTheOneBefore(
-        String kind, String num, List<ReadOccurrence> earlier, List<ReadOccurrence> later)
-        implements Moved {
-      public MergedIntoTheOneBefore {
-        earlier = List.copyOf(earlier);
-        later = List.copyOf(later);
-      }
-    }
-
-    /**
-     * Two occurrences that pair with none and have the same last segment of their eIds.
-     *
-     * @param wasNum what the num of {@code was} says, as the comparison reads it. Empty if it has
-     *     no num.
-     * @param isNum the same for {@code is}
-     * @param sameCitation whether their numbers cite the same provision ({@link
-     *     LocalNumberRefersToItsProvision})
-     * @param theOnlyOnes whether no other occurrence that pairs with none has that segment in the
-     *     two occurrences that hold the two, the nearest that pair with each other. A function,
-     *     because the answer is costly: the rule asks it only for a pair that meets the other
-     *     conditions that need no words.
-     * @param words what the two say in their own blocks without their num ({@link Words}). A
-     *     function, because the reading is costly: the rule asks it last, only for a pair that
-     *     meets the other conditions.
-     * @param replacements the replacements that Cellar records at {@code was} or at {@code is}
-     */
-    @ValueObject
-    record Further(
-        Occurrence was,
-        Occurrence is,
-        String wasNum,
-        String isNum,
-        boolean eachAroundPairs,
-        boolean sameCitation,
-        Supplier<Boolean> theOnlyOnes,
-        Supplier<Words> words,
-        List<Replaced> replacements)
-        implements Moved {
-      public Further {
-        replacements = List.copyOf(replacements);
-      }
-    }
 
     /**
      * Two occurrences that pair with none and say the same, without their num and their headings.
@@ -155,10 +155,10 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
 
   @Override
   public List<Pair> answer() {
-    if (moved instanceof Moved.IntoOrOutOf into) {
+    if (moved instanceof IntoOrOutOf into) {
       return HowTwoTextsPair.inOrder(into.earlier(), into.later());
     }
-    if (moved instanceof Moved.Further further) {
+    if (moved instanceof Further further) {
       return byNumber(further);
     }
     var same = (Moved.SameWords) moved;
@@ -179,7 +179,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   }
 
   /** Returns the pair of a further move by number, if the two occurrences meet the conditions. */
-  private static List<Pair> byNumber(Moved.Further further) {
+  private static List<Pair> byNumber(Further further) {
     if (!further.wasNum().equals(further.isNum())
         || (further.isNum().isEmpty() && !further.eachAroundPairs())
         || !further.sameCitation()
@@ -209,7 +209,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   record LevelMergedIntoTheOneBefore(Moved moved) implements Rule<Optional<List<Pair>>> {
     @Override
     public Optional<List<Pair>> answer() {
-      if (!(moved instanceof Moved.MergedIntoTheOneBefore merged)) {
+      if (!(moved instanceof MergedIntoTheOneBefore merged)) {
         return Optional.empty();
       }
       return Optional.of(
@@ -227,7 +227,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
    *  lang="properties" file="comparison/how-two-texts-pair.feature" region="replaced-occurrence-pairs"
    * }
    */
-  record ReplacedOccurrencePairs(Moved.Further further) implements Rule<List<Pair>> {
+  record ReplacedOccurrencePairs(Further further) implements Rule<List<Pair>> {
     @Override
     public List<Pair> answer() {
       var was = further.was().eId();

@@ -67,5 +67,6 @@ public interface Images {
    * @param height the height in pixels
    */
   @ValueObject
+  @SuppressWarnings("ArrayRecordComponent") // the bytes go to the response as they are
   record Rendition(byte[] webp, String sourceSha256, String recipe, int width, int height) {}
 }

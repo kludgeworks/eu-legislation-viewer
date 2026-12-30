@@ -411,10 +411,7 @@ final class HowTwoTextsPair {
     if (Element.TEXT_RUN.equals(element.name())) {
       var value = element.attribute("v");
       if (value != null && !value.isBlank()) {
-        if (!said.isEmpty()) {
-          said.append(' ');
-        }
-        said.append(value);
+        said.append(said.isEmpty() ? "" : " ").append(value);
       }
       return;
     }

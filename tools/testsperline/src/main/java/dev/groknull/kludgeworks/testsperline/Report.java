@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.testsperline;
 
+import com.google.errorprone.annotations.FormatMethod;
+import com.google.errorprone.annotations.FormatString;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -133,9 +135,10 @@ record Report(
               test.hits().methods().size(),
               only,
               otherOnly.equals(only) ? null : otherOnly,
-              !Set.of("feature", "known-bugs", FIXTURE).contains(test.kind())
-                  ? !test.hits().lines().isEmpty() && exampleLines.containsAll(test.hits().lines())
-                  : null));
+              Set.of("feature", "known-bugs", FIXTURE).contains(test.kind())
+                  ? null
+                  : !test.hits().lines().isEmpty()
+                      && exampleLines.containsAll(test.hits().lines())));
     }
     var failed = new ArrayList<Failure>();
     failures(first, "first", failed);
@@ -247,7 +250,8 @@ record Report(
     return end >= 0 ? test.substring(0, end) : test.replaceFirst(":\\d+$", "");
   }
 
-  private static void line(StringBuilder text, String format, Object... values) {
+  @FormatMethod
+  private static void line(StringBuilder text, @FormatString String format, Object... values) {
     text.append(String.format(Locale.ROOT, format, values)).append('\n');
   }
 }

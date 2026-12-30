@@ -206,9 +206,12 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   record AppliesRule(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
       var days = facts.days();
+      var last = days.last();
+      if (last == null) {
+        return Optional.empty();
+      }
       return days.inForce()
-          .filter(_ -> days.last() != null)
-          .flatMap(inForce -> Span.of(Span.later(days.last(), inForce.from()), inForce.until()));
+          .flatMap(inForce -> Span.of(Span.later(last, inForce.from()), inForce.until()));
     }
 
     @Override
@@ -228,12 +231,14 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   record DoesNotApplyYet(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
       var days = facts.days();
+      var first = days.first();
+      if (first == null) {
+        return Optional.empty();
+      }
       return days.inForce()
-          .filter(_ -> days.first() != null)
           .flatMap(inForce ->
               Span.of(
-                  inForce.from(),
-                  Span.earlier(Span.earlier(days.first(), days.part()), inForce.until())));
+                  inForce.from(), Span.earlier(Span.earlier(first, days.part()), inForce.until())));
     }
 
     @Override
@@ -254,12 +259,14 @@ public record TheStateOnADay(StateFacts facts) implements Rule<List<Period<Legal
   record AppliesInPart(StateFacts facts) implements Rule<Optional<Period<LegalState>>> {
     private Optional<Span> span() {
       var days = facts.days();
+      var part = days.part();
+      var last = days.last();
+      if (part == null || last == null) {
+        return Optional.empty();
+      }
       return days.inForce()
-          .filter(_ -> days.part() != null && days.last() != null)
           .flatMap(inForce ->
-              Span.of(
-                  Span.later(days.part(), inForce.from()),
-                  Span.earlier(days.last(), inForce.until())));
+              Span.of(Span.later(part, inForce.from()), Span.earlier(last, inForce.until())));
     }
 
     @Override

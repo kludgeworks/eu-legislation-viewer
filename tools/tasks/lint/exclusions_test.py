@@ -40,10 +40,12 @@ class ExclusionsTest(unittest.TestCase):
         for name, path in RULESETS.items():
             with self.subTest(name):
                 ruleset = exclusions.read_xml(path)
+                # An exception is a rule with properties. A rule that is only turned on has none.
                 rules = sorted(
                     r.attrib["ref"].rsplit("/", 1)[1]
                     for r in ruleset.findall(f"{{{exclusions.NS}}}rule")
                     if not r.attrib["ref"].endswith(".xml")
+                    and r.find(f"{{{exclusions.NS}}}properties") is not None
                 )
                 rules.remove("LooseCoupling")
                 # A file shows its own rule, and a second file of a rule has the rule's name as its start.

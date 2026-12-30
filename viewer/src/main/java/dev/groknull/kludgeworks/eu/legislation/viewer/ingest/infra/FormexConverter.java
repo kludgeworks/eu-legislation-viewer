@@ -45,10 +45,10 @@ import org.jspecify.annotations.Nullable;
  * Nothing outside the package can be read in this way.
  *
  * <p>Formex files can be large. For example, one annex has 104 MB with more than 100,000 entity
- * references ({@code &amp;}). Since JDK 24, the XML parser of the JDK stops at 100,000 ({@code
- * jdk.xml.maxGeneralEntitySizeLimit}). Thus the constructor removes that limit on the processor
- * that it gets, for the documents that Saxon parses. Formex has no DTD, so there are no entities to
- * expand other than the predefined ones.
+ * references, such as the one for an ampersand. Since JDK 24, the XML parser of the JDK stops at
+ * 100,000 ({@code jdk.xml.maxGeneralEntitySizeLimit}). Thus the constructor removes that limit on
+ * the processor that it gets, for the documents that Saxon parses. Formex has no DTD, so there are
+ * no entities to expand other than the predefined ones.
  */
 final class FormexConverter {
 

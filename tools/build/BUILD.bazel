@@ -41,8 +41,10 @@ cpd_test(
     size = "small",
     targets = [
         ":java_sources",
+        ":errorprone",
         ":flyway",
         ":postgres",
+        ":rules",
         "//viewer:viewer",
         "//viewer:viewer-all-test-classes",
     ],

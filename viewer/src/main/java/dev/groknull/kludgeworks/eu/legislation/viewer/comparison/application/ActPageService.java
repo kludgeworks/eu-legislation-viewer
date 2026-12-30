@@ -76,6 +76,8 @@ class ActPageService implements ActPages {
   private final ReplacedOccurrences replaced;
   private final TheChangesOfAnAct theChanges;
 
+  // One parameter for each injected service.
+  @SuppressWarnings("PMD.ExcessiveParameterList")
   ActPageService(
       Acts acts,
       Lookups lookups,
@@ -232,9 +234,9 @@ class ActPageService implements ActPages {
                 ? Optional.<Version>empty()
                 : firstFailed(versions, start.orElseThrow().first(), through))
             .or(() ->
-                otherStart
-                    .filter(_ -> !Objects.requireNonNull(comparedWith).equals(act.id()))
-                    .flatMap(each -> firstFailed(versions, each.first(), through)));
+                act.id().equals(comparedWith)
+                    ? Optional.empty()
+                    : otherStart.flatMap(each -> firstFailed(versions, each.first(), through)));
     if (failedText.isPresent()) {
       return Reading.state(failed(act, versions, failedText.orElseThrow(), lines));
     }
@@ -481,7 +483,8 @@ class ActPageService implements ActPages {
 
   @Override
   public Optional<ActText<ActPage.Change>> text(ActPage page) {
-    if (!(page.texts() instanceof ActPage.Ready(var earlier, var later))) {
+    if (!(page.texts()
+        instanceof ActPage.Ready(ActPage.@Nullable StoredText earlier, ActPage.StoredText later))) {
       return Optional.empty();
     }
     var started = System.nanoTime();
@@ -558,7 +561,10 @@ class ActPageService implements ActPages {
 
   @Override
   public Optional<ActPage.OpenChange> change(ActPage page, DifferenceId difference) {
-    if (!(page.texts() instanceof ActPage.Ready(var earlier, var later)) || earlier == null) {
+    if (!(page.texts()
+            instanceof
+            ActPage.Ready(ActPage.@Nullable StoredText earlier, ActPage.StoredText later))
+        || earlier == null) {
       return Optional.empty();
     }
     var started = System.nanoTime();
@@ -656,7 +662,10 @@ class ActPageService implements ActPages {
   @Override
   public Optional<ActPage.HistoricalChange> historicalChange(
       ActPage historical, ActPage.History history, ActPage.HistoryEntry entry) {
-    if (!(historical.texts() instanceof ActPage.Ready(var earlier, var later)) || earlier == null) {
+    if (!(historical.texts()
+            instanceof
+            ActPage.Ready(ActPage.@Nullable StoredText earlier, ActPage.StoredText later))
+        || earlier == null) {
       return Optional.empty();
     }
     var amendment = entry.reference().act();

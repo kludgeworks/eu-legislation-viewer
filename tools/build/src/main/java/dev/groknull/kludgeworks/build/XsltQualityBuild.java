@@ -44,7 +44,7 @@ public final class XsltQualityBuild {
 
   private XsltQualityBuild() {}
 
-  public static void main(String[] args) throws Exception {
+  public static void main(String[] args) throws SaxonApiException, IOException {
     build(new Processor(false), Path.of(args[0]), Path.of(args[1]), Path.of(args[2]));
   }
 

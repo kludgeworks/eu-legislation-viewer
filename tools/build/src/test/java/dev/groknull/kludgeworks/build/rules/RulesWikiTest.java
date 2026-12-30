@@ -189,7 +189,7 @@ class RulesWikiTest {
   @Test
   void namesTheMethodsThatApplyARuleLinkedToTheirSource() {
     var document =
-        RulesWikiTest.document(
+        document(
             """
             Feature: Who made a change
               Rule: amendments-around-and-in-an-occurrence · Amendments of the occurrences around and inside
@@ -230,7 +230,7 @@ class RulesWikiTest {
   @Test
   void readsTheRulesThatTheRunSavedForThePage() throws Exception {
     var document =
-        RulesWikiTest.document(
+        document(
             """
             Feature: Who made a change
               Rule: amendments-around-and-in-an-occurrence · Amendments of the occurrences around and inside

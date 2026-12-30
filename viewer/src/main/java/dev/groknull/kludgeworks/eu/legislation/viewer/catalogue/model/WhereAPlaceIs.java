@@ -26,6 +26,43 @@ public final class WhereAPlaceIs {
   private WhereAPlaceIs() {}
 
   /**
+   * Each code found its occurrence.
+   *
+   * @param eIds the occurrence, or for a range of points each occurrence from the first to the
+   *     last, in document order
+   * @param within whether the location is finer than the occurrence: it ends in a part that the
+   *     text does not number, for example a sentence
+   */
+  @ValueObject
+  record Reached(List<String> eIds, boolean within) implements Walk {
+    Reached {
+      eIds = List.copyOf(eIds);
+    }
+  }
+
+  /**
+   * A code found no occurrence: the text does not have the place.
+   *
+   * @param at the occurrence found so far. Empty if the first code found none.
+   * @param outer the occurrence that {@code at} is in, if {@code at} is a frame such as a chapter.
+   *     What follows a frame can be beside it. Else null.
+   * @param names the names of the code in an eId. Empty if the viewer does not know the code.
+   * @param number the number that found no occurrence. Null for a code that the viewer does not
+   *     know, and for a range of points.
+   */
+  @ValueObject
+  record Missing(String at, @Nullable String outer, List<String> names, @Nullable String number)
+      implements Walk {
+    Missing {
+      names = List.copyOf(names);
+    }
+  }
+
+  /** A code found several occurrences, or nothing that a place can be in. */
+  @ValueObject
+  record DeadEnd() implements Walk {}
+
+  /**
    * How far a location goes in a text: the viewer reads its codes from the outermost in, and finds
    * the occurrence of each code below the occurrence of the code before it. The rules tell what the
    * place is.
@@ -45,43 +82,6 @@ public final class WhereAPlaceIs {
      */
     Set<String> WITHIN = Set.of("ALN", "PA", "P");
 
-    /**
-     * Each code found its occurrence.
-     *
-     * @param eIds the occurrence, or for a range of points each occurrence from the first to the
-     *     last, in document order
-     * @param within whether the location is finer than the occurrence: it ends in a part that the
-     *     text does not number, for example a sentence
-     */
-    @ValueObject
-    record Reached(List<String> eIds, boolean within) implements Walk {
-      public Reached {
-        eIds = List.copyOf(eIds);
-      }
-    }
-
-    /**
-     * A code found no occurrence: the text does not have the place.
-     *
-     * @param at the occurrence found so far. Empty if the first code found none.
-     * @param outer the occurrence that {@code at} is in, if {@code at} is a frame such as a
-     *     chapter. What follows a frame can be beside it. Else null.
-     * @param names the names of the code in an eId. Empty if the viewer does not know the code.
-     * @param number the number that found no occurrence. Null for a code that the viewer does not
-     *     know, and for a range of points.
-     */
-    @ValueObject
-    record Missing(String at, @Nullable String outer, List<String> names, @Nullable String number)
-        implements Walk {
-      public Missing {
-        names = List.copyOf(names);
-      }
-    }
-
-    /** A code found several occurrences, or nothing that a place can be in. */
-    @ValueObject
-    record DeadEnd() implements Walk {}
-
     /** Returns how far {@code location} goes in {@code text}: a fact that each rule reads. */
     static Walk of(Location location, TextOccurrences text) {
       var tokens = location.tokens();
@@ -100,7 +100,7 @@ public final class WhereAPlaceIs {
         }
         var names = Location.NAMES.get(token);
         if (names == null) {
-          return new Walk.Missing(at, null, List.of(), null);
+          return new Missing(at, null, List.of(), null);
         }
         if (!numbered || next == null) {
           if (!"AN".equals(token)) {
@@ -110,7 +110,7 @@ public final class WhereAPlaceIs {
           }
           var annex = text.annex();
           if (annex == null) {
-            return new Walk.DeadEnd();
+            return new DeadEnd();
           }
           at = annex;
           i++;
@@ -134,18 +134,18 @@ public final class WhereAPlaceIs {
         if (found.size() == 1) {
           at = found.getFirst();
         } else if (found.size() > 1) {
-          return new Walk.DeadEnd();
+          return new DeadEnd();
         } else if (!FRAMES.contains(token)) {
           // A frame that our eIds do not have is passed over.
           if (!WITHIN.contains(token)) {
-            return new Walk.Missing(at, outer, names, number);
+            return new Missing(at, outer, names, number);
           }
           // A subparagraph or a paragraph that our occurrences do not number, for example one of a
           // point.
           within = true;
         }
       }
-      return at.isEmpty() ? new Walk.DeadEnd() : new Walk.Reached(List.of(at), within);
+      return at.isEmpty() ? new DeadEnd() : new Reached(List.of(at), within);
     }
 
     /** Returns the place around the next one: {@code at}, if {@code token} found a frame in it. */
@@ -170,13 +170,13 @@ public final class WhereAPlaceIs {
       var last = text.below(at, outer, names, ends[1]);
       if (first.size() == 1 && last.size() == 1) {
         var eIds = text.eIds();
-        return new Walk.Reached(
+        return new Reached(
             eIds.subList(eIds.indexOf(first.getFirst()), eIds.indexOf(last.getFirst()) + 1),
             within);
       }
       return first.isEmpty() && last.isEmpty()
-          ? new Walk.Missing(at, null, List.of(), null)
-          : new Walk.DeadEnd();
+          ? new Missing(at, null, List.of(), null)
+          : new DeadEnd();
     }
 
     private static boolean isDigits(String value) {
@@ -208,7 +208,7 @@ public final class WhereAPlaceIs {
 
     @Override
     public Optional<Found> answer() {
-      if (!(walk instanceof Walk.Reached reached)) {
+      if (!(walk instanceof Reached reached)) {
         return Optional.empty();
       }
       var kept =
@@ -238,7 +238,7 @@ public final class WhereAPlaceIs {
 
     /** Returns the occurrence that holds the place, if the walk stopped at a missing code. */
     private Optional<String> holder() {
-      if (!(walk instanceof Walk.Missing missing)) {
+      if (!(walk instanceof Missing missing)) {
         return Optional.empty();
       }
       var number = missing.number();

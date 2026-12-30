@@ -45,7 +45,7 @@ class DifferenceModelAssembler {
    * @param attributed the difference with who made it
    * @param whole the difference with its occurrence whole
    */
-  public EntityModel<DifferenceModel> toModel(
+  EntityModel<DifferenceModel> toModel(
       ApiComparisonAddress address,
       @Nullable String amendingAct,
       Ends ends,

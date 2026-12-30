@@ -59,9 +59,9 @@ public record TheNumberAsWritten(ActIdentifier.Numbered numbered, String title)
 
   /** Returns the year with the digits of the Official Journal. */
   private String year() {
-    return !fourDigits()
-        ? String.format(Locale.ROOT, "%02d", numbered.year() % 100)
-        : String.valueOf(numbered.year());
+    return fourDigits()
+        ? String.valueOf(numbered.year())
+        : String.format(Locale.ROOT, "%02d", numbered.year() % 100);
   }
 
   private WrittenNumber numberFirst() {

@@ -656,10 +656,8 @@ public class DifferenceSteps {
   }
 
   private static boolean editedImage(Element element, String edit, String src) {
-    if (isWholeEditedImage(element, edit, src)) {
-      return true;
-    }
-    return element.children().stream().anyMatch(child -> editedImage(child, edit, src));
+    return isWholeEditedImage(element, edit, src)
+        || element.children().stream().anyMatch(child -> editedImage(child, edit, src));
   }
 
   private static boolean deletesBeforeInsertsImage(
@@ -688,11 +686,9 @@ public class DifferenceSteps {
     if (Edits.DELETED.equals(element.name()) || Edits.INSERTED.equals(element.name())) {
       return false;
     }
-    if (("figure".equals(element.name()) || "img".equals(element.name()))
-        && src.equals(element.attribute("src"))) {
-      return true;
-    }
-    return element.children().stream().anyMatch(child -> keptImage(child, src));
+    return (("figure".equals(element.name()) || "img".equals(element.name()))
+            && src.equals(element.attribute("src")))
+        || element.children().stream().anyMatch(child -> keptImage(child, src));
   }
 
   @Then("it is first in {place}")

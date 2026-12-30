@@ -238,12 +238,12 @@ public class PairingSteps {
   private static String shows(Element piece) {
     var words = new ArrayList<String>();
     marks(piece, "plain", words);
-    var plain = words.contains("plain");
     var inserted = words.contains(Edits.INSERTED);
     var deleted = words.contains(Edits.DELETED);
     if (!inserted && !deleted) {
       return "the same";
     }
+    var plain = words.contains("plain");
     if (!plain && !deleted) {
       return "inserted";
     }

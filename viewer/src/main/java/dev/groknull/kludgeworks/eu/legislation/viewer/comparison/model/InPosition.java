@@ -98,21 +98,25 @@ public class InPosition {
           throw new IllegalArgumentException("Expected full shown content for " + difference.eId());
         }
         var change = new Change(++number, difference);
-        var stands = difference.where().stands();
-        if (difference.kind() != Kind.DELETED) {
-          if (replacements.putIfAbsent(difference.eId(), change) != null) {
-            throw new IllegalArgumentException("Two replacements for " + difference.eId());
-          }
-        } else if (stands == null) {
-          last.add(change);
-        } else {
-          var places =
-              !stands.after()
-                  ? before
-                  : stands.eId().equals(difference.where().parent()) ? insideEnd : after;
-          places.computeIfAbsent(stands.eId(), _ -> new ArrayList<>()).add(change);
+        if (difference.kind() == Kind.DELETED) {
+          placeDeletion(change);
+        } else if (replacements.putIfAbsent(difference.eId(), change) != null) {
+          throw new IllegalArgumentException("Two replacements for " + difference.eId());
         }
       }
+    }
+
+    /** Keeps the deletion {@code change} for the place where its occurrence stood. */
+    private void placeDeletion(Change change) {
+      var where = change.difference().where();
+      var stands = where.stands();
+      if (stands == null) {
+        last.add(change);
+        return;
+      }
+      var places =
+          stands.after() ? (stands.eId().equals(where.parent()) ? insideEnd : after) : before;
+      places.computeIfAbsent(stands.eId(), _ -> new ArrayList<>()).add(change);
     }
 
     /** Visits only the live occurrences that a comparison can name. */

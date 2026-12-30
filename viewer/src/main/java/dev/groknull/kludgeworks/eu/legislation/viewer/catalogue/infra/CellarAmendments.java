@@ -64,7 +64,7 @@ final class CellarAmendments {
     public Role answer() {
       return Role.of(code)
           .orElseGet(() ->
-              "TXT".equals(code) || code.isEmpty() && location.contains(RENUMBERED)
+              "TXT".equals(code) || (code.isEmpty() && location.contains(RENUMBERED))
                   ? Role.AMENDMENT
                   : Role.OTHER);
     }

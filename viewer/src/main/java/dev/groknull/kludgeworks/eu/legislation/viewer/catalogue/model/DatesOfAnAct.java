@@ -184,7 +184,7 @@ public class DatesOfAnAct {
   }
 
   /** Counts the states of the changes on {@code day}, and asks how the amending act stands. */
-  private Stands stands(List<Periods<LegalState>> timelines, LocalDate day) {
+  private static Stands stands(List<Periods<LegalState>> timelines, LocalDate day) {
     var ofChanges = timelines.stream().map(each -> each.on(day).state()).toList();
     var applies = count(ofChanges, State.APPLIES) + count(ofChanges, State.APPLIES_PROVISIONALLY);
     var notApplying = count(ofChanges, State.NOT_APPLYING);

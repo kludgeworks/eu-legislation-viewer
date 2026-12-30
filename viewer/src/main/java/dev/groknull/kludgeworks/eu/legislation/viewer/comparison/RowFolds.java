@@ -166,8 +166,6 @@ public final class RowFolds {
      * folded. The first is numbered {@link #row}, which moves past them.
      */
     private List<Element> folded(List<Element> rows, int table) {
-      var first = row;
-      row += rows.size();
       if (rows.isEmpty()) {
         return List.of();
       }
@@ -196,6 +194,8 @@ public final class RowFolds {
           }
         }
       }
+      var first = row;
+      row += rows.size();
       var out = new ArrayList<Element>();
       var b = 0;
       while (b < blocks.size()) {
@@ -221,7 +221,7 @@ public final class RowFolds {
     }
 
     /** Returns the fold of rows {@code from} to {@code to} of table {@code table}. */
-    private Element fold(int columns, int table, int from, int to) {
+    private static Element fold(int columns, int table, int from, int to) {
       var attributes =
           Map.of(
               "rows",

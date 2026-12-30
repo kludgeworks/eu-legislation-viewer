@@ -59,7 +59,7 @@ public final class JooqCodegen {
 
   private JooqCodegen() {}
 
-  public static void main(String[] args) throws Exception {
+  public static void main(String[] args) throws IOException {
     var options = Options.parse(args);
     var directory = SourceJar.directoryFor(options.output());
     try (var postgres = Postgres.start()) {
@@ -82,10 +82,18 @@ public final class JooqCodegen {
               new Target()
                   .withPackageName(options.packageName())
                   .withDirectory(directory.toAbsolutePath().toString()));
-      GenerationTool.generate(configuration);
+      generate(configuration);
     }
     inInfrastructureRing(directory);
     SourceJar.write(directory, options.output());
+  }
+
+  private static void generate(Configuration configuration) {
+    try {
+      GenerationTool.generate(configuration);
+    } catch (Exception e) {
+      throw new IllegalStateException("jOOQ could not generate the code", e);
+    }
   }
 
   private static Configuration loadConfiguration(@Nullable Path config) throws IOException {

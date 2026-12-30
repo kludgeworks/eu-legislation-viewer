@@ -192,7 +192,7 @@ class ApiActController {
         if (unwrapped != null) {
           model = model.unwrappingSerializer(unwrapped);
         }
-        model.serialize(ActModel.of(act), json, context);
+        model.serialize(of(act), json, context);
       }
 
       @Override

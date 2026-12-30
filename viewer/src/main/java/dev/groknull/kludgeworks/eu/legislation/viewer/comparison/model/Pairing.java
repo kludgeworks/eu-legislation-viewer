@@ -319,7 +319,7 @@ final class Pairing {
     var kind = candidate.element().attribute("kind");
     rules
         .moved(
-            new Moved.MergedIntoTheOneBefore(
+            new MovedOccurrence.MergedIntoTheOneBefore(
                 kind == null ? "" : kind,
                 num(candidate),
                 from.stream().map(this::read).toList(),
@@ -335,7 +335,7 @@ final class Pairing {
     }
     rules
         .moved(
-            new Moved.IntoOrOutOf(
+            new MovedOccurrence.IntoOrOutOf(
                 from.stream().map(this::read).toList(), to.stream().map(this::read).toList()))
         .forEach(found::add);
   }
@@ -415,7 +415,7 @@ final class Pairing {
       Occurrences after,
       Map<String, List<Occurrence>> earlier,
       Map<String, List<Occurrence>> later,
-      Function<Moved.Further, List<Pair>> rule) {
+      Function<MovedOccurrence.Further, List<Pair>> rule) {
     for (var segment : later.entrySet()) {
       var from = earlier.getOrDefault(segment.getKey(), List.of());
       for (var is : segment.getValue()) {
@@ -427,7 +427,7 @@ final class Pairing {
           var wasNum = num(was);
           var eachAroundPairs = inPaired(was, before, true) && inPaired(is, after, false);
           var further =
-              new Moved.Further(
+              new MovedOccurrence.Further(
                   was,
                   is,
                   wasNum,

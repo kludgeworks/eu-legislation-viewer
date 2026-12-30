@@ -325,10 +325,12 @@ public record Occurrences(
           || "footnotes".equals(child.name())) {
         continue;
       }
-      if (!holdsOccurrences(child)) {
+      if (holdsOccurrences(child)) {
+        if (before(child, eId, count)) {
+          return true;
+        }
+      } else {
         count.incrementAndGet();
-      } else if (before(child, eId, count)) {
-        return true;
       }
     }
     return false;

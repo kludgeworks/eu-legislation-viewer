@@ -89,13 +89,13 @@ class TestsPerMethodTest {
     return report.tests().stream().filter(t -> t.test().equals(name)).findFirst().orElseThrow();
   }
 
-  private static Report report(Path run) throws Exception {
+  private static Report report(Path run) throws IOException, ReflectiveOperationException {
     var bytes = bytes(Sample.class);
     var name = PREFIX + "Sample";
     var runtime = new LoggerRuntime();
     var instrumented = new Instrumenter(runtime).instrument(bytes, name);
     var data = new RuntimeData();
-    runtime.startup(data);
+    start(runtime, data);
     var type =
         new OneClassLoader(name.replace('/', '.'), instrumented).loadClass(name.replace('/', '.'));
     Method one = type.getMethod("one", int.class);
@@ -115,12 +115,12 @@ class TestsPerMethodTest {
     Files.write(run.resolve(PerTestListener.EXEC), exec.toByteArray());
     Files.writeString(
         run.resolve(PerTestListener.INDEX),
-        String.join(
-            "\n",
-            "fix00001\tfixture\tfixture:SampleTest\t",
-            "t00002\tdomain\tSampleTest#second\tSUCCESSFUL",
-            "t00003\tfeature\trules/sample.feature:3\tSUCCESSFUL",
-            "t00004\tdomain\tSampleTest#first\tSUCCESSFUL"));
+        """
+        fix00001\tfixture\tfixture:SampleTest\t
+        t00002\tdomain\tSampleTest#second\tSUCCESSFUL
+        t00003\tfeature\trules/sample.feature:3\tSUCCESSFUL
+        t00004\tdomain\tSampleTest#first\tSUCCESSFUL\
+        """);
     Files.write(run.resolve("rules.ndjson"), ndjson());
     var sources = Files.createDirectories(run.resolve("src").resolve(PREFIX));
     Files.writeString(sources.resolve("Sample.java"), "");
@@ -128,6 +128,14 @@ class TestsPerMethodTest {
     code.addClass(bytes);
     code.addClass(bytes(SampleBuilder.class));
     return Report.of("sample", code, Runs.read(code, List.of(run)), null);
+  }
+
+  private static void start(LoggerRuntime runtime, RuntimeData data) {
+    try {
+      runtime.startup(data);
+    } catch (Exception e) {
+      throw new IllegalStateException("JaCoCo's runtime did not start", e);
+    }
   }
 
   private static byte[] bytes(Class<?> type) throws IOException {

@@ -45,7 +45,7 @@ class TextModelAssembler {
    * self}, {@code up} (the version), {@code av:outline}, {@code av:occurrence} (template), {@code
    * describedby} schema, {@code av:preparation}, and {@code alternate} for each other language.
    */
-  public EntityModel<TextModel> toModel(
+  EntityModel<TextModel> toModel(
       Asked asked,
       TextId textId,
       PublicText text,

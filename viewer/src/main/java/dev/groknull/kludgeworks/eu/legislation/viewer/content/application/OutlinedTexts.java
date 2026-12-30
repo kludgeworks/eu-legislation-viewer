@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
  * and a timer.
  */
 @Component
-class OutlinedTexts {
+public class OutlinedTexts {
   private static final Logger LOG = LoggerFactory.getLogger(OutlinedTexts.class);
 
   private final TextStore store;

@@ -160,14 +160,14 @@ public final class PmdCli {
 
   static Optional<Path> findWorkspaceRoot(List<Path> candidates) throws IOException {
     for (var candidate : candidates) {
-      if (Files.exists(candidate)) {
-        var resolved = candidate.toRealPath();
-        var start = resolved.getParent();
-        if (start != null) {
-          var root = findAncestorContaining(start, ROOT_FILE);
-          if (root.isPresent()) {
-            return root;
-          }
+      if (!Files.exists(candidate)) {
+        continue;
+      }
+      var start = candidate.toRealPath().getParent();
+      if (start != null) {
+        var root = findAncestorContaining(start, ROOT_FILE);
+        if (root.isPresent()) {
+          return root;
         }
       }
     }
