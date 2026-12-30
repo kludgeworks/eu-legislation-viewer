@@ -28,9 +28,11 @@ public record ActDates(
   public ActDates {
     own = List.copyOf(own);
     amending =
-        amending.entrySet().stream()
-            .collect(
-                Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> List.copyOf(e.getValue())));
+        Map.copyOf(
+            amending.entrySet().stream()
+                .collect(
+                    Collectors.toUnmodifiableMap(
+                        Map.Entry::getKey, e -> List.copyOf(e.getValue()))));
   }
 
   /**

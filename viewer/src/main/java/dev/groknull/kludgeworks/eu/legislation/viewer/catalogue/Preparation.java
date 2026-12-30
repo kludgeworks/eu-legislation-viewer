@@ -47,6 +47,11 @@ public record Preparation(
    * Returns whether it is being prepared, so that its pages wait. This is true if it has not
    * settled, the first time or again after Try again, and some text is not settled.
    */
+  @Override
+  public SequencedMap<Version, Text> texts() {
+    return Collections.unmodifiableSequencedMap(texts);
+  }
+
   public boolean preparing() {
     return settledAt == null && !settled();
   }
