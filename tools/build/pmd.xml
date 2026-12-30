@@ -88,7 +88,7 @@
   <!-- The command-line tools and the tests. -->
   <rule ref="category/java/bestpractices.xml/SystemPrintln">
     <properties>
-      <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|Tests|IT|Fixtures|TestLib|TestSupport|KnownBugs)\.java$') or matches(pmd:fileName(),'^(RenderTexts|ConvertTexts|UpdateExpected|ModuleDocumentation)\.java$') or matches(ancestor::CompilationUnit/PackageDeclaration/@Name,'^(build|dev\.groknull\.kludgeworks\.(build|testsperline))(\.|$)')]" />
+      <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|Tests|IT|Fixtures|TestLib|TestSupport|KnownBugs)\.java$') or matches(pmd:fileName(),'^(RenderTexts|ConvertTexts|UpdateExpected|ModuleDocumentation)\.java$') or matches(ancestor::CompilationUnit/PackageDeclaration/@Name,'^dev\.kludgeworks\.(build|testsperline)(\.|$)')]" />
     </properties>
   </rule>
   <!-- Main code only. -->

@@ -6,7 +6,7 @@ load("@contrib_rules_jvm//java:defs.bzl", "java_binary", "java_library", "java_t
 
 package(default_visibility = ["//visibility:public"])
 
-MAIN = "src/main/java/dev/groknull/kludgeworks/testsperline/"
+MAIN = "src/main/java/dev/kludgeworks/testsperline/"
 
 LISTENER = [
     MAIN + "PerTestListener.java",
@@ -52,7 +52,7 @@ java_library(
 # The task runs its deploy jar with the JDK of mise: a remote build makes it for Linux.
 java_binary(
     name = "reader",
-    main_class = "dev.groknull.kludgeworks.testsperline.TestsPerMethod",
+    main_class = "dev.kludgeworks.testsperline.TestsPerMethod",
     runtime_deps = [":reader_lib"],
 )
 

@@ -25,7 +25,7 @@ exports_files([
 pmd_binary(
     name = "pmd_cli",
     data = ["pmd.xml"],
-    main_class = "dev.groknull.kludgeworks.build.PmdCli",
+    main_class = "dev.kludgeworks.build.PmdCli",
     runtime_deps = [
         ":pmd_cli_lib",
         "@pmd_maven//:net_sf_saxon_Saxon_HE",
@@ -265,9 +265,9 @@ java_import(
     jars = [":xslt_quality_validator"],
 )
 
-MAIN = "src/main/java/dev/groknull/kludgeworks/build/"
+MAIN = "src/main/java/dev/kludgeworks/build/"
 
-TEST = "src/test/java/dev/groknull/kludgeworks/build/"
+TEST = "src/test/java/dev/kludgeworks/build/"
 
 # The copy-paste check (:cpd) reads these sources.
 filegroup(
@@ -310,7 +310,7 @@ java_library(
 java_binary(
     name = "xslt_quality_build",
     srcs = [MAIN + "XsltQualityBuild.java"],
-    main_class = "dev.groknull.kludgeworks.build.XsltQualityBuild",
+    main_class = "dev.kludgeworks.build.XsltQualityBuild",
     deps = [
         ":package_info",
         ":schematron",
@@ -357,7 +357,7 @@ java_library(
 java_binary(
     name = "source_digest",
     srcs = [MAIN + "SourceDigest.java"],
-    main_class = "dev.groknull.kludgeworks.build.SourceDigest",
+    main_class = "dev.kludgeworks.build.SourceDigest",
     deps = [":package_info"],
 )
 
@@ -365,7 +365,7 @@ java_binary(
 java_binary(
     name = "spring_boot_jar",
     srcs = [MAIN + "SpringBootJar.java"],
-    main_class = "dev.groknull.kludgeworks.build.SpringBootJar",
+    main_class = "dev.kludgeworks.build.SpringBootJar",
     deps = [
         ":package_info",
         "@maven//:org_springframework_boot_spring_boot_loader_tools",
@@ -429,7 +429,7 @@ java_binary(
         "-Dorg.jooq.no-tips=true",
         "-Dorg.slf4j.simpleLogger.defaultLogLevel=warn",
     ],
-    main_class = "dev.groknull.kludgeworks.build.JooqCodegen",
+    main_class = "dev.kludgeworks.build.JooqCodegen",
     runtime_deps = POSTGRES_RUNTIME + [":jooq_codegen_lib"],
 )
 
@@ -438,7 +438,7 @@ java_binary(
     name = "schema_database",
     srcs = [MAIN + "SchemaDatabase.java"],
     jvm_flags = ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"],
-    main_class = "dev.groknull.kludgeworks.build.SchemaDatabase",
+    main_class = "dev.kludgeworks.build.SchemaDatabase",
     runtime_deps = POSTGRES_RUNTIME,
     deps = [
         ":flyway",
@@ -464,7 +464,7 @@ java_library(
 java_binary(
     name = "expand_contract",
     jvm_flags = ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"],
-    main_class = "dev.groknull.kludgeworks.build.ExpandContract",
+    main_class = "dev.kludgeworks.build.ExpandContract",
     runtime_deps = POSTGRES_RUNTIME + [":expand_contract_lib"],
 )
 
@@ -500,7 +500,7 @@ java_library(
 
 java_binary(
     name = "rules_wiki",
-    main_class = "dev.groknull.kludgeworks.build.rules.RulesWiki",
+    main_class = "dev.kludgeworks.build.rules.RulesWiki",
     visibility = ["//visibility:private"],
     runtime_deps = [":rules"],
 )
@@ -537,7 +537,7 @@ java_library(
 # The action of the errorprone aspect (tools/bzl/rules/errorprone.bzl).
 java_binary(
     name = "errorprone_action",
-    main_class = "dev.groknull.kludgeworks.build.errorprone.ErrorProneAction",
+    main_class = "dev.kludgeworks.build.errorprone.ErrorProneAction",
     visibility = ["//tools/bzl/rules:__pkg__"],
     runtime_deps = [":errorprone"],
 )
@@ -547,7 +547,7 @@ java_binary(
 java_binary(
     name = "errorprone_fix",
     jvm_flags = ["-Derrorprone.checks=" + ",".join(ERROR_PRONE_CHECKS)],
-    main_class = "dev.groknull.kludgeworks.build.errorprone.ErrorProneFix",
+    main_class = "dev.kludgeworks.build.errorprone.ErrorProneFix",
     visibility = ["//visibility:private"],
     runtime_deps = [":errorprone"],
 )
@@ -555,13 +555,13 @@ java_binary(
 # The macro modulith_app gets the exposed types of a Spring Modulith module with this tool.
 java_binary(
     name = "modulith_api",
-    main_class = "build.modulith.ModulithApi",
+    main_class = "dev.kludgeworks.build.modulith.ModulithApi",
     runtime_deps = [":modulith_api_lib"],
 )
 
 java_library(
     name = "modulith_api_lib",
-    srcs = ["src/main/java/build/modulith/ModulithApi.java"],
+    srcs = ["src/main/java/dev/kludgeworks/build/modulith/ModulithApi.java"],
     deps = [
         "@maven//:com_google_guava_guava",
         "@maven//:org_jspecify_jspecify",
@@ -572,7 +572,7 @@ java_library(
 java_library(
     name = "modulith_test_support",
     testonly = True,
-    srcs = glob(["src/main/java/build/modulith/Production*.java"]),
+    srcs = glob(["src/main/java/dev/kludgeworks/build/modulith/Production*.java"]),
     resource_strip_prefix = "tools/build/src/main/resources",
     resources = glob(["src/main/resources/META-INF/**"]),
     deps = [
@@ -586,7 +586,7 @@ java_library(
 java_library(
     name = "suite_runner",
     testonly = True,
-    srcs = ["src/main/java/build/tests/SuiteRunner.java"],
+    srcs = ["src/main/java/dev/kludgeworks/build/tests/SuiteRunner.java"],
     deps = [
         "@maven//:org_jspecify_jspecify",
         "@maven//:org_junit_platform_junit_platform_engine",
@@ -599,8 +599,8 @@ java_library(
     java_junit5_test(
         name = test.rpartition("/")[2],
         size = "small",
-        srcs = glob(["src/test/java/build/%s/*.java" % test.partition("/")[0]]),
-        test_class = "build." + test.replace("/", "."),
+        srcs = glob([TEST + "%s/*.java" % test.partition("/")[0]]),
+        test_class = "dev.kludgeworks.build." + test.replace("/", "."),
         visibility = ["//visibility:private"],
         runtime_deps = [
             "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -626,7 +626,7 @@ java_junit5_test(
     name = "PmdCliTest",
     size = "small",
     srcs = [TEST + "PmdCliTest.java"],
-    test_class = "dev.groknull.kludgeworks.build.PmdCliTest",
+    test_class = "dev.kludgeworks.build.PmdCliTest",
     visibility = ["//visibility:private"],
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
@@ -648,7 +648,12 @@ java_test_suite(
     size = "medium",
     srcs = glob(
         [TEST + "**/*.java"],
-        exclude = [TEST + "PmdCliTest.java"],
+        # They have a target of their own, above.
+        exclude = [
+            TEST + "PmdCliTest.java",
+            TEST + "modulith/*.java",
+            TEST + "tests/*.java",
+        ],
     ),
     data = [":postgresql"],
     runner = "junit5",

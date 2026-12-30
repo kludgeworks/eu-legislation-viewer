@@ -15,8 +15,9 @@ modulith_app makes these targets, here for the application viewer and its module
   :viewer-unit                     a test run of the base package, from application_runs
   :resources, :test-resources      src/main/resources and src/test/resources, without a prefix,
                                    because the jar of the application names them from the package
-  :test-runs                       /build/modulith/test-runs.json in :test-resources: a list with
-                                   the place, the name, `classes` and the kinds of each run
+  :test-runs                       /dev/kludgeworks/build/modulith/test-runs.json in
+                                   :test-resources: a list with the place, the name, `classes` and
+                                   the kinds of each run
 Each test library has //tools/build:modulith_test_support, which gives a module test the model of
 the modules without the test classes.
 The modules and their dependencies come from the source code: see modulith_modules.bzl. The Kotlin
@@ -105,7 +106,7 @@ def junit_run(name, srcs, runtime_deps, **kwargs):
     java_test(
         name = name,
         args = [src.split("/", 3)[3].rpartition(".")[0].replace("/", ".") for src in srcs],
-        main_class = "build.tests.SuiteRunner",
+        main_class = "dev.kludgeworks.build.tests.SuiteRunner",
         use_testrunner = False,
         runtime_deps = runtime_deps + ["//tools/build:suite_runner"] + _per_method(["//tools/testsperline:listener"]),
         data = kwargs.pop("data", []) + _per_method(["@maven//:org_jacoco_org_jacoco_agent_runtime"]),
@@ -192,7 +193,7 @@ def modulith_app(
     write_file(
         name = "test-runs",
         testonly = True,
-        out = "src/test/resources/build/modulith/test-runs.json",
+        out = "src/test/resources/dev/kludgeworks/build/modulith/test-runs.json",
         content = [json.encode([
             {
                 "place": place,

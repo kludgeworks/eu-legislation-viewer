@@ -18,7 +18,7 @@ def xspec_test(name, specs, data = [], **kwargs):
     """
     java_junit5_test(
         name = name,
-        test_class = "dev.groknull.kludgeworks.build.XSpecTests",
+        test_class = "dev.kludgeworks.build.XSpecTests",
         jvm_flags = [
             "-XX:TieredStopAtLevel=1",
             "-XX:+UseSerialGC",
@@ -45,7 +45,7 @@ def xslt_quality_test(name, srcs, **kwargs):
     """
     java_junit5_test(
         name = name,
-        test_class = "dev.groknull.kludgeworks.build.XsltQualityTests",
+        test_class = "dev.kludgeworks.build.XsltQualityTests",
         jvm_flags = ["-Dxslt-quality.files='%s'" % " ".join(["$(rootpaths %s)" % s for s in srcs])],
         data = srcs,
         runtime_deps = JUNIT5_DEPS + [
@@ -86,7 +86,7 @@ def _spring_boot_jar_impl(ctx):
 def _local_jar_name(jar):
     """A target of ours by its Java package, or its component at a source root.
 
-    dev.groknull.kludgeworks.build.flyway-flyway.jar for a package below src/main/java or
+    dev.kludgeworks.build.flyway-flyway.jar for a package below src/main/java or
     src/main/resources, viewer-resources.jar for the target resources of the package viewer.
     """
     package = jar.owner.package
@@ -151,7 +151,7 @@ def sparql_terms_test(
     """
     java_junit5_test(
         name = name,
-        test_class = "dev.groknull.kludgeworks.build.SparqlTermsTests",
+        test_class = "dev.kludgeworks.build.SparqlTermsTests",
         jvm_flags = [
             "-Dsparql-terms.ontologies='%s'" % " ".join(["$(rootpath %s)" % o for o in ontologies]),
             "-Dsparql-terms.queries='%s'" % " ".join(["$(rootpath %s)" % s for s in srcs]),

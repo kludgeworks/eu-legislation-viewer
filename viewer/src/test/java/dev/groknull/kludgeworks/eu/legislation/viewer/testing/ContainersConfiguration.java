@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.testing;
 
-import dev.groknull.kludgeworks.build.flyway.PendingMigrations;
-import dev.groknull.kludgeworks.build.flyway.RenamedMigrations;
+import dev.kludgeworks.build.flyway.PendingMigrations;
+import dev.kludgeworks.build.flyway.RenamedMigrations;
 import org.springframework.boot.flyway.autoconfigure.FlywayConfigurationCustomizer;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;

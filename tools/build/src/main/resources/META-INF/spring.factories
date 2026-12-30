@@ -1,4 +1,4 @@
 # SPDX-License-Identifier: MIT
 # The modules of a module test without the classes of the tests, under Bazel.
 # modulith_app adds this library to each test library.
-org.springframework.modulith.core.ApplicationModulesFactory=build.modulith.ProductionModules
+org.springframework.modulith.core.ApplicationModulesFactory=dev.kludgeworks.build.modulith.ProductionModules
