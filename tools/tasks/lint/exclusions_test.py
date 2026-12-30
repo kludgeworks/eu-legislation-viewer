@@ -73,14 +73,12 @@ class ExclusionsTest(unittest.TestCase):
 
     def test_a_spotbugs_exclusion_counts_only_what_no_other_match_hides(self):
         found = exclusions.read_xml(
-            (
-                "<FindBugsFilter>"
-                '<Match><Source name="~.*\\.kt"/></Match>'
-                '<Match><Class name="a.Shared"/><Bug code="CE,CC"/></Match>'
-                '<Match><Package name="~a\\.web(\\..*)?"/>'
-                '<Bug pattern="FCCD_FIND_CLASS_CIRCULAR_DEPENDENCY"/></Match>'
-                "</FindBugsFilter>"
-            ).encode()
+            b"<FindBugsFilter>"
+            b'<Match><Source name="~.*\\.kt"/></Match>'
+            b'<Match><Class name="a.Shared"/><Bug code="CE,CC"/></Match>'
+            b'<Match><Package name="~a\\.web(\\..*)?"/>'
+            b'<Bug pattern="FCCD_FIND_CLASS_CIRCULAR_DEPENDENCY"/></Match>'
+            b"</FindBugsFilter>"
         ).findall("Match")
         bugs = [
             bug("CE", "CE_CLASS_ENVY", "a.Shared"),
