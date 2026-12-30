@@ -14,12 +14,14 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -65,6 +67,11 @@ public final class Words {
         if (opens != null) {
           opens = List.copyOf(opens);
         }
+      }
+
+      @Override
+      public @Nullable List<Part> opens() {
+        return Optional.ofNullable(opens).map(Collections::unmodifiableList).orElse(null);
       }
 
       /** Returns whether the link leaves the viewer. */

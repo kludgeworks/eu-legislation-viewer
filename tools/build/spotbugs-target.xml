@@ -98,4 +98,27 @@
     <Field name="theHistory" />
     <Bug code="EI2" />
   </Match>
+  <!-- Image bytes are handed on to be stored or served: a copy would double each image in memory. -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.image.Images$Rendition" />
+    <Field name="webp" />
+    <Bug code="EI,EI2" />
+  </Match>
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.image.application.ImageRenderer$Rendered" />
+    <Field name="webp" />
+    <Bug code="EI,EI2" />
+  </Match>
+  <!-- A digest is the value itself: it is only compared, and no caller writes to it. -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.content.application.TextStore$Kept" />
+    <Field name="digest" />
+    <Bug code="EI,EI2" />
+  </Match>
+  <!-- TheHistory is an injected service that the steps share: it is not a value to copy. -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheAct" />
+    <Field name="history" />
+    <Bug code="EI,EI2" />
+  </Match>
 </FindBugsFilter>

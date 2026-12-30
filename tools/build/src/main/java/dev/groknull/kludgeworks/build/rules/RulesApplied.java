@@ -103,7 +103,13 @@ public final class RulesApplied {
    * @param notRecords the types that implement the contract and are not records, as {@link #simple}
    *     names them
    */
-  public record Scan(List<Applied> applied, List<String> unread, List<String> notRecords) {}
+  public record Scan(List<Applied> applied, List<String> unread, List<String> notRecords) {
+    public Scan {
+      applied = List.copyOf(applied);
+      unread = List.copyOf(unread);
+      notRecords = List.copyOf(notRecords);
+    }
+  }
 
   /** Returns a binary name without its package, as {@code Outer.Inner}. */
   static String simple(String binaryName) {
@@ -148,7 +154,7 @@ public final class RulesApplied {
       }
     }
     applied.sort(Comparator.comparing(Applied::name).thenComparing(Applied::shown));
-    return new Scan(List.copyOf(applied), List.copyOf(unread), List.copyOf(notRecords));
+    return new Scan(applied, unread, notRecords);
   }
 
   private static @Nullable Class<?> load(String name, ClassLoader loader) {

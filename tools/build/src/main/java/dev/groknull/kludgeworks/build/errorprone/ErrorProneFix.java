@@ -32,6 +32,9 @@ import tools.jackson.databind.json.JsonMapper;
  * error of a check that is not selected, or Bazel failed) and 130 when stopped with Ctrl-C.
  */
 public record ErrorProneFix(Path root, List<String> paths) {
+  public ErrorProneFix {
+    paths = List.copyOf(paths);
+  }
 
   /** The check name of a finding that is javac's own, not an Error Prone check's. */
   private static final String COMPILER_CHECK = "javac";

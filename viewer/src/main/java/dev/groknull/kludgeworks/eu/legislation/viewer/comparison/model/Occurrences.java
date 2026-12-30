@@ -58,6 +58,11 @@ public record Occurrences(
     footnotes = Map.copyOf(footnotes);
   }
 
+  @Override
+  public SequencedMap<String, Occurrence> byEId() {
+    return Collections.unmodifiableSequencedMap(byEId);
+  }
+
   /**
    * The elements of legal-text that hold only running text or MathML: a paragraph, a num, a formula
    * and the inline elements. Legal-text has no footnotes in them.
