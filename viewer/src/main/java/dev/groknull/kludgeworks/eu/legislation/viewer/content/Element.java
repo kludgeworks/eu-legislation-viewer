@@ -46,6 +46,9 @@ public record Element(
   /** A footnote. */
   public static final String FOOTNOTE = "footnote";
 
+  /** The footnotes of a part of the text. */
+  public static final String FOOTNOTES = "footnotes";
+
   /** The place in the text that refers to a footnote. */
   public static final String FOOTNOTE_REFERENCE = "footnoteRef";
 

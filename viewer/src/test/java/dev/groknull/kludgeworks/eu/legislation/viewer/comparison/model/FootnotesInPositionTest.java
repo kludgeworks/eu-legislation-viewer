@@ -164,7 +164,7 @@ class FootnotesInPositionTest {
     assertThat(copies(tree)).isEmpty();
     var removed =
         elements(tree)
-            .filter(element -> "deleted".equals(element.attribute("changeKind")))
+            .filter(element -> Element.KEPT_DELETIONS.equals(element.attribute("changeKind")))
             .flatMap(deletion -> references(deletion).stream())
             .toList();
     assertThat(removed).isNotEmpty();
@@ -301,7 +301,7 @@ class FootnotesInPositionTest {
 
   private static void collectIds(Element element, boolean omitted, List<String> ids) {
     var omit = omitted || omitsIds(element);
-    if ("footnote".equals(element.name())) {
+    if (Element.FOOTNOTE.equals(element.name())) {
       var id = element.attribute("diff:note-id");
       if (id == null && !omit) {
         id = element.attribute("eId");
@@ -317,7 +317,7 @@ class FootnotesInPositionTest {
   private static Map<String, Element> anchors(Element tree) {
     var anchors = new TreeMap<String, Element>();
     later(tree)
-        .filter(element -> "footnote".equals(element.name()))
+        .filter(element -> Element.FOOTNOTE.equals(element.name()))
         .forEach(note -> anchors.putIfAbsent(anchor(note), note));
     elements(tree)
         .filter(FootnotesInPositionTest::copy)
@@ -331,7 +331,7 @@ class FootnotesInPositionTest {
   }
 
   private static List<Element> footnotes(Element element) {
-    return elements(element).filter(child -> "footnote".equals(child.name())).toList();
+    return elements(element).filter(child -> Element.FOOTNOTE.equals(child.name())).toList();
   }
 
   private static List<Element> footnotes(Element element, String words) {
@@ -346,10 +346,10 @@ class FootnotesInPositionTest {
   }
 
   private static void collectLive(Element element, List<Element> found) {
-    if ("deleted".equals(element.name())) {
+    if (Element.KEPT_DELETIONS.equals(element.name())) {
       return;
     }
-    if ("footnote".equals(element.name()) && element.attribute("eId") != null) {
+    if (Element.FOOTNOTE.equals(element.name()) && element.attribute("eId") != null) {
       found.add(element);
     }
     element.children().forEach(child -> collectLive(child, found));

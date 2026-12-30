@@ -67,12 +67,22 @@ class FindControllerIT {
   }
 
   @Test
-  void givesTheFieldWithItsLabelItsButtonAndWhatItTakes() throws UnsupportedEncodingException {
+  void givesAPageThatHasOnlyTheField() throws UnsupportedEncodingException {
     var result = mvc.get().uri("/").exchange();
 
     assertThat(result).hasStatusOk().hasContentType("text/html;charset=UTF-8");
     var page = Jsoup.parse(result.getResponse().getContentAsString());
     assertThat(page.title()).isEqualTo("Find an act · Amendment viewer");
+    assertThat(page.select("main > div > *")).as("the page has only the field").hasSize(1);
+    assertThat(page.select("nav.site-bar form[role=search]")).as("the field of the bar").isEmpty();
+    assertThat(page.select("nav.site-bar a.name").attr("href")).isEqualTo("/");
+  }
+
+  @Test
+  void givesTheFieldWithItsLabelItsButtonAndWhatItTakes() throws UnsupportedEncodingException {
+    var result = mvc.get().uri("/").exchange();
+
+    var page = Jsoup.parse(result.getResponse().getContentAsString());
     var form = page.select("main form[role=search]");
     assertThat(form.attr("action")).isEqualTo("/");
     assertThat(form.select("h1 label").text()).isEqualTo("Find an act");
@@ -85,9 +95,6 @@ class FindControllerIT {
                 + " EUR-Lex, or words of its title.");
     assertThat(form.select("input").attr("aria-describedby"))
         .isEqualTo(form.select("p.takes").attr("id"));
-    assertThat(page.select("main > div > *")).as("the page has only the field").hasSize(1);
-    assertThat(page.select("nav.site-bar form[role=search]")).as("the field of the bar").isEmpty();
-    assertThat(page.select("nav.site-bar a.name").attr("href")).isEqualTo("/");
   }
 
   @ParameterizedTest

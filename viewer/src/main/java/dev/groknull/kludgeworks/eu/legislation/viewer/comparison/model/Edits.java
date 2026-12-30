@@ -48,6 +48,9 @@ final class Edits {
    */
   static final String ONLY = "diff";
 
+  /** The value of {@link #ONLY} for what only the later text has. */
+  static final String ONLY_INSERTED = "ins";
+
   private final Wording wording;
   private final WordsOfAText words;
   private final ObjectProvider<Tables> tables;
@@ -323,7 +326,7 @@ final class Edits {
     var pieces = new ArrayList<Element>();
     wording.collect(element, tokens, pieces);
     var words = words(wording.said(tokens), pieces, 0, tokens.size());
-    var marker = INSERTED.equals(edit) ? "ins" : "del";
+    var marker = INSERTED.equals(edit) ? ONLY_INSERTED : "del";
     if (Element.FIGURE.equals(element.name())) {
       var wrapped = Runs.wrap(edit, only(element, marker));
       return INSERTED.equals(edit) ? new Edited(wrapped, words, 0) : new Edited(wrapped, 0, words);
@@ -360,12 +363,12 @@ final class Edits {
   }
 
   private Element referring(Element element, Set<String> enclosing, boolean inTable) {
-    if ("footnoteRef".equals(element.name())) {
+    if (Element.FOOTNOTE_REFERENCE.equals(element.name())) {
       return element.attribute(ONLY) == null && enclosing.contains(element.attribute("href"))
-          ? only(element, "ins")
+          ? only(element, ONLY_INSERTED)
           : element;
     }
-    if ("footnotes".equals(element.name()) || "deleted".equals(element.name())) {
+    if (Element.FOOTNOTES.equals(element.name()) || Element.KEPT_DELETIONS.equals(element.name())) {
       return element;
     }
     var inserted =
@@ -399,10 +402,10 @@ final class Edits {
       }
       for (var footnote : child.children()) {
         var eId = footnote.attribute("eId");
-        if (!"footnote".equals(footnote.name()) || eId == null) {
+        if (!Element.FOOTNOTE.equals(footnote.name()) || eId == null) {
           continue;
         }
-        if ("ins".equals(footnote.attribute(ONLY))) {
+        if (ONLY_INSERTED.equals(footnote.attribute(ONLY))) {
           inserted.put("#" + eId, wording.matched(footnote));
         } else {
           before.add(wording.matched(footnote));
