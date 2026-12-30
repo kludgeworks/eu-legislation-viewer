@@ -4,13 +4,13 @@ tree: our styles, the four grammars and a .vale.ini with only the StylesPath."""
 
 import os
 import shutil
-import subprocess
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vale_cases as vc
+from tool_run import run_tool
 
 VALE = os.path.abspath(os.environ["VALE"])
 KIND = os.environ["KIND"]
@@ -42,9 +42,7 @@ def run_vale(cases):
     stage(root)
     env = {"PATH": "", "HOME": str(root / "home"), "XDG_CONFIG_HOME": str(root / "config")}
     command = [VALE, f"--config={root / '.vale.ini'}", "test", *cases]
-    # Bazel gives the path of Vale in the environment, and the test starts no shell
-    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-    run = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, check=False)
+    run = run_tool(command, env, cwd=root)
     return command, run
 
 

@@ -6,7 +6,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -17,6 +16,7 @@ sys.path.insert(0, str(HERE))
 
 import semgrep_cases as cases
 import semgrep_engine as engine
+from tool_run import run_tool
 
 NOT_A_CASE = "The engine did not run as expected (this is not a missing case)"
 
@@ -52,17 +52,7 @@ def run_engine(arguments, directory):
     core = os.path.abspath(os.environ["SEMGREP_CORE"])
     files = [os.path.abspath(path) for path in os.environ["SEMGREP_CORE_FILES"].split()]
     executable, argv = engine.command(core, files, "osemgrep", arguments)
-    # The paths come from Bazel and not from a user.
-    result = subprocess.run(
-        # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-        argv,
-        executable=executable,
-        env=engine_environment(),
-        cwd=directory,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    result = run_tool(argv, engine_environment(), executable=executable, cwd=directory)
     return result.returncode, result.stdout, result.stderr
 
 

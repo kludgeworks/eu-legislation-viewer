@@ -6,9 +6,12 @@ import json
 import os
 import re
 import shutil
-import subprocess
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bzl" / "rules"))
+from tool_run import run_tool
 
 VALE = os.path.abspath(os.environ["VALE"])
 VALE_INI = os.path.abspath(os.environ["VALE_INI"])
@@ -77,9 +80,7 @@ def tree(name, without=None):
 def vale(root, source):
     env = {"PATH": "", "HOME": str(root / "home"), "XDG_CONFIG_HOME": str(root / "config")}
     command = [VALE, f"--config={root / '.vale.ini'}", "--output=JSON", str(source)]
-    # Bazel gives the path of Vale in the environment, and the test starts no shell
-    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-    run = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, check=False)
+    run = run_tool(command, env, cwd=root)
     return command, run
 
 

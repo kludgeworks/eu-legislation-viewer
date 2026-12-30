@@ -5,13 +5,17 @@ import importlib.util
 import json
 import os
 import struct
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-ENGINE_PATH = Path(__file__).resolve().parents[1] / "bzl" / "rules" / "semgrep_engine.py"
+RULES_DIR = Path(__file__).resolve().parents[1] / "bzl" / "rules"
+sys.path.insert(0, str(RULES_DIR))
+
+from tool_run import run_tool
+
+ENGINE_PATH = RULES_DIR / "semgrep_engine.py"
 spec = importlib.util.spec_from_file_location("semgrep_engine", ENGINE_PATH)
 semgrep_engine = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(semgrep_engine)
@@ -91,17 +95,7 @@ class EngineTest(unittest.TestCase):
 
     def run_engine(self, arguments, environment, argv0="osemgrep"):
         executable, argv = semgrep_engine.command(CORE, CORE_FILES, argv0, arguments)
-        # The paths come from Bazel and not from a user.
-        return subprocess.run(
-            # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-            argv,
-            executable=executable,
-            env=environment,
-            cwd=self.staged,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        return run_tool(argv, environment, executable=executable, cwd=self.staged)
 
     def assert_exit(self, result, code):
         self.assertEqual(
@@ -178,13 +172,7 @@ class EngineTest(unittest.TestCase):
             with self.assertRaises(
                 FileNotFoundError, msg=f"{CONTRACT} semgrep-core started without the loader"
             ) as raised:
-                subprocess.run(
-                    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-                    [CORE, "-version"],
-                    env=base_environment(),
-                    capture_output=True,
-                    check=False,
-                )
+                run_tool([CORE, "-version"], base_environment())
             control = str(raised.exception)
         print(
             f"engine loader: {loader}; the machine has {interp}: {'yes' if present else 'no'}; start without the loader: {control}"
