@@ -138,7 +138,6 @@ PICNIC_CHECKS = [
     "PrimitiveComparison",
     "RedundantStringConversion",
     "RedundantStringEscape",
-    "RequestMappingAnnotation",
     "RequestParamType",
     "Slf4jLoggerDeclaration",
     "Slf4jLogStatement",
@@ -147,13 +146,15 @@ PICNIC_CHECKS = [
     "TimeZoneUsage",
 ]
 
-# Picnic's checks that our code does not obey. StaticImport has the reverse of our list
-# (NonStaticImport is ours), and our order of test classes and permits is the order of the domain.
+# Picnic's checks that our code does not obey: StaticImport has the reverse of our list
+# (NonStaticImport is ours), our order of test classes and permits is the order of the domain, and
+# RequestMappingAnnotation has no option for our own argument types.
 PICNIC_OFF = [
     "JUnitClassModifiers",
     "LexicographicalAnnotationAttributeListing",
     "LexicographicalAnnotationListing",
     "LexicographicalPermitsListing",
+    "RequestMappingAnnotation",
     "StaticImport",
 ]
 

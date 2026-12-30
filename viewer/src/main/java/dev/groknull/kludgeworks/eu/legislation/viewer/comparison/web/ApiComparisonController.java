@@ -67,11 +67,6 @@ import org.springframework.web.server.ResponseStatusException;
  *       after.
  * </ul>
  */
-/*
- * A handler takes the comparison of its address as an ApiComparisonAddress, which
- * ApiComparisonAddressResolver gives. The check knows only the arguments that Spring gives.
- */
-@SuppressWarnings("RequestMappingAnnotation")
 @RestController
 @RequestMapping(produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
 class ApiComparisonController {

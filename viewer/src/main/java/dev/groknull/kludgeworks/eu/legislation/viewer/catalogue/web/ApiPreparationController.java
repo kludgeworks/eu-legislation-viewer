@@ -42,11 +42,6 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * <p>Reading a preparation asks for nothing. A request for a text starts the preparation ({@link
  * ApiTextController}).
  */
-/*
- * A handler takes the address of its request as an ApiActAddress, which ApiActAddressResolver gives. The
- * check knows only the arguments that Spring gives.
- */
-@SuppressWarnings("RequestMappingAnnotation")
 @RestController
 class ApiPreparationController {
   private static final Logger LOG = LoggerFactory.getLogger(ApiPreparationController.class);
