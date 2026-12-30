@@ -15,6 +15,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -76,8 +77,6 @@ public class Sparql {
   }
 
   /** Labels the outbound HTTP span with a stable query-template name when one is available. */
-  // Whatever the executor throws must complete the future, or its callers wait for ever.
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public CompletableFuture<SparqlResult> answer(String query, @Nullable String templateName) {
     var mine = new CompletableFuture<SparqlResult>();
     var theirs = running.putIfAbsent(query, mine);
@@ -88,8 +87,7 @@ public class Sparql {
     var answered = mine.whenComplete((result, failure) -> running.remove(query, mine));
     try {
       mine.completeAsync(() -> ask(query, templateName), executor);
-    } catch (RuntimeException e) {
-      // The executor refused the task.
+    } catch (RejectedExecutionException e) {
       mine.completeExceptionally(e);
     }
     return answered.copy();

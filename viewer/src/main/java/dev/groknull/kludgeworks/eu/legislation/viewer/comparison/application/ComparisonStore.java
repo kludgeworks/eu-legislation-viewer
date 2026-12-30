@@ -45,6 +45,11 @@ public interface ComparisonStore {
    * @param tables its differing tables ({@link Comparison#tables})
    */
   record Index(Set<DifferenceId> differences, List<Difference.OccurrenceTables> tables) {
+    public Index {
+      differences = Set.copyOf(differences);
+      tables = List.copyOf(tables);
+    }
+
     /** Returns the index of {@code comparison}. */
     public static Index of(Comparison comparison) {
       return new Index(

@@ -34,6 +34,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -202,8 +203,6 @@ class ComparisonService implements Comparisons {
    * them. Then the work is joined by the key of the kept comparison, so a request after a change to
    * the replacements does not wait for the work with the old ones.
    */
-  // Whatever the executor throws must complete the future, or its callers wait for ever.
-  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   CompletableFuture<Optional<Comparison>> comparing(TextId from, TextId to) {
     var key = new Asked(from, to, replaced.revision());
     var lookup = new CompletableFuture<Set<Replaced>>();
@@ -216,8 +215,7 @@ class ComparisonService implements Comparisons {
     var answered = mine.whenComplete((comparison, failure) -> asked.remove(key, mine));
     try {
       lookup.completeAsync(() -> replaced.between(from, to), executor);
-    } catch (RuntimeException e) {
-      // The executor refused the work.
+    } catch (RejectedExecutionException e) {
       lookup.completeExceptionally(e);
     }
     return answered;
@@ -240,8 +238,7 @@ class ComparisonService implements Comparisons {
     var answered = mine.whenComplete((comparison, failure) -> running.remove(key, mine));
     try {
       mine.completeAsync(() -> keptOrCompared(from, to, pairedToo, version), executor);
-    } catch (RuntimeException e) {
-      // The executor refused the work.
+    } catch (RejectedExecutionException e) {
       mine.completeExceptionally(e);
     }
     return answered;

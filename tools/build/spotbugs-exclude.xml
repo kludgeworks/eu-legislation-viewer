@@ -56,6 +56,11 @@
     <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheAct" />
     <Bug code="EI,EI2" />
   </Match>
+  <!-- Cucumber gives the steps the comparison of the scenario and the services: they share them, and they are not values to copy. -->
+  <Match>
+    <Class name="~dev\.groknull\.kludgeworks\.eu\.legislation\.viewer\.comparison\.model\..*Steps" />
+    <Bug code="EI2" />
+  </Match>
 
   <!--
     NAB_NEEDLESS_BOOLEAN_CONSTANT_CONVERSION: sb-contrib wants a primitive boolean where a Boolean

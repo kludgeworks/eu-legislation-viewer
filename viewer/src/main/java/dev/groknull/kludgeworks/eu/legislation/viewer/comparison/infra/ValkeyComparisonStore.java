@@ -15,7 +15,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.TextId;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,10 +25,12 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.stereotype.Repository;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -111,7 +112,7 @@ class ValkeyComparisonStore implements ComparisonStore {
       try (var in = new ZstdInputStream(new ByteArrayInputStream(bytes))) {
         return Optional.of(json.readValue(in, type));
       }
-    } catch (IOException | RuntimeException e) {
+    } catch (IOException | DataAccessException | JacksonException e) {
       LOG.warn("Can't read {} from Valkey: {}", key, e.toString());
       return Optional.empty();
     }
@@ -123,12 +124,10 @@ class ValkeyComparisonStore implements ComparisonStore {
       var bytes = new ByteArrayOutputStream();
       try (var out = new ZstdOutputStream(bytes)) {
         json.writeValue(out, value);
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
       }
       valkey.opsForValue().set(key, bytes.toByteArray(), properties.ttl());
       return true;
-    } catch (RuntimeException e) {
+    } catch (IOException | DataAccessException | JacksonException e) {
       LOG.warn("Can't keep {} in Valkey: {}", key, e.toString());
       return false;
     }
