@@ -45,7 +45,7 @@ class FootnotesInPositionTest {
     var differences = differences(earlier, later).stream().map(Difference::kept).toList();
     assertThat(differences.get(6).eId()).isEqualTo("anx/anx_I/pnt_2.4.1");
     assertThat(elements(differences.get(6).shown()))
-        .anyMatch(element -> element.name().equals(RowFolds.FOLD));
+        .anyMatch(element -> RowFolds.FOLD.equals(element.name()));
     var tree = IN_POSITION.of(earlier, later, differences);
 
     var point = shown(tree, "anx/anx_I/pnt_2.4.1");
@@ -301,7 +301,7 @@ class FootnotesInPositionTest {
 
   private static void collectIds(Element element, boolean omitted, List<String> ids) {
     var omit = omitted || omitsIds(element);
-    if (element.name().equals("footnote")) {
+    if ("footnote".equals(element.name())) {
       var id = element.attribute("diff:note-id");
       if (id == null && !omit) {
         id = element.attribute("eId");
@@ -317,7 +317,7 @@ class FootnotesInPositionTest {
   private static Map<String, Element> anchors(Element tree) {
     var anchors = new TreeMap<String, Element>();
     later(tree)
-        .filter(element -> element.name().equals("footnote"))
+        .filter(element -> "footnote".equals(element.name()))
         .forEach(note -> anchors.putIfAbsent(anchor(note), note));
     elements(tree)
         .filter(FootnotesInPositionTest::copy)
@@ -331,7 +331,7 @@ class FootnotesInPositionTest {
   }
 
   private static List<Element> footnotes(Element element) {
-    return elements(element).filter(child -> child.name().equals("footnote")).toList();
+    return elements(element).filter(child -> "footnote".equals(child.name())).toList();
   }
 
   private static List<Element> footnotes(Element element, String words) {
@@ -346,10 +346,10 @@ class FootnotesInPositionTest {
   }
 
   private static void collectLive(Element element, List<Element> found) {
-    if (element.name().equals("deleted")) {
+    if ("deleted".equals(element.name())) {
       return;
     }
-    if (element.name().equals("footnote") && element.attribute("eId") != null) {
+    if ("footnote".equals(element.name()) && element.attribute("eId") != null) {
       found.add(element);
     }
     element.children().forEach(child -> collectLive(child, found));
@@ -365,7 +365,7 @@ class FootnotesInPositionTest {
   }
 
   private static List<Element> references(Element element) {
-    return elements(element).filter(child -> child.name().equals("footnoteRef")).toList();
+    return elements(element).filter(child -> "footnoteRef".equals(child.name())).toList();
   }
 
   /** Returns where the page links {@code reference}. */
@@ -380,7 +380,7 @@ class FootnotesInPositionTest {
 
   private static Stream<Element> edits(Element element) {
     return elements(element)
-        .filter(child -> child.name().equals(Edits.INSERTED) || child.name().equals(Edits.DELETED));
+        .filter(child -> Edits.INSERTED.equals(child.name()) || Edits.DELETED.equals(child.name()));
   }
 
   /** Returns what a footnote says, without removed words. */
@@ -413,7 +413,7 @@ class FootnotesInPositionTest {
     var children = element.children();
     for (int i = 0; i < children.size(); i++) {
       var child = children.get(i);
-      if (child.name().equals("footnoteRef") && inserted(child)) {
+      if ("footnoteRef".equals(child.name()) && inserted(child)) {
         names.add(i == 0 ? "" : children.get(i - 1).name());
       }
       names.addAll(beforeInsertedReferences(child));

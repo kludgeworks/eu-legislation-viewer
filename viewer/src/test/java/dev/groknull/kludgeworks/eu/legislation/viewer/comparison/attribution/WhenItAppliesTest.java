@@ -39,7 +39,7 @@ class WhenItAppliesTest {
     var included = Inclusions.listed(act.timeline());
     var reading =
         act.timeline().versions().stream()
-            .filter(version -> version.celex().equals("02008R0767-20171229"))
+            .filter(version -> "02008R0767-20171229".equals(version.celex()))
             .findFirst()
             .orElseThrow();
 

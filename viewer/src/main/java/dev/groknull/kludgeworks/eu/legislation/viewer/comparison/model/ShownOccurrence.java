@@ -176,7 +176,7 @@ final class ShownOccurrence {
       }
     }
     return out.stream()
-        .map(element -> element.name().equals("list") ? earlier(element) : element)
+        .map(element -> "list".equals(element.name()) ? earlier(element) : element)
         .toList();
   }
 

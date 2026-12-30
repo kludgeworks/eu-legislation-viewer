@@ -126,7 +126,7 @@ class ActPageModuleIT {
         .contains(new ProvisionId.Occurrence(POINT_C.eId()))
         .doesNotHaveDuplicates();
     assertThat(sections(page.outline()))
-        .filteredOn(section -> section.eId().equals("anx/pnt_8.1.2"))
+        .filteredOn(section -> "anx/pnt_8.1.2".equals(section.eId()))
         .singleElement()
         .satisfies(section -> assertThat(section.holdsChanges()).isTrue());
   }

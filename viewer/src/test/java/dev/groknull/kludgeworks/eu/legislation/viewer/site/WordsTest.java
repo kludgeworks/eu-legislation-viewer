@@ -205,7 +205,7 @@ class WordsTest {
     assertThat(Words.pseudo().scripts().get("act.step"))
         .isNotEqualTo("Change {step} of {count}")
         .endsWith(" {count}")
-        .matches(marked -> marked.replace("\u0301", "").equals("Change {step} of {count}"));
+        .matches(marked -> "Change {step} of {count}".equals(marked.replace("\u0301", "")));
   }
 
   @Test

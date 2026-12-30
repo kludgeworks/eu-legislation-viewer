@@ -313,9 +313,9 @@ public record Occurrences(
         return true;
       }
       if (id != null
-          || child.name().equals("tag")
-          || child.name().equals("deleted")
-          || child.name().equals("footnotes")) {
+          || "tag".equals(child.name())
+          || "deleted".equals(child.name())
+          || "footnotes".equals(child.name())) {
         continue;
       }
       if (!holdsOccurrences(child)) {

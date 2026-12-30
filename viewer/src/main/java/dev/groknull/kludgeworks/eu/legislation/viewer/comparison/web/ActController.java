@@ -146,7 +146,7 @@ class ActController {
           return CompletableFuture.completedFuture(noPage(frame));
         }
         detail =
-            detailPath.group(2).equals("changes")
+            "changes".equals(detailPath.group(2))
                 ? detailAddress(address, key, null, amendment)
                 : detailAddress(address, request.getParameter("change"), key, amendment);
       } else {
@@ -459,11 +459,11 @@ class ActController {
     return IntStream.range(0, segments.size())
             .anyMatch(index ->
                 DAY.matcher(segments.get(index)).matches()
-                    && (index == 0 || !segments.get(index - 1).equals("corrigendum")))
+                    && (index == 0 || !"corrigendum".equals(segments.get(index - 1))))
         || segments.contains("compare")
-        || last.equals("history")
+        || "history".equals(last)
         || (segments.size() > 1
-            && segments.get(segments.size() - 2).equals("history")
+            && "history".equals(segments.get(segments.size() - 2))
             && isAmendingAct(last));
   }
 

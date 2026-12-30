@@ -59,10 +59,10 @@ final class LaterNotes {
     if (outside(element)) {
       return;
     }
-    if (element.name().equals("footnotes")) {
+    if ("footnotes".equals(element.name())) {
       for (var note : element.children()) {
         var eId = note.attribute("eId");
-        if (eId != null && note.name().equals("footnote")) {
+        if (eId != null && "footnote".equals(note.name())) {
           found.putIfAbsent(eId, note);
         }
       }
@@ -111,7 +111,7 @@ final class LaterNotes {
     if (outside(tree)) {
       return tree;
     }
-    var footnotes = tree.name().equals("footnotes");
+    var footnotes = "footnotes".equals(tree.name());
     var children = new ArrayList<Element>(tree.children().size());
     var changed = false;
     for (var child : tree.children()) {
@@ -119,7 +119,7 @@ final class LaterNotes {
       Element placed;
       if (footnotes) {
         placed =
-            child.name().equals("footnote") && eId != null && notes.containsKey(eId)
+            "footnote".equals(child.name()) && eId != null && notes.containsKey(eId)
                 ? shown(eId)
                 : child;
       } else {
@@ -148,8 +148,8 @@ final class LaterNotes {
 
   private static boolean hasEdits(Element element) {
     for (var child : element.children()) {
-      if (child.name().equals(Edits.INSERTED)
-          || child.name().equals(Edits.DELETED)
+      if (Edits.INSERTED.equals(child.name())
+          || Edits.DELETED.equals(child.name())
           || hasEdits(child)) {
         return true;
       }
@@ -161,10 +161,10 @@ final class LaterNotes {
   private static Element earlierWords(Element element) {
     var children = new ArrayList<Element>(element.children().size());
     for (var child : element.children()) {
-      if (child.name().equals(Edits.INSERTED)) {
+      if (Edits.INSERTED.equals(child.name())) {
         continue;
       }
-      if (child.name().equals(Edits.DELETED)) {
+      if (Edits.DELETED.equals(child.name())) {
         child.children().forEach(deleted -> children.add(earlierWords(deleted)));
         continue;
       }
@@ -174,8 +174,8 @@ final class LaterNotes {
   }
 
   private static boolean outside(Element element) {
-    return element.name().equals("deleted")
-        || element.name().equals("diff:del")
+    return "deleted".equals(element.name())
+        || "diff:del".equals(element.name())
         || element.attribute(ShownOccurrence.EARLIER) != null
         || element.attribute(ShownOccurrence.NOTES) != null;
   }

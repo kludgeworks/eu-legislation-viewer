@@ -359,12 +359,12 @@ final class Edits {
   }
 
   private Element referring(Element element, Set<String> enclosing, boolean inTable) {
-    if (element.name().equals("footnoteRef")) {
+    if ("footnoteRef".equals(element.name())) {
       return element.attribute(ONLY) == null && enclosing.contains(element.attribute("href"))
           ? only(element, "ins")
           : element;
     }
-    if (element.name().equals("footnotes") || element.name().equals("deleted")) {
+    if ("footnotes".equals(element.name()) || "deleted".equals(element.name())) {
       return element;
     }
     var inserted =
@@ -398,7 +398,7 @@ final class Edits {
       }
       for (var footnote : child.children()) {
         var eId = footnote.attribute("eId");
-        if (!footnote.name().equals("footnote") || eId == null) {
+        if (!"footnote".equals(footnote.name()) || eId == null) {
           continue;
         }
         if ("ins".equals(footnote.attribute(ONLY))) {
