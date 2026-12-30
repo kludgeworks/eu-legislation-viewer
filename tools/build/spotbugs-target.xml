@@ -51,7 +51,6 @@
   </Match>
   <Match>
     <Or>
-      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.JooqChangeStore" />
       <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrencesTest" />
       <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Types" />
     </Or>
@@ -83,10 +82,6 @@
   </Match>
   <Match>
     <Class name="~.*(Test|Tests|IT)(\$.*)?" />
-    <Bug code="SECPTI,SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,PRMC,NFF" />
-  </Match>
-  <Match>
-    <Class name="~.*(Fixtures|TestLib|TestSupport|RenderTexts)(\$.*)?" />
-    <Bug code="SECPTI,SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,PRMC,NFF" />
+    <Bug code="SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,PRMC" />
   </Match>
 </FindBugsFilter>

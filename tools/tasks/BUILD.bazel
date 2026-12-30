@@ -22,7 +22,7 @@ exports_files(
     visibility = ["//tools/test/tasks:__pkg__"],
 )
 
-# lint:exclusions on small Java files, with the real PMD: the target settings' exceptions
+# lint:exclusions on small Java files, with the real PMD: the exceptions of both rulesets
 py_test(
     name = "exclusions_test",
     size = "small",
@@ -31,8 +31,8 @@ py_test(
         "lint/exclusions_test.py",
     ],
     data = glob(["lint/exclusions_cases/*.java"]) + [
-        # A link to tools/build/pmd-target.xml, which that package does not export
-        "lint/exclusions_cases/pmd-target.xml",
+        "//tools/build:pmd.xml",
+        "//tools/build:pmd-target.xml",
         "//tools/build:pmd_cli",
     ],
     main = "lint/exclusions_test.py",

@@ -56,10 +56,6 @@ import org.springframework.web.util.UriComponentsBuilder;
  *       that fails for a different reason: 502.
  * </ul>
  */
-/*
- * A handler takes the frame of its page as a Frame, which the site module gives. The check knows
- * only the arguments that Spring gives.
- */
 @Controller
 @EnableConfigurationProperties(FindProperties.class)
 class FindController {

@@ -5,13 +5,13 @@ import org.springframework.stereotype.Service;
 
 @Service
 class Shared {
+  private final Map<String, String> shared = new HashMap<>(); // fires
+
   void use() {
-    Map<String, String> map = new HashMap<>(); // fires
+    Map<String, String> map = new HashMap<>();
   }
 }
 
 class Confined {
-  void use() {
-    Map<String, String> map = new HashMap<>();
-  }
+  private final Map<String, String> confined = new HashMap<>();
 }

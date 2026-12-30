@@ -224,6 +224,16 @@ def matches(node, bug):
     sys.exit(f"Unknown element in the SpotBugs filter: {node.tag}")
 
 
+def spotbugs_counts(found, bugs):
+    """Count behind each exclusion: the bugs that its Match hides and no other Match hides."""
+    hidden_by = [{i for i, match in enumerate(found) if matches(match, b)} for b in bugs]
+    return [
+        (label, sum(1 for b, by in zip(bugs, hidden_by) if by == {i} and test(b)))
+        for i, match in enumerate(found)
+        for label, test in exclusions(match)
+    ]
+
+
 def exclusions(match):
     """The exclusions of one Match: a label for each code or pattern, and a test of a bug."""
     where = " ".join(
@@ -261,24 +271,33 @@ def spotbugs_finding(bug, inputs):
 # Error Prone
 
 
+def errorprone_arguments(action):
+    """The arguments of the tool in an ErrorProne action of aquery, which expands the params file."""
+    arguments = action["arguments"]
+    return arguments[arguments.index("--diagnostics") :]
+
+
+def errorprone_params(arguments, report, names):
+    """The arguments again, with these checks alone as errors and the report at this path."""
+    kept = []
+    for flag, value in zip(arguments[::2], arguments[1::2]):
+        if flag == "--diagnostics":
+            value = str(report)
+        elif flag == "--javacopt" and re.match(r"-Xep(:|All|Disable|Ignore)|-Werror", value):
+            continue
+        kept += [flag, value]
+    for option in ["-XepDisableAllChecks", *(f"-Xep:{n}:ERROR" for n in names)]:
+        kept += ["--javacopt", option]
+    return kept
+
+
 def errorprone(tools, actions, inputs, names):
     """Runs these checks alone, as errors, on the inputs of the errorprone aspect's actions."""
 
     def one(arguments):
         with tempfile.TemporaryDirectory() as temp:
             report, params = Path(temp, "report.sarif"), Path(temp, "params")
-            kept = []
-            for flag, value in zip(arguments[::2], arguments[1::2]):
-                if flag == "--diagnostics":
-                    value = str(report)
-                elif flag == "--javacopt" and re.match(
-                    r"-Xep(:|All|Disable|Ignore)|-Werror", value
-                ):
-                    continue
-                kept += [flag, value]
-            for option in ["-XepDisableAllChecks", *(f"-Xep:{n}:ERROR" for n in names)]:
-                kept += ["--javacopt", option]
-            params.write_text("\n".join(kept) + "\n")
+            params.write_text("\n".join(errorprone_params(arguments, report, names)) + "\n")
             done = run([tools.errorprone, f"@{params}"], inputs.cwd)
             results = [
                 r for x in json.loads(report.read_text())["runs"] for r in x.get("results", [])
@@ -407,11 +426,10 @@ def audit(tools, inputs, pmd_file, spotbugs_file):
     # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
     found = ET.parse(spotbugs_file).getroot().findall("Match") if inputs.jars else []
     if found:
-        bugs = spotbugs(tools, inputs)
-        for match in found:
-            counts += [
-                (f"spotbugs {label}", sum(map(test, bugs))) for label, test in exclusions(match)
-            ]
+        counts += [
+            (f"spotbugs {label}", count)
+            for label, count in spotbugs_counts(found, spotbugs(tools, inputs))
+        ]
     return counts
 
 
@@ -451,8 +469,7 @@ def target(root, names, paths, count):
     if checks:
         bazel(root, "build", "--config=errorprone", "//...")
         actions = [
-            a["arguments"][a["arguments"].index("--diagnostics") :]
-            for a in aquery(root, "ErrorProne", "--config=errorprone")
+            errorprone_arguments(a) for a in aquery(root, "ErrorProne", "--config=errorprone")
         ]
         print(f"Error Prone: {', '.join(checks)}", file=sys.stderr)
         found += errorprone(tools, actions, inputs, checks)

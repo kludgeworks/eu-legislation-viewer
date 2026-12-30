@@ -89,10 +89,10 @@
       <property name="allowedTypes" value="java.util.Properties,com.tngtech.archunit.core.domain.JavaClasses" />
     </properties>
   </rule>
-  <!-- Only Spring beans, which threads share. -->
+  <!-- Only the fields of Spring beans, which threads share. -->
   <rule ref="category/java/multithreading.xml/UseConcurrentHashMap">
     <properties>
-      <property name="violationSuppressXPath" value=".[not(ancestor::ClassDeclaration[1]/ModifierList/Annotation[@SimpleName=('Service','Component','Repository','Controller','RestController','Configuration')])]" />
+      <property name="violationSuppressXPath" value=".[ancestor-or-self::LocalVariableDeclaration or not(ancestor::ClassDeclaration[1]/ModifierList/Annotation[@SimpleName=('Service','Component','Repository','Controller','RestController','Configuration')])]" />
     </properties>
   </rule>
   <rule ref="category/java/errorprone.xml/AssignmentInOperand">

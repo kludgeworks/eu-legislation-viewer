@@ -35,10 +35,10 @@
     <exclude name="UnitTestContainsTooManyAsserts" />
     <exclude name="LooseCoupling" />
   </rule>
-  <!-- Only Spring beans, which threads share. -->
+  <!-- Only the fields of Spring beans, which threads share. -->
   <rule ref="category/java/multithreading.xml/UseConcurrentHashMap">
     <properties>
-      <property name="violationSuppressXPath" value=".[not(ancestor::ClassDeclaration[1]/ModifierList/Annotation[@SimpleName=('Service','Component','Repository','Controller','RestController','Configuration')])]" />
+      <property name="violationSuppressXPath" value=".[ancestor-or-self::LocalVariableDeclaration or not(ancestor::ClassDeclaration[1]/ModifierList/Annotation[@SimpleName=('Service','Component','Repository','Controller','RestController','Configuration')])]" />
     </properties>
   </rule>
   <!-- Main code only. -->

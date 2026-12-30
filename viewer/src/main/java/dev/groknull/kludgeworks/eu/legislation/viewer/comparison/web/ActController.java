@@ -65,10 +65,6 @@ import org.springframework.web.util.UriUtils;
  * server-sent events gets the progress of the preparation, and a {@code POST} tries again the texts
  * that failed.
  */
-/*
- * A handler takes the frame of its page as a Frame, which the site module gives. The check knows
- * only the arguments that Spring gives.
- */
 @Controller
 class ActController {
   private static final Logger LOG = LoggerFactory.getLogger(ActController.class);
