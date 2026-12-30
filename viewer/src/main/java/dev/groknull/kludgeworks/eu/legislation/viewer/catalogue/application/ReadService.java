@@ -200,7 +200,7 @@ public class ReadService implements Readings {
   private List<ActIdentifier> listed(TextId text) {
     return content.read(text).stream()
         .flatMap(element -> element.children().stream())
-        .filter(child -> child.name().equals("lifecycle"))
+        .filter(child -> "lifecycle".equals(child.name()))
         .flatMap(lifecycle -> lifecycle.children().stream())
         .filter(event -> "amendment".equals(event.attribute("type")))
         .map(event -> event.attribute("act"))

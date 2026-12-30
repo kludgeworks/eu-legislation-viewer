@@ -123,7 +123,7 @@ class RefreshTest {
     assertThat(Refresh.of(stored, Map.of(), STORED, NOW, WITHDRAWN_AFTER).events())
         .containsExactlyElementsOf(
             STORED.timeline().versions().stream()
-                .filter(each -> each.celex().equals(MARCH_2026))
+                .filter(each -> MARCH_2026.equals(each.celex()))
                 .flatMap(each -> each.formex().entrySet().stream())
                 .map(formex ->
                     new VersionRepublished(
@@ -241,7 +241,7 @@ class RefreshTest {
   private static Act change(Act act, UnaryOperator<Version> change) {
     return OneActCellar.with(
         act.timeline().versions().stream()
-            .map(each -> each.celex().equals(MARCH_2026) ? change.apply(each) : each)
+            .map(each -> MARCH_2026.equals(each.celex()) ? change.apply(each) : each)
             .toList());
   }
 

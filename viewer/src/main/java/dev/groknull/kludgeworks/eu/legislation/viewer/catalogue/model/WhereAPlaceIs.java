@@ -103,7 +103,7 @@ public final class WhereAPlaceIs {
           return new Walk.Missing(at, null, List.of(), null);
         }
         if (!numbered || next == null) {
-          if (!token.equals("AN")) {
+          if (!"AN".equals(token)) {
             within = true;
             i++;
             continue;
@@ -118,16 +118,16 @@ public final class WhereAPlaceIs {
         }
         i += 2;
         var number = Location.number(next);
-        if (number.contains("-") && (token.equals("PO") || token.equals("PTA"))) {
+        if (number.contains("-") && ("PO".equals(token) || "PTA".equals(token))) {
           return range(text, at, outer, names, number, within);
         }
         var found = text.below(at, outer, names, number);
         // a numbered paragraph coded as a point
-        if (found.isEmpty() && (token.equals("PO") || token.equals("PT")) && isDigits(number)) {
+        if (found.isEmpty() && ("PO".equals(token) || "PT".equals(token)) && isDigits(number)) {
           found = text.below(at, outer, List.of("par"), number);
         }
         // a numbered point coded as a paragraph, for example a definition of an article
-        if (found.isEmpty() && token.equals("PA") && text.has(at + "/pnt_" + number)) {
+        if (found.isEmpty() && "PA".equals(token) && text.has(at + "/pnt_" + number)) {
           found = List.of(at + "/pnt_" + number);
         }
         outer = outerAfter(token, found, at);

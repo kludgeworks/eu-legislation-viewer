@@ -67,7 +67,7 @@ public final class PlaceWords {
     var codes = new ArrayList<String>();
     var byWords =
         WORDS.entrySet().stream()
-            .filter(each -> SUBDIVISIONS.contains(each.getKey()) && !each.getKey().equals("PTI"))
+            .filter(each -> SUBDIVISIONS.contains(each.getKey()) && !"PTI".equals(each.getKey()))
             .sorted(Comparator.comparingInt(each -> -each.getValue().split(" ").length))
             .toList();
     var i = 0;
@@ -89,7 +89,7 @@ public final class PlaceWords {
         i++;
         continue;
       }
-      if (found.equals("PO") || found.equals("PTA")) {
+      if ("PO".equals(found) || "PTA".equals(found)) {
         var next = i + length < tokens.length ? tokens[i + length] : "";
         found = next.startsWith("(") ? "PTA" : "PO";
       }

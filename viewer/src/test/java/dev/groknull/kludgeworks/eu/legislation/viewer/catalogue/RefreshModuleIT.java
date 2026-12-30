@@ -88,7 +88,7 @@ class RefreshModuleIT {
     cellar.answerWith(
         OneActCellar.with(
             OneActCellar.REFRESHED.timeline().versions().stream()
-                .filter(each -> !each.celex().equals(MARCH_2026))
+                .filter(each -> !MARCH_2026.equals(each.celex()))
                 .toList()));
     changed(scenario)
         .andWaitForStateChange(() -> missing(MARCH_2026), Boolean::booleanValue)
@@ -107,7 +107,7 @@ class RefreshModuleIT {
     changed(scenario)
         .andWaitForStateChange(
             this::versions,
-            versions -> versions.stream().noneMatch(each -> each.celex().equals(MARCH_2026)))
+            versions -> versions.stream().noneMatch(each -> MARCH_2026.equals(each.celex())))
         .andVerify(_ ->
             await()
                 .atMost(MINUTE)

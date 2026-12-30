@@ -114,7 +114,7 @@ class DivergencesTest {
             .getValue();
     return PLACES.occurrences(pending, text.eIds()).stream()
         .filter(each ->
-            each.places().stream().anyMatch(p -> p.location().code().equals("AN PO 4.1.3.4")))
+            each.places().stream().anyMatch(p -> "AN PO 4.1.3.4".equals(p.location().code())))
         .map(each -> tuple(each.eId(), each.holds()))
         .toList();
   }

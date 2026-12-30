@@ -35,7 +35,7 @@ public sealed interface ProvisionId {
    * the text, and {@code title} the title of the act.
    */
   static ProvisionId ofPath(String path) {
-    if (path.equals(TITLE)) {
+    if (TITLE.equals(path)) {
       return new Title();
     }
     return path.startsWith(DELETED + "/")

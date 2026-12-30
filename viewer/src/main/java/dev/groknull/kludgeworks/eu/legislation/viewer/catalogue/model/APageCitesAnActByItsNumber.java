@@ -35,7 +35,7 @@ public record APageCitesAnActByItsNumber(
     var directiveOrDecision = directiveOrDecision();
     if (directiveOrDecision.isPresent()) {
       var found = directiveOrDecision.orElseThrow();
-      return (found.group(1).equals("Directive") ? "Dir. " : "Dec. ")
+      return ("Directive".equals(found.group(1)) ? "Dir. " : "Dec. ")
           + number
           + "/"
           + found.group(2);
