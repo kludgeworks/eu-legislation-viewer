@@ -228,8 +228,8 @@
   </Match>
 
   <!--
-    VA_FORMAT_STRING_USES_NEWLINE: a test fills a text block with formatted(). The line ends of a
-    text block are \n, and the text that the test compares has the same line ends, not %n.
+    VA_FORMAT_STRING_USES_NEWLINE: a test, or the test helper RenderTexts, fills a text block with
+    formatted(). The line ends of a text block are \n, and the result must keep \n, not %n.
   -->
   <Match>
     <Class name="~.*(Test|Tests|IT|RenderTexts)(\$.*)?" />
