@@ -245,6 +245,14 @@ class ApiComparisonControllerIT {
     assertThat(difference.at("/tags/0/act").asString()).isEqualTo("32019R0103");
     assertThat(difference.at("/_links/self/href").asString())
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/anx/pnt_1.2");
+  }
+
+  @Test
+  void linksTheListOfDifferencesKeepingTheDayOfTheAddress() throws UnsupportedEncodingException {
+    textsAre(new Text.Ready(EARLIER), new Text.Ready(LATER));
+
+    var comparison = json(mvc.get().uri(COMPARISON + "/texts/eng").exchange());
+
     assertThat(comparison.at("/_links/up/href").asString()).isEqualTo(ACT);
     assertThat(comparison.at("/_links/av:difference/href").asString())
         .isEqualTo(ACT + "/comparisons/2021-03-15..2021-12-31/texts/eng/differences/{+difference}");

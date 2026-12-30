@@ -18,6 +18,8 @@ import java.util.stream.Stream;
  * reads: inserted words show as [+so] and deleted words as [-so].
  */
 final class BuiltTexts {
+  private static final String RENUMBERED = "renumbered";
+
   /** The consolidations of 2015/1998 of 1 January, 22 March and 1 October 2026. */
   static final Element JANUARY = text("02015R1998-20260101");
 
@@ -77,7 +79,7 @@ final class BuiltTexts {
       children.add(new Element("tag", attrs, List.of(), ""));
     }
     Element numBlock;
-    if ("renumbered".equals(modification)) {
+    if (RENUMBERED.equals(modification)) {
       var attrs = new HashMap<String, String>();
       attrs.put("modification", "renumbered");
       attrs.put("amendingAct", act);

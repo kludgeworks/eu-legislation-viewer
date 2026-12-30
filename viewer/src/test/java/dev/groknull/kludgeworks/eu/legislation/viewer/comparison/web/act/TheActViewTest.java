@@ -83,12 +83,24 @@ class TheActViewTest {
         .isEqualTo("After 2026/449. Applies from 22 March 2026.");
     assertThat(doc.select(".which a.count").text()).isEqualTo("70 changes");
     assertThat(doc.select(".which a.count").attr("href")).isEqualTo("#change-2");
+  }
+
+  @Test
+  void aReadyPageSignsEachChangeAndStepsThroughTheChangesOfItsAct() {
+    var doc = render(AFTER, page(ready(), null), ready(TEXT), null);
+
     assertThat(doc.select("a.act-sign")).hasSize(71);
     assertThat(doc.select("a.act-sign.other")).hasSize(1);
     assertThat(doc.select("a.act-sign.other").text()).isEqualTo("2025/920");
     assertThat(doc.select("a.act-sign[data-step]")).hasSize(70);
     assertThat(doc.select("a.act-sign .day").eachText()).contains("Applies from 1 October 2026");
     assertThat(doc.select("a.next-change")).hasSize(69);
+  }
+
+  @Test
+  void aReadyPageHasTheSwitchTheOutlineAndUniqueIds() {
+    var doc = render(AFTER, page(ready(), null), ready(TEXT), null);
+
     assertThat(doc.select("a.switch").text()).isEqualTo("Hide the changes");
     assertThat(doc.select(".act-outline .changed")).isNotEmpty();
     assertThat(doc.select("[id]").eachAttr("id")).doesNotHaveDuplicates();

@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import java.util.function.Function;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -19,23 +18,24 @@ class LanguageTest {
     assertThat(Language.GLE.iso()).isEqualTo("ga");
   }
 
-  /** Each row is a kind of code, a code and the language, or none for a code of no language. */
+  /** Each row is a kind of code, a code and the language. */
   @ParameterizedTest
-  @CsvSource({
-    "ISO, en, ENG",
-    "ISO, SV, SWE",
-    "ISO, no,",
-    "EU, eng, ENG",
-    "EU, GLE, GLE",
-    "EU, en,"
-  })
-  void isFoundByItsCode(String kind, String code, @Nullable Language language) {
-    Function<String, Language> find = "ISO".equals(kind) ? Language::ofIso : Language::ofCode;
-    if (language == null) {
-      assertThatIllegalArgumentException().isThrownBy(() -> find.apply(code));
-    } else {
-      assertThat(find.apply(code)).isEqualTo(language);
-    }
+  @CsvSource({"ISO, en, ENG", "ISO, SV, SWE", "EU, eng, ENG", "EU, GLE, GLE"})
+  void isFoundByItsCode(String kind, String code, Language language) {
+    assertThat(finder(kind).apply(code)).isEqualTo(language);
+  }
+
+  /** Each row is a kind of code and a code of no language. */
+  @ParameterizedTest
+  @CsvSource({"ISO, no", "EU, en"})
+  void refusesACodeOfNoLanguage(String kind, String code) {
+    var find = finder(kind);
+
+    assertThatIllegalArgumentException().isThrownBy(() -> find.apply(code));
+  }
+
+  private static Function<String, Language> finder(String kind) {
+    return "ISO".equals(kind) ? Language::ofIso : Language::ofCode;
   }
 
   @Test

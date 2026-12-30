@@ -40,6 +40,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Kind.AdapterIT
 @TestPropertySource(properties = "viewer.catalogue.search.start-delay=1d")
 class SearchIndexAdapterIT {
+  private static final int EXTRACTS_PER_BUILD = 39;
+
   @Autowired MeterRegistry meters;
   @Autowired SearchRebuild job;
   @Autowired Searches search;
@@ -90,8 +92,35 @@ class SearchIndexAdapterIT {
 
     job.tick();
     job.tick();
-    assertThat(calls).hasValue(39);
+    assertThat(calls).hasValue(EXTRACTS_PER_BUILD);
     var first = search.matching(query);
+    checkThePublishedIndex(first);
+
+    makeRebuildDue();
+    var attempts = new AtomicInteger();
+    doAnswer(
+            call -> {
+              if (attempts.incrementAndGet() == EXTRACTS_PER_BUILD) {
+                throw new IllegalStateException("last extract failed");
+              }
+              Sparql.CsvSink sink = call.getArgument(1);
+              sink.copy(
+                  new ByteArrayInputStream(
+                      answer(call.getArgument(0)).getBytes(StandardCharsets.UTF_8)));
+              return null;
+            })
+        .when(cellar)
+        .copyCsv(anyString(), any());
+    assertThatThrownBy(job::rebuildNow).isInstanceOf(IllegalStateException.class);
+    job.tick();
+    assertThat(attempts).hasValue(EXTRACTS_PER_BUILD);
+    assertThat(search.matching(query)).isEqualTo(first);
+
+    checkTheMeters();
+    verifyShrinkGuard();
+  }
+
+  private void checkThePublishedIndex(Searches.Found first) {
     assertThat(first.more()).isTrue();
     assertThat(first.acts().getFirst().id().celex()).isEqualTo("32016R0679");
     assertThat(search.identified("GDPR")).isEmpty();
@@ -122,27 +151,9 @@ class SearchIndexAdapterIT {
         .containsExactly("32016L0001");
     var pastEnd = Searches.Query.of("aviation", Searches.Kind.ALL, 2, 1).orElseThrow();
     assertThat(search.matching(pastEnd).acts()).isEmpty();
+  }
 
-    makeRebuildDue();
-    var attempts = new AtomicInteger();
-    doAnswer(
-            call -> {
-              if (attempts.incrementAndGet() == 39) {
-                throw new IllegalStateException("last extract failed");
-              }
-              Sparql.CsvSink sink = call.getArgument(1);
-              sink.copy(
-                  new ByteArrayInputStream(
-                      answer(call.getArgument(0)).getBytes(StandardCharsets.UTF_8)));
-              return null;
-            })
-        .when(cellar)
-        .copyCsv(anyString(), any());
-    assertThatThrownBy(job::rebuildNow).isInstanceOf(IllegalStateException.class);
-    job.tick();
-    assertThat(attempts).hasValue(39);
-    assertThat(search.matching(query)).isEqualTo(first);
-
+  private void checkTheMeters() {
     assertThat(meters.get("catalogue.search.rebuild").tag("outcome", "published").timer().count())
         .isEqualTo(1);
     assertThat(meters.get("catalogue.search.rebuild").tag("outcome", "skipped").timer().count())
@@ -187,7 +198,6 @@ class SearchIndexAdapterIT {
         .isEqualTo(1);
     assertThat(meters.get("catalogue.search.extract").tag("family", "citations").timer().count())
         .isEqualTo(2);
-    verifyShrinkGuard();
   }
 
   private void verifyShrinkGuard() {

@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -277,66 +278,81 @@ class IngestModuleIT {
                 .contains(trace));
   }
 
-  /** Each row is a job as it stands, a reason, and what the request does to the job. */
   @ParameterizedTest
-  @CsvSource(
-      nullValues = "-",
-      value = {
-        "-,       -,           NEEDED,      true,  NEEDED",
-        "-,       -,           ADDED,       true,  ADDED",
-        "-,       -,           RETRIED,     true,  RETRIED",
-        "-,       -,           REPUBLISHED, true,  REPUBLISHED",
-        "QUEUED,  -,           NEEDED,      false, NEEDED",
-        "QUEUED,  -,           ADDED,       false, ADDED",
-        "QUEUED,  -,           RETRIED,     false, ADDED",
-        "QUEUED,  -,           REPUBLISHED, false, ADDED",
-        "RUNNING, -,           NEEDED,      false, NEEDED",
-        "RUNNING, -,           ADDED,       false, ADDED",
-        "RUNNING, -,           RETRIED,     false, ADDED",
-        "RUNNING, -,           REPUBLISHED, false, ADDED",
-        "BUILT,   -,           NEEDED,      false, ADDED",
-        "BUILT,   -,           ADDED,       false, ADDED",
-        "BUILT,   -,           RETRIED,     false, ADDED",
-        "BUILT,   -,           REPUBLISHED, true,  REPUBLISHED",
-        "FAILED,  UNAVAILABLE, NEEDED,      false, ADDED",
-        "FAILED,  UNAVAILABLE, ADDED,       false, ADDED",
-        "FAILED,  UNAVAILABLE, RETRIED,     true,  RETRIED",
-        "FAILED,  UNAVAILABLE, REPUBLISHED, true,  REPUBLISHED",
-        "FAILED,  NO_FORMEX,   RETRIED,     false, ADDED"
-      })
-  void treatsAJobAsTheReasonAsks(
-      Progress progress, Failure failure, Reason reason, boolean queued, Reason then) {
-    // A CELEX of its own for each row, which no other test asks for.
+  @EnumSource(Reason.class)
+  void queuesATextThatHasNoJobForEachReason(Reason reason) {
+    // A CELEX of its own for each case, which no other test asks for.
+    var celex = "3NONE" + reason;
+
+    assertThat(ingest.request(List.of(celex), Language.ENG, reason)).containsExactly(celex);
+
+    assertThat(ingest.progress(celex, Language.ENG).orElseThrow().reason()).isEqualTo(reason);
+  }
+
+  /** Each row is a job as it stands and a reason that queues it again. */
+  @ParameterizedTest
+  @CsvSource({
+    "BUILT,  '',          REPUBLISHED",
+    "FAILED, UNAVAILABLE, RETRIED",
+    "FAILED, UNAVAILABLE, REPUBLISHED"
+  })
+  void queuesAJobAgainWhenTheReasonAsks(Progress progress, String failure, Reason reason) {
     var celex = "3" + progress + failure + reason;
-    if (progress != null) {
-      jdbc.sql(
-              """
-              insert into ingest_job (celex, language_code, progress, failure, attempts,
-                started_at, created_at, requested_at, reason, revision)
-              values (?, 'ENG', ?, nullif(?, ''), 1, now(), now() - interval '1 hour',
-                now() - interval '1 hour', 'ADDED', 1)
-              """)
-          .param(celex)
-          .param(progress.name())
-          .param(failure == null ? "" : failure.name())
-          .update();
-    }
-    var before = ingest.progress(celex, Language.ENG);
+    var before = job(celex, progress, failure);
 
-    assertThat(ingest.request(List.of(celex), Language.ENG, reason))
-        .isEqualTo(queued ? List.of(celex) : List.of());
+    assertThat(ingest.request(List.of(celex), Language.ENG, reason)).containsExactly(celex);
 
-    // A queued job may be running or finished by now, but its reason and request time stay.
+    // The job may be running or finished by now, but its reason and request time stay.
+    var after = ingest.progress(celex, Language.ENG).orElseThrow();
+    assertThat(after.reason()).isEqualTo(reason);
+    assertThat(after.requestedAt()).isAfter(before.requestedAt());
+  }
+
+  /** Each row is a job as it stands, a reason that does not queue it, and its reason after. */
+  @ParameterizedTest
+  @CsvSource({
+    "QUEUED,  '',          NEEDED,      NEEDED",
+    "QUEUED,  '',          ADDED,       ADDED",
+    "QUEUED,  '',          RETRIED,     ADDED",
+    "QUEUED,  '',          REPUBLISHED, ADDED",
+    "RUNNING, '',          NEEDED,      NEEDED",
+    "RUNNING, '',          ADDED,       ADDED",
+    "RUNNING, '',          RETRIED,     ADDED",
+    "RUNNING, '',          REPUBLISHED, ADDED",
+    "BUILT,   '',          NEEDED,      ADDED",
+    "BUILT,   '',          ADDED,       ADDED",
+    "BUILT,   '',          RETRIED,     ADDED",
+    "FAILED,  UNAVAILABLE, NEEDED,      ADDED",
+    "FAILED,  UNAVAILABLE, ADDED,       ADDED",
+    "FAILED,  NO_FORMEX,   RETRIED,     ADDED"
+  })
+  void leavesAJobAsItIsWhenTheReasonDoesNotAsk(
+      Progress progress, String failure, Reason reason, Reason then) {
+    var celex = "3" + progress + failure + reason;
+    var before = job(celex, progress, failure);
+
+    assertThat(ingest.request(List.of(celex), Language.ENG, reason)).isEmpty();
+
     var after = ingest.progress(celex, Language.ENG).orElseThrow();
     assertThat(after.reason()).isEqualTo(then);
-    before.ifPresent(job -> {
-      if (queued) {
-        assertThat(after.requestedAt()).isAfter(job.requestedAt());
-      } else {
-        assertThat(after.requestedAt()).isEqualTo(job.requestedAt());
-        assertThat(after.progress()).isEqualTo(job.progress());
-      }
-    });
+    assertThat(after.requestedAt()).isEqualTo(before.requestedAt());
+    assertThat(after.progress()).isEqualTo(before.progress());
+  }
+
+  /** Stores a job of {@code celex} as it stands, an hour after it was asked for. */
+  private IngestProgress job(String celex, Progress progress, String failure) {
+    jdbc.sql(
+            """
+            insert into ingest_job (celex, language_code, progress, failure, attempts,
+              started_at, created_at, requested_at, reason, revision)
+            values (?, 'ENG', ?, nullif(?, ''), 1, now(), now() - interval '1 hour',
+              now() - interval '1 hour', 'ADDED', 1)
+            """)
+        .param(celex)
+        .param(progress.name())
+        .param(failure)
+        .update();
+    return ingest.progress(celex, Language.ENG).orElseThrow();
   }
 
   @Test

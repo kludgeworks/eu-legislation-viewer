@@ -174,13 +174,20 @@ public final class SparqlTerms {
    */
   record Usage(SortedSet<String> terms, SortedSet<String> undeclaredPrefixes) {
 
+    private static final char COMMENT_START = '#';
+
+    private static final char IRI_END = '>';
+
+    /** Starts an escape in a string literal. */
+    private static final char ESCAPE = '\\';
+
     static Usage of(String query) {
       var iris = new ArrayList<String>();
       var code = new StringBuilder();
       var i = 0;
       while (i < query.length()) {
         var c = query.charAt(i);
-        if (c == '#') {
+        if (c == COMMENT_START) {
           while (i < query.length() && query.charAt(i) != '\n') {
             i++;
           }
@@ -236,7 +243,7 @@ public final class SparqlTerms {
     private static int iriEnd(String query, int start) {
       for (var i = start + 1; i < query.length(); i++) {
         var c = query.charAt(i);
-        if (c == '>') {
+        if (c == IRI_END) {
           return i > start + 1 ? i : -1;
         }
         if (Character.isWhitespace(c) || "<\"|^`\\".indexOf(c) >= 0) {
@@ -252,7 +259,7 @@ public final class SparqlTerms {
       var delimiter = query.startsWith(String.valueOf(quote).repeat(3), start) ? 3 : 1;
       var i = start + delimiter;
       while (i < query.length()) {
-        if (query.charAt(i) == '\\') {
+        if (query.charAt(i) == ESCAPE) {
           i += 2;
         } else if (query.startsWith(String.valueOf(quote).repeat(delimiter), i)) {
           return i + delimiter;

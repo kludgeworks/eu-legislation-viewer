@@ -102,11 +102,13 @@ class ContentStreamsTest {
 
   /** A body whose connection is lost after its first bytes. */
   private static final class Broken extends InputStream {
+    private static final int BYTES_BEFORE_LOSS = 10;
+
     private int sent;
 
     @Override
     public int read() throws IOException {
-      if (sent++ < 10) {
+      if (sent++ < BYTES_BEFORE_LOSS) {
         return '<';
       }
       throw new IOException("connection reset");

@@ -29,26 +29,29 @@ import org.jspecify.annotations.Nullable;
 @ValueObject
 public record Location(String code) {
 
+  /** The eId name of a point. */
+  private static final String POINT = "pnt";
+
   /** The eId names for each code, in the order tried. */
   public static final Map<String, List<String>> NAMES =
       Map.ofEntries(
           Map.entry("AR", List.of("art")),
           Map.entry("PA", List.of("par")),
           Map.entry("ALN", List.of("sub", "unp")),
-          Map.entry("PO", List.of("pnt")),
-          Map.entry("PTA", List.of("pnt")),
-          Map.entry("PT", List.of("pnt")),
-          Map.entry("PTI", List.of("pnt")),
-          Map.entry("SCT", List.of("pnt", "sct", "level_SECTION", "level")),
-          Map.entry("SECTION", List.of("pnt", "sct", "level_SECTION", "level")),
-          Map.entry("SBS", List.of("pnt", "level")),
+          Map.entry("PO", List.of(POINT)),
+          Map.entry("PTA", List.of(POINT)),
+          Map.entry("PT", List.of(POINT)),
+          Map.entry("PTI", List.of(POINT)),
+          Map.entry("SCT", List.of(POINT, "sct", "level_SECTION", "level")),
+          Map.entry("SECTION", List.of(POINT, "sct", "level_SECTION", "level")),
+          Map.entry("SBS", List.of(POINT, "level")),
           Map.entry("PRT", List.of("prt", "level_PART", "level")),
           Map.entry("P", List.of("prt", "level_PART")),
           Map.entry("TIRE", List.of("idt")),
           Map.entry("AN", List.of("anx")),
           Map.entry("TIT", List.of("tis")),
           Map.entry("TIS", List.of("tis")),
-          Map.entry("CHA", List.of("cpt", "chp", "pnt", "level_CHAPTER")),
+          Map.entry("CHA", List.of("cpt", "chp", POINT, "level_CHAPTER")),
           Map.entry("APP", List.of("level_ATTACHMENT", "app")));
 
   /** Codes finer than our occurrences. The location is in the occurrence that contains them. */

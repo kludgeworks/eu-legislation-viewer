@@ -59,10 +59,10 @@ final class LaterNotes {
     if (outside(element)) {
       return;
     }
-    if ("footnotes".equals(element.name())) {
+    if (Element.FOOTNOTES.equals(element.name())) {
       for (var note : element.children()) {
         var eId = note.attribute("eId");
-        if (eId != null && "footnote".equals(note.name())) {
+        if (eId != null && Element.FOOTNOTE.equals(note.name())) {
           found.putIfAbsent(eId, note);
         }
       }
@@ -111,7 +111,7 @@ final class LaterNotes {
     if (outside(tree)) {
       return tree;
     }
-    var footnotes = "footnotes".equals(tree.name());
+    var footnotes = Element.FOOTNOTES.equals(tree.name());
     var children = new ArrayList<Element>(tree.children().size());
     var changed = false;
     for (var child : tree.children()) {
@@ -119,7 +119,7 @@ final class LaterNotes {
       Element placed;
       if (footnotes) {
         placed =
-            "footnote".equals(child.name()) && eId != null && notes.containsKey(eId)
+            Element.FOOTNOTE.equals(child.name()) && eId != null && notes.containsKey(eId)
                 ? shown(eId)
                 : child;
       } else {
@@ -174,7 +174,7 @@ final class LaterNotes {
   }
 
   private static boolean outside(Element element) {
-    return "deleted".equals(element.name())
+    return Element.KEPT_DELETIONS.equals(element.name())
         || "diff:del".equals(element.name())
         || element.attribute(ShownOccurrence.EARLIER) != null
         || element.attribute(ShownOccurrence.NOTES) != null;

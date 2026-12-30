@@ -26,7 +26,55 @@ class TablesTest {
   private static final Wording WORDING = ComparisonServices.get(Wording.class);
 
   @Test
-  void stampsLaterTextCoordinatesAndResolvesMultiRowColspanHeaders() {
+  void stampsLaterTextCoordinatesOnAnInsertedRow() {
+    var difference = headerTablesDifference();
+
+    assertThat(difference.proseEdited()).isFalse();
+    assertThat(difference.tables()).hasSize(1);
+    var table = difference.tables().getFirst();
+    assertThat(table.rows()).hasSize(2);
+
+    var insertedRow = table.rows().getFirst();
+    assertThat(insertedRow.kind()).isEqualTo(Kind.INSERTED);
+    assertThat(insertedRow.index().later()).isEqualTo(2);
+    assertThat(table.rowId(insertedRow)).isEqualTo("t0-r2");
+  }
+
+  @Test
+  void resolvesMultiRowColspanHeadersOfAChangedCell() {
+    var table = headerTablesDifference().tables().getFirst();
+
+    var changedRow = table.rows().get(1);
+    assertThat(changedRow.kind()).isEqualTo(Kind.CHANGED);
+    assertThat(changedRow.index().later()).isEqualTo(4);
+    assertThat(changedRow.index().earlier()).isEqualTo(3);
+    assertThat(changedRow.cells()).hasSize(1);
+    var changedCell = changedRow.cells().getFirst();
+    assertThat(table.cellId(changedRow, changedCell)).isEqualTo("t0-r4-c1");
+    assertThat(changedCell.column()).isEqualTo("Ethephon");
+    assertThat(changedCell.change()).isEqualTo(CellChange.CELL);
+    assertThat(changedCell.tags())
+        .containsExactly(new Difference.Tag("32026R0742", Modification.REPLACED, null));
+  }
+
+  @Test
+  void keepsTheStampsAfterTheUnchangedRowsAreCut() {
+    var difference = headerTablesDifference();
+
+    // Stamped attributes stay intact even after RowFolds cuts unchanged rows.
+    var kept = difference.kept();
+    var stampedCells =
+        descendants(kept.shown()).stream()
+            .filter(el ->
+                ("td".equals(el.name()) || "th".equals(el.name())) && el.attribute("cell") != null)
+            .map(el -> el.attribute("cell"))
+            .toList();
+    assertThat(stampedCells).contains("t0-r4-c1");
+    assertThat(stampedCells).contains("t0-r2-c0", "t0-r2-c1", "t0-r2-c2");
+  }
+
+  /** Returns the difference of two tables whose header has two rows. */
+  private static Difference headerTablesDifference() {
     var headerBand =
         List.of(
             headerRow(headerCell("Commodity", 1, 2), headerCell("Maximum limits", 2, 1)),
@@ -55,40 +103,7 @@ class TablesTest {
 
     var from = legalText(occurrence("anx_I", beforeTable));
     var to = legalText(occurrence("anx_I", afterTable));
-    var difference = Comparing.differences(DIFFER, from, to).differences().getFirst();
-
-    assertThat(difference.proseEdited()).isFalse();
-    assertThat(difference.tables()).hasSize(1);
-    var table = difference.tables().getFirst();
-    assertThat(table.rows()).hasSize(2);
-
-    var insertedRow = table.rows().getFirst();
-    assertThat(insertedRow.kind()).isEqualTo(Kind.INSERTED);
-    assertThat(insertedRow.index().later()).isEqualTo(2);
-    assertThat(table.rowId(insertedRow)).isEqualTo("t0-r2");
-
-    var changedRow = table.rows().get(1);
-    assertThat(changedRow.kind()).isEqualTo(Kind.CHANGED);
-    assertThat(changedRow.index().later()).isEqualTo(4);
-    assertThat(changedRow.index().earlier()).isEqualTo(3);
-    assertThat(changedRow.cells()).hasSize(1);
-    var changedCell = changedRow.cells().getFirst();
-    assertThat(table.cellId(changedRow, changedCell)).isEqualTo("t0-r4-c1");
-    assertThat(changedCell.column()).isEqualTo("Ethephon");
-    assertThat(changedCell.change()).isEqualTo(CellChange.CELL);
-    assertThat(changedCell.tags())
-        .containsExactly(new Difference.Tag("32026R0742", Modification.REPLACED, null));
-
-    // Stamped attributes stay intact even after RowFolds cuts unchanged rows.
-    var kept = difference.kept();
-    var stampedCells =
-        descendants(kept.shown()).stream()
-            .filter(el ->
-                ("td".equals(el.name()) || "th".equals(el.name())) && el.attribute("cell") != null)
-            .map(el -> el.attribute("cell"))
-            .toList();
-    assertThat(stampedCells).contains("t0-r4-c1");
-    assertThat(stampedCells).contains("t0-r2-c0", "t0-r2-c1", "t0-r2-c2");
+    return Comparing.differences(DIFFER, from, to).differences().getFirst();
   }
 
   @Test

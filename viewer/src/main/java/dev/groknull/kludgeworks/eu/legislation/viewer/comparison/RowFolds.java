@@ -83,9 +83,9 @@ public final class RowFolds {
   /** Adds the rows of {@code element}, through its row groups, to {@code rows}. */
   private static void rows(Element element, List<Element> rows) {
     for (var child : element.children()) {
-      if ("tr".equals(child.name())) {
+      if (Element.TABLE_ROW.equals(child.name())) {
         rows.add(child);
-      } else if ("rowGroup".equals(child.name())) {
+      } else if (Element.ROW_GROUP.equals(child.name())) {
         rows(child, rows);
       }
     }
@@ -100,10 +100,10 @@ public final class RowFolds {
 
   /** Adds the tables in {@code element} to {@code tables}, in order, but not those in a row. */
   private static void tables(Element element, List<Element> tables) {
-    if ("tr".equals(element.name())) {
+    if (Element.TABLE_ROW.equals(element.name())) {
       return;
     }
-    if ("table".equals(element.name())) {
+    if (Element.TABLE.equals(element.name())) {
       tables.add(element);
     }
     element.children().forEach(child -> tables(child, tables));
@@ -121,7 +121,7 @@ public final class RowFolds {
     private int row;
 
     Element occurrence(Element element) {
-      if ("table".equals(element.name())) {
+      if (Element.TABLE.equals(element.name())) {
         var number = tables++;
         if (hasFolds(element)) {
           return element;
@@ -145,13 +145,13 @@ public final class RowFolds {
       var children = new ArrayList<Element>();
       var rows = new ArrayList<Element>();
       for (var child : element.children()) {
-        if ("tr".equals(child.name())) {
+        if (Element.TABLE_ROW.equals(child.name())) {
           rows.add(child);
           continue;
         }
         children.addAll(folded(rows, table));
         rows.clear();
-        if ("rowGroup".equals(child.name())) {
+        if (Element.ROW_GROUP.equals(child.name())) {
           children.add(rowsOf(child, table));
         } else {
           children.add(occurrence(child));
@@ -242,7 +242,8 @@ public final class RowFolds {
   private static boolean hasFolds(Element table) {
     return table.children().stream()
         .anyMatch(child ->
-            FOLD.equals(child.name()) || ("rowGroup".equals(child.name()) && hasFolds(child)));
+            FOLD.equals(child.name())
+                || (Element.ROW_GROUP.equals(child.name()) && hasFolds(child)));
   }
 
   /**

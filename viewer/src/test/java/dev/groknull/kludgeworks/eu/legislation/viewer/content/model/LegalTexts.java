@@ -41,6 +41,8 @@ import net.sf.saxon.s9api.XdmNodeKind;
 public final class LegalTexts {
   public static final Processor SAXON = new Processor(false);
 
+  private static final String MEMO_OFF = "false";
+
   /** The texts that {@link #stored} has read, by name. An {@link Element} does not change. */
   private static final Map<String, Element> STORED = new ConcurrentHashMap<>();
 
@@ -74,7 +76,7 @@ public final class LegalTexts {
    */
   public static Element stored(String name) {
     // The run of tests per method (tools/testsperline) turns the memo off: each test runs its code.
-    if ("false".equals(System.getProperty("testsperline.memo"))) {
+    if (MEMO_OFF.equals(System.getProperty("testsperline.memo"))) {
       return read(name);
     }
     return STORED.computeIfAbsent(name, LegalTexts::read);

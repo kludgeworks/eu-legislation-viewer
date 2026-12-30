@@ -132,7 +132,14 @@ class TimelineTest {
     assertThatIllegalStateException().isThrownBy(() -> timeline.startingOn(day));
     assertThatIllegalStateException().isThrownBy(() -> timeline.predecessor(consolidated));
     assertThatIllegalStateException().isThrownBy(() -> timeline.successor(original));
+  }
 
+  @Test
+  void answersLookupsInALanguageOnTimelineWithSameDayVersions() {
+    var timeline = RecordedActs.act(new ActIdentifier("32013L0036")).timeline();
+    var day = LocalDate.of(2013, 7, 17);
+    var original = timeline.first();
+    var consolidated = timeline.versions().get(1);
     assertThat(VERSIONS.applicableOn(timeline, day, Language.ENG)).hasValue(consolidated);
     assertThat(VERSIONS.startingOn(timeline, day, Language.HRV)).hasValue(original);
     assertThat(VERSIONS.applicableOn(timeline, day, Language.GLE)).hasValue(original);

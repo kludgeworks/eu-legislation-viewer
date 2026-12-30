@@ -48,6 +48,9 @@ final class Edits {
    */
   static final String ONLY = "diff";
 
+  /** The value of {@link #ONLY} for what only the later text has. */
+  static final String ONLY_INSERTED = "ins";
+
   private final Wording wording;
   private final WordsOfAText words;
   private final ObjectProvider<Tables> tables;
@@ -105,7 +108,7 @@ final class Edits {
     for (int a = 0; a <= after.size(); a++) {
       for (var _ : deletes.getOrDefault(a, List.of())) {
         var was = before.get(b++);
-        if ("table".equals(was.name())) {
+        if (Element.TABLE.equals(was.name())) {
           var diffed = editor.deleted(earlierTable++, laterTable, was);
           blocks.delete(a, diffed.edited(), b - 1);
           tables.add(diffed.table());
@@ -120,7 +123,7 @@ final class Edits {
       var ch = changes.get(a);
       var ins = inserts.get(a);
       if (ins != null) {
-        if ("table".equals(is.name())) {
+        if (Element.TABLE.equals(is.name())) {
           var diffed = editor.inserted(laterTable++, is);
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
@@ -129,7 +132,7 @@ final class Edits {
         }
       } else if (ch != null) {
         var was = before.get(b++);
-        if ("table".equals(was.name()) && "table".equals(is.name())) {
+        if (Element.TABLE.equals(was.name()) && Element.TABLE.equals(is.name())) {
           var diffed = editor.diff(laterTable++, earlierTable++, was, is);
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
@@ -141,10 +144,10 @@ final class Edits {
         }
       } else {
         var was = before.get(b++);
-        if ("table".equals(was.name())) {
+        if (Element.TABLE.equals(was.name())) {
           earlierTable++;
         }
-        if ("table".equals(is.name())) {
+        if (Element.TABLE.equals(is.name())) {
           laterTable++;
         }
       }
@@ -168,7 +171,7 @@ final class Edits {
     var said = new ArrayList<String>();
     for (var block : occurrence.blocks()) {
       var matched = wording.matched(block);
-      said.add("num".equals(block.name()) ? words.num(matched) : matched);
+      said.add(Element.NUMBER.equals(block.name()) ? words.num(matched) : matched);
     }
     occurrence.footnotes().forEach(footnote -> said.add("footnote:" + wording.matched(footnote)));
     return said;
@@ -215,7 +218,7 @@ final class Edits {
    * </ul>
    */
   private Edited pieces(Element from, Element to) {
-    if ("table".equals(from.name()) && "table".equals(to.name())) {
+    if (Element.TABLE.equals(from.name()) && Element.TABLE.equals(to.name())) {
       // The editor of tables also uses this editor: get it here, not in the constructor.
       return tables.getObject().diff(0, 0, from, to).edited();
     }
@@ -302,7 +305,7 @@ final class Edits {
     var count = 0;
     for (var i = from; i < to; i++) {
       var piece = pieces.get(i);
-      if ("figure".equals(piece.name())) {
+      if (Element.FIGURE.equals(piece.name())) {
         count +=
             words.wordsOfAFigure(
                 WhatCountsAsADifference.figureHasFile(piece),
@@ -323,8 +326,8 @@ final class Edits {
     var pieces = new ArrayList<Element>();
     wording.collect(element, tokens, pieces);
     var words = words(wording.said(tokens), pieces, 0, tokens.size());
-    var marker = INSERTED.equals(edit) ? "ins" : "del";
-    if ("figure".equals(element.name())) {
+    var marker = INSERTED.equals(edit) ? ONLY_INSERTED : "del";
+    if (Element.FIGURE.equals(element.name())) {
       var wrapped = Runs.wrap(edit, only(element, marker));
       return INSERTED.equals(edit) ? new Edited(wrapped, words, 0) : new Edited(wrapped, 0, words);
     }
@@ -339,7 +342,8 @@ final class Edits {
    * #ONLY}.
    */
   private static Element only(Element element, String value) {
-    if ("footnote".equals(element.name()) || "footnoteRef".equals(element.name())) {
+    if (Element.FOOTNOTE.equals(element.name())
+        || Element.FOOTNOTE_REFERENCE.equals(element.name())) {
       var attributes = new HashMap<>(element.attributes());
       attributes.put(ONLY, value);
       return new Element(element.name(), attributes, element.children(), element.text());
@@ -359,12 +363,12 @@ final class Edits {
   }
 
   private Element referring(Element element, Set<String> enclosing, boolean inTable) {
-    if ("footnoteRef".equals(element.name())) {
+    if (Element.FOOTNOTE_REFERENCE.equals(element.name())) {
       return element.attribute(ONLY) == null && enclosing.contains(element.attribute("href"))
-          ? only(element, "ins")
+          ? only(element, ONLY_INSERTED)
           : element;
     }
-    if ("footnotes".equals(element.name()) || "deleted".equals(element.name())) {
+    if (Element.FOOTNOTES.equals(element.name()) || Element.KEPT_DELETIONS.equals(element.name())) {
       return element;
     }
     var inserted =
@@ -398,10 +402,10 @@ final class Edits {
       }
       for (var footnote : child.children()) {
         var eId = footnote.attribute("eId");
-        if (!"footnote".equals(footnote.name()) || eId == null) {
+        if (!Element.FOOTNOTE.equals(footnote.name()) || eId == null) {
           continue;
         }
-        if ("ins".equals(footnote.attribute(ONLY))) {
+        if (ONLY_INSERTED.equals(footnote.attribute(ONLY))) {
           inserted.put("#" + eId, wording.matched(footnote));
         } else {
           before.add(wording.matched(footnote));

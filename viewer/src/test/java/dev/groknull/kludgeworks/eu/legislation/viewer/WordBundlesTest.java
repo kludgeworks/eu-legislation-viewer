@@ -33,6 +33,10 @@ import org.junit.jupiter.api.Test;
 @NullMarked
 class WordBundlesTest {
 
+  private static final String RESOURCES_JAR = "BOOT-INF/lib/viewer-resources.jar";
+  private static final String WORDS_FILE = "words.properties";
+  private static final String SCRIPTS_FILE = "scripts.properties";
+
   // the jar's runfiles path, from the test's BUILD file
   private static final String JAR = Objects.requireNonNull(System.getProperty("viewer.jar"));
   private static final Pattern JS_LITERAL = Pattern.compile("\"([^\"\\\\\\n]*)\"|'([^'\\\\\\n]*)'");
@@ -64,7 +68,7 @@ class WordBundlesTest {
           if (isApplicationClass(className)) {
             readClassStrings(app.getInputStream(entry).readAllBytes(), classes);
           }
-        } else if ("BOOT-INF/lib/viewer-resources.jar".equals(name)) {
+        } else if (RESOURCES_JAR.equals(name)) {
           try (var resources = new ZipInputStream(app.getInputStream(entry))) {
             scanResourcesJar(resources, words, scripts, js, says);
           }
@@ -160,9 +164,9 @@ class WordBundlesTest {
         entry != null;
         entry = resources.getNextEntry()) {
       var name = entry.getName();
-      if ("words.properties".equals(name)) {
+      if (WORDS_FILE.equals(name)) {
         words.load(new InputStreamReader(resources, StandardCharsets.UTF_8));
-      } else if ("scripts.properties".equals(name)) {
+      } else if (SCRIPTS_FILE.equals(name)) {
         scripts.load(new InputStreamReader(resources, StandardCharsets.UTF_8));
       } else if (name.startsWith("static/js/") && name.endsWith(".js")) {
         var source = new String(resources.readAllBytes(), StandardCharsets.UTF_8);

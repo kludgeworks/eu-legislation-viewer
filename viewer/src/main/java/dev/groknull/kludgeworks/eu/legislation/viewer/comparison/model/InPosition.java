@@ -143,7 +143,7 @@ public class InPosition {
       }
       var children = new ArrayList<Element>();
       for (var child : shown.children()) {
-        if ("deleted".equals(child.name())
+        if (Element.KEPT_DELETIONS.equals(child.name())
             || child.attribute(ShownOccurrence.EARLIER) != null
             || child.attribute(ShownOccurrence.NOTES) != null
             || Occurrences.block(child)) {
@@ -195,7 +195,7 @@ public class InPosition {
         return;
       }
       int at = children.size();
-      while (at > 0 && "footnotes".equals(children.get(at - 1).name())) {
+      while (at > 0 && Element.FOOTNOTES.equals(children.get(at - 1).name())) {
         at--;
       }
       var added = new ArrayList<Element>();
@@ -249,7 +249,7 @@ public class InPosition {
         deleted.add(edits.removeFirst());
         edited = edits.peekFirst();
       }
-      if ("deleted".equals(child.name())) {
+      if (Element.KEPT_DELETIONS.equals(child.name())) {
         children.add(child);
         continue;
       }

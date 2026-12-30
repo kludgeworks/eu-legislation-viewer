@@ -18,6 +18,9 @@ import org.jspecify.annotations.Nullable;
  * <p>{@code RowElement.kt} renders each row with Compose HTML.
  */
 @NullMarked
+// The repeated literals are the HTML names div, span and class. Each row reads as the HTML that it
+// writes, and a constant for a name would hide that.
+@SuppressWarnings("PMD.AvoidDuplicateLiterals")
 final class Rows {
 
   /** What a row writes for an element. */

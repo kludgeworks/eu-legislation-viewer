@@ -36,6 +36,10 @@ import org.jspecify.annotations.Nullable;
  * often as needed.
  */
 public final class ErrorProneAction {
+
+  /** The javac option that makes a warning fail the build. */
+  private static final String WARNINGS_AS_ERRORS = "-Werror";
+
   private static final Pattern COMMA = Pattern.compile(",");
   private static final Pattern CHECK = Pattern.compile("^\\[([A-Za-z0-9_ ]+)\\] ", Pattern.DOTALL);
   private static final Path ROOT = Path.of("").toAbsolutePath();
@@ -120,7 +124,7 @@ public final class ErrorProneAction {
     for (String opt : javacopts) {
       if (opt.startsWith("-Xep")) {
         plugin.add(opt);
-      } else if ("-Werror".equals(opt)) {
+      } else if (WARNINGS_AS_ERRORS.equals(opt)) {
         werror = true;
       } else {
         options.add(opt);

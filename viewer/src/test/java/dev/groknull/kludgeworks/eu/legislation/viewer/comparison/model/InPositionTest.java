@@ -53,12 +53,17 @@ class InPositionTest {
                     && Objects.equals(before.where().stands(), d.where().stands()))
             .toList();
     assertThat(together.getFirst()).isEqualTo(before);
-    for (int i = 0; i < together.size(); i++) {
-      var lastOfDeletion = elements(marked(tree, differences, together.get(i))).toList().getLast();
-      var following =
-          i + 1 < together.size() ? marked(tree, differences, together.get(i + 1)) : next;
-      assertThat(all.get(following)).isEqualTo(Objects.requireNonNull(all.get(lastOfDeletion)) + 1);
-    }
+    var following =
+        Stream.concat(
+                together.stream().skip(1).map(d -> marked(tree, differences, d)), Stream.of(next))
+            .map(all::get)
+            .toList();
+    var afterEachDeletion =
+        together.stream()
+            .map(d -> elements(marked(tree, differences, d)).toList().getLast())
+            .map(last -> Objects.requireNonNull(all.get(last)) + 1)
+            .toList();
+    assertThat(following).containsExactlyElementsOf(afterEachDeletion);
     var lastOfPrevious = elements(previous).toList().getLast();
     assertThat(all.get(marked(tree, differences, after)))
         .isEqualTo(Objects.requireNonNull(all.get(lastOfPrevious)) + 1);

@@ -28,16 +28,7 @@ class TiffWebpRendererTest {
 
   @Test
   void rendersGrayscaleAndRgbTiffsAsLosslessWebp() throws IOException {
-    var rgb = new BufferedImage(120, 80, BufferedImage.TYPE_INT_RGB);
-    var graphics = rgb.createGraphics();
-    try {
-      graphics.setColor(Color.WHITE);
-      graphics.fillRect(0, 0, 120, 80);
-      graphics.setColor(new Color(12, 34, 56));
-      graphics.fillRect(10, 10, 40, 20);
-    } finally {
-      graphics.dispose();
-    }
+    var rgb = rgbWithARectangle();
 
     var rendered = renderer.render(tiffBytes(rgb), Variant.PREVIEW);
 
@@ -78,13 +69,7 @@ class TiffWebpRendererTest {
       int expectedWidth,
       int expectedHeight)
       throws IOException {
-    var image =
-        new BufferedImage(
-            width,
-            height,
-            "RGB".equals(type) ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_BYTE_BINARY);
-    var tiff =
-        dpiX == null || dpiY == null ? tiffBytes(image) : tiffBytesWithDpi(image, dpiX, dpiY);
+    var tiff = tiff(image(type, width, height), dpiX, dpiY);
 
     var rendered = renderer.render(tiff, variant);
 
@@ -99,6 +84,32 @@ class TiffWebpRendererTest {
     assertThatThrownBy(() -> renderer.render(oversizedHeader, Variant.PREVIEW))
         .isInstanceOf(ImageGoneException.class)
         .hasMessageContaining("exceeds limit");
+  }
+
+  private static BufferedImage rgbWithARectangle() {
+    var rgb = new BufferedImage(120, 80, BufferedImage.TYPE_INT_RGB);
+    var graphics = rgb.createGraphics();
+    try {
+      graphics.setColor(Color.WHITE);
+      graphics.fillRect(0, 0, 120, 80);
+      graphics.setColor(new Color(12, 34, 56));
+      graphics.fillRect(10, 10, 40, 20);
+    } finally {
+      graphics.dispose();
+    }
+    return rgb;
+  }
+
+  private static BufferedImage image(String type, int width, int height) {
+    return new BufferedImage(
+        width,
+        height,
+        "RGB".equals(type) ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_BYTE_BINARY);
+  }
+
+  private static byte[] tiff(BufferedImage image, @Nullable Double dpiX, @Nullable Double dpiY)
+      throws IOException {
+    return dpiX == null || dpiY == null ? tiffBytes(image) : tiffBytesWithDpi(image, dpiX, dpiY);
   }
 
   private static byte[] tiffBytes(BufferedImage image) throws IOException {

@@ -25,6 +25,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.StringReader;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +40,7 @@ import net.sf.saxon.s9api.SaxonApiException;
 import net.sf.saxon.s9api.XdmAtomicValue;
 import net.sf.saxon.s9api.XdmDestination;
 import net.sf.saxon.s9api.XdmNode;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -74,6 +76,15 @@ class ComparisonsModuleIT {
   @Autowired GenericContainer<?> valkeyContainer;
   @Autowired TransactionTemplate transaction;
   @Autowired EventPublicationRegistry publications;
+
+  /** What a test changed outside its own texts, to be put back after it. */
+  private final List<Runnable> undo = new ArrayList<>();
+
+  @AfterEach
+  void putsBackWhatTheTestChanged() {
+    undo.forEach(Runnable::run);
+    undo.clear();
+  }
 
   @Test
   void worksOutAComparisonTheFirstTimeAndKeepsIt() {
@@ -173,26 +184,23 @@ class ComparisonsModuleIT {
     assertThat(comparisons.between(march, october)).isPresent();
     var versions = versions(act, Map.of(JANUARY, january, MARCH, march, OCTOBER, october));
     var whole = List.of(key(january, march), key(march, october));
-    try {
-      // The kept comparisons can no longer be read whole. Their indexes are kept apart.
-      whole.forEach(key -> valkey.opsForValue().set(key, "not zstd"));
+    undo.add(() -> valkey.delete(whole));
+    // The kept comparisons can no longer be read whole. Their indexes are kept apart.
+    whole.forEach(key -> valkey.opsForValue().set(key, "not zstd"));
 
-      var steps =
-          comparisons.tableSteps(
-              versions.timeline(),
-              versions.preparation().texts(),
-              version(act, JANUARY),
-              version(act, OCTOBER));
+    var steps =
+        comparisons.tableSteps(
+            versions.timeline(),
+            versions.preparation().texts(),
+            version(act, JANUARY),
+            version(act, OCTOBER));
 
-      assertThat(steps)
-          .extracting(step -> step.from().celex(), step -> step.to().celex())
-          .containsExactly(tuple(JANUARY, MARCH), tuple(MARCH, OCTOBER));
-      // Comparing again would have written them
-      assertThat(whole)
-          .allSatisfy(key -> assertThat(valkey.opsForValue().get(key)).isEqualTo("not zstd"));
-    } finally {
-      valkey.delete(whole);
-    }
+    assertThat(steps)
+        .extracting(step -> step.from().celex(), step -> step.to().celex())
+        .containsExactly(tuple(JANUARY, MARCH), tuple(MARCH, OCTOBER));
+    // Comparing again would have written them
+    assertThat(whole)
+        .allSatisfy(key -> assertThat(valkey.opsForValue().get(key)).isEqualTo("not zstd"));
   }
 
   @Test
@@ -215,11 +223,9 @@ class ComparisonsModuleIT {
     var docker = valkeyContainer.getDockerClient();
     // Paused, not stopped: a stopped container comes back on another port
     docker.pauseContainerCmd(valkeyContainer.getContainerId()).exec();
-    try {
-      assertThat(comparisons.between(march, october).orElseThrow().differences()).hasSize(6);
-    } finally {
-      docker.unpauseContainerCmd(valkeyContainer.getContainerId()).exec();
-    }
+    undo.add(() -> docker.unpauseContainerCmd(valkeyContainer.getContainerId()).exec());
+
+    assertThat(comparisons.between(march, october).orElseThrow().differences()).hasSize(6);
   }
 
   @Test

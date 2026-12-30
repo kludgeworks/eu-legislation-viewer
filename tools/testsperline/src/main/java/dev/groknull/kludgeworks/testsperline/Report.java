@@ -37,6 +37,7 @@ record Report(
       "A hit is not a check: a test that runs a method does not by this check what the method"
           + " does. A flag is not a reason to delete a test.";
   private static final int TOP = 30;
+  private static final String FIXTURE = "fixture";
 
   /** The tests (not the starts of test classes), the starts, and the methods hit of all. */
   record Totals(int tests, int classStarts, long methodsHit, int methods) {}
@@ -69,7 +70,7 @@ record Report(
     static Counts of(Runs runs) {
       var counts = new Counts(new HashMap<>(), new HashMap<>());
       for (var test : runs.tests().values()) {
-        if (!"fixture".equals(test.kind())) {
+        if (!FIXTURE.equals(test.kind())) {
           test.hits()
               .methods()
               .forEach(m -> counts.tests().computeIfAbsent(m, k -> new ArrayList<>()).add(test));
@@ -118,10 +119,10 @@ record Report(
         .forEach(t -> exampleLines.addAll(t.hits().lines()));
     var tests = new ArrayList<TestRow>();
     for (var test : first.tests().values()) {
-      var only = "fixture".equals(test.kind()) ? List.<String>of() : counts.only(test);
+      var only = FIXTURE.equals(test.kind()) ? List.<String>of() : counts.only(test);
       var again = second == null ? null : second.tests().get(test.name());
       var otherOnly =
-          other == null || "fixture".equals(test.kind())
+          other == null || FIXTURE.equals(test.kind())
               ? only
               : again == null ? List.<String>of() : other.only(again);
       tests.add(
@@ -132,7 +133,7 @@ record Report(
               test.hits().methods().size(),
               only,
               otherOnly.equals(only) ? null : otherOnly,
-              !Set.of("feature", "known-bugs", "fixture").contains(test.kind())
+              !Set.of("feature", "known-bugs", FIXTURE).contains(test.kind())
                   ? !test.hits().lines().isEmpty() && exampleLines.containsAll(test.hits().lines())
                   : null));
     }
@@ -141,7 +142,7 @@ record Report(
     if (second != null) {
       failures(second, "second", failed);
     }
-    var starts = (int) tests.stream().filter(t -> "fixture".equals(t.kind())).count();
+    var starts = (int) tests.stream().filter(t -> FIXTURE.equals(t.kind())).count();
     var totals =
         new Totals(
             tests.size() - starts,
@@ -172,7 +173,7 @@ record Report(
   }
 
   String markdown() {
-    var real = tests.stream().filter(t -> !"fixture".equals(t.kind())).toList();
+    var real = tests.stream().filter(t -> !FIXTURE.equals(t.kind())).toList();
     var text = new StringBuilder();
     line(text, "# Tests per method: %s%n", module);
     if (failed.isEmpty()) {

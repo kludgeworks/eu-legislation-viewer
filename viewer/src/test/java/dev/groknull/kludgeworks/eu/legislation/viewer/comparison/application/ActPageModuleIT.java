@@ -78,8 +78,14 @@ class ActPageModuleIT {
     assertThat(page.title()).isEqualTo(RecordedActs.act(AVSEC).title(ENGLISH).orElseThrow());
     assertThat(page.eurLex().toString()).endsWith("/eli/reg_impl/2015/1998/oj/eng");
     assertThat(page.languages()).contains(Language.ENG, Language.NLD);
-    assertThat(page.amendingActs().getFirst().adopted()).isTrue();
-    assertThat(page.amendingActs().getLast().reference().cited()).isEqualTo("2026/449");
+    assertThat(page.unamended()).isFalse();
+    assertThat(page.corrigenda()).isEmpty();
+  }
+
+  @Test
+  void selectsTheLastActWithItsTitleAndItsClauses() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+
     assertThat(page.amendingActs())
         .filteredOn(ActPage.ActLine::selected)
         .containsExactly(page.selected());
@@ -96,6 +102,14 @@ class ActPageModuleIT {
               .extracting(ActDate.Provision::cited)
               .containsExactly("Article 2");
         });
+  }
+
+  @Test
+  void listsTheAmendingActsWithTheirDays() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+
+    assertThat(page.amendingActs().getFirst().adopted()).isTrue();
+    assertThat(page.amendingActs().getLast().reference().cited()).isEqualTo("2026/449");
     assertThat(page.amendingActs().get(1).entryIntoForce())
         .isEqualTo(LocalDate.parse("2016-01-11"));
     assertThat(page.amendingActs().get(1).appliesFrom()).isEqualTo(LocalDate.parse("2016-02-29"));
@@ -109,8 +123,11 @@ class ActPageModuleIT {
               .extracting(ActDate.Provision::cited)
               .containsExactly("Article 3");
         });
-    assertThat(page.unamended()).isFalse();
-    assertThat(page.corrigenda()).isEmpty();
+  }
+
+  @Test
+  void findsTheChangesWithTheirActsDaysAndLinks() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
 
     // One inserted level has points 12.9.3.14 to 12.9.3.16: the rule same-acts-one-difference.
     assertThat(page.changes()).hasSize(71).allMatch(ActPage.Change::counts);
@@ -167,6 +184,13 @@ class ActPageModuleIT {
     assertThat(opened.after()).isNotNull();
     assertThat(Objects.requireNonNull(opened.before()).toString()).doesNotContain("diff:");
     assertThat(Objects.requireNonNull(opened.after()).toString()).doesNotContain("diff:");
+  }
+
+  @Test
+  void namesTheActThatMadeAChangeAndItsClause() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+
+    var opened = pages.change(page, POINT_C).orElseThrow();
     assertThat(opened.change().madeBy())
         .singleElement()
         .satisfies(by -> {
@@ -177,6 +201,13 @@ class ActPageModuleIT {
               .extracting(ActDate.Provision::cited)
               .containsExactly("Article 2");
         });
+  }
+
+  @Test
+  void givesTheHistoryOfTheProvisionOfAChange() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var opened = pages.change(page, POINT_C).orElseThrow();
+
     var history = pages.history(page, new ProvisionId.Occurrence(POINT_C.eId())).orElseThrow();
     assertThat(history.citation()).isEqualTo(opened.citation());
     assertThat(history.changes())
@@ -193,6 +224,15 @@ class ActPageModuleIT {
                 assertThat(applies.applying())
                     .isInstanceOfSatisfying(
                         Applying.From.class, from -> assertThat(from.day()).isEqualTo(OCTOBER)));
+  }
+
+  @Test
+  void opensFromTheHistoryTheSameChange() {
+    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var opened = pages.change(page, POINT_C).orElseThrow();
+    var history = pages.history(page, new ProvisionId.Occurrence(POINT_C.eId())).orElseThrow();
+    var latest = history.changes().getFirst();
+
     assertThat(pages.historicalChange(page, history, latest))
         .hasValueSatisfying(change -> {
           assertThat(change.citation()).isEqualTo(opened.citation());

@@ -137,9 +137,9 @@ public final class PublicTexts {
   private List<Block> conclusions(Element conclusions) {
     var blocks = new ArrayList<Block>();
     for (var child : conclusions.children()) {
-      if ("signature".equals(child.name())) {
+      if (Element.SIGNATURE.equals(child.name())) {
         for (var line : child.children()) {
-          if ("placeAndDate".equals(line.name())) {
+          if (Element.PLACE_AND_DATE.equals(line.name())) {
             blocks.add(RunningText.text(line.children(), List.of()));
           } else {
             line.children().stream()
@@ -157,14 +157,14 @@ public final class PublicTexts {
   private List<Footnote> footnotes(Element footnotes) {
     var found = new ArrayList<Footnote>();
     for (var child : footnotes.children()) {
-      if ("footnote".equals(child.name())) {
+      if (Element.FOOTNOTE.equals(child.name())) {
         found.add(footnote(child, List.of()));
       } else {
         // The footnotes of the text that an amendment deleted, under the tags of the acts that
         // deleted them
         var deletedBy = tags(child);
         child.children().stream()
-            .filter(footnote -> "footnote".equals(footnote.name()))
+            .filter(footnote -> Element.FOOTNOTE.equals(footnote.name()))
             .forEach(footnote -> found.add(footnote(footnote, deletedBy)));
       }
     }
@@ -337,20 +337,20 @@ public final class PublicTexts {
 
   private static List<Tag> tags(Element element) {
     return element.children().stream()
-        .filter(child -> "tag".equals(child.name()))
+        .filter(child -> Element.TAG.equals(child.name()))
         .map(tag -> new Tag(attribute(tag, "amendingAct"), attribute(tag, "modification")))
         .toList();
   }
 
   private static List<Element> withoutTags(Element element) {
-    return element.children().stream().filter(child -> !"tag".equals(child.name())).toList();
+    return element.children().stream().filter(child -> !Element.TAG.equals(child.name())).toList();
   }
 
   /** Returns the blocks of an element, without its tag, heading and caption. */
   private static List<Element> withoutParts(Element element) {
     return element.children().stream()
         .filter(child ->
-            !"tag".equals(child.name())
+            !Element.TAG.equals(child.name())
                 && !"heading".equals(child.name())
                 && !"caption".equals(child.name()))
         .toList();
@@ -363,7 +363,7 @@ public final class PublicTexts {
 
   /** Adds the eIds of the footnotes that {@code element} refers to, in order. */
   private static void references(Element element, Set<String> eIds) {
-    if ("footnoteRef".equals(element.name())) {
+    if (Element.FOOTNOTE_REFERENCE.equals(element.name())) {
       eIds.add(attribute(element, "href").substring(1));
     }
     element.children().forEach(child -> references(child, eIds));
@@ -374,11 +374,11 @@ public final class PublicTexts {
    * group gets the tags of the acts that deleted it.
    */
   private void allFootnotes(Element element, List<Tag> deletedBy, Map<String, Footnote> footnotes) {
-    if ("footnote".equals(element.name())) {
+    if (Element.FOOTNOTE.equals(element.name())) {
       footnotes.put(attribute(element, "eId"), footnote(element, deletedBy));
       return;
     }
-    var inside = "deleted".equals(element.name()) ? tags(element) : deletedBy;
+    var inside = Element.KEPT_DELETIONS.equals(element.name()) ? tags(element) : deletedBy;
     element.children().forEach(child -> allFootnotes(child, inside, footnotes));
   }
 }

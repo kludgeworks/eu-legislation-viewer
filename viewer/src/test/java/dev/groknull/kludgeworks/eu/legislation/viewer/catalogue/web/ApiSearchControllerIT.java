@@ -38,7 +38,7 @@ class ApiSearchControllerIT {
   }
 
   @Test
-  void givesTheActsThatTheWordsFindTheClosestMatchFirst() throws UnsupportedEncodingException {
+  void saysWhatWasSearchedForAndHowToPage() throws UnsupportedEncodingException {
     var answer = json(mvc.get().uri("/api/acts?q=Aviation, security!").exchange());
 
     assertThat(texts(answer.at("/words"), "")).containsExactly("aviation", "security");
@@ -46,15 +46,21 @@ class ApiSearchControllerIT {
     assertThat(answer.at("/page").asInt()).isEqualTo(1);
     assertThat(answer.at("/size").asInt()).isEqualTo(20);
     assertThat(answer.at("/more").asBoolean()).isFalse();
-    assertThat(texts(answer.at("/acts"), "/celex")).containsExactly("32015R1998", "32026R0449");
-    assertThat(answer.at("/acts/0/eli").asString()).isEqualTo("reg_impl/2015/1998");
-    assertThat(answer.at("/acts/0/amends")).isEmpty();
-    assertThat(texts(answer.at("/acts/1/amends"), "/celex")).containsExactly("32015R1998");
     assertThat(answer.at("/_links/self/href").asString())
         .startsWith("http://localhost/api/acts?q=")
         .endsWith("&type=all&page=1");
     assertThat(answer.at("/_links/next").isMissingNode()).isTrue();
     assertThat(answer.at("/_links/prev").isMissingNode()).isTrue();
+  }
+
+  @Test
+  void givesTheClosestMatchFirst() throws UnsupportedEncodingException {
+    var answer = json(mvc.get().uri("/api/acts?q=Aviation, security!").exchange());
+
+    assertThat(texts(answer.at("/acts"), "/celex")).containsExactly("32015R1998", "32026R0449");
+    assertThat(answer.at("/acts/0/eli").asString()).isEqualTo("reg_impl/2015/1998");
+    assertThat(answer.at("/acts/0/amends")).isEmpty();
+    assertThat(texts(answer.at("/acts/1/amends"), "/celex")).containsExactly("32015R1998");
   }
 
   @Test

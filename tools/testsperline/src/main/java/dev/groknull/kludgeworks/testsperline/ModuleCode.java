@@ -139,10 +139,14 @@ final class ModuleCode {
     return hit;
   }
 
+  private static final String CLASS_INITIALIZER = "<clinit>";
+  // In the name of a lambda, the method around it when that is the static initializer.
+  private static final String STATIC_LAMBDA = "static";
+
   /** The method that a method counts with: itself, or for a lambda the method around it. */
   private static Optional<IMethodCoverage> enclosing(
       IMethodCoverage method, Collection<IMethodCoverage> all) {
-    if ("<clinit>".equals(method.getName())) {
+    if (CLASS_INITIALIZER.equals(method.getName())) {
       return Optional.empty();
     }
     var java = JAVA_LAMBDA.matcher(method.getName());
@@ -155,7 +159,7 @@ final class ModuleCode {
     } else {
       return Optional.of(method);
     }
-    if ("static".equals(around)) {
+    if (STATIC_LAMBDA.equals(around)) {
       return Optional.empty();
     }
     var named = all.stream().filter(m -> m.getName().equals(around)).toList();

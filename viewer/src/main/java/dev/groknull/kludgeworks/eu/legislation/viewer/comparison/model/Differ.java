@@ -133,11 +133,11 @@ public final class Differ {
    * preface and its body, so the search stops there.
    */
   private static boolean preamble(Element text) {
-    if ("preamble".equals(text.name())) {
+    if (Element.PREAMBLE.equals(text.name())) {
       return Occurrences.holdsOccurrences(text);
     }
     for (var child : text.children()) {
-      if ("preamble".equals(child.name()) && Occurrences.holdsOccurrences(child)) {
+      if (Element.PREAMBLE.equals(child.name()) && Occurrences.holdsOccurrences(child)) {
         return true;
       }
     }
@@ -148,7 +148,7 @@ public final class Differ {
   private static Element withoutPreamble(Element element) {
     var children = new ArrayList<Element>();
     for (var child : element.children()) {
-      if (!"preamble".equals(child.name())) {
+      if (!Element.PREAMBLE.equals(child.name())) {
         children.add(withoutPreamble(child));
       }
     }

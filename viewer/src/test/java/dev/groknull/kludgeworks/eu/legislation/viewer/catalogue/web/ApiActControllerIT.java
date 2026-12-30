@@ -86,7 +86,7 @@ class ApiActControllerIT {
   }
 
   @Test
-  void showsTheActWithLinksToItsVersionsAndToTheLawOnADate() throws UnsupportedEncodingException {
+  void showsTheAct() throws UnsupportedEncodingException {
     var result = mvc.get().uri("/api/acts/32015R1998").accept(MediaTypes.HAL_JSON).exchange();
     assertThat(result).hasStatusOk().hasContentType(MediaTypes.HAL_JSON);
     var act = json(result);
@@ -97,6 +97,12 @@ class ApiActControllerIT {
     assertThat(act.at("/titles/eng").asString()).startsWith("Commission Implementing Regulation");
     assertThat(act.at("/dateOfDocument").asString()).isEqualTo("2015-11-09");
     assertThat(act.at("/inForce").asBoolean()).isTrue();
+  }
+
+  @Test
+  void linksTheActToItsVersionsAndToTheLawOnADate() throws UnsupportedEncodingException {
+    var act = json(mvc.get().uri("/api/acts/32015R1998").accept(MediaTypes.HAL_JSON).exchange());
+
     assertThat(act.at("/_links/self/href").asString()).isEqualTo(ACT);
     assertThat(act.at("/_links/version-history/href").asString()).isEqualTo(ACT + "/versions");
     assertThat(act.at("/_links/av:on/href").asString()).isEqualTo(ACT + "/on/{day}");

@@ -29,24 +29,16 @@
   <rule ref="category/java/errorprone.xml">
     <!-- In Java records and modern accessors, field names intentionally match accessor method names -->
     <exclude name="AvoidFieldNameMatchingMethodName" />
-    <!-- Short common domain identifiers and test string literals do not warrant indirection via constants -->
-    <exclude name="AvoidDuplicateLiterals" />
     <!-- In service and job boundaries, catching RuntimeException to wrap or report unhandled failures is intentional -->
     <exclude name="AvoidCatchingGenericException" />
     <!-- Exception classes are never serialized across JVMs; Picnic Error Prone discourages serialVersionUID -->
     <exclude name="MissingSerialVersionUID" />
-    <!-- Numbers like 0, 1, 2 in size/index condition checks are clear in context -->
-    <exclude name="AvoidLiteralsInIfCondition" />
   </rule>
 
   <!-- Best Practices rules -->
   <rule ref="category/java/bestpractices.xml">
     <!-- SLF4J parameterized logging handles lazy message construction; log level guards are redundant for standard logs -->
     <exclude name="GuardLogStatement" />
-    <!-- Modern unit and integration tests with AssertJ frequently contain multiple related assertions -->
-    <exclude name="UnitTestContainsTooManyAsserts" />
-    <!-- New in PMD 7.30.0. Off until the owner decides: see the report of the findings -->
-    <exclude name="ControlFlowInTest" />
   </rule>
 
   <!-- A lexical scanner advances the loop counter in the body when it matches a pair of tokens. -->
@@ -93,6 +85,29 @@
   <rule ref="category/java/bestpractices.xml/SystemPrintln">
     <properties>
       <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|Tests|IT|Fixtures|TestLib|TestSupport|KnownBugs)\.java$') or matches(pmd:fileName(),'^(RenderTexts|ConvertTexts|UpdateExpected|ModuleDocumentation)\.java$') or matches(ancestor::CompilationUnit/PackageDeclaration/@Name,'^(build|dev\.groknull\.kludgeworks\.(build|testsperline))(\.|$)')]" />
+    </properties>
+  </rule>
+  <!-- Main code only. -->
+  <rule ref="category/java/errorprone.xml/AvoidDuplicateLiterals">
+    <properties>
+      <property name="maxDuplicateLiterals" value="6" />
+      <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|Tests|IT|Fixtures|TestLib|TestSupport|RecordedActs|BuiltTexts)\.java$') or ancestor::CompilationUnit/ImportDeclaration[matches(@ImportedName,'^(org\.junit|org\.assertj|io\.cucumber|org\.testcontainers|com\.tngtech\.archunit)\.')]]" />
+    </properties>
+  </rule>
+  <rule ref="category/java/errorprone.xml/AvoidLiteralsInIfCondition">
+    <properties>
+      <property name="ignoreMagicNumbers" value="-1,0,1,2" />
+    </properties>
+  </rule>
+  <!-- Inside a fake. -->
+  <rule ref="category/java/bestpractices.xml/ControlFlowInTest">
+    <properties>
+      <property name="violationSuppressXPath" value=".[ancestor::LambdaExpression or ancestor::AnonymousClassDeclaration]" />
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/UnitTestContainsTooManyAsserts">
+    <properties>
+      <property name="maximumAsserts" value="10" />
     </properties>
   </rule>
 </ruleset>

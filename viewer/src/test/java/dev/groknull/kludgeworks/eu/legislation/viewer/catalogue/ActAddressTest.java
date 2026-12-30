@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -124,13 +125,17 @@ class ActAddressTest {
   @ParameterizedTest
   @MethodSource("addresses")
   void parsesWhatItBuilds(ActAddress address) {
-    var with = address.with();
-    assertThat(
-            ActAddress.parse(
-                address.path(),
-                with == null ? null : with.celex(),
-                address.changesHidden() ? "hidden" : null))
+    assertThat(ActAddress.parse(address.path(), celexOfWith(address), changes(address)))
         .hasValue(address);
+  }
+
+  private static @Nullable String celexOfWith(ActAddress address) {
+    var with = address.with();
+    return with == null ? null : with.celex();
+  }
+
+  private static @Nullable String changes(ActAddress address) {
+    return address.changesHidden() ? "hidden" : null;
   }
 
   @Test

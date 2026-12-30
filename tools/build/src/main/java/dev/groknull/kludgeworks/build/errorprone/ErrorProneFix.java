@@ -32,6 +32,10 @@ import tools.jackson.databind.json.JsonMapper;
  * error of a check that is not selected, or Bazel failed) and 130 when stopped with Ctrl-C.
  */
 public record ErrorProneFix(Path root, List<String> paths) {
+
+  /** The check name of a finding that is javac's own, not an Error Prone check's. */
+  private static final String COMPILER_CHECK = "javac";
+
   private static final String REFASTER = "Refaster";
   private static final String REFASTER_FINDING = "Refaster Rule";
   private static final String JAVA_RULES = "(java_(library|binary|test)|kt_jvm_library) rule";
@@ -352,7 +356,7 @@ public record ErrorProneFix(Path root, List<String> paths) {
           boolean chosen = checks.contains(refaster ? REFASTER : check);
           if (build && error) {
             String where = at.file() + ":" + at.line() + ": ";
-            if ("javac".equals(check)) {
+            if (COMPILER_CHECK.equals(check)) {
               errors.add(where + message);
             } else if (chosen) {
               selected = true;

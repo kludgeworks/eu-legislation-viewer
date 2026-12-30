@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Outline.Entry;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 import net.sf.saxon.s9api.QName;
@@ -20,29 +21,47 @@ import org.junit.jupiter.params.provider.MethodSource;
 class OutlinesTest {
 
   /**
-   * Each row has entries that the outline lists, in order, whether they are all its entries, and
-   * the kept deletions that it does not list, by the start of their eIds.
+   * Each row has all the entries that the outline lists, in order, and the kept deletions that it
+   * does not list, by the start of their eIds.
    */
   @ParameterizedTest
   @CsvSource(
       delimiter = '|',
       textBlock =
           """
-          06.02.1/02018R2019-20250623.xml | art_1 art_3 anx anx/level_1  | true  | art_2 anx_II
-          06.02.1/02015R1998-20260322.xml | anx/pnt_12.7.2 anx/pnt_12.8 | false | anx/pnt_12.7.3 anx/level_ATTACHMENT-6D
+          06.02.1/02018R2019-20250623.xml | art_1 art_3 anx anx/level_1 | art_2 anx_II
           """)
-  void doesNotListADeletionThatTheTextKeeps(
-      String sample, String listed, boolean whole, String kept) {
-    var eIds = all(outline(sample).entries()).stream().map(Entry::eId).toList();
+  void listsItsEntriesAndNoDeletionThatTheTextKeeps(String sample, String listed, String kept) {
+    var eIds = entryEIds(sample);
 
-    if (whole) {
-      assertThat(eIds).containsExactly(listed.split(" ", -1));
-    } else {
-      assertThat(eIds).containsSubsequence(listed.split(" ", -1));
-    }
-    for (var deletion : kept.split(" ", -1)) {
-      assertThat(eIds).noneMatch(eId -> eId.startsWith(deletion));
-    }
+    assertThat(eIds).containsExactly(listed.split(" ", -1));
+    assertThat(eIds).noneMatch(eId -> startsWithAny(eId, kept));
+  }
+
+  /**
+   * Each row has some of the entries that the outline lists, in order, and the kept deletions that
+   * it does not list, by the start of their eIds.
+   */
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          06.02.1/02015R1998-20260322.xml | anx/pnt_12.7.2 anx/pnt_12.8 | anx/pnt_12.7.3 anx/level_ATTACHMENT-6D
+          """)
+  void doesNotListADeletionThatTheTextKeeps(String sample, String listed, String kept) {
+    var eIds = entryEIds(sample);
+
+    assertThat(eIds).containsSubsequence(listed.split(" ", -1));
+    assertThat(eIds).noneMatch(eId -> startsWithAny(eId, kept));
+  }
+
+  private static List<String> entryEIds(String sample) {
+    return all(outline(sample).entries()).stream().map(Entry::eId).toList();
+  }
+
+  private static boolean startsWithAny(String eId, String prefixes) {
+    return Arrays.stream(prefixes.split(" ", -1)).anyMatch(eId::startsWith);
   }
 
   @Test

@@ -24,6 +24,9 @@ import org.junit.jupiter.params.provider.MethodSource;
  * running text. For example, a stray space before a comma can give "Brussels ,".
  */
 class LegalTextTest {
+
+  private static final String DELETED = "deleted";
+
   /**
    * The elements that hold running text. A reader reads each of them as one run, and the test
    * checks its text.
@@ -71,6 +74,11 @@ class LegalTextTest {
           assertThat(article.attr("class")).startsWith("legal-text legal-text-");
         });
 
+    assertThat(misread(text)).isEmpty();
+  }
+
+  /** The runs of {@code text} that the page does not show as they read. */
+  private static List<String> misread(Element text) {
     var wrong = new ArrayList<String>();
     for (var run : runs(text, new ArrayList<>())) {
       var read = normalize(Jsoup.parse(render(run)).body().wholeText());
@@ -79,7 +87,7 @@ class LegalTextTest {
         wrong.add(run.name() + ": " + read + " | expected: " + expected);
       }
     }
-    assertThat(wrong).isEmpty();
+    return wrong;
   }
 
   @Test
@@ -108,7 +116,7 @@ class LegalTextTest {
    * deleted, because the Read mode shows only its tag.
    */
   private static List<Element> runs(Element element, List<Element> out) {
-    if ("deleted".equals(element.name())) {
+    if (DELETED.equals(element.name())) {
       return out;
     }
     if (RUNNING.contains(element.name())
@@ -130,7 +138,7 @@ class LegalTextTest {
       case "footnoteRef" -> " (" + element.attribute("marker") + ")";
       case "eol" -> " ";
       // The page shows only the tag of a deletion, with no text.
-      case "deleted" -> "";
+      case DELETED -> "";
       default -> element.text() + children(element);
     };
   }

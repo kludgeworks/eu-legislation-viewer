@@ -63,7 +63,8 @@ final class ChangeFootnotes {
     if (id != null && !used.contains("#" + id)) {
       return null;
     }
-    if ("deleted".equals(element.name()) || "footnoteRef".equals(element.name())) {
+    if (Element.KEPT_DELETIONS.equals(element.name())
+        || Element.FOOTNOTE_REFERENCE.equals(element.name())) {
       return element;
     }
     var children = new ArrayList<Element>(element.children().size());
@@ -78,7 +79,7 @@ final class ChangeFootnotes {
     if (!changed) {
       return element;
     }
-    return "footnotes".equals(element.name()) && children.isEmpty()
+    return Element.FOOTNOTES.equals(element.name()) && children.isEmpty()
         ? null
         : Differ.copy(element, children);
   }
@@ -86,7 +87,7 @@ final class ChangeFootnotes {
   /** Returns {@code element} with its footnotes put in place, or null if nothing of it stays. */
   private @Nullable Element in(
       Element element, boolean root, boolean earlier, Map<Reference, String> enclosing) {
-    if ("deleted".equals(element.name())) {
+    if (Element.KEPT_DELETIONS.equals(element.name())) {
       return element;
     }
     if (!root
@@ -101,7 +102,7 @@ final class ChangeFootnotes {
             || "diff:del".equals(element.name())
             || "del".equals(element.attribute(Edits.ONLY));
     var local = localReferences(element, removed, enclosing);
-    var link = "footnoteRef".equals(element.name()) ? element.attribute("href") : null;
+    var link = Element.FOOTNOTE_REFERENCE.equals(element.name()) ? element.attribute("href") : null;
     if (link != null) {
       var resolved = local.get(new Reference(link, removed));
       if (resolved == null && removed) {
@@ -114,7 +115,7 @@ final class ChangeFootnotes {
     }
     // A footnote of the later text can be in a copy and in the text: only the copy moves.
     boolean copies =
-        "footnotes".equals(element.name())
+        Element.FOOTNOTES.equals(element.name())
             && (removed || element.attribute(ShownOccurrence.NOTES) != null);
     var children = new ArrayList<Element>(element.children().size());
     for (var child : element.children()) {
@@ -126,7 +127,7 @@ final class ChangeFootnotes {
         children.add(placed);
       }
     }
-    if ("footnotes".equals(element.name())
+    if (Element.FOOTNOTES.equals(element.name())
         && children.isEmpty()
         && (element.attribute(ShownOccurrence.NOTES) != null || !element.children().isEmpty())) {
       return null;
@@ -142,14 +143,14 @@ final class ChangeFootnotes {
       boolean copied = child.attribute(ShownOccurrence.NOTES) != null;
       boolean scopedFootnotes =
           copied
-              || ("footnotes".equals(child.name())
+              || (Element.FOOTNOTES.equals(child.name())
                   && (earlier || child.attribute(ShownOccurrence.EARLIER) != null));
       if (!scopedFootnotes) {
         continue;
       }
       for (var note : child.children()) {
         var eId = note.attribute("eId");
-        if (!"footnote".equals(note.name()) || eId == null) {
+        if (!Element.FOOTNOTE.equals(note.name()) || eId == null) {
           continue;
         }
         var removed =

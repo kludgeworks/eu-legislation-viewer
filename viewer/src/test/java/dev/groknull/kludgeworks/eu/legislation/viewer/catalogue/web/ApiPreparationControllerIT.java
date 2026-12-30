@@ -62,15 +62,8 @@ class ApiPreparationControllerIT {
   }
 
   @Test
-  void showsTheProgressOfEachTextWithALinkToTheTextsThatAreReady()
-      throws UnsupportedEncodingException {
-    preparationIs(
-        null,
-        new Text.Ready(new TextId(7)),
-        new Text.Converting(2),
-        new Text.Waiting(0),
-        new Text.Failed(Failure.NO_FORMEX),
-        new Text.Waiting(1));
+  void showsTheProgressOfThePreparation() throws UnsupportedEncodingException {
+    preparationInEachState();
 
     var preparation = json(mvc.get().uri(PREPARATION).exchange());
 
@@ -78,6 +71,18 @@ class ApiPreparationControllerIT {
     assertThat(preparation.at("/ready").asInt()).isEqualTo(1);
     assertThat(preparation.at("/converting").asInt()).isEqualTo(1);
     assertThat(preparation.at("/settledAt").isNull()).isTrue();
+    assertThat(preparation.at("/_links/up/href").asString()).isEqualTo(ACT);
+    assertThat(preparation.at("/_links/av:events/href").asString())
+        .isEqualTo(ACT + "/preparations/eng/events");
+    assertThat(preparation.at("/_links/av:retry").isMissingNode()).isTrue();
+  }
+
+  @Test
+  void showsEachTextWithALinkToTheTextsThatAreReady() throws UnsupportedEncodingException {
+    preparationInEachState();
+
+    var preparation = json(mvc.get().uri(PREPARATION).exchange());
+
     var items = preparation.at("/_embedded/item");
     assertThat(items.at("/0/version").asString()).isEqualTo("oj");
     assertThat(items.at("/0/progress").asString()).isEqualTo("ready");
@@ -88,10 +93,6 @@ class ApiPreparationControllerIT {
     assertThat(items.at("/1/_links").isMissingNode()).isTrue();
     assertThat(items.at("/3/failure").asString()).isEqualTo("no-formex");
     assertThat(items.at("/3/retryable").asBoolean()).isFalse();
-    assertThat(preparation.at("/_links/up/href").asString()).isEqualTo(ACT);
-    assertThat(preparation.at("/_links/av:events/href").asString())
-        .isEqualTo(ACT + "/preparations/eng/events");
-    assertThat(preparation.at("/_links/av:retry").isMissingNode()).isTrue();
   }
 
   @Test
@@ -159,5 +160,15 @@ class ApiPreparationControllerIT {
 
   private static JsonNode json(MvcTestResult result) throws UnsupportedEncodingException {
     return JsonMapper.shared().readTree(result.getResponse().getContentAsString());
+  }
+
+  private void preparationInEachState() {
+    preparationIs(
+        null,
+        new Text.Ready(new TextId(7)),
+        new Text.Converting(2),
+        new Text.Waiting(0),
+        new Text.Failed(Failure.NO_FORMEX),
+        new Text.Waiting(1));
   }
 }

@@ -33,6 +33,8 @@ import tools.jackson.databind.json.JsonMapper;
  * Schema, with every occurrence of the stored text, and with running text in its two forms.
  */
 class PublicTextsTest {
+
+  private static final String OCCURRENCE = "occurrence";
   private static final String NS = "xmlns=\"" + LegalText.NAMESPACE + "\"";
   private static final JsonMapper JSON = JsonMapper.builder().build();
   private static final Schema SCHEMA =
@@ -285,7 +287,7 @@ class PublicTextsTest {
 
   /** Adds the eIds of the occurrences of a stored text, wherever they are. */
   private static List<String> occurrences(Element element, List<String> eIds) {
-    if ("occurrence".equals(element.name())) {
+    if (OCCURRENCE.equals(element.name())) {
       eIds.add(Objects.requireNonNull(element.attribute("eId")));
     }
     element.children().forEach(child -> occurrences(child, eIds));
