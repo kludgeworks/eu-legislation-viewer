@@ -101,7 +101,7 @@ public record Location(String code) {
     for (var word : code.replace("\"", "").split("\\s+", -1)) {
       var articleParagraph = ARTICLE_PARAGRAPH.matcher(word);
       var paragraph = PARAGRAPH.matcher(word);
-      if (articleParagraph.matches() && !tokens.isEmpty() && tokens.getLast().equals("AR")) {
+      if (articleParagraph.matches() && !tokens.isEmpty() && "AR".equals(tokens.getLast())) {
         tokens.addAll(List.of(articleParagraph.group(1), "PA", articleParagraph.group(2)));
       } else if (paragraph.matches()) {
         tokens.addAll(List.of("PA", paragraph.group(1) + (paragraph.group(2) == null ? "" : "a")));

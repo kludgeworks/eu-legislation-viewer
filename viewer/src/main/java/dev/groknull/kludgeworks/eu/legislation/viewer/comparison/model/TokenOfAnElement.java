@@ -47,7 +47,7 @@ final class TokenOfAnElement {
 
     @Override
     public Optional<Token.Piece> answer() {
-      return element.name().equals("img")
+      return "img".equals(element.name())
           ? Optional.of(Token.Piece.image(element.attribute("src")))
           : Optional.empty();
     }
@@ -67,7 +67,7 @@ final class TokenOfAnElement {
     /** Returns the one token that the formula is: the text of its MathML elements, joined. */
     @Override
     public Optional<Token.Piece> answer() {
-      if (!element.name().equals("math")) {
+      if (!"math".equals(element.name())) {
         return Optional.empty();
       }
       var out = new StringBuilder();

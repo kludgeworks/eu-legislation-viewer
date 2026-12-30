@@ -91,7 +91,7 @@ class RulesAppliedTest {
     RulesApplied.save(file, values("Named"), documents);
 
     assertThat(RulesApplied.read(file))
-        .filteredOn(each -> each.name().equals("tags-else-cellar"))
+        .filteredOn(each -> "tags-else-cellar".equals(each.name()))
         .extracting(RulesApplied.Applied::group)
         .containsExactly(WHO);
   }
@@ -142,7 +142,7 @@ class RulesAppliedTest {
             """);
 
     assertThat(RulesApplied.grouped(values("Named"), documents))
-        .filteredOn(each -> each.name().equals("tags-else-cellar"))
+        .filteredOn(each -> "tags-else-cellar".equals(each.name()))
         .extracting(RulesApplied.Applied::rule)
         .containsExactly(WHO + "/tags-else-cellar");
   }

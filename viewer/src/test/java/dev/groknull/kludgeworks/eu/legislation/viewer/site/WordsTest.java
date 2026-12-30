@@ -180,7 +180,7 @@ class WordsTest {
     main.setProperty("site.name", "Not for a script");
 
     assertThat(
-            Words.in(Locale.UK, (base, _) -> base.equals(Words.SCRIPTS) ? scripts : main).scripts())
+            Words.in(Locale.UK, (base, _) -> Words.SCRIPTS.equals(base) ? scripts : main).scripts())
         .containsExactly(Map.entry("show", "show"), Map.entry("tag", "It's {act}"));
   }
 
@@ -191,7 +191,7 @@ class WordsTest {
 
     assertThatThrownBy(() ->
             Words.in(
-                    Locale.UK, (base, _) -> base.equals(Words.SCRIPTS) ? scripts : new Properties())
+                    Locale.UK, (base, _) -> Words.SCRIPTS.equals(base) ? scripts : new Properties())
                 .scripts())
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("rows");
@@ -205,7 +205,7 @@ class WordsTest {
     assertThat(Words.pseudo().scripts().get("act.step"))
         .isNotEqualTo("Change {step} of {count}")
         .endsWith(" {count}")
-        .matches(marked -> marked.replace("\u0301", "").equals("Change {step} of {count}"));
+        .matches(marked -> "Change {step} of {count}".equals(marked.replace("\u0301", "")));
   }
 
   @Test
@@ -229,7 +229,7 @@ class WordsTest {
     return Words.in(
         language,
         (base, name) ->
-            base.equals(Words.BUNDLE) && name.equals("en") ? MESSAGES : new Properties());
+            Words.BUNDLE.equals(base) && "en".equals(name) ? MESSAGES : new Properties());
   }
 
   private static String said(Message message) {

@@ -108,7 +108,7 @@ final class LegalText {
 
   static String elementName(QName name) {
     var uri = name.getNamespace();
-    return uri.equals(NAMESPACE) ? name.getLocalName() : prefix(uri) + ":" + name.getLocalName();
+    return NAMESPACE.equals(uri) ? name.getLocalName() : prefix(uri) + ":" + name.getLocalName();
   }
 
   static String attributeName(QName name) {

@@ -386,7 +386,7 @@ final class WhatCountsAsADifference {
     public FigureComparison answer() {
       var was = elements.was();
       var is = elements.is();
-      if (!was.name().equals("figure") || !is.name().equals("figure")) {
+      if (!"figure".equals(was.name()) || !"figure".equals(is.name())) {
         return FigureComparison.NOT_FIGURES;
       }
       return Objects.equals(was.attribute("src"), is.attribute("src"))
@@ -408,15 +408,15 @@ final class WhatCountsAsADifference {
     public Boolean answer() {
       var was = elements.was();
       var is = elements.is();
-      return !was.name().equals("figure")
-          && !is.name().equals("figure")
+      return !"figure".equals(was.name())
+          && !"figure".equals(is.name())
           && was.name().equals(is.name())
           && (holdsFigure(was) || holdsFigure(is));
     }
 
     private static boolean holdsFigure(Element element) {
       return element.children().stream()
-          .anyMatch(child -> child.name().equals("figure") || holdsFigure(child));
+          .anyMatch(child -> "figure".equals(child.name()) || holdsFigure(child));
     }
   }
 }

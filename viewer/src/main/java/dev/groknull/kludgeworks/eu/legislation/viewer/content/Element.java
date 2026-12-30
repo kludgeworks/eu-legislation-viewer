@@ -79,10 +79,10 @@ public record Element(
         return now;
       }
       // A consolidation keeps its kept deletions here. They are not part of the text.
-      if (child.name().equals("deleted")) {
+      if ("deleted".equals(child.name())) {
         continue;
       }
-      var eId = child.name().equals("occurrence") ? child.attribute("eId") : null;
+      var eId = "occurrence".equals(child.name()) ? child.attribute("eId") : null;
       if (eId != null && eId.equals(first)) {
         now = Position.IN;
       }

@@ -68,7 +68,7 @@ class TaggingTest {
       var parent = element.getParent();
       var deletion = one("(ancestor::*:deleted[.//*:occurrence[@eId]])[1]", element);
       if (deletion != null) {
-        if (!(name(element).equals("tag") && deletion.equals(parent))) {
+        if (!("tag".equals(name(element)) && deletion.equals(parent))) {
           elsewhere.add(tag(element, onAnOccurrence(element) ? Tag.On.WHOLE : Tag.On.PART));
         }
         return;
@@ -132,8 +132,8 @@ class TaggingTest {
 
     private static boolean onAnOccurrence(XdmNode element) {
       var parent = element.getParent();
-      return name(element).equals("tag")
-          && name(parent).equals("occurrence")
+      return "tag".equals(name(element))
+          && "occurrence".equals(name(parent))
           && parent.attribute("eId") != null;
     }
   }

@@ -34,7 +34,7 @@ public final class TestsPerMethod {
     for (int i = 0; i < args.length; i++) {
       if (VALUES.contains(args[i])) {
         values.put(args[i], args[++i]);
-      } else if (args[i].equals("--verify")) {
+      } else if ("--verify".equals(args[i])) {
         values.put(args[i], "true");
       } else if (args[i].startsWith("--")) {
         into = lists.computeIfAbsent(args[i], k -> new ArrayList<>());

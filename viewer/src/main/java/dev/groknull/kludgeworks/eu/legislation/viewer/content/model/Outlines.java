@@ -70,12 +70,12 @@ public final class Outlines {
       }
     }
     var rank = container.attribute("rank");
-    if (!deleted && rank != null && container.name().equals("occurrence")) {
+    if (!deleted && rank != null && "occurrence".equals(container.name())) {
       add(container, Integer.parseInt(rank));
     }
     for (var child : container.children()) {
       if (!BLOCKS.contains(child.name())) {
-        walk(child, deleted || child.name().equals("deleted"));
+        walk(child, deleted || "deleted".equals(child.name()));
       }
     }
   }

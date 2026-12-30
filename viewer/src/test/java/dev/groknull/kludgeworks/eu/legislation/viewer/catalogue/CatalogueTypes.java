@@ -128,7 +128,7 @@ public class CatalogueTypes {
     var what = Objects.requireNonNull(row.get("what"), "what");
     return new Applying.Start(
         day(Objects.requireNonNull(row.get("from"), "from")),
-        what.equals("its entry into force"),
-        what.equals("a part"));
+        "its entry into force".equals(what),
+        "a part".equals(what));
   }
 }

@@ -87,7 +87,7 @@ class IngestModuleIT {
           assertThat(progress.attempts()).isEqualTo(1);
         });
     assertThat(events.built)
-        .filteredOn(built -> built.celex().equals(CONSOLIDATION))
+        .filteredOn(built -> CONSOLIDATION.equals(built.celex()))
         .singleElement()
         .satisfies(built -> assertThat(built.language()).isEqualTo(Language.ENG));
     assertThat(events.read).contains(CONSOLIDATION);
@@ -114,7 +114,7 @@ class IngestModuleIT {
           assertThat(progress.attempts()).isEqualTo(1);
         });
     assertThat(events.failed)
-        .filteredOn(failed -> failed.celex().equals(CONSOLIDATION) && failed.language() == language)
+        .filteredOn(failed -> CONSOLIDATION.equals(failed.celex()) && failed.language() == language)
         .singleElement()
         .satisfies(failed -> assertThat(failed.failure()).isEqualTo(failure));
     assertThat(failure.retryable()).as("another attempt").isEqualTo(retryable);
@@ -172,7 +172,7 @@ class IngestModuleIT {
           assertThat(progress.attempts()).isEqualTo(1);
         });
     assertThat(events.failed)
-        .filteredOn(failed -> failed.celex().equals(EARLIER))
+        .filteredOn(failed -> EARLIER.equals(failed.celex()))
         .singleElement()
         .satisfies(failed -> assertThat(failed.failure()).isEqualTo(Failure.UNAVAILABLE));
     assertThat(Failure.UNAVAILABLE.retryable()).as("another attempt").isTrue();

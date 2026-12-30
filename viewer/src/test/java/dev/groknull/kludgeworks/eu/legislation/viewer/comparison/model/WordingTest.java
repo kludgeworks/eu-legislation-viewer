@@ -34,7 +34,7 @@ class WordingTest {
             .orElseThrow();
     var quote =
         descendants(point).stream()
-            .filter(element -> element.name().equals("quote"))
+            .filter(element -> "quote".equals(element.name()))
             .findFirst()
             .orElseThrow();
 

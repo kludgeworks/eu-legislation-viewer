@@ -130,7 +130,7 @@ public class Types {
   public Applying.Start start(Map<String, String> row) {
     var what = cell(row, "what");
     return new Applying.Start(
-        day(cell(row, "from"), DAY), what.equals("its entry into force"), what.equals("a part"));
+        day(cell(row, "from"), DAY), "its entry into force".equals(what), "a part".equals(what));
   }
 
   /**

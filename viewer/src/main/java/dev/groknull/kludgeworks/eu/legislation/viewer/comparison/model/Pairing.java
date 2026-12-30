@@ -362,7 +362,7 @@ final class Pairing {
         occurrence,
         each ->
             each.blocks().stream()
-                .filter(block -> block.name().equals("num"))
+                .filter(block -> "num".equals(block.name()))
                 .findFirst()
                 .map(rules::num)
                 .orElse(""));

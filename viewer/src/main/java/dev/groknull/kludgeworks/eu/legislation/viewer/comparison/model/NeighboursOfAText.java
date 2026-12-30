@@ -51,7 +51,7 @@ public final class NeighboursOfAText {
     var kind = occurrence.attribute("kind");
     var num = new StringBuilder();
     for (var child : occurrence.children()) {
-      if (child.name().equals("num")) {
+      if ("num".equals(child.name())) {
         said(child, num);
       }
     }
@@ -60,7 +60,7 @@ public final class NeighboursOfAText {
 
   private static void said(Element element, StringBuilder out) {
     var words = element.attribute("v");
-    if (words != null && element.name().equals("t")) {
+    if (words != null && "t".equals(element.name())) {
       out.append(words);
     }
     element.children().forEach(child -> said(child, out));

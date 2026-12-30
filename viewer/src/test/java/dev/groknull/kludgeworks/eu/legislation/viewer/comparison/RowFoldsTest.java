@@ -178,9 +178,9 @@ class RowFoldsTest {
 
   private static void collect(Element element, List<String> shown) {
     for (var child : element.children()) {
-      if (child.name().equals("tr")) {
+      if ("tr".equals(child.name())) {
         shown.add(text(child));
-      } else if (child.name().equals(RowFolds.FOLD)) {
+      } else if (RowFolds.FOLD.equals(child.name())) {
         shown.add(
             child.attribute("rows")
                 + " rows from "
@@ -195,7 +195,7 @@ class RowFoldsTest {
 
   private static List<Element> folds(Element element) {
     var folds = new ArrayList<Element>();
-    if (element.name().equals(RowFolds.FOLD)) {
+    if (RowFolds.FOLD.equals(element.name())) {
       folds.add(element);
     }
     element.children().forEach(child -> folds.addAll(folds(child)));
@@ -204,7 +204,7 @@ class RowFoldsTest {
 
   /** Returns the first word of {@code row}: its name. */
   private static @Nullable String text(Element row) {
-    if (row.name().equals("t")) {
+    if ("t".equals(row.name())) {
       return row.attribute("v");
     }
     for (var child : row.children()) {

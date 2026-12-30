@@ -127,7 +127,7 @@ public final class CatalogueApis {
   }
 
   private static Object refuse(InvocationOnMock call) throws Throwable {
-    if (call.getMethod().getName().equals("toString")) {
+    if ("toString".equals(call.getMethod().getName())) {
       return RETURNS_DEFAULTS.answer(call);
     }
     throw new UnsupportedOperationException(call.getMethod().toString());

@@ -92,7 +92,7 @@ class OutlinesTest {
   void aTitleHasTheQuotationMarksThatThePagePrints() {
     var point =
         all(outline("06.02.1/02015R1998-20260322.xml").entries()).stream()
-            .filter(entry -> entry.eId().equals("anx/pnt_11.6.5"))
+            .filter(entry -> "anx/pnt_11.6.5".equals(entry.eId()))
             .findFirst()
             .orElseThrow();
 

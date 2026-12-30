@@ -143,7 +143,7 @@ public class InPosition {
       }
       var children = new ArrayList<Element>();
       for (var child : shown.children()) {
-        if (child.name().equals("deleted")
+        if ("deleted".equals(child.name())
             || child.attribute(ShownOccurrence.EARLIER) != null
             || child.attribute(ShownOccurrence.NOTES) != null
             || Occurrences.block(child)) {
@@ -195,7 +195,7 @@ public class InPosition {
         return;
       }
       int at = children.size();
-      while (at > 0 && children.get(at - 1).name().equals("footnotes")) {
+      while (at > 0 && "footnotes".equals(children.get(at - 1).name())) {
         at--;
       }
       var added = new ArrayList<Element>();
@@ -249,7 +249,7 @@ public class InPosition {
         deleted.add(edits.removeFirst());
         edited = edits.peekFirst();
       }
-      if (child.name().equals("deleted")) {
+      if ("deleted".equals(child.name())) {
         children.add(child);
         continue;
       }
@@ -323,7 +323,7 @@ public class InPosition {
         children.add(child);
         continue;
       }
-      if (child.name().equals(RowFolds.FOLD)) {
+      if (RowFolds.FOLD.equals(child.name())) {
         int count = Integer.parseInt(Objects.requireNonNull(child.attribute("rows")));
         for (int i = 0; i < count; i++) {
           var row = original.next();
@@ -343,7 +343,7 @@ public class InPosition {
   }
 
   private static boolean hasFold(Element element) {
-    if (element.name().equals(RowFolds.FOLD)) {
+    if (RowFolds.FOLD.equals(element.name())) {
       return true;
     }
     for (var child : element.children()) {

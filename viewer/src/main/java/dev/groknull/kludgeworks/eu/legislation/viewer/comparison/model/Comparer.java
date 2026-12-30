@@ -304,7 +304,7 @@ record Comparer(
   static Sibling sibling(Wording wording, Occurrence occurrence) {
     var num =
         occurrence.blocks().stream()
-            .filter(block -> block.name().equals("num"))
+            .filter(block -> "num".equals(block.name()))
             .findFirst()
             .map(wording::joined)
             .orElse("");

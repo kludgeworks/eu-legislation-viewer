@@ -380,7 +380,7 @@ public final class RuleDocs {
       var missing = lang == null ? "lang" : file == null ? "file" : "region";
       return Optional.of(shown + " has a snippet with no " + missing + " attribute");
     }
-    if (!lang.equals(LANG)) {
+    if (!LANG.equals(lang)) {
       return Optional.of(shown + ": the snippet lang " + lang + " is not " + LANG);
     }
     if (!file.equals(expected)) {

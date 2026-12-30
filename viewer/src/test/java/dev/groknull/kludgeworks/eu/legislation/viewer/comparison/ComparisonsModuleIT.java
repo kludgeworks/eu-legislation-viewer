@@ -115,7 +115,7 @@ class ComparisonsModuleIT {
 
     var annex =
         comparisons.between(from, to).orElseThrow().differences().stream()
-            .filter(each -> each.eId().equals("anx"))
+            .filter(each -> "anx".equals(each.eId()))
             .findFirst()
             .orElseThrow();
     var whole = comparisons.difference(from, to, new DifferenceId(false, "anx")).orElseThrow();

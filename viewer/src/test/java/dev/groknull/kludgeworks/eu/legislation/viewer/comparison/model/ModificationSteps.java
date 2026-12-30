@@ -59,8 +59,8 @@ public class ModificationSteps {
 
   @When("the step is the {word} step of the difference")
   public void position(String position) {
-    var first = position.equals("first") || position.equals("only");
-    var last = position.equals("last") || position.equals("only");
+    var first = "first".equals(position) || "only".equals(position);
+    var last = "last".equals(position) || "only".equals(position);
     found = who.modificationOf(kind(), first, last, List.of(by), Map.of(by, tagged));
   }
 

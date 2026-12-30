@@ -110,14 +110,14 @@ final class ShownOccurrence {
     for (int i = 0; i < element.children().size(); i++) {
       var child = element.children().get(i);
       var eId = Occurrences.eId(child);
-      if (child.name().equals("deleted")) {
+      if ("deleted".equals(child.name())) {
         continue;
       }
       if (eId != null) {
         if (withOccurrences) {
           out.addAll(occurrence(eId, child));
         }
-      } else if (child.name().equals("tag") || child.name().equals("footnotes")) {
+      } else if ("tag".equals(child.name()) || "footnotes".equals(child.name())) {
         // The footnotes at the end of an annex are not its blocks. See Occurrences.
         out.add(child);
       } else if (Occurrences.holdsOccurrences(child)) {
@@ -176,7 +176,7 @@ final class ShownOccurrence {
       }
     }
     return out.stream()
-        .map(element -> element.name().equals("list") ? earlier(element) : element)
+        .map(element -> "list".equals(element.name()) ? earlier(element) : element)
         .toList();
   }
 

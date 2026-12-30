@@ -93,7 +93,7 @@ public final class Cited {
    * "2017/815, 2019/103 and 2019/1583". Returns none for {@link #NO_KNOWN_ACT}.
    */
   public static List<ActIdentifier> acts(String cited) {
-    if (cited.equals(NO_KNOWN_ACT)) {
+    if (NO_KNOWN_ACT.equals(cited)) {
       return List.of();
     }
     return Arrays.stream(cited.split(", | and ")).map(Cited::act).toList();

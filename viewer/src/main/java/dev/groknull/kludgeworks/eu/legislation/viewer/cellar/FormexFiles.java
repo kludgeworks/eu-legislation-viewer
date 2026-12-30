@@ -133,7 +133,7 @@ public class FormexFiles {
       var reader = factory.createXMLStreamReader(new ByteArrayInputStream(page));
       while (reader.hasNext()) {
         if (reader.next() == XMLStreamConstants.START_ELEMENT
-            && reader.getLocalName().equals("a")) {
+            && "a".equals(reader.getLocalName())) {
           var href = reader.getAttributeValue(null, "href");
           if (href != null && href.startsWith(prefix)) {
             var name = URLDecoder.decode(href.substring(prefix.length()), StandardCharsets.UTF_8);

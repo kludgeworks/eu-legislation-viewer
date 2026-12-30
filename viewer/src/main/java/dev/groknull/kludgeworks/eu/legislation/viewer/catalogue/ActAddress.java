@@ -140,7 +140,7 @@ public record ActAddress(
    */
   public static Optional<ActAddress> parse(
       String path, @Nullable String with, @Nullable String changes) {
-    if (changes != null && !changes.equals(HIDDEN)) {
+    if (changes != null && !HIDDEN.equals(changes)) {
       return Optional.empty();
     }
     ActIdentifier compared = null;
@@ -166,10 +166,10 @@ public record ActAddress(
     var size = segments.size();
     Text text;
     int languageAt;
-    if (size >= 3 && segments.get(size - 1).equals(ADOPTED)) {
+    if (size >= 3 && ADOPTED.equals(segments.get(size - 1))) {
       text = new Text.Adopted();
       languageAt = size - 2;
-    } else if (size >= 4 && segments.get(size - 2).equals(AFTER)) {
+    } else if (size >= 4 && AFTER.equals(segments.get(size - 2))) {
       var celex = segments.get(size - 1);
       if (!ActIdentifier.isCelex(celex)) {
         return Optional.empty();
@@ -202,6 +202,6 @@ public record ActAddress(
     var size = eli.size();
     return size > 0
         && DAY.matcher(eli.get(size - 1)).matches()
-        && (size < 2 || !eli.get(size - 2).equals(CORRIGENDUM));
+        && (size < 2 || !CORRIGENDUM.equals(eli.get(size - 2)));
   }
 }

@@ -82,7 +82,7 @@ class TiffWebpRendererTest {
         new BufferedImage(
             width,
             height,
-            type.equals("RGB") ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_BYTE_BINARY);
+            "RGB".equals(type) ? BufferedImage.TYPE_INT_RGB : BufferedImage.TYPE_BYTE_BINARY);
     var tiff =
         dpiX == null || dpiY == null ? tiffBytes(image) : tiffBytesWithDpi(image, dpiX, dpiY);
 

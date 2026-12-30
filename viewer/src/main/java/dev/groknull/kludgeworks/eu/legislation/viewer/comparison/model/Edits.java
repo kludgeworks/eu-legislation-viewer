@@ -168,7 +168,7 @@ final class Edits {
     var said = new ArrayList<String>();
     for (var block : occurrence.blocks()) {
       var matched = wording.matched(block);
-      said.add(block.name().equals("num") ? words.num(matched) : matched);
+      said.add("num".equals(block.name()) ? words.num(matched) : matched);
     }
     occurrence.footnotes().forEach(footnote -> said.add("footnote:" + wording.matched(footnote)));
     return said;
@@ -302,7 +302,7 @@ final class Edits {
     var count = 0;
     for (var i = from; i < to; i++) {
       var piece = pieces.get(i);
-      if (piece.name().equals("figure")) {
+      if ("figure".equals(piece.name())) {
         count +=
             words.wordsOfAFigure(
                 WhatCountsAsADifference.figureHasFile(piece),
@@ -323,15 +323,15 @@ final class Edits {
     var pieces = new ArrayList<Element>();
     wording.collect(element, tokens, pieces);
     var words = words(wording.said(tokens), pieces, 0, tokens.size());
-    var marker = edit.equals(INSERTED) ? "ins" : "del";
-    if (element.name().equals("figure")) {
+    var marker = INSERTED.equals(edit) ? "ins" : "del";
+    if ("figure".equals(element.name())) {
       var wrapped = Runs.wrap(edit, only(element, marker));
-      return edit.equals(INSERTED) ? new Edited(wrapped, words, 0) : new Edited(wrapped, 0, words);
+      return INSERTED.equals(edit) ? new Edited(wrapped, words, 0) : new Edited(wrapped, 0, words);
     }
     var edited = new boolean[tokens.size()];
     Arrays.fill(edited, true);
     var shown = only(new Runs(wording, edit, edited, Map.of()).shown(element), marker);
-    return edit.equals(INSERTED) ? new Edited(shown, words, 0) : new Edited(shown, 0, words);
+    return INSERTED.equals(edit) ? new Edited(shown, words, 0) : new Edited(shown, 0, words);
   }
 
   /**
@@ -339,7 +339,7 @@ final class Edits {
    * #ONLY}.
    */
   private static Element only(Element element, String value) {
-    if (element.name().equals("footnote") || element.name().equals("footnoteRef")) {
+    if ("footnote".equals(element.name()) || "footnoteRef".equals(element.name())) {
       var attributes = new HashMap<>(element.attributes());
       attributes.put(ONLY, value);
       return new Element(element.name(), attributes, element.children(), element.text());
@@ -359,12 +359,12 @@ final class Edits {
   }
 
   private Element referring(Element element, Set<String> enclosing, boolean inTable) {
-    if (element.name().equals("footnoteRef")) {
+    if ("footnoteRef".equals(element.name())) {
       return element.attribute(ONLY) == null && enclosing.contains(element.attribute("href"))
           ? only(element, "ins")
           : element;
     }
-    if (element.name().equals("footnotes") || element.name().equals("deleted")) {
+    if ("footnotes".equals(element.name()) || "deleted".equals(element.name())) {
       return element;
     }
     var inserted =
@@ -398,7 +398,7 @@ final class Edits {
       }
       for (var footnote : child.children()) {
         var eId = footnote.attribute("eId");
-        if (!footnote.name().equals("footnote") || eId == null) {
+        if (!"footnote".equals(footnote.name()) || eId == null) {
           continue;
         }
         if ("ins".equals(footnote.attribute(ONLY))) {

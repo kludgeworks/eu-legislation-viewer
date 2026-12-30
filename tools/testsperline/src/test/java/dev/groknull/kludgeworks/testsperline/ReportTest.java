@@ -42,7 +42,7 @@ class ReportTest {
     assertThat(report.moved()).extracting(Report.MethodRow::method).containsExactly("model/A.b()");
     assertThat(report.moved().getFirst().secondOrder()).isZero();
     var two =
-        report.tests().stream().filter(t -> t.test().equals("ATest#two")).findFirst().orElseThrow();
+        report.tests().stream().filter(t -> "ATest#two".equals(t.test())).findFirst().orElseThrow();
     assertThat(two.onlyMethods()).containsExactly("model/A.b()");
     assertThat(two.secondOrder()).isEmpty();
     assertThat(out.resolve("sample.md"))

@@ -55,11 +55,11 @@ class EditsTest {
     var edited = EDITS.compared(earlier, later).element();
     var changed =
         descendants(edited).stream()
-            .filter(each -> each.name().equals("tr") && said(each).contains(row))
+            .filter(each -> "tr".equals(each.name()) && said(each).contains(row))
             .findFirst()
             .orElseThrow();
     assertThat(changed.children())
-        .filteredOn(each -> each.name().equals("td"))
+        .filteredOn(each -> "td".equals(each.name()))
         .extracting(BuiltTexts::said)
         .containsExactlyElementsOf(cells);
   }
@@ -100,7 +100,7 @@ class EditsTest {
   private static Element tableOf(Element text, String eId) {
     return Objects.requireNonNull(Comparing.occurrences(text).get(eId), eId).blocks().stream()
         .flatMap(block -> Stream.concat(Stream.of(block), descendants(block).stream()))
-        .filter(each -> each.name().equals("table"))
+        .filter(each -> "table".equals(each.name()))
         .findFirst()
         .orElseThrow();
   }

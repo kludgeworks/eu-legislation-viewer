@@ -68,7 +68,7 @@ public final class ApiSchemas {
   private static void close(JsonNode node) {
     if (node.isObject()
         && node.path("type").isString()
-        && node.path("type").asString().equals("object")
+        && "object".equals(node.path("type").asString())
         && node.has("properties")
         && !node.has("additionalProperties")) {
       ((ObjectNode) node).put("additionalProperties", false);

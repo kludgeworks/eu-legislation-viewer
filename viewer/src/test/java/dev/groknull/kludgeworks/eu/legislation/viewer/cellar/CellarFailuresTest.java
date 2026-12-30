@@ -50,7 +50,7 @@ class CellarFailuresTest {
 
     var failure =
         catchRuntimeException(() -> {
-          if (request.equals(ITEM)) {
+          if (ITEM.equals(request)) {
             read(mock);
           } else {
             mock.sparql().select("{}");

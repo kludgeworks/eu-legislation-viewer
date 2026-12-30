@@ -339,11 +339,11 @@ final class CellarDates {
             default -> null;
           };
       if (kind == null
-          || !(suffix.isEmpty() || suffix.equals(PART) || suffix.equals(PROVISIONAL))) {
+          || !(suffix.isEmpty() || PART.equals(suffix) || PROVISIONAL.equals(suffix))) {
         return Optional.empty();
       }
-      var forPart = suffix.equals(PART) || startsWithCode(text, code, PART);
-      var provisional = suffix.equals(PROVISIONAL) || startsWithCode(text, code, PROVISIONAL);
+      var forPart = PART.equals(suffix) || startsWithCode(text, code, PART);
+      var provisional = PROVISIONAL.equals(suffix) || startsWithCode(text, code, PROVISIONAL);
       return Optional.of(new DateType(kind, forPart, provisional));
     }
 
@@ -502,7 +502,7 @@ final class CellarDates {
                 };
             // The days are one token "+20", two tokens "+" and "20", or digits only up to 3 digits.
             if (next != null) {
-              if (next.equals("+")
+              if ("+".equals(next)
                   && i + 2 < tokens.length
                   && DIGITS.matcher(tokens[i + 2]).matches()) {
                 days = Integer.valueOf(tokens[i + 2]);
@@ -520,7 +520,7 @@ final class CellarDates {
             }
           }
           case "ART", "ANN" -> {
-            last = token.equals("ART") ? Provision.Type.ARTICLE : Provision.Type.ANNEX;
+            last = "ART".equals(token) ? Provision.Type.ARTICLE : Provision.Type.ANNEX;
             if (next != null && isNumber(last, next)) {
               provisions.add(new Provision(last, next));
               i++;
@@ -554,7 +554,7 @@ final class CellarDates {
     }
 
     private static boolean isDashAndNumber(Provision.Type type, String[] tokens, int at) {
-      return at + 1 < tokens.length && tokens[at].equals("-") && isNumber(type, tokens[at + 1]);
+      return at + 1 < tokens.length && "-".equals(tokens[at]) && isNumber(type, tokens[at + 1]);
     }
 
     /**
@@ -564,7 +564,7 @@ final class CellarDates {
      */
     private static boolean isNumber(Provision.Type type, String token) {
       return Character.isDigit(token.charAt(0))
-          || (type == Provision.Type.ANNEX && !token.equals("V") && ROMAN.matcher(token).matches());
+          || (type == Provision.Type.ANNEX && !"V".equals(token) && ROMAN.matcher(token).matches());
     }
   }
 

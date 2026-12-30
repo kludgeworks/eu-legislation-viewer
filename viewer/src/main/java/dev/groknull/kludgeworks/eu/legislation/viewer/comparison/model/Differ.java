@@ -133,11 +133,11 @@ public final class Differ {
    * preface and its body, so the search stops there.
    */
   private static boolean preamble(Element text) {
-    if (text.name().equals("preamble")) {
+    if ("preamble".equals(text.name())) {
       return Occurrences.holdsOccurrences(text);
     }
     for (var child : text.children()) {
-      if (child.name().equals("preamble") && Occurrences.holdsOccurrences(child)) {
+      if ("preamble".equals(child.name()) && Occurrences.holdsOccurrences(child)) {
         return true;
       }
     }
@@ -148,7 +148,7 @@ public final class Differ {
   private static Element withoutPreamble(Element element) {
     var children = new ArrayList<Element>();
     for (var child : element.children()) {
-      if (!child.name().equals("preamble")) {
+      if (!"preamble".equals(child.name())) {
         children.add(withoutPreamble(child));
       }
     }
@@ -178,7 +178,7 @@ public final class Differ {
             var kind = element.attribute("kind");
             var num =
                 element.children().stream()
-                    .filter(child -> child.name().equals("num"))
+                    .filter(child -> "num".equals(child.name()))
                     .findFirst()
                     .map(wording::joined)
                     .orElse("");
@@ -197,7 +197,7 @@ public final class Differ {
 
   /** Returns the occurrence {@code eId} in a kept deletion of {@code element}. */
   private static Optional<Element> keptDeletion(Element element, String eId, boolean inDeletion) {
-    var deletion = inDeletion || element.name().equals("deleted");
+    var deletion = inDeletion || "deleted".equals(element.name());
     if (deletion && eId.equals(Occurrences.eId(element))) {
       return Optional.of(element);
     }
@@ -311,9 +311,9 @@ public final class Differ {
 
   private static @Nullable Element longTitle(Element text) {
     return text.children().stream()
-        .filter(child -> child.name().equals("preface"))
+        .filter(child -> "preface".equals(child.name()))
         .flatMap(preface -> preface.children().stream())
-        .filter(child -> child.name().equals("longTitle"))
+        .filter(child -> "longTitle".equals(child.name()))
         .findFirst()
         .orElse(null);
   }

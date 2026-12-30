@@ -37,7 +37,7 @@ class WhoMadeItTest {
     var atTheNumber =
         act.amendments().stream()
             .filter(
-                each -> each.act().equals(amendingAct) && each.location().code().equals("AR 10"))
+                each -> each.act().equals(amendingAct) && "AR 10".equals(each.location().code()))
             .toList();
     assertThat(atTheNumber)
         .extracting(Amendment::role)

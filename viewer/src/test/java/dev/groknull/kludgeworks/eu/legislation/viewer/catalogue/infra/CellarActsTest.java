@@ -724,18 +724,18 @@ class CellarActsTest {
 
     assertThat(amendments).hasSize(386);
     assertThat(amendments)
-        .filteredOn(amendment -> amendment.location().code().equals("AN PO 8.1.2.3 PTA (c)"))
+        .filteredOn(amendment -> "AN PO 8.1.2.3 PTA (c)".equals(amendment.location().code()))
         .extracting(Amendment::act, Amendment::role, Amendment::from)
         .contains(
             tuple(new ActIdentifier("32026R0449"), Role.REPLACEMENT, LocalDate.of(2026, 10, 1)));
     // Cellar has no day for the amendments by 2019/413.
     assertThat(amendments)
-        .filteredOn(amendment -> amendment.act().celex().equals("32019R0413"))
+        .filteredOn(amendment -> "32019R0413".equals(amendment.act().celex()))
         .extracting(Amendment::from)
         .containsOnlyNulls();
     // 2017/837 corrects the Swedish and the Polish texts only.
     assertThat(amendments)
-        .filteredOn(amendment -> amendment.act().celex().equals("32017R0837"))
+        .filteredOn(amendment -> "32017R0837".equals(amendment.act().celex()))
         .flatExtracting(Amendment::languages)
         .containsOnly(Language.SWE, Language.POL);
   }

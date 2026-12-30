@@ -357,12 +357,12 @@ final class HowTwoTextsPair {
   private static Set<Renumbering> renumberings(Occurrence occurrence) {
     var found = new HashSet<Renumbering>();
     for (var child : occurrence.element().children()) {
-      if (child.name().equals("tag")) {
+      if ("tag".equals(child.name())) {
         add(child, found);
       }
     }
     for (var block : occurrence.blocks()) {
-      if (block.name().equals("num")) {
+      if ("num".equals(block.name())) {
         renumberings(block, found);
       }
     }
@@ -407,7 +407,7 @@ final class HowTwoTextsPair {
   }
 
   private static void said(Element element, StringBuilder said) {
-    if (element.name().equals("t")) {
+    if ("t".equals(element.name())) {
       var value = element.attribute("v");
       if (value != null && !value.isBlank()) {
         if (!said.isEmpty()) {

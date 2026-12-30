@@ -143,7 +143,7 @@ public final class Words {
     }
     accepted.stream()
         .map(Locale::toLanguageTag)
-        .filter(tag -> !tag.equals("und"))
+        .filter(tag -> !"und".equals(tag))
         .forEach(tag -> asked.add(new Locale.LanguageRange(tag)));
     var found = asked.isEmpty() ? null : Locale.lookup(asked, LANGUAGES);
     return in(found == null ? SOURCE : found);

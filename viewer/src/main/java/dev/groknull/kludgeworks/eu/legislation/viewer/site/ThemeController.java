@@ -59,7 +59,7 @@ class ThemeController {
             .secure(request.isSecure())
             .sameSite("Lax")
             .build();
-    if (mode != null && !mode.equals("navigate")) {
+    if (mode != null && !"navigate".equals(mode)) {
       return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie.toString()).build();
     }
     return ResponseEntity.status(HttpStatus.SEE_OTHER)

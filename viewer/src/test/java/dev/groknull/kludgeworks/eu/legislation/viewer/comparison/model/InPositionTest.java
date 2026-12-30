@@ -78,7 +78,7 @@ class InPositionTest {
             withChildren.name(),
             withChildren.attributes(),
             withChildren.children().stream()
-                .filter(child -> !child.name().equals("list") && !child.name().equals("occurrence"))
+                .filter(child -> !"list".equals(child.name()) && !"occurrence".equals(child.name()))
                 .toList(),
             withChildren.text());
     var from = new Element(later.name(), later.attributes(), List.of(withChildren), "");
@@ -109,7 +109,7 @@ class InPositionTest {
     var point = liveOccurrence(earlier, "anx/pnt_6.8.1.6");
     var preface =
         later.children().stream()
-            .filter(child -> child.name().equals("preface"))
+            .filter(child -> "preface".equals(child.name()))
             .findFirst()
             .orElseThrow();
     var from = new Element(earlier.name(), earlier.attributes(), List.of(preface, point), "");
@@ -163,7 +163,7 @@ class InPositionTest {
             .orElseThrow();
     return article.children().stream()
         .map(child ->
-            child.name().equals("occurrence")
+            "occurrence".equals(child.name())
                 ? "occurrence"
                 : child.attribute(ShownOccurrence.EARLIER) != null ? "deleted" : child.name())
         .toList();
@@ -174,7 +174,7 @@ class InPositionTest {
   void unfoldsAnAnnexInsertedWholeFromTheLaterText() {
     var later = LegalTexts.stored("02018R2019-20250623");
     var earlierChildren =
-        later.children().stream().filter(child -> !child.name().equals("annexes")).toList();
+        later.children().stream().filter(child -> !"annexes".equals(child.name())).toList();
     var earlier = new Element(later.name(), later.attributes(), earlierChildren, later.text());
     var differences = Comparing.differences(DIFFER, earlier, later).differences();
     var kept = differences.stream().map(Difference::kept).toList();
@@ -286,14 +286,14 @@ class InPositionTest {
   private static Element liveOccurrence(Element tree, String eId) {
     return laterElements(tree)
         .filter(
-            element -> element.name().equals("occurrence") && eId.equals(element.attribute("eId")))
+            element -> "occurrence".equals(element.name()) && eId.equals(element.attribute("eId")))
         .findFirst()
         .orElseThrow();
   }
 
   private static List<String> laterIds(Element element) {
     return laterElements(element)
-        .filter(node -> node.name().equals("occurrence"))
+        .filter(node -> "occurrence".equals(node.name()))
         .map(node -> node.attribute("eId"))
         .filter(Objects::nonNull)
         .toList();
@@ -302,7 +302,7 @@ class InPositionTest {
   private static Stream<Element> laterElements(Element element) {
     if (element.attribute(ShownOccurrence.EARLIER) != null
         || element.attribute(ShownOccurrence.NOTES) != null
-        || element.name().equals(Edits.DELETED)) {
+        || Edits.DELETED.equals(element.name())) {
       return Stream.empty();
     }
     return Stream.concat(

@@ -288,7 +288,7 @@ public final class RulesApplied {
   }
 
   private static boolean tagged(List<Tag> tags) {
-    return tags.stream().anyMatch(tag -> tag.getName().equals(RulesWiki.KNOWN_BUG));
+    return tags.stream().anyMatch(tag -> RulesWiki.KNOWN_BUG.equals(tag.getName()));
   }
 
   /** Saves the rule records for the wiki as a JSON array, one object for each record. */

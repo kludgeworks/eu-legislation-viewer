@@ -35,7 +35,7 @@ class RunsTest {
     return Objects.requireNonNull(Comparing.occurrences(text).get("anx/pnt_8.1.2.3/pnt_c"))
         .blocks()
         .stream()
-        .filter(block -> block.name().equals("p"))
+        .filter(block -> "p".equals(block.name()))
         .findFirst()
         .orElseThrow();
   }

@@ -89,9 +89,9 @@ public final class TypedReader {
     }
     var path = uri.getRawPath() == null ? "" : uri.getRawPath();
     var host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
-    if (host.equals(ELI_HOST) || host.equals(EUR_LEX_HOST)) {
+    if (ELI_HOST.equals(host) || EUR_LEX_HOST.equals(host)) {
       var eli = journalEli(path);
-      if (eli.isPresent() || host.equals(ELI_HOST)) {
+      if (eli.isPresent() || ELI_HOST.equals(host)) {
         return eli;
       }
       var query = UriComponentsBuilder.fromUri(uri).build().getQueryParams();
@@ -111,7 +111,7 @@ public final class TypedReader {
             .filter(not(String::isEmpty))
             .map(segment -> UriUtils.decode(segment, StandardCharsets.UTF_8))
             .toList();
-    if (segments.size() < 2 || !segments.getFirst().equalsIgnoreCase(ELI_ROOT)) {
+    if (segments.size() < 2 || !ELI_ROOT.equalsIgnoreCase(segments.getFirst())) {
       return Optional.empty();
     }
     return eliPath(String.join("/", segments));
@@ -137,7 +137,7 @@ public final class TypedReader {
     var segments =
         new ArrayList<>(Arrays.stream(path.split("/")).filter(not(String::isEmpty)).toList());
     for (var at = ACT_SEGMENTS; at < segments.size(); at++) {
-      if (segments.get(at).equalsIgnoreCase(JOURNAL)) {
+      if (JOURNAL.equalsIgnoreCase(segments.get(at))) {
         segments.subList(at, segments.size()).clear();
       }
     }

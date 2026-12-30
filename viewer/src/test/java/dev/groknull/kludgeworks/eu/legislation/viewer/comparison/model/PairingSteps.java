@@ -211,7 +211,7 @@ public class PairingSteps {
   public void show(String what, String expected) {
     var shown = Objects.requireNonNull(difference, "no difference given").shown();
     var pieces = new ArrayList<Element>();
-    if (what.equals("rows")) {
+    if ("rows".equals(what)) {
       collect(shown, "tr", pieces);
     } else {
       for (var block : shown.children()) {
@@ -254,7 +254,7 @@ public class PairingSteps {
   /** Adds to {@code found} how each word of {@code element} shows: plain, inserted or deleted. */
   private static void marks(Element element, String mark, List<String> found) {
     var at =
-        element.name().equals(Edits.INSERTED) || element.name().equals(Edits.DELETED)
+        Edits.INSERTED.equals(element.name()) || Edits.DELETED.equals(element.name())
             ? element.name()
             : mark;
     var words = element.attribute("v");

@@ -148,7 +148,7 @@ class ModulithApiTest {
     try (var jar = new JarFile(folder.resolve("api.jar").toFile())) {
       return jar.stream()
           .map(JarEntry::getName)
-          .filter(name -> !name.equals(JarFile.MANIFEST_NAME))
+          .filter(name -> !JarFile.MANIFEST_NAME.equals(name))
           .toList();
     }
   }

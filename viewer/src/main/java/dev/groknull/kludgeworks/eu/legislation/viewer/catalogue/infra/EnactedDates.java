@@ -553,7 +553,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
       if (days != null) {
         return new EnactedDate.OnPublication(days);
       }
-      if (!nth.group(1).equalsIgnoreCase("the")) {
+      if (!"the".equalsIgnoreCase(nth.group(1))) {
         return new EnactedDate.Unknown();
       }
     }
