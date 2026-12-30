@@ -26,6 +26,7 @@ public final class TestsPerMethod {
   private TestsPerMethod() {}
 
   private static final Set<String> VALUES = Set.of("--module", "--package", "--out");
+  private static final String VERIFY = "--verify";
 
   public static void main(String[] args) throws IOException {
     var values = new HashMap<String, String>();
@@ -34,7 +35,7 @@ public final class TestsPerMethod {
     for (int i = 0; i < args.length; i++) {
       if (VALUES.contains(args[i])) {
         values.put(args[i], args[++i]);
-      } else if ("--verify".equals(args[i])) {
+      } else if (VERIFY.equals(args[i])) {
         values.put(args[i], "true");
       } else if (args[i].startsWith("--")) {
         into = lists.computeIfAbsent(args[i], k -> new ArrayList<>());
@@ -43,7 +44,7 @@ public final class TestsPerMethod {
       }
     }
     var module = values.getOrDefault("--module", "");
-    var verify = values.containsKey("--verify");
+    var verify = values.containsKey(VERIFY);
     var second = lists.getOrDefault("--second", List.of());
     var code =
         new ModuleCode(

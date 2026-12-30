@@ -41,9 +41,9 @@ import net.sf.saxon.s9api.XdmNodeKind;
 public final class LegalTexts {
   public static final Processor SAXON = new Processor(false);
 
-  /** The texts that {@link #stored} has read, by name. An {@link Element} does not change. */
   private static final String MEMO_OFF = "false";
 
+  /** The texts that {@link #stored} has read, by name. An {@link Element} does not change. */
   private static final Map<String, Element> STORED = new ConcurrentHashMap<>();
 
   private LegalTexts() {}
