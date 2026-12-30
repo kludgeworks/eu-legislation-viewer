@@ -6,7 +6,7 @@
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
   <description>
     PMD rules for EU Legislation Viewer covering security, performance, multithreading,
-    errorprone, and best practices. Rules covered by Error Prone, NullAway, Picnic Error
+    errorprone, best practices, design, code style, and documentation. Rules covered by Error Prone, NullAway, Picnic Error
     Prone Support, or modern Java idioms are excluded with rationale comments below.
   </description>
 
@@ -114,4 +114,84 @@
       <property name="maximumAsserts" value="10" />
     </properties>
   </rule>
+  <!-- Named one by one: the rules left out measure the complexity, the coupling or the number of methods of a class, or refuse the chained calls of records. -->
+  <rule ref="category/java/design.xml/AbstractClassWithoutAnyMethod" />
+  <rule ref="category/java/design.xml/AvoidDeeplyNestedIfStmts" />
+  <rule ref="category/java/design.xml/AvoidRethrowingException" />
+  <rule ref="category/java/design.xml/AvoidThrowingNewInstanceOfSameException" />
+  <rule ref="category/java/design.xml/AvoidThrowingNullPointerException" />
+  <rule ref="category/java/design.xml/AvoidThrowingRawExceptionTypes" />
+  <rule ref="category/java/design.xml/AvoidUncheckedExceptionsInSignatures" />
+  <rule ref="category/java/design.xml/ClassWithOnlyPrivateConstructorsShouldBeFinal" />
+  <rule ref="category/java/design.xml/CollapsibleIfStatements" />
+  <rule ref="category/java/design.xml/DataClass" />
+  <rule ref="category/java/design.xml/DoNotExtendJavaLangError" />
+  <rule ref="category/java/design.xml/ExceptionAsFlowControl" />
+  <rule ref="category/java/design.xml/ExcessiveParameterList" />
+  <rule ref="category/java/design.xml/FinalFieldCouldBeStatic" />
+  <rule ref="category/java/design.xml/ImmutableField" />
+  <rule ref="category/java/design.xml/InstantiableUtilityClass" />
+  <rule ref="category/java/design.xml/InternalApiUsage" />
+  <rule ref="category/java/design.xml/InvalidJavaBean" />
+  <rule ref="category/java/design.xml/LogicInversion" />
+  <rule ref="category/java/design.xml/MutableStaticState" />
+  <rule ref="category/java/design.xml/NcssCount" />
+  <rule ref="category/java/design.xml/ProtectedMemberInFinalClass" />
+  <rule ref="category/java/design.xml/PublicMemberInNonPublicType" />
+  <rule ref="category/java/design.xml/SignatureDeclareThrowsException" />
+  <rule ref="category/java/design.xml/SimplifiedTernary" />
+  <rule ref="category/java/design.xml/SimplifyBooleanExpressions" />
+  <rule ref="category/java/design.xml/SimplifyBooleanReturns" />
+  <rule ref="category/java/design.xml/SimplifyConditional" />
+  <rule ref="category/java/design.xml/SingularField" />
+  <rule ref="category/java/design.xml/SwitchDensity" />
+  <rule ref="category/java/design.xml/TooManyFields" />
+  <rule ref="category/java/design.xml/UselessOverridingMethod" />
+  <!-- Named one by one: the other codestyle rules want another style, or are for J2EE. -->
+  <rule ref="category/java/codestyle.xml/AvoidDollarSigns" />
+  <rule ref="category/java/codestyle.xml/AvoidUsingNativeCode" />
+  <rule ref="category/java/codestyle.xml/BooleanGetMethodName" />
+  <rule ref="category/java/codestyle.xml/ConfusingTernary" />
+  <rule ref="category/java/codestyle.xml/ControlStatementBraces" />
+  <rule ref="category/java/codestyle.xml/CStyleArrayDeclaration" />
+  <rule ref="category/java/codestyle.xml/EmptyControlStatement" />
+  <rule ref="category/java/codestyle.xml/EmptyMethodInAbstractClassShouldBeAbstract" />
+  <rule ref="category/java/codestyle.xml/ExtendsObject" />
+  <rule ref="category/java/codestyle.xml/FieldNamingConventions" />
+  <rule ref="category/java/codestyle.xml/FinalParameterInAbstractMethod" />
+  <rule ref="category/java/codestyle.xml/ForLoopShouldBeWhileLoop" />
+  <rule ref="category/java/codestyle.xml/FormalParameterNamingConventions" />
+  <rule ref="category/java/codestyle.xml/IdenticalCatchBranches" />
+  <rule ref="category/java/codestyle.xml/LambdaCanBeMethodReference" />
+  <rule ref="category/java/codestyle.xml/LinguisticNaming" />
+  <rule ref="category/java/codestyle.xml/LocalVariableNamingConventions" />
+  <rule ref="category/java/codestyle.xml/MethodNamingConventions" />
+  <rule ref="category/java/codestyle.xml/ModifierOrder" />
+  <rule ref="category/java/codestyle.xml/NoPackage" />
+  <rule ref="category/java/codestyle.xml/PackageCase" />
+  <rule ref="category/java/codestyle.xml/PrematureDeclaration" />
+  <rule ref="category/java/codestyle.xml/TypeParameterNamingConventions" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryAnnotationValueElement" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryBlock" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryBoxing" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryCast" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryConstructor" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryImport" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryInterfaceDeclaration" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryModifier" />
+  <rule ref="category/java/codestyle.xml/UnnecessaryReturn" />
+  <rule ref="category/java/codestyle.xml/UnnecessarySemicolon" />
+  <rule ref="category/java/codestyle.xml/UseDiamondOperator" />
+  <rule ref="category/java/codestyle.xml/UselessParentheses" />
+  <rule ref="category/java/codestyle.xml/UselessQualifiedThis" />
+  <rule ref="category/java/codestyle.xml/UseShortArrayInitializer" />
+  <rule ref="category/java/codestyle.xml/UseUnderscoresInNumericLiterals" />
+  <rule ref="category/java/codestyle.xml/VariableCanBeInlined" />
+  <rule ref="category/java/codestyle.xml/VariableDeclarationUsageDistance" />
+  <!-- Named one by one: CommentRequired and CommentSize want another style. -->
+  <rule ref="category/java/documentation.xml/CommentContent" />
+  <rule ref="category/java/documentation.xml/DanglingJavadoc" />
+  <rule ref="category/java/documentation.xml/UncommentedEmptyConstructor" />
+  <rule ref="category/java/documentation.xml/UncommentedEmptyMethodBody" />
 </ruleset>
