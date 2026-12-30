@@ -20,6 +20,8 @@ class Parametrised {
     return IntStream.rangeClosed(1, 2);
   }
 
+  // Input for a test of the tool, which asserts on what it records.
+  @SuppressWarnings("PMD.UnitTestShouldIncludeAssert")
   @ParameterizedTest
   @MethodSource("numbers")
   void square(int n) {

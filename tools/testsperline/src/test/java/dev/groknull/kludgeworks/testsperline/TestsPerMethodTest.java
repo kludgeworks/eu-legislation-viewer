@@ -159,7 +159,8 @@ class TestsPerMethodTest {
           {"testCaseStarted":{"id":"r%1$s","testCaseId":"c%1$s","attempt":0,"timestamp":{"seconds":0,"nanos":0}}}
           {"testStepFinished":{"testCaseStartedId":"r%1$s","testStepId":"x","testStepResult":{"status":"%2$s","duration":{"seconds":0,"nanos":0}},"timestamp":{"seconds":0,"nanos":0}}}
           """
-              .formatted(n, example.substring(2)));
+              .replace("%1$s", n)
+              .replace("%2$s", example.substring(2)));
     }
     return text.toString().getBytes(StandardCharsets.UTF_8);
   }

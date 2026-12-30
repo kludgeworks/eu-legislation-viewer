@@ -13,6 +13,8 @@ class FailingArguments {
     throw new IllegalStateException("The arguments fail");
   }
 
+  // Input for a test of the tool, which asserts on what it records.
+  @SuppressWarnings("PMD.UnitTestShouldIncludeAssert")
   @ParameterizedTest
   @MethodSource("numbers")
   void square(int n) {

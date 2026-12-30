@@ -20,6 +20,8 @@ import java.util.Set;
  *
  * <p>With {@code --verify} (the same order two times) it fails when a count is different.
  */
+// It is a tool and not a test, although its name starts with "Tests".
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
 public final class TestsPerMethod {
   private TestsPerMethod() {}
 

@@ -125,9 +125,9 @@ public final class ExpandContract {
           if (released.matches()) {
             var version =
                 List.of(
-                    Integer.parseInt(released.group(1)),
-                    Integer.parseInt(released.group(2)),
-                    Integer.parseInt(released.group(3)));
+                    Integer.valueOf(released.group(1)),
+                    Integer.valueOf(released.group(2)),
+                    Integer.valueOf(released.group(3)));
             if (compare(version, LAST_BREAK_FOLLOWS) > 0) {
               return false;
             }

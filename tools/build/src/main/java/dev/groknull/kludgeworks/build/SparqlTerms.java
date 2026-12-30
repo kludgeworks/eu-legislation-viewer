@@ -203,13 +203,13 @@ public final class SparqlTerms {
       var declarations = new HashSet<Integer>();
       var declared = PREFIX.matcher(code);
       while (declared.find()) {
-        var iri = Integer.parseInt(declared.group(2));
+        var iri = Integer.valueOf(declared.group(2));
         declarations.add(iri);
         prefixes.put(declared.group(1) == null ? "" : declared.group(1), iris.get(iri));
       }
       var base = BASE.matcher(code);
       while (base.find()) {
-        declarations.add(Integer.parseInt(base.group(1)));
+        declarations.add(Integer.valueOf(base.group(1)));
       }
 
       var terms = new TreeSet<String>();

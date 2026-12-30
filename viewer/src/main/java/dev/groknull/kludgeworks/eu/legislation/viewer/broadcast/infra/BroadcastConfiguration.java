@@ -115,6 +115,9 @@ class BroadcastConfiguration {
       ApplicationEventPublisher events,
       BeanFactory beans) {
     var types = externalized(beans);
+    // Nothing to close: it holds no pool and has no termination timeout, so close() would not wait
+    // for a task. Stopping the container ends its tasks.
+    @SuppressWarnings("PMD.CloseResource")
     var executor = new SimpleAsyncTaskExecutor("broadcast-");
     executor.setVirtualThreads(true);
     var container =

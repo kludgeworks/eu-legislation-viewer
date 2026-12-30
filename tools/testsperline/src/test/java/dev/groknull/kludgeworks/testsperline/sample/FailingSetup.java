@@ -13,6 +13,8 @@ class FailingSetup {
     throw new IllegalStateException("The setup fails");
   }
 
+  // Input for a test of the tool, which asserts on what it records.
+  @SuppressWarnings("PMD.UnitTestShouldIncludeAssert")
   @Test
   void neverRuns() {
     Trace.hit("never");

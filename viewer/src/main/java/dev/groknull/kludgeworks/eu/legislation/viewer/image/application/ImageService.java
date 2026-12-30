@@ -298,6 +298,8 @@ class ImageService implements Images {
     }
   }
 
+  // Unwraps the cause of the future on purpose, so the caller gets the conversion's own exception.
+  @SuppressWarnings("PMD.PreserveStackTrace")
   private static Rendition await(CompletableFuture<Rendition> future, Duration timeout) {
     try {
       return future.get(timeout.toNanos(), TimeUnit.NANOSECONDS);

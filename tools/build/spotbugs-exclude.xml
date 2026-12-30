@@ -17,15 +17,6 @@
   </Match>
 
   <!--
-    NullAway with JSpecify (@NullMarked) is enforced on all packages at compile-time (-Werror).
-    SpotBugs bytecode-level null dereference heuristics (NP) conflict with JSpecify annotations
-    and report false positives on safely marked methods.
-  -->
-  <Match>
-    <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE" />
-  </Match>
-
-  <!--
     LSC (Literal String Comparison): sb-contrib flags 's.equals("lit")' advocating '"lit".equals(s)'.
     Under JSpecify @NullMarked, strings are guaranteed non-null; 's.equals("lit")' is standard modern Java.
   -->
@@ -58,11 +49,11 @@
   </Match>
 
   <!--
-    NAB (Needless Autoboxing) & SEO (Sub-optimal Expression Order):
-    Micro-optimization heuristics from sb-contrib that add noise without safety benefits.
+    NAB_NEEDLESS_BOOLEAN_CONSTANT_CONVERSION: sb-contrib wants a primitive boolean where a Boolean
+    constant is used as an object.
   -->
   <Match>
-    <Bug code="NAB,SEO" />
+    <Bug pattern="NAB_NEEDLESS_BOOLEAN_CONSTANT_CONVERSION" />
   </Match>
 
   <!--
@@ -74,10 +65,16 @@
   </Match>
 
   <!--
-    LEST (Lost Exception Stack Trace): unwrapping a CompletionException to rethrow its cause, and
-    answering "not found" in place of the exception that says so, lose the trace on purpose.
+    LEST (Lost Exception Stack Trace): ComparisonService and ImageService unwrap a
+    CompletionException to rethrow its cause, and Sparql answers "not found" in place of the
+    exception that says so. They lose the trace on purpose.
   -->
   <Match>
+    <Or>
+      <Class name="~.*\.ComparisonService(\$.*)?" />
+      <Class name="~.*\.ImageService(\$.*)?" />
+      <Class name="~.*\.Sparql(\$.*)?" />
+    </Or>
     <Bug code="LEST" />
   </Match>
 
@@ -86,15 +83,13 @@
     ComparisonLinks do so for their link builders, and tests and their fixtures build beans by hand.
   -->
   <Match>
+    <Or>
+      <Class name="~.*\.AddressLinks(\$.*)?" />
+      <Class name="~.*\.ComparisonLinks(\$.*)?" />
+      <Class name="~.*(Test|Tests|IT|Fixtures|TestLib|TestSupport)(\$.*)?" />
+      <Class name="~.*\.(CataloguedTesting|ConversionSteps|Recorded)(\$.*)?" />
+    </Or>
     <Bug code="WI" />
-  </Match>
-
-  <!--
-    IMC (Inappropriate Method Call): sb-contrib flags a method that returns Collection. The accessor
-    between() of the rule record WhoMadeAChange.ActsChangedTogether takes any collection of acts.
-  -->
-  <Match>
-    <Bug code="IMC" />
   </Match>
 
   <!--
@@ -174,13 +169,22 @@
     <Bug code="SECCORS" />
   </Match>
 
-  <!--
-    DLC (Dubious List Collection): Amendment.Role, ErrorProneFix and TestKindsTest search a List,
-    whose order they keep. STT (String Parsing): code that cuts a value out of a String at its
-    separators, such as addresses and Cellar's formulas.
-  -->
+  <!-- DLC (Dubious List Collection): these search a List, whose order they keep. -->
   <Match>
-    <Bug code="DLC,STT" />
+    <Or>
+      <Class name="~dev\.groknull\.kludgeworks\.build\.errorprone\.ErrorProneFix(\$.*)?" />
+      <Class name="~.*\.TestKindsTest(\$.*)?" />
+    </Or>
+    <Bug code="DLC" />
+  </Match>
+
+  <!-- STT (String Parsing): these cut a value out of a String at its separators. -->
+  <Match>
+    <Or>
+      <Class name="~.*\.RulesApplied(\$.*)?" />
+      <Class name="~.*\.TextConservation(\$.*)?" />
+    </Or>
+    <Bug code="STT" />
   </Match>
 
   <!--
@@ -220,10 +224,6 @@
   -->
   <Match>
     <Class name="~.*(Test|Tests|IT)(\$.*)?" />
-    <Bug code="SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,CLI,PRMC,SACM,FS,FII" />
-  </Match>
-  <Match>
-    <Class name="~.*(Fixtures|TestLib|TestSupport|RenderTexts)(\$.*)?" />
-    <Bug code="FS" />
+    <Bug code="SECXXESF,SECXXEVAL,SECCI,SEC,PRMC" />
   </Match>
 </FindBugsFilter>

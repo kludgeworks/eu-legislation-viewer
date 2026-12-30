@@ -17,24 +17,18 @@
   <rule ref="category/java/multithreading.xml">
     <!-- J2EE container rule not applicable to standalone Spring Boot application -->
     <exclude name="DoNotUseThreads" />
-    <!-- Volatile variables are used for lightweight thread-safe state flags in test doubles -->
-    <exclude name="AvoidUsingVolatile" />
   </rule>
 
   <!-- Performance rules -->
   <rule ref="category/java/performance.xml">
     <!-- Constructing domain records and value objects inside database/XML mapping loops is idiomatic Java -->
     <exclude name="AvoidInstantiatingObjectsInLoops" />
-    <!-- Separate .append() statements are often preferred for readability over long chained builder expressions -->
-    <exclude name="ConsecutiveAppendsShouldReuse" />
   </rule>
 
   <!-- Error Prone rules -->
   <rule ref="category/java/errorprone.xml">
     <!-- In Java records and modern accessors, field names intentionally match accessor method names -->
     <exclude name="AvoidFieldNameMatchingMethodName" />
-    <!-- Field name matching enclosing class name (e.g. Stylesheet.stylesheet) is intentional for singleton instances -->
-    <exclude name="AvoidFieldNameMatchingTypeName" />
     <!-- Short common domain identifiers and test string literals do not warrant indirection via constants -->
     <exclude name="AvoidDuplicateLiterals" />
     <!-- In service and job boundaries, catching RuntimeException to wrap or report unhandled failures is intentional -->
@@ -43,16 +37,6 @@
     <exclude name="MissingSerialVersionUID" />
     <!-- Numbers like 0, 1, 2 in size/index condition checks are clear in context -->
     <exclude name="AvoidLiteralsInIfCondition" />
-    <!-- Null assignments are used in linked structures and state resets; NullAway strictly enforces null safety -->
-    <exclude name="NullAssignment" />
-    <!-- Old J2EE check; Spring Boot and modular classloaders handle ClassLoader context -->
-    <exclude name="UseProperClassLoader" />
-    <!-- Catching general RuntimeException and branching on specific cause types is standard error dispatch -->
-    <exclude name="AvoidInstanceofChecksInCatchClause" />
-    <!-- Dynamic test runners and abstract base test fixtures are not standalone test classes -->
-    <exclude name="TestClassWithoutTestCases" />
-    <!-- Spring-managed @Bean resources (e.g. SimpleAsyncTaskExecutor) lifecycle is handled by Spring ApplicationContext -->
-    <exclude name="CloseResource" />
   </rule>
 
   <!-- Best Practices rules -->
@@ -61,28 +45,18 @@
     <exclude name="GuardLogStatement" />
     <!-- JSpecify @NullMarked guarantees string references are non-null; Yoda conditions ("lit".equals(s)) reduce readability -->
     <exclude name="LiteralsFirstInComparisons" />
-    <!-- Lexical token stream scanners advance the loop counter by 2 when matching paired tokens -->
-    <exclude name="AvoidReassigningLoopVariables" />
-    <!-- Spring @Repository and service interfaces with single methods are not lambda functional interfaces -->
-    <exclude name="ImplicitFunctionalInterface" />
-    <!-- Error Prone UnusedVariable handles unused variable analysis; PMD flags try-with-resources closeables (MDC, Tracing) -->
-    <exclude name="UnusedLocalVariable" />
-    <!-- Error Prone and NullAway handle formal parameter checks; varargs is not always preferred over arrays -->
-    <exclude name="UseVarargs" />
-    <!-- Error Prone CatchAndPrintStackTrace and sb-contrib LEST already enforce proper exception propagation -->
-    <exclude name="PreserveStackTrace" />
-    <!-- Value objects and private internal sinks manage arrays directly without defensive copying overhead -->
-    <exclude name="ArrayIsStoredDirectly" />
     <!-- Modern unit and integration tests with AssertJ frequently contain multiple related assertions -->
     <exclude name="UnitTestContainsTooManyAsserts" />
-    <!-- Dynamic test runners and helper assertions execute asserts inside utility methods or frameworks -->
-    <exclude name="UnitTestShouldIncludeAssert" />
-    <!-- Public test classes are required for reflection and test suite runner registration across packages -->
-    <exclude name="JUnitJupiterTestShouldBePackagePrivate" />
     <!-- New in PMD 7.30.0. Off until the owner decides: see the report of the findings -->
     <exclude name="ControlFlowInTest" />
   </rule>
 
+  <!-- A lexical scanner advances the loop counter in the body when it matches a pair of tokens. -->
+  <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables">
+    <properties>
+      <property name="forReassign" value="skip" />
+    </properties>
+  </rule>
   <!-- The classes of ArchUnit have no interface to use in their place. The default value stays in the list. -->
   <rule ref="category/java/bestpractices.xml/LooseCoupling">
     <properties>
