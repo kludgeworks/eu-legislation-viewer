@@ -89,15 +89,19 @@ final class Stylesheet {
 
   /** The stylesheet stopped: its error code (f:out-of-scope, f:unknown, or Saxon's) and why. */
   static final class Failure extends Exception {
-    private final @Nullable QName code;
+    // Saxon's QName is not serializable; the JAXP one is.
+    private final javax.xml.namespace.@Nullable QName code;
 
     Failure(@Nullable QName code, String message, Throwable cause) {
       super(message, cause);
-      this.code = code;
+      this.code =
+          code == null
+              ? null
+              : new javax.xml.namespace.QName(code.getNamespace(), code.getLocalName());
     }
 
     @Nullable QName code() {
-      return code;
+      return code == null ? null : new QName(code);
     }
 
     /** Why the stylesheet stopped: a Failure always says. */

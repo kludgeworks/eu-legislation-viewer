@@ -74,31 +74,24 @@
   </Match>
 
   <!--
-    LEST (Lost Exception Stack Trace): In CompletableFuture APIs, unwrapping CompletionException to rethrow
-    the underlying domain cause is intentional standard practice.
+    LEST (Lost Exception Stack Trace): unwrapping a CompletionException to rethrow its cause, and
+    answering "not found" in place of the exception that says so, lose the trace on purpose.
   -->
   <Match>
     <Bug code="LEST" />
   </Match>
 
   <!--
-    WI (Wiring Issue): AddressLinks and ComparisonLinks give their own link builder factory a new
-    ApiActAddressResolver or ApiComparisonAddressResolver, which sb-contrib flags because each
-    resolver is also a Spring bean.
+    WI (Wiring Issue): sb-contrib flags `new` of a class that is also a Spring bean. AddressLinks and
+    ComparisonLinks do so for their link builders, and tests and their fixtures build beans by hand.
   -->
   <Match>
     <Bug code="WI" />
   </Match>
 
   <!--
-    OI (OptIn / Premature Execution): sb-contrib flags executing small conditional blocks.
-  -->
-  <Match>
-    <Bug code="OI" />
-  </Match>
-
-  <!--
-    IMC (Inappropriate Method Call): Flyway's MigrationResolver interface requires returning Collection<ResolvedMigration>.
+    IMC (Inappropriate Method Call): sb-contrib flags a method that returns Collection. The accessor
+    between() of the rule record WhoMadeAChange.ActsChangedTogether takes any collection of acts.
   -->
   <Match>
     <Bug code="IMC" />
@@ -153,14 +146,11 @@
   </Match>
 
   <!--
-    CE (Class Envy): CompareView.Card builds card view data from Act models, and JooqChangeStore
-    writes a WaitingRefresh into its row. TextOccurrencesTest asserts on what another class finds,
-    and comparison.model.Types builds a Difference: CE is false for both.
+    CE (Class Envy): TextOccurrencesTest asserts on what another class finds, and
+    comparison.model.Types builds a Difference: CE is false for both.
   -->
   <Match>
     <Or>
-      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.CompareView$Card" />
-      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.JooqChangeStore" />
       <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrencesTest" />
       <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Types" />
     </Or>
@@ -183,8 +173,9 @@
   </Match>
 
   <!--
-    DLC (Dubious List Collection) & STT (String Parsing):
-    Amendment.Role uses List where roles are ordered; FormexConverter parses request URIs.
+    DLC (Dubious List Collection): Amendment.Role, ErrorProneFix and TestKindsTest search a List,
+    whose order they keep. STT (String Parsing): code that cuts a value out of a String at its
+    separators, such as addresses and Cellar's formulas.
   -->
   <Match>
     <Bug code="DLC,STT" />
@@ -221,15 +212,16 @@
 
   <!--
     Test targets:
-    Tests read local fixtures, parse test XML schemas without network access, run test processes,
-    and assert on constant test data. Security warnings on test infrastructure are false positives.
+    Tests parse XML, run processes and query databases with their own constant data, so security
+    warnings there are false positives. The other codes are about efficiency and style, which do not
+    matter in a test.
   -->
   <Match>
     <Class name="~.*(Test|Tests|IT)(\$.*)?" />
-    <Bug code="SECPTI,SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,CLI,PRMC,SACM,FS,FII,NFF" />
+    <Bug code="SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,CLI,PRMC,SACM,FS,FII" />
   </Match>
   <Match>
     <Class name="~.*(Fixtures|TestLib|TestSupport|RenderTexts)(\$.*)?" />
-    <Bug code="SECPTI,SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,CLI,PRMC,SACM,FS,FII,NFF" />
+    <Bug code="PRMC,FS" />
   </Match>
 </FindBugsFilter>
