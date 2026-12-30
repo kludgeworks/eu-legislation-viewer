@@ -139,7 +139,7 @@ class PublicTextsTest {
         LegalTexts.element(
             LegalTexts.parse(
                 """
-                <legalText %s><body>
+                <legalText {ns}><body>
                   <occurrence eId="art_1" kind="article"><num><t v="Article 1"/></num>
                     <p><t v="See"/><footnoteRef href="#note_2" marker="2"/></p></occurrence>
                   <occurrence eId="art_2" kind="article"><p><t v="Other"/></p></occurrence>
@@ -148,7 +148,7 @@ class PublicTextsTest {
                   <footnote eId="note_2" marker="2"><p><t v="Two."/></p></footnote>
                 </footnotes></legalText>
                 """
-                    .formatted(NS)));
+                    .replace("{ns}", NS)));
 
     var extract = PublicTexts.occurrenceWithFootnotes(stored, "art_1").orElseThrow();
 
@@ -167,7 +167,7 @@ class PublicTextsTest {
         LegalTexts.element(
             LegalTexts.parse(
                 """
-                <legalText %s><body>
+                <legalText {ns}><body>
                   <occurrence eId="art_1" kind="article"><num><t v="Article 1"/></num>
                     <p><t v="In force"/><footnoteRef href="#note_1" marker="1"/></p>
                     <deleted><tag amendingAct="32015R0183" modification="deleted"/>
@@ -180,7 +180,7 @@ class PublicTextsTest {
                   </deleted>
                 </footnotes></legalText>
                 """
-                    .formatted(NS)));
+                    .replace("{ns}", NS)));
     var deletedBy = List.of(new PublicText.Tag("32015R0183", "deleted"));
 
     assertThat(PublicTexts.of(stored).footnotes())

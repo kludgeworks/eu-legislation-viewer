@@ -189,12 +189,11 @@ class ApiTextControllerIT {
     textIs(new Text.Ready(STORED));
 
     for (var path :
-        new String[] {
-          "/api/acts/32015R1998/versions/2021-03-15/texts/deu",
-          "/api/acts/32015R1998/versions/2021-03-15/texts/xyz",
-          "/api/acts/32015R1998/versions/2021-03-16/texts/eng",
-          "/api/acts/32099R9999/versions/oj/texts/eng"
-        }) {
+        List.of(
+            "/api/acts/32015R1998/versions/2021-03-15/texts/deu",
+            "/api/acts/32015R1998/versions/2021-03-15/texts/xyz",
+            "/api/acts/32015R1998/versions/2021-03-16/texts/eng",
+            "/api/acts/32099R9999/versions/oj/texts/eng")) {
       assertThat(mvc.get().uri(path)).as(path).hasStatus(HttpStatus.NOT_FOUND);
     }
   }

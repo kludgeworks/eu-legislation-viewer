@@ -80,19 +80,19 @@ class BroadcastAdapterIT {
 
   /** The broadcasts this instance heard. */
   static class Heard {
-    private final List<Object> heard = new CopyOnWriteArrayList<>();
+    private final List<Object> broadcasts = new CopyOnWriteArrayList<>();
 
     @EventListener
     void on(Broadcast<?> broadcast) {
-      heard.add(broadcast.event());
+      broadcasts.add(broadcast.event());
     }
 
     List<Object> all() {
-      return List.copyOf(heard);
+      return List.copyOf(broadcasts);
     }
 
     List<Pinged> pings() {
-      return heard.stream().filter(Pinged.class::isInstance).map(Pinged.class::cast).toList();
+      return broadcasts.stream().filter(Pinged.class::isInstance).map(Pinged.class::cast).toList();
     }
   }
 }

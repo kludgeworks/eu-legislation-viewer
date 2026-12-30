@@ -66,8 +66,8 @@ class ViewerJarIT {
     var migrations =
         Path.of(runfiles.rlocation("kludgeworks_viewer/viewer/src/main/resources/db/migration"));
     var java = ProcessHandle.current().info().command().orElseThrow();
-    try (var postgres = TestcontainersConfiguration.postgres();
-        var valkey = TestcontainersConfiguration.valkey()) {
+    try (var postgres = ContainersConfiguration.postgres();
+        var valkey = ContainersConfiguration.valkey()) {
       postgres.start();
       valkey.start();
       var command = new ArrayList<>(List.of(java));
@@ -91,7 +91,7 @@ class ViewerJarIT {
               "--spring.datasource.password=" + postgres.getPassword(),
               "--spring.data.redis.host=" + valkey.getHost(),
               "--spring.data.redis.port="
-                  + valkey.getMappedPort(TestcontainersConfiguration.VALKEY_PORT)));
+                  + valkey.getMappedPort(ContainersConfiguration.VALKEY_PORT)));
       var app = new ProcessBuilder(command).redirectErrorStream(true).start();
       assertStarts(app);
       assertThat(applied(postgres))

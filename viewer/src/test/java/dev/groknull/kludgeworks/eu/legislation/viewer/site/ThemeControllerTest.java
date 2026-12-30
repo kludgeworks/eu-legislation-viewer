@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.site;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.net.URI;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -35,8 +36,7 @@ class ThemeControllerTest {
 
   @Test
   void goesBackOnlyToAPageOfThisSite() {
-    for (var elsewhere :
-        new String[] {"https://example.org/", "//example.org/", "/\\example.org/"}) {
+    for (var elsewhere : List.of("https://example.org/", "//example.org/", "/\\example.org/")) {
       assertThat(
               themes
                   .choose("light", elsewhere, null, new MockHttpServletRequest())

@@ -332,14 +332,15 @@ class EnactedDatesTest {
     <?xml version="1.0" encoding="utf-8"?>
     <ACT>
       <ENACTING.TERMS>
-        <ARTICLE IDENTIFIER="00%s">
-          <TI.ART>Article %s</TI.ART>
-          %s
+        <ARTICLE IDENTIFIER="00{number}">
+          <TI.ART>Article {number}</TI.ART>
+          {content}
         </ARTICLE>
       </ENACTING.TERMS>
     </ACT>
     """
-        .formatted(number, number, content);
+        .replace("{number}", number)
+        .replace("{content}", content);
   }
 
   private static Provision article(String number) {

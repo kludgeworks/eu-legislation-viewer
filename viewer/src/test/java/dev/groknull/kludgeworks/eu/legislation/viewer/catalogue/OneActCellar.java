@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -146,10 +147,10 @@ public class OneActCellar {
   final List<String> asked = new CopyOnWriteArrayList<>();
 
   /** What Cellar answers for 2015/1998. */
-  private volatile Act act = ACT;
+  private final AtomicReference<Act> act = new AtomicReference<>(ACT);
 
   void answerWith(Act changed) {
-    act = changed;
+    act.set(changed);
   }
 
   private static Version consolidation(
@@ -241,20 +242,20 @@ public class OneActCellar {
       @Override
       public Optional<Act> find(ActIdentifier id) {
         asked.add(id.celex());
-        return id.equals(CELEX) ? Optional.of(act) : Optional.empty();
+        return id.equals(CELEX) ? Optional.of(act.get()) : Optional.empty();
       }
 
       @Override
       public Optional<Act> find(Eli eli) {
         asked.add("ELI " + eli);
-        return eli.equals(ELI) ? Optional.of(act) : Optional.empty();
+        return eli.equals(ELI) ? Optional.of(act.get()) : Optional.empty();
       }
 
       @Override
       public Optional<Act> findByVersion(String celex) {
         asked.add("VERSION " + celex);
-        return act.timeline().versions().stream().anyMatch(each -> each.celex().equals(celex))
-            ? Optional.of(act)
+        return act.get().timeline().versions().stream().anyMatch(each -> each.celex().equals(celex))
+            ? Optional.of(act.get())
             : Optional.empty();
       }
     };

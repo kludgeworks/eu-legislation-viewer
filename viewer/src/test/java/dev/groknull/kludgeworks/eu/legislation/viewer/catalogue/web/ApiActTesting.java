@@ -2,10 +2,9 @@
 package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.BrusselsToday;
+import dev.groknull.kludgeworks.eu.legislation.viewer.testing.FixedClocks;
 import java.io.UnsupportedEncodingException;
 import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.stream.StreamSupport;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -40,9 +39,8 @@ final class ApiActTesting {
   @Import(BrusselsToday.class)
   static class OnTheFirstOfJune2021 {
     @Bean
-    @SuppressWarnings("TimeZoneUsage") // a fixed stand-in for the app's Clock bean
     Clock firstOfJune2021() {
-      return Clock.fixed(Instant.parse("2021-06-01T08:00:00Z"), ZoneOffset.UTC);
+      return FixedClocks.at("2021-06-01T08:00:00Z");
     }
   }
 

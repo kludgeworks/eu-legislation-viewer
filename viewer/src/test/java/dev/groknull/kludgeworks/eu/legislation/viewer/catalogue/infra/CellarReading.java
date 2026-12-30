@@ -13,21 +13,21 @@ final class CellarReading {
 
   /** Returns the bean that makes an act from Cellar's answers. */
   static CellarActAssembler assembler() {
-    return Context.CONTEXT.getBean(CellarActAssembler.class);
+    return Context.BEANS.getBean(CellarActAssembler.class);
   }
 
   /** Returns the bean that reads the dates of acts. */
   static CellarDates dates() {
-    return Context.CONTEXT.getBean(CellarDates.class);
+    return Context.BEANS.getBean(CellarDates.class);
   }
 
   /** Returns the bean that reads the amendments of an act. */
   static CellarAmendments amendments() {
-    return Context.CONTEXT.getBean(CellarAmendments.class);
+    return Context.BEANS.getBean(CellarAmendments.class);
   }
 
   private static final class Context {
-    static final AnnotationConfigApplicationContext CONTEXT =
+    static final AnnotationConfigApplicationContext BEANS =
         new AnnotationConfigApplicationContext(
             CatalogueServices.Rules.class,
             CellarDates.class,

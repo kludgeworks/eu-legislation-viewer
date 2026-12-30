@@ -21,6 +21,7 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -284,7 +285,17 @@ class SearchIndexAdapterIT {
    */
   @Test
   void namesActsWithTheNumberAsTypedFirst() {
-    rolledBack(this::namesTheActsOfNumbers);
+    rolledBack(() -> {
+      insertNumberedActs();
+      assertThat(named("2531/98")).containsExactly("31998R2531");
+      assertThat(named("2015/1999")).isEmpty();
+      assertThat(namedActs.searched("2015/1998", Searches.Kind.ALL))
+          .hasValueSatisfying(act -> assertThat(act.name().number()).isEqualTo("2015/1998"));
+      var regulation = search.numbered("2531/98").orElseThrow().getFirst();
+      assertThat(citations.number(regulation.id(), regulation.title())).hasValue("2531/98");
+      assertThat(regulation.eli()).isNotNull();
+      assertThat(regulation.title()).startsWith("Council Regulation (EC) No 2531/98");
+    });
   }
 
   @Test
@@ -310,20 +321,25 @@ class SearchIndexAdapterIT {
   private void insertNumberedActs() {
     database.update("update catalogue_search_rebuild set completed_at=now()");
     for (var act : NUMBERED_ACTS) {
-      database.update("delete from catalogue_search_work where celex = ?::act_identifier", act[0]);
+      var row = Arrays.stream(act).iterator();
+      var celex = row.next();
+      var eli = row.next();
+      var type = row.next();
+      var title = row.next();
+      database.update("delete from catalogue_search_work where celex = ?::act_identifier", celex);
       database.update(
           "insert into catalogue_search_work (celex, eli, resource_type, citation_count)"
               + " values (?::act_identifier, ?, ?, 0)",
-          act[0],
-          "http://data.europa.eu/eli/" + act[1] + "/oj",
-          "http://publications.europa.eu/resource/authority/resource-type/" + act[2]);
+          celex,
+          "http://data.europa.eu/eli/" + eli + "/oj",
+          "http://publications.europa.eu/resource/authority/resource-type/" + type);
       database.update(
           "insert into catalogue_search_expression values"
               + " (?::act_identifier, 'ENG', ?, ?, '{}', to_tsvector('english', ?))",
-          act[0],
-          act[3],
-          act[3],
-          act[3]);
+          celex,
+          title,
+          title,
+          title);
     }
   }
 

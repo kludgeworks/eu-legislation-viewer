@@ -52,19 +52,20 @@ public final class RenderTexts {
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
-      <title>%1$s</title>
+      <title>{celex}</title>
       <link rel="stylesheet" href="/css/site.css">
       <link rel="stylesheet" href="/css/legaltext.css">
     </head>
     <body>
       <header class="site-bar"><a class="name" href="/">Amendment viewer</a></header>
       <main>
-        <header class="version"><p class="version-celex">%1$s</p></header>
-        %2$s
+        <header class="version"><p class="version-celex">{celex}</p></header>
+        {text}
       </main>
     </body>
     </html>
     """
-        .formatted(celex, text);
+        .replace("{celex}", celex)
+        .replace("{text}", text);
   }
 }

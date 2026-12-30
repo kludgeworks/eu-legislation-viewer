@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
-import static dev.groknull.kludgeworks.eu.legislation.viewer.TestClasses.HAVE_TEST_METHODS;
-import static dev.groknull.kludgeworks.eu.legislation.viewer.TestClasses.START_SPRING_OR_A_CONTAINER;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.ImportedClasses.HAVE_TEST_METHODS;
+import static dev.groknull.kludgeworks.eu.legislation.viewer.ImportedClasses.START_SPRING_OR_A_CONTAINER;
 import static java.util.function.Predicate.not;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -102,7 +102,7 @@ class TestKindsTest {
 
   @Test
   void kindAgrees() {
-    var kinds = TestClasses.runs().stream().flatMap(run -> run.kinds().stream()).toList();
+    var kinds = ImportedClasses.runs().stream().flatMap(run -> run.kinds().stream()).toList();
     assertNone(
         ANNOTATED.stream()
             .filter(not(kinds::contains))
@@ -146,7 +146,7 @@ class TestKindsTest {
             doubles(type)
                 .filter(doubled ->
                     doubled.getName().startsWith(ROOT + ".")
-                        && !TestClasses.tests().contain(doubled.getName())
+                        && !ImportedClasses.tests().contain(doubled.getName())
                         && !MAY_BE_MOCKED.contains(name(doubled)))
                 .map(TestKindsTest::name)
                 .distinct()
@@ -188,7 +188,7 @@ class TestKindsTest {
                 Arrays.stream(features)
                     .map(feature ->
                         Objects.requireNonNull(feature.getFilename()).replace(".feature", "")),
-                TestClasses.production().stream()
+                ImportedClasses.production().stream()
                     .filter(type -> type.isRecord() && type.isAssignableTo(Rule.class))
                     .map(type -> kebab(type.getSimpleName().replaceFirst("Rule$", ""))))
             .collect(Collectors.toSet());
@@ -218,7 +218,7 @@ class TestKindsTest {
                           ? "it is not '<rule> <class>'; correct the line"
                           : !RULES.contains(parts[1])
                               ? "no such rule; delete the line"
-                              : !TestClasses.tests().contain(ROOT + "." + parts[2])
+                              : !ImportedClasses.tests().contain(ROOT + "." + parts[2])
                                   ? "no such class; delete the line"
                                   : !parts[0].equals(listOf(parts[2]))
                                       ? "move the line to kinds/" + listOf(parts[2]) + ".txt"
@@ -284,7 +284,7 @@ class TestKindsTest {
 
   /** The top-level test classes of the application. */
   private static Stream<JavaClass> testClasses() {
-    return TestClasses.tests().stream()
+    return ImportedClasses.tests().stream()
         .filter(JavaClass::isTopLevelClass)
         .filter(type -> type.getPackageName().startsWith(ROOT));
   }
@@ -303,9 +303,9 @@ class TestKindsTest {
   }
 
   /** The runs of the place of a class: the base package, or a module. */
-  private static Stream<TestClasses.Run> runs(JavaClass type) {
+  private static Stream<ImportedClasses.Run> runs(JavaClass type) {
     var place = type.getPackageName().equals(ROOT) ? "application" : "module";
-    return TestClasses.runs().stream().filter(run -> run.place().equals(place));
+    return ImportedClasses.runs().stream().filter(run -> run.place().equals(place));
   }
 
   /**
@@ -314,7 +314,7 @@ class TestKindsTest {
    */
   private static Stream<JavaClass> doubles(JavaClass type) {
     var classes =
-        TestClasses.tests().stream()
+        ImportedClasses.tests().stream()
             .filter(
                 nested -> nested.equals(type) || nested.getName().startsWith(type.getName() + "$"))
             .toList();

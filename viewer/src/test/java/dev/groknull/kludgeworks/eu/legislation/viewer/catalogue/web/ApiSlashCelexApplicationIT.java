@@ -3,21 +3,13 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Act;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.ActIdentifier;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.ActSource;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ReadyResources;
 import java.net.URI;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.RestClient;
 
@@ -29,36 +21,8 @@ import org.springframework.web.client.RestClient;
  * series, and its texts are the converter's fixtures.
  */
 @Kind.ApplicationIT
-@Import(FormexFixturesConfiguration.class)
-public class ApiSlashCelexApplicationIT {
-  /** Cellar, which knows only the act with the slash. The comparison's test uses it also. */
-  @TestConfiguration(proxyBeanMethods = false)
-  public static class SlashedCellar {
-    @Bean
-    @Primary
-    ActSource slashedCellar() {
-      var act = SlashedAct.act();
-      return new ActSource() {
-        @Override
-        public Optional<Act> find(ActIdentifier id) {
-          return Optional.of(act).filter(found -> found.id().equals(id));
-        }
-
-        @Override
-        public Optional<Act> find(Eli eli) {
-          return Optional.empty();
-        }
-
-        @Override
-        public Optional<Act> findByVersion(String celex) {
-          return Optional.of(act)
-              .filter(found ->
-                  found.timeline().versions().stream().anyMatch(v -> v.celex().equals(celex)));
-        }
-      };
-    }
-  }
-
+@Import({FormexFixturesConfiguration.class, SlashedCellar.class})
+class ApiSlashCelexApplicationIT {
   @LocalServerPort int port;
 
   @Test
