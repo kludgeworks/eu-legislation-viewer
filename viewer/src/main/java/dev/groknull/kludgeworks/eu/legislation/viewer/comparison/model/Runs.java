@@ -25,7 +25,7 @@ final class Runs implements Wording.Sink {
   Runs(Wording wording, String edit, boolean[] edited, Map<Integer, List<Element>> deletedAt) {
     this.wording = wording;
     this.edit = edit;
-    this.edited = edited;
+    this.edited = edited.clone();
     this.deletedAt = deletedAt;
   }
 

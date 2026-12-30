@@ -54,7 +54,7 @@ public record JournalHeader(String date, String language, String journal, String
   public static @Nullable JournalHeader of(Element text) {
     var publication = child(child(text, "source"), "publication");
     var lang = text.attribute("xml:lang");
-    if (!"original".equals(text.attribute("kind")) || publication == null || lang == null) {
+    if (publication == null || lang == null || !"original".equals(text.attribute("kind"))) {
       return null;
     }
     var series = publication.attribute("series");

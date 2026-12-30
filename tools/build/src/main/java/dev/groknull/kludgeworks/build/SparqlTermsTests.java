@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -17,7 +18,7 @@ import org.junit.jupiter.api.TestFactory;
  * SparqlTerms}): one test per query file. The macro passes the ontologies, the queries and the
  * allowed terms as system properties.
  */
-public class SparqlTermsTests {
+class SparqlTermsTests {
 
   @TestFactory
   Stream<DynamicTest> queriesUseOnlyDeclaredTerms() throws IOException {
@@ -27,7 +28,7 @@ public class SparqlTermsTests {
     return SparqlTerms.queries().stream()
         .map(query ->
             DynamicTest.dynamicTest(
-                query.getFileName().toString(),
+                Objects.requireNonNull(query.getFileName()).toString(),
                 () ->
                     assertEquals(
                         List.of(),

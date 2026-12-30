@@ -15,7 +15,7 @@ def tool_version_test(name, tool, mise_key, version_args, data = [], argv0 = Non
       argv0: the name that the tool gets. None gives the path of the tool.
       engine_files: the files of the engine of Semgrep. Then the command of semgrep_engine.py starts the tool.
     """
-    srcs = ["//tools/bzl/rules:tool_version_test.py"]
+    srcs = ["//tools/bzl/rules:tool_run.py", "//tools/bzl/rules:tool_version_test.py"]
     env = {
         "BAZEL_PIN": "tools/build/multitool.lock.json" if tool.startswith("@multitool//") else "MODULE.bazel",
         "MISE_KEY": mise_key,

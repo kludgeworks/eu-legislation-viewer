@@ -58,7 +58,7 @@ public final class Cited {
           "3"
               + decision.group(1)
               + "D"
-              + String.format(Locale.ROOT, "%04d", Integer.parseInt(decision.group(2))));
+              + String.format(Locale.ROOT, "%04d", Integer.valueOf(decision.group(2))));
     }
     var directive = DIRECTIVE.matcher(cited);
     if (directive.matches()) {
@@ -66,13 +66,13 @@ public final class Cited {
           "3"
               + directive.group(1)
               + "L"
-              + String.format(Locale.ROOT, "%04d", Integer.parseInt(directive.group(2))));
+              + String.format(Locale.ROOT, "%04d", Integer.valueOf(directive.group(2))));
     }
     var corrigendum = CORRIGENDUM.matcher(cited);
     if (corrigendum.matches()) {
       return new ActIdentifier(
           act(corrigendum.group(2)).celex()
-              + String.format(Locale.ROOT, "R(%02d)", Integer.parseInt(corrigendum.group(1))));
+              + String.format(Locale.ROOT, "R(%02d)", Integer.valueOf(corrigendum.group(1))));
     }
     var regulation = REGULATION.matcher(cited);
     if (!regulation.matches()) {

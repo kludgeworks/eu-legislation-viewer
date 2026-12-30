@@ -19,6 +19,7 @@ import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The terms SPARQL queries use, checked against the ontologies that declare them (the macro
@@ -115,13 +116,8 @@ public final class SparqlTerms {
           case XMLStreamConstants.START_ELEMENT -> {
             depth++;
             if (depth == 2) {
-              term = xml.getAttributeValue(RDF, "about");
-              if (term != null
-                  && OWL.equals(xml.getNamespaceURI())
-                  && "Ontology".equals(xml.getLocalName())) {
-                ontologies.add(term);
-                term = null;
-              } else if (term != null) {
+              term = term(xml, ontologies);
+              if (term != null) {
                 declared.putIfAbsent(term, false);
               }
             } else if (depth == 3 && term != null && isDeprecated(xml)) {
@@ -142,6 +138,18 @@ public final class SparqlTerms {
     return OWL.equals(xml.getNamespaceURI())
         && "deprecated".equals(xml.getLocalName())
         && "true".equals(xml.getElementText().strip());
+  }
+
+  /** The term the element declares, if any. An ontology's IRI goes into {@code ontologies}. */
+  private static @Nullable String term(XMLStreamReader xml, Set<String> ontologies) {
+    var about = xml.getAttributeValue(RDF, "about");
+    if (about != null
+        && OWL.equals(xml.getNamespaceURI())
+        && "Ontology".equals(xml.getLocalName())) {
+      ontologies.add(about);
+      return null;
+    }
+    return about;
   }
 
   /** The namespace of a term: its IRI up to the last '#' or '/'. */
@@ -195,13 +203,13 @@ public final class SparqlTerms {
       var declarations = new HashSet<Integer>();
       var declared = PREFIX.matcher(code);
       while (declared.find()) {
-        var iri = Integer.parseInt(declared.group(2));
+        var iri = Integer.valueOf(declared.group(2));
         declarations.add(iri);
         prefixes.put(declared.group(1) == null ? "" : declared.group(1), iris.get(iri));
       }
       var base = BASE.matcher(code);
       while (base.find()) {
-        declarations.add(Integer.parseInt(base.group(1)));
+        declarations.add(Integer.valueOf(base.group(1)));
       }
 
       var terms = new TreeSet<String>();

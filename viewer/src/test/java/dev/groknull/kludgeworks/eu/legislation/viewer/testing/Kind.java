@@ -34,7 +34,7 @@ public final class Kind {
   @Documented
   @TestPropertySource(properties = NO_SEARCH_BUILD_AT_START)
   @ApplicationModuleTest(mode = ApplicationModuleTest.BootstrapMode.ALL_DEPENDENCIES)
-  @Import(TestcontainersConfiguration.class)
+  @Import(ContainersConfiguration.class)
   public @interface ModuleIT {
     @AliasFor(annotation = ApplicationModuleTest.class, attribute = "webEnvironment")
     SpringBootTest.WebEnvironment webEnvironment() default SpringBootTest.WebEnvironment.MOCK;
@@ -46,7 +46,7 @@ public final class Kind {
   @Documented
   @TestPropertySource(properties = NO_SEARCH_BUILD_AT_START)
   @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
-  @Import(TestcontainersConfiguration.class)
+  @Import(ContainersConfiguration.class)
   public @interface AdapterIT {}
 
   /** Tests what HTTP alone shows of its controllers, without a container. */
@@ -66,7 +66,7 @@ public final class Kind {
   @TestPropertySource(properties = NO_SEARCH_BUILD_AT_START)
   @SpringBootTest
   @AutoConfigureMockMvc
-  @Import({TestcontainersConfiguration.class, ApiSnippets.Configuration.class})
+  @Import({ContainersConfiguration.class, ApiSnippets.Configuration.class})
   @ExtendWith(ApiSnippets.class)
   public @interface ApiDocumentationIT {}
 
@@ -80,6 +80,6 @@ public final class Kind {
   @SpringBootTest(
       webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
       properties = "server.address=127.0.0.1")
-  @Import(TestcontainersConfiguration.class)
+  @Import(ContainersConfiguration.class)
   public @interface ApplicationIT {}
 }

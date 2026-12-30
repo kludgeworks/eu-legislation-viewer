@@ -57,7 +57,7 @@ final class EurLex {
         yield Optional.of(
             paragraph == null
                 ? "art_" + article
-                : String.format(Locale.ROOT, "%03d.%03d", article, Integer.parseInt(paragraph)));
+                : String.format(Locale.ROOT, "%03d.%03d", article, Integer.valueOf(paragraph)));
       }
       case ANNEX ->
           number == null

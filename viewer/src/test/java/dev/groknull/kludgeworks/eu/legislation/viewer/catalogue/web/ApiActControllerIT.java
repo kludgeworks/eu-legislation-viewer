@@ -13,6 +13,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Texts;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import java.io.UnsupportedEncodingException;
 import java.net.URI;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,11 +52,10 @@ class ApiActControllerIT {
   @Test
   void looksAnActUpByItsCelexNumberOrItsEli() {
     for (var lookup :
-        new String[] {
-          "/api/acts?celex=32015R1998",
-          "/api/acts?eli=reg_impl/2015/1998",
-          "/api/acts?eli=http://data.europa.eu/eli/reg_impl/2015/1998/oj"
-        }) {
+        List.of(
+            "/api/acts?celex=32015R1998",
+            "/api/acts?eli=reg_impl/2015/1998",
+            "/api/acts?eli=http://data.europa.eu/eli/reg_impl/2015/1998/oj")) {
       assertThat(mvc.get().uri(lookup))
           .as(lookup)
           .hasStatus(HttpStatus.SEE_OTHER)

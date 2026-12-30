@@ -36,7 +36,7 @@ final class Stylesheet {
   private static final QName CELEX = new QName("celex");
 
   private final Processor processor;
-  private final XsltExecutable stylesheet;
+  private final XsltExecutable executable;
 
   Stylesheet(Processor processor) {
     this.processor = processor;
@@ -46,7 +46,7 @@ final class Stylesheet {
         FeatureKeys.XML_PARSER_PROPERTY + "jdk.xml.totalEntitySizeLimit", "0");
     var url = Objects.requireNonNull(Stylesheet.class.getResource(PATH), PATH);
     try {
-      stylesheet = processor.newXsltCompiler().compile(new StreamSource(url.toExternalForm()));
+      executable = processor.newXsltCompiler().compile(new StreamSource(url.toExternalForm()));
     } catch (SaxonApiException e) {
       throw new IllegalStateException("formex-to-legal-text.xsl doesn't compile", e);
     }
@@ -72,7 +72,7 @@ final class Stylesheet {
   }
 
   private XdmNode transform(Source formex, Map<QName, XdmAtomicValue> parameters) throws Failure {
-    var transformer = stylesheet.load30();
+    var transformer = executable.load30();
     var result = new XdmDestination();
     try {
       if (!parameters.isEmpty()) {

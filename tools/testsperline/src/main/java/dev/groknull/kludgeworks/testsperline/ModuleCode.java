@@ -241,7 +241,7 @@ final class ModuleCode {
    * The ring of a class: "rule" for a rule record, "domain" for the base package of the module and
    * its packages {@code model} and {@code attribution} (the domain ring), else "other".
    */
-  private String ring(String name, String[] interfaces) {
+  private String ring(String name, String... interfaces) {
     if (Arrays.stream(interfaces).anyMatch(type -> type.endsWith("/rules/Rule"))) {
       return "rule";
     }

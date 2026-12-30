@@ -203,8 +203,8 @@ public final class LegalTexts {
         node.children().forEach(elements::add);
         var mixed = elements.stream().anyMatch(c -> c.getNodeKind() == XdmNodeKind.ELEMENT);
         for (var child : elements) {
-          if (child.getNodeKind() == XdmNodeKind.TEXT
-              && mixed
+          if (mixed
+              && child.getNodeKind() == XdmNodeKind.TEXT
               && child.getStringValue().isBlank()) {
             continue;
           }

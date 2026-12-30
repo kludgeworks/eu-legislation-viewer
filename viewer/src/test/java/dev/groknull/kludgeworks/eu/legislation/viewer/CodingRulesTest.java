@@ -65,7 +65,7 @@ class CodingRulesTest {
 
   @BeforeAll
   static void importTheApplication() {
-    classes = TestClasses.production();
+    classes = ImportedClasses.production();
   }
 
   @Test
@@ -118,7 +118,7 @@ class CodingRulesTest {
 
   @Test
   void noTestUsesTheInsideOfAnotherModule() {
-    var tests = TestClasses.tests();
+    var tests = ImportedClasses.tests();
     classes()
         .should(
             new ArchCondition<JavaClass>("use only the root package of another module") {
@@ -167,12 +167,12 @@ class CodingRulesTest {
               }
             })
         .because("the tests of two modules that use each other are a circle")
-        .check(TestClasses.tests());
+        .check(ImportedClasses.tests());
   }
 
   @Test
   void noTestOfAModuleUsesATestOfTheRootPackage() {
-    var tests = TestClasses.tests();
+    var tests = ImportedClasses.tests();
     classes()
         .should(
             new ArchCondition<JavaClass>("use no test class of the root package") {
@@ -361,7 +361,8 @@ class CodingRulesTest {
                   .filter(call ->
                       call.getName().startsWith("copy")
                           || call.getName().startsWith("unmodifiable"))
-                  .count();
+                  .toList()
+                  .size();
           if (copies < collections) {
             events.add(
                 SimpleConditionEvent.violated(

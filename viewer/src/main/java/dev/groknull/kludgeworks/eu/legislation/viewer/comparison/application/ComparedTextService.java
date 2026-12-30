@@ -156,12 +156,13 @@ public class ComparedTextService implements ComparedTexts {
     var act = ends.act();
     var language = ends.language();
     var preparation = texts.prepare(act, language);
+    var only = ends.only();
     return ends(
             act,
             language,
             ends.from().date(),
             ends.to().date(),
-            ends.only() == null ? null : ends.only().celex(),
+            only == null ? null : only.celex(),
             preparation,
             resolver(act))
         .orElse(ends);

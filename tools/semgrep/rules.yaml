@@ -50,6 +50,9 @@ rules:
           - pattern: $STMT.executeUpdate(String.format(...), ...)
           - pattern: $CONN.prepareStatement($STR + $X, ...)
           - pattern: $CONN.prepareStatement(String.format(...), ...)
+      # A name cannot be a parameter. enquoteIdentifier quotes it for the driver, so a literal
+      # followed by the quoted name is safe.
+      - pattern-not: $STMT.$METHOD("..." + $QUOTER.enquoteIdentifier(...), ...)
 
   - id: no-design-document-references
     languages:

@@ -25,9 +25,9 @@ import tools.jackson.databind.json.JsonMapper;
  * run keeps each import, because an import takes many seconds and much memory.
  */
 @AutoBazelRepository
-final class TestClasses {
+final class ImportedClasses {
 
-  private TestClasses() {}
+  private ImportedClasses() {}
 
   /** The application's own code: its root package and its modules. */
   static JavaClasses production() {
@@ -36,7 +36,7 @@ final class TestClasses {
 
   /** The test classes, from their jars. The BUILD file gives the runfiles paths of the jars. */
   static JavaClasses tests() {
-    return Tests.CLASSES;
+    return Jars.CLASSES;
   }
 
   private static final class Production {
@@ -46,13 +46,13 @@ final class TestClasses {
             .importPackages(ViewerApplication.class.getPackageName());
   }
 
-  private static final class Tests {
+  private static final class Jars {
     private static final JavaClasses CLASSES = importTests();
 
     private static JavaClasses importTests() {
       try {
         var runfiles =
-            Runfiles.preload().withSourceRepository(AutoBazelRepository_TestClasses.NAME);
+            Runfiles.preload().withSourceRepository(AutoBazelRepository_ImportedClasses.NAME);
         var jars =
             Arrays.stream(System.getProperty("viewer.test-classes").split(" "))
                 .filter(path -> path.endsWith(".jar"))
@@ -71,7 +71,7 @@ final class TestClasses {
    * which modulith_app writes. A class is in the first run of its place whose end it has.
    */
   static List<Run> runs() {
-    return Runs.RUNS;
+    return Runs.TABLE;
   }
 
   /**
@@ -89,10 +89,10 @@ final class TestClasses {
   }
 
   private static final class Runs {
-    private static final List<Run> RUNS = read();
+    private static final List<Run> TABLE = read();
 
     private static List<Run> read() {
-      try (var in = TestClasses.class.getResourceAsStream("/build/modulith/test-runs.json")) {
+      try (var in = ImportedClasses.class.getResourceAsStream("/build/modulith/test-runs.json")) {
         return JsonMapper.shared()
             .readValue(
                 Objects.requireNonNull(in, "test-runs.json"), new TypeReference<List<Run>>() {});

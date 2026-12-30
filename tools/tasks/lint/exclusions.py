@@ -31,6 +31,14 @@ NS = "http://pmd.sourceforge.net/ruleset/2.0.0"
 ET.register_namespace("", NS)
 
 
+def read_xml(source):
+    """The root element of XML, given as bytes or as the path of a file."""
+    text = source if isinstance(source, bytes) else Path(source).read_bytes()
+    # The XML is the repository's own, or a report of our tools.
+    # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
+    return ET.fromstring(text)
+
+
 @dataclass
 class Tools:
     pmd: str
@@ -114,8 +122,7 @@ def pmd_categories(jar):
     with zipfile.ZipFile(jar) as archive:
         for entry in archive.namelist():
             if re.fullmatch(r"category/java/\w+\.xml", entry):
-                # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-                for rule in ET.fromstring(archive.read(entry)).iter(f"{{{NS}}}rule"):
+                for rule in read_xml(archive.read(entry)).iter(f"{{{NS}}}rule"):
                     if "name" in rule.attrib:
                         found[rule.attrib["name"]] = f"{entry}/{rule.attrib['name']}"
     return found
@@ -161,8 +168,7 @@ def spotbugs_codes(jars):
     for jar in jars:
         with zipfile.ZipFile(jar) as archive:
             if "findbugs.xml" in archive.namelist():
-                # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-                for bug in ET.fromstring(archive.read("findbugs.xml")).iter("BugPattern"):
+                for bug in read_xml(archive.read("findbugs.xml")).iter("BugPattern"):
                     found[bug.attrib["type"]] = bug.attrib["abbrev"]
     return found
 
@@ -189,8 +195,7 @@ def spotbugs(tools, inputs, exclude=None):
         done = run(command + inputs.jars, inputs.cwd)
         if "errors occurred during analysis" in done.stderr:
             sys.exit(f"SpotBugs could not analyse everything:\n{done.stderr[-4000:]}")
-        # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-        return ET.parse(report).getroot().findall("BugInstance")
+        return read_xml(report).findall("BugInstance")
 
 
 def matches(node, bug):
@@ -418,13 +423,11 @@ def pmd_jar(root):
 
 def audit(tools, inputs, pmd_file, spotbugs_file):
     """Count behind each exclusion, as (label, count)."""
-    # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-    ruleset = ET.parse(pmd_file).getroot()
+    ruleset = read_xml(pmd_file)
     names = excluded_rules(ruleset)
     hidden = collections.Counter(f.rule for f in pmd(tools, inputs, without_exclusions(ruleset)))
     counts = [(f"pmd {n}", hidden[n]) for n in names]
-    # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-    found = ET.parse(spotbugs_file).getroot().findall("Match") if inputs.jars else []
+    found = read_xml(spotbugs_file).findall("Match") if inputs.jars else []
     if found:
         counts += [
             (f"spotbugs {label}", count)
@@ -475,8 +478,7 @@ def target(root, names, paths, count):
         found += errorprone(tools, actions, inputs, checks)
     if ours:
         ruleset = only(
-            # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-            ET.parse(Path(root, "tools/build/pmd-target.xml")).getroot(),
+            read_xml(Path(root, "tools/build/pmd-target.xml")),
             ours,
             categories,
         )

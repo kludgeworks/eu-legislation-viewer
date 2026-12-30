@@ -59,11 +59,14 @@ class WordsTest {
   void everyMessageOfEveryBundleIsAPatternOfIcu(String base) throws IOException {
     var all = new TreeMap<>(bundles(base));
     all.put("", Words.bundle(base, "en"));
-    all.forEach((language, bundle) ->
-        bundle.forEach((key, pattern) ->
-            assertThat(new MessageFormat((String) pattern).toPattern())
-                .as("%s in %s%s.properties", key, base, language.isEmpty() ? "" : "_" + language)
-                .isNotNull()));
+    for (var language : all.entrySet()) {
+      var file = base + (language.getKey().isEmpty() ? "" : "_" + language.getKey());
+      for (var message : language.getValue().entrySet()) {
+        assertThat(new MessageFormat((String) message.getValue()).toPattern())
+            .as("%s in %s.properties", message.getKey(), file)
+            .isNotNull();
+      }
+    }
   }
 
   @Test

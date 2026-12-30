@@ -708,7 +708,8 @@ final class Tables {
     /** The first column from {@code column} that no cell of a row above fills. */
     private static long firstFree(List<Columns> fromRowsAbove, long column) {
       long free = column;
-      for (boolean moved = true; moved; ) {
+      boolean moved = true;
+      while (moved) {
         moved = false;
         for (var each : fromRowsAbove) {
           if (each.has(free)) {

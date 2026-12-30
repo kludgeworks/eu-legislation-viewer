@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 
@@ -33,7 +34,7 @@ final class FormexExtracts implements FormexSource {
     try (var files = Files.list(folder)) {
       for (var file : files.filter(f -> f.toString().endsWith(".xml")).sorted().toList()) {
         try (var in = Files.newInputStream(file)) {
-          documents.add(read.apply(file.getFileName().toString(), in));
+          documents.add(read.apply(Objects.requireNonNull(file.getFileName()).toString(), in));
         }
       }
     } catch (IOException e) {

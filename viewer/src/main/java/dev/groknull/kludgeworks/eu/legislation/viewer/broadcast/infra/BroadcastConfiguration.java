@@ -115,6 +115,9 @@ class BroadcastConfiguration {
       ApplicationEventPublisher events,
       BeanFactory beans) {
     var types = externalized(beans);
+    // Nothing to close: it holds no pool and has no termination timeout, so close() would not wait
+    // for a task. Stopping the container ends its tasks.
+    @SuppressWarnings("PMD.CloseResource")
     var executor = new SimpleAsyncTaskExecutor("broadcast-");
     executor.setVirtualThreads(true);
     var container =
@@ -169,8 +172,7 @@ class BroadcastConfiguration {
     for (var pkg : AutoConfigurationPackages.get(beans)) {
       for (var candidate : scanner.findCandidateComponents(pkg)) {
         var name = Objects.requireNonNull(candidate.getBeanClassName());
-        types.put(
-            name, ClassUtils.resolveClassName(name, BroadcastConfiguration.class.getClassLoader()));
+        types.put(name, ClassUtils.resolveClassName(name, ClassUtils.getDefaultClassLoader()));
       }
     }
     return types;

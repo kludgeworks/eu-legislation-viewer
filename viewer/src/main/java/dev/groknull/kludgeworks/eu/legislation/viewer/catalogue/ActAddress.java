@@ -119,8 +119,8 @@ public record ActAddress(
     segments.addAll(Arrays.asList(eli.path().split("/")));
     segments.add(language.code().toLowerCase(Locale.ROOT));
     switch (text) {
-      case Text.Last last -> {}
-      case Text.Adopted adopted -> segments.add(ADOPTED);
+      case Text.Last _ -> {}
+      case Text.Adopted _ -> segments.add(ADOPTED);
       case Text.After after -> {
         segments.add(AFTER);
         segments.add(after.amendment().celex());

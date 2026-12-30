@@ -10,6 +10,7 @@ import java.net.ServerSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -111,6 +112,15 @@ public final class Postgres implements AutoCloseable {
       }
     } catch (IOException e) {
       throw new UncheckedIOException("Failed to start Postgres", e);
+    }
+  }
+
+  /** Makes a database with the name {@code name}. */
+  public void createDatabase(String name) throws SQLException {
+    try (var connection = dataSource().getConnection();
+        var statement = connection.createStatement()) {
+      // CREATE DATABASE takes no parameter for the name, so the driver quotes it
+      statement.execute("create database " + statement.enquoteIdentifier(name, true));
     }
   }
 

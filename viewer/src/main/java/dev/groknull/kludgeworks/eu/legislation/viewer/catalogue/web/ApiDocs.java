@@ -42,7 +42,7 @@ final class ApiDocs {
 
   ApiDocs(
       List<ApiDocSections> modules,
-      @Value("classpath*:api/snippets/*/*/example.json") Resource[] examples) {
+      @Value("classpath*:api/snippets/*/*/example.json") Resource... examples) {
     var sorted =
         modules.stream()
             .flatMap(module -> module.getSections().stream())
@@ -89,7 +89,7 @@ final class ApiDocs {
   }
 
   /** Returns each example by its name, for example {@code act/lookup}. */
-  private static ApiExamples examples(Resource[] found) {
+  private static ApiExamples examples(Resource... found) {
     var byName = new TreeMap<String, ApiExample>();
     for (var example : found) {
       try (var in = example.getInputStream()) {

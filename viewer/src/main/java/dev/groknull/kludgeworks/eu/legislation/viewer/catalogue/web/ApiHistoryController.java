@@ -684,16 +684,18 @@ class ApiHistoryController {
                 null,
                 null,
                 ApplyingModel.of(applies.applying()));
-        case LegalState.NotKnown unknown ->
-            new StateModel(
-                name,
-                null,
-                List.of(),
-                null,
-                null,
-                null,
-                code(unknown.why().name()),
-                unknown.applying() == null ? null : ApplyingModel.of(unknown.applying()));
+        case LegalState.NotKnown unknown -> {
+          var applying = unknown.applying();
+          yield new StateModel(
+              name,
+              null,
+              List.of(),
+              null,
+              null,
+              null,
+              code(unknown.why().name()),
+              applying == null ? null : ApplyingModel.of(applying));
+        }
       };
     }
 

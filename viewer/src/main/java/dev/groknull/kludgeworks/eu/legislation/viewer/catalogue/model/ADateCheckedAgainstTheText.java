@@ -48,7 +48,7 @@ public record ADateCheckedAgainstTheText(
 
   /** Returns the day that the clause gives: publication plus its days. */
   private LocalDate fromClause() {
-    var days = date.clause().days() == null ? 0 : date.clause().days();
+    int days = Objects.requireNonNullElse(date.clause().days(), 0);
     return Objects.requireNonNull(published).plusDays(days);
   }
 

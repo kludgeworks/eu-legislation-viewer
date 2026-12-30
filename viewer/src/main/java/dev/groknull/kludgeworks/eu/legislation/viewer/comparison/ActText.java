@@ -98,7 +98,7 @@ public record ActText<C extends ActText.Counted>(Element element, List<Sign<C>> 
       var element = stack.removeFirst();
       var number = element.attribute("change");
       if (number != null) {
-        found.add(Integer.parseInt(number));
+        found.add(Integer.valueOf(number));
       }
       var children = element.children();
       for (var at = children.size() - 1; at >= 0; at--) {

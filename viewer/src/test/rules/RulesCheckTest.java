@@ -50,7 +50,7 @@ class RulesCheckTest {
 
   @Test
   void eachRuleHasARecordThatAppliesItAndEachRecordARule() throws Exception {
-    var scan = RulesApplied.scan(RulesCheckTest.class.getClassLoader());
+    var scan = RulesApplied.scan(Thread.currentThread().getContextClassLoader());
 
     assertThat(scan.applied()).isNotEmpty();
     assertThat(RulesApplied.check(RulesWiki.features(folder()), scan)).isEmpty();
@@ -144,7 +144,7 @@ class RulesCheckTest {
 
   /** The rules of the viewer, with the group of each rule and its metarules from the features. */
   private static RuleDependencies viewer() throws IOException {
-    var scan = RulesApplied.scan(RulesCheckTest.class.getClassLoader());
+    var scan = RulesApplied.scan(Thread.currentThread().getContextClassLoader());
     var grouped = RulesApplied.grouped(scan.applied(), RulesWiki.features(folder()));
     return new RuleDependencies(
         VIEWER_RULE,
@@ -174,7 +174,7 @@ class RulesCheckTest {
 
   @Test
   void eachSnippetShowsTheStatementOfItsRule() throws Exception {
-    var scan = RulesApplied.scan(RulesCheckTest.class.getClassLoader());
+    var scan = RulesApplied.scan(Thread.currentThread().getContextClassLoader());
     var sources = Runfiles.preload().unmapped().rlocation("_main/viewer/src/main/java");
     var docs = RuleDocs.read(Path.of(sources), scan.applied());
 

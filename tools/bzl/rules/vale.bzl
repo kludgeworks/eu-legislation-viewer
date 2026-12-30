@@ -20,7 +20,7 @@ def vale_rule_test(name, cases, rules = [], views = []):
     py_test(
         name = name,
         size = "small",
-        srcs = [_TEST, "//tools/bzl/rules:vale_cases.py"],
+        srcs = [_TEST, "//tools/bzl/rules:tool_run.py", "//tools/bzl/rules:vale_cases.py"],
         main = _TEST,
         data = cases + targets + [
             "//tools/vale:grammars",

@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /** A made-up test class whose first test is parametrised. The listener test runs it. */
 @NullMarked
-public class Parametrised {
+class Parametrised {
   @BeforeAll
   static void setUp() {
     Trace.hit("setup");
@@ -20,6 +20,8 @@ public class Parametrised {
     return IntStream.rangeClosed(1, 2);
   }
 
+  // Input for a test of the tool, which asserts on what it records.
+  @SuppressWarnings("PMD.UnitTestShouldIncludeAssert")
   @ParameterizedTest
   @MethodSource("numbers")
   void square(int n) {

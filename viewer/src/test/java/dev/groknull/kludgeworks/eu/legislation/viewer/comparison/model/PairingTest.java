@@ -147,16 +147,16 @@ class PairingTest {
   private static Element points(String row) {
     return text(
         Arrays.stream(row.split(";", -1))
-            .map(point -> point.strip().split(" ", 5))
-            .map(point -> {
-              var tag = point[2].split("/", -1);
-              return pointWithNum(
-                  eId(point[0]),
-                  point[1],
-                  point[4],
-                  tag[0],
-                  tag.length > 1 ? tag[1] : "",
-                  point[3]);
+            .map(point -> Arrays.asList(point.strip().split(" ", 5)).iterator())
+            .map(parts -> {
+              var eId = eId(parts.next());
+              var num = parts.next();
+              var tag = parts.next();
+              var slash = tag.indexOf('/');
+              var act = slash < 0 ? tag : tag.substring(0, slash);
+              var tagId = slash < 0 ? "" : tag.substring(slash + 1);
+              var modification = parts.next();
+              return pointWithNum(eId, num, parts.next(), act, tagId, modification);
             })
             .toArray(Element[]::new));
   }

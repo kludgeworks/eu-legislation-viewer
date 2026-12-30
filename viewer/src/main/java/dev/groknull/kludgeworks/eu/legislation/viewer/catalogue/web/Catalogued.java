@@ -8,8 +8,9 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Eli;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.Lookups;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NoSuchAct;
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NotCatalogued;
-import dev.groknull.kludgeworks.eu.legislation.viewer.site.Requests;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Gets the act of a request for a controller that still loads the act itself ({@link
@@ -37,13 +38,13 @@ class Catalogued {
    * Returns the act that {@code eli} names, for the API.
    *
    * @throws NotCatalogued if the viewer looks the act up
-   * @throws org.springframework.web.server.ResponseStatusException 404 if no act has the ELI
+   * @throws ResponseStatusException 404 if no act has the ELI
    */
   Act api(Eli eli) {
     try {
       return CataloguedActs.act(lookups, eli);
     } catch (NoSuchAct missing) {
-      throw Requests.notFound();
+      throw notFound(missing);
     }
   }
 
@@ -52,7 +53,11 @@ class Catalogued {
     try {
       return CataloguedActs.act(lookups, id);
     } catch (NoSuchAct missing) {
-      throw Requests.notFound();
+      throw notFound(missing);
     }
+  }
+
+  private static ResponseStatusException notFound(NoSuchAct missing) {
+    return new ResponseStatusException(HttpStatus.NOT_FOUND, null, missing);
   }
 }

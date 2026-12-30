@@ -25,14 +25,18 @@ start=$SECONDS
 
 # The apiVersion and kind of each document, one pair a line. Only a key of the document starts a line.
 kinds() {
-	# the program is for awk, not for the shell
-	# shellcheck disable=SC2016
+	local program
+	# the quoted delimiter keeps the program as it is: it is for awk, not for the shell
+	program=$(
+		cat <<'AWK'
+FNR == 1 || /^---/ { a = ""; k = "" }
+/^apiVersion:/ { a = $2 }
+/^kind:/ { k = $2 }
+a != "" && k != "" { print a, k; a = ""; k = "" }
+AWK
+	)
 	git ls-files -z 'deploy/k8s/*.yaml' 'deploy/k8s/*.yml' |
-		xargs -0 awk '
-			FNR == 1 || /^---/ { a = ""; k = "" }
-			/^apiVersion:/ { a = $2 }
-			/^kind:/ { k = $2 }
-			a != "" && k != "" { print a, k; a = ""; k = "" }' |
+		xargs -0 awk "$program" |
 		sort -u
 }
 

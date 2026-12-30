@@ -34,7 +34,7 @@ INDENT = (
 # EUR-Lex's stylesheets for a text shown in its page, as the Internet Archive has them
 # (eur-lex.europa.eu answers scripts with a challenge): an OJ act's (oj- classes) and a consolidated
 # version's. Each scopes its rules to the text's box, div#text.
-WAYBACK = "http://web.archive.org/web/"
+WAYBACK = "https://web.archive.org/web/"
 STYLESHEETS = {
     "oj-convex-act-embedded.css": "20231010173657id_/https://eur-lex.europa.eu/css/oj/oj-convex-act-embedded.css",
     "clg-embedded.css": "20251020165736id_/https://eur-lex.europa.eu/css/consleg/clg-embedded.css",
@@ -231,6 +231,22 @@ def their_page(browser: Browser, html: str) -> list[Line]:
         context.close()
 
 
+def web_opener() -> urllib.request.OpenerDirector:
+    """An opener for HTTP and HTTPS only: it has no handler for file://, ftp:// or data:."""
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.ProxyHandler,
+        urllib.request.UnknownHandler,  # another scheme is an error, not an empty answer
+        urllib.request.HTTPHandler,
+        urllib.request.HTTPSHandler,
+        urllib.request.HTTPDefaultErrorHandler,
+        urllib.request.HTTPRedirectHandler,
+        urllib.request.HTTPErrorProcessor,
+    ):
+        opener.add_handler(handler())
+    return opener
+
+
 def stylesheets() -> str:
     """EUR-Lex's stylesheets, from the Internet Archive, fetched once."""
     css = []
@@ -238,9 +254,7 @@ def stylesheets() -> str:
         path = OUT / "reference" / "css" / name
         if not path.exists():
             request = urllib.request.Request(WAYBACK + archived, headers={"User-Agent": USER_AGENT})
-            # Target URL is safely prefixed with constant HTTPS WAYBACK archive origin
-            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with web_opener().open(request, timeout=120) as response:
                 body = response.read()
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(body)
@@ -262,9 +276,7 @@ def reference(celex: str, language: str) -> str | None:
             },
         )
         try:
-            # Target URL is safely prefixed with constant HTTPS CELLAR endpoint origin
-            # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with web_opener().open(request, timeout=120) as response:
                 body = response.read()
         except urllib.error.HTTPError as e:
             if e.code in (404, 406):

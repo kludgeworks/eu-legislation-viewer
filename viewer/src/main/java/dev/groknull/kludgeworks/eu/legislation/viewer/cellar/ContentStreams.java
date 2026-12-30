@@ -91,7 +91,12 @@ public class ContentStreams {
           try {
             read = reader.apply(limited(unzipped(body), uri, maxBytes));
           } catch (RuntimeException e) {
-            throw body.failure == null ? e : failed(uri, body.failure);
+            if (body.failure == null) {
+              throw e;
+            }
+            var failure = failed(uri, body.failure);
+            failure.addSuppressed(e);
+            throw failure;
           }
           if (body.failure != null) {
             throw failed(uri, body.failure);

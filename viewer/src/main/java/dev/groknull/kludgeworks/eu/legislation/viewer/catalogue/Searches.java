@@ -15,6 +15,7 @@ import org.jspecify.annotations.Nullable;
  * build. The closest match comes first. It finds only regulations, directives and decisions. These
  * are the acts whose versions, or whose changes, a reader compares.
  */
+@FunctionalInterface
 @Repository
 public interface Searches {
   /**

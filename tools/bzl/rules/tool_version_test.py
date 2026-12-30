@@ -2,7 +2,6 @@
 """Tests that a tool of Bazel has the version that mise.toml pins for it."""
 
 import os
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -11,6 +10,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+
+from tool_run import run_tool
 
 
 def has_version(output, version):
@@ -61,16 +62,7 @@ class VersionTest(unittest.TestCase):
             executable, argv = tool, [argv0 or tool, *arguments]
         root = tempfile.mkdtemp(dir=os.environ["TEST_TMPDIR"])
         environment = {"PATH": "", "HOME": f"{root}/home", "XDG_CONFIG_HOME": f"{root}/config"}
-        # The paths come from Bazel and not from a user.
-        result = subprocess.run(
-            # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
-            argv,
-            executable=executable,
-            env=environment,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        result = run_tool(argv, environment, executable=executable)
         self.assertEqual(
             result.returncode,
             0,

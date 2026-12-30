@@ -34,7 +34,7 @@ public final class Requests {
     try {
       return Language.ofCode(code);
     } catch (IllegalArgumentException e) {
-      throw notFound();
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, null, e);
     }
   }
 

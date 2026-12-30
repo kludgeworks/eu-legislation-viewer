@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.SaxonApiException;
 
@@ -48,7 +49,7 @@ public final class ConvertTexts {
       try {
         var legalText = stylesheet.transform(manifestation.source(), celex);
         var outFile = out.resolve(celex + ".xml");
-        Files.createDirectories(outFile.getParent());
+        Files.createDirectories(Objects.requireNonNull(outFile.getParent()));
         Files.writeString(
             outFile, ExpectedOutput.serialize(saxon, legalText), StandardCharsets.UTF_8);
         var missing = textConservation.missing(manifestation.source(), legalText);
@@ -63,7 +64,8 @@ public final class ConvertTexts {
         status = "ok";
         converted++;
       } catch (Stylesheet.Failure e) {
-        status = e.code() == null ? "failed" : e.code().getLocalName();
+        var code = e.code();
+        status = code == null ? "failed" : code.getLocalName();
       }
       var millis = (System.nanoTime() - started) / 1_000_000;
       log.append(String.join("\t", celex, id, status, Long.toString(millis), Long.toString(size)))

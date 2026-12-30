@@ -210,6 +210,8 @@ class ComparisonsModuleIT {
   void comparesWhenValkeyDoesNotAnswer() {
     var march = store(content, MARCH);
     var october = store(content, OCTOBER);
+    // Testcontainers owns the client and closes it.
+    @SuppressWarnings("PMD.CloseResource")
     var docker = valkeyContainer.getDockerClient();
     // Paused, not stopped: a stopped container comes back on another port
     docker.pauseContainerCmd(valkeyContainer.getContainerId()).exec();

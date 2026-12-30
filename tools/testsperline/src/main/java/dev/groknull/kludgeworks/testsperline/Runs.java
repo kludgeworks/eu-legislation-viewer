@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
@@ -94,7 +95,9 @@ final class Runs {
     if (Files.exists(zip)) {
       try (var in = new ZipInputStream(Files.newInputStream(zip))) {
         for (var entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
-          files.put(Path.of(entry.getName()).getFileName().toString(), in.readAllBytes());
+          files.put(
+              Objects.requireNonNull(Path.of(entry.getName()).getFileName()).toString(),
+              in.readAllBytes());
         }
       }
     }

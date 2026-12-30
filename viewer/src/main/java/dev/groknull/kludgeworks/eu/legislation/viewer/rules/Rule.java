@@ -9,6 +9,7 @@ import org.jmolecules.ddd.types.ValueObject;
  * name. Code outside a rule (a domain service or an adapter) makes the rule with {@code new} and
  * asks {@link #answer}.
  */
+@FunctionalInterface
 public interface Rule<A> extends ValueObject {
 
   /** Returns the answer of the rule for its facts. */

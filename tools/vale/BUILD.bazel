@@ -51,7 +51,10 @@ filegroup(
 py_test(
     name = "grammars_test",
     size = "small",
-    srcs = ["grammars_test.py"],
+    srcs = [
+        "grammars_test.py",
+        "//tools/bzl/rules:tool_run.py",
+    ],
     data = [
         ":grammars",
         ":styles",

@@ -62,7 +62,7 @@ final class LaterNotes {
     if (element.name().equals("footnotes")) {
       for (var note : element.children()) {
         var eId = note.attribute("eId");
-        if (note.name().equals("footnote") && eId != null) {
+        if (eId != null && note.name().equals("footnote")) {
           found.putIfAbsent(eId, note);
         }
       }

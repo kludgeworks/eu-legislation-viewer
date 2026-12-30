@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package build.tests;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Test;
 
@@ -11,7 +14,9 @@ final class Examples {
 
   static class Passes {
     @Test
-    void passes() {}
+    void passes() {
+      assertDoesNotThrow(() -> {}, "it passes");
+    }
   }
 
   static class Exits {
@@ -19,13 +24,14 @@ final class Examples {
     @Test
     void exits() {
       System.exit(0);
+      fail("the JVM is still running");
     }
   }
 
   static class Fails {
     @Test
     void fails() {
-      throw new AssertionError("the reason of the failure");
+      fail("the reason of the failure");
     }
   }
 }

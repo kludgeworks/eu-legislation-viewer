@@ -53,6 +53,7 @@ py_test(
     srcs = [
         "engine_test.py",
         "//tools/bzl/rules:semgrep_engine.py",
+        "//tools/bzl/rules:tool_run.py",
     ],
     data = [
         ":ca_bundle",

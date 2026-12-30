@@ -42,7 +42,7 @@ public final class CorpusEngine extends HierarchicalTestEngine<CorpusEngine.Cont
         CorpusTests.manifest(corpus)
             .forEach((id, celex) ->
                 engine.addChild(
-                    new ManifestationTest(
+                    new ManifestationDescriptor(
                         uniqueId.append("manifestation", id),
                         new Manifestation(id, corpus.resolve("files").resolve(id)),
                         celex)));
@@ -61,12 +61,12 @@ public final class CorpusEngine extends HierarchicalTestEngine<CorpusEngine.Cont
   public static final class Context implements EngineExecutionContext {}
 
   /** One manifestation, checked by CorpusTests.check. */
-  private static final class ManifestationTest extends AbstractTestDescriptor
+  private static final class ManifestationDescriptor extends AbstractTestDescriptor
       implements Node<Context> {
     private final Manifestation manifestation;
     private final String celex;
 
-    ManifestationTest(UniqueId id, Manifestation manifestation, String celex) {
+    ManifestationDescriptor(UniqueId id, Manifestation manifestation, String celex) {
       super(id, manifestation.name(), DirectorySource.from(manifestation.folder().toFile()));
       this.manifestation = manifestation;
       this.celex = celex;

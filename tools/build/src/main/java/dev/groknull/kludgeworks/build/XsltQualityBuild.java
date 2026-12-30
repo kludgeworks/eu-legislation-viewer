@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.QName;
@@ -53,7 +54,8 @@ public final class XsltQualityBuild {
     // files. It goes beside the output, so inside the build action's own scratch folder (the
     // genrule's mktemp -d), not the JVM's temp folder outside the action, and is removed at the
     // end.
-    var work = Files.createTempDirectory(out.toAbsolutePath().getParent(), "work");
+    var work =
+        Files.createTempDirectory(Objects.requireNonNull(out.toAbsolutePath().getParent()), "work");
     try {
       copy(sources.resolve("src/main/sch"), work.resolve("sch"));
       var precompile =

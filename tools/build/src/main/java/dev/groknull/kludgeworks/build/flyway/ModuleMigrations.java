@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import org.flywaydb.core.api.configuration.FluentConfiguration;
 
 /**
@@ -23,8 +24,8 @@ public final class ModuleMigrations {
       return directories
           .filter(Files::isDirectory)
           .sorted((a, b) -> {
-            var aRoot = a.getFileName().toString().equals(ROOT);
-            var bRoot = b.getFileName().toString().equals(ROOT);
+            var aRoot = Objects.requireNonNull(a.getFileName()).toString().equals(ROOT);
+            var bRoot = Objects.requireNonNull(b.getFileName()).toString().equals(ROOT);
             return aRoot == bRoot ? a.compareTo(b) : aRoot ? -1 : 1;
           })
           .toList();

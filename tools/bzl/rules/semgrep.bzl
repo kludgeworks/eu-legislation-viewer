@@ -7,7 +7,7 @@ def _engine_test(name, test_class, data = [], env = {}):
     py_test(
         name = name,
         size = "small",
-        srcs = ["//tools/bzl/rules:semgrep_%s.py" % f for f in ("rule_test", "cases", "engine")],
+        srcs = ["//tools/bzl/rules:semgrep_%s.py" % f for f in ("rule_test", "cases", "engine")] + ["//tools/bzl/rules:tool_run.py"],
         main = "//tools/bzl/rules:semgrep_rule_test.py",
         args = [test_class],
         data = ["//tools/semgrep:core", "//tools/semgrep:core_files", "//tools/semgrep:ca_bundle"] + data,

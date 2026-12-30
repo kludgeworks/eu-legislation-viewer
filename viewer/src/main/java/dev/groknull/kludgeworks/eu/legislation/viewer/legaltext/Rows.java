@@ -62,13 +62,13 @@ final class Rows {
   /** An attribute whose value is {@code start}, then the attribute {@code from} of the element. */
   record Ending(String name, String start, String from) implements Attribute {}
 
-  private static final Map<String, Row> ROWS = rows();
+  private static final Map<String, Row> BY_PATH = rows();
 
   private Rows() {}
 
   /** Returns the row for the element at {@code path}, or null if it has none. */
   static @Nullable Row of(String path) {
-    return ROWS.get(path);
+    return BY_PATH.get(path);
   }
 
   private static Map<String, Row> rows() {

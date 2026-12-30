@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.lib.FeatureKeys;
 import net.sf.saxon.lib.ResourceResolver;
+import net.sf.saxon.om.NodeInfo;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.QName;
 import net.sf.saxon.s9api.SaxonApiException;
@@ -245,23 +246,25 @@ final class FormexConverter {
   private static ResourceResolver resolver(List<Document> documents) {
     Map<String, Document> byUri =
         documents.stream().collect(Collectors.toMap(Document::uri, Function.identity()));
-    return request -> {
-      if (!request.uri.startsWith(PACKAGE)) {
-        return null;
-      }
-      var document = byUri.get(request.uri);
-      if (document == null) {
-        throw new XPathException(
-            "The package has no file " + request.uri.substring(PACKAGE.length()));
-      }
-      var failure = document.failure();
-      if (failure != null) {
-        throw new XPathException(
-            "The package's file " + document.name() + " isn't XML: " + failure.getMessage(),
-            failure);
-      }
-      return Objects.requireNonNull(document.tree()).getUnderlyingNode();
-    };
+    return request -> packaged(byUri, request.uri);
+  }
+
+  /** Returns the tree of the file of the package at {@code uri}, or null if it is not one. */
+  private static @Nullable NodeInfo packaged(Map<String, Document> byUri, String uri)
+      throws XPathException {
+    if (!uri.startsWith(PACKAGE)) {
+      return null;
+    }
+    var document = byUri.get(uri);
+    if (document == null) {
+      throw new XPathException("The package has no file " + uri.substring(PACKAGE.length()));
+    }
+    var failure = document.failure();
+    if (failure != null) {
+      throw new XPathException(
+          "The package's file " + document.name() + " isn't XML: " + failure.getMessage(), failure);
+    }
+    return Objects.requireNonNull(document.tree()).getUnderlyingNode();
   }
 
   /** A stream that counts the bytes read from it. */

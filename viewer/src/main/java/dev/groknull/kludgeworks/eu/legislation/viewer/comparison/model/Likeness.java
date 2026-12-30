@@ -88,7 +88,9 @@ final class Likeness {
         best[i][j] = Math.max(skip, pair);
       }
     }
-    for (int i = from, j = to; i > 0 && j > 0; ) {
+    var i = from;
+    var j = to;
+    while (i > 0 && j > 0) {
       if (paired[i][j]) {
         sourceOf[j - 1] = i - 1;
         i--;
@@ -103,7 +105,7 @@ final class Likeness {
   }
 
   /** Pairs the pieces that are alike, in order, with the greatest likeness in all. */
-  static void alike(List<ReadBlock> from, List<ReadBlock> to, int[] sourceOf) {
+  static void alike(List<ReadBlock> from, List<ReadBlock> to, int... sourceOf) {
     var found =
         best(
             from.size(),
@@ -116,7 +118,7 @@ final class Likeness {
   }
 
   /** Pairs the pieces left between two pairs, in order, while they have the same name. */
-  static void rest(List<ReadBlock> from, List<ReadBlock> to, int[] sourceOf) {
+  static void rest(List<ReadBlock> from, List<ReadBlock> to, int... sourceOf) {
     var source = 0;
     var target = 0;
     while (target < to.size()) {

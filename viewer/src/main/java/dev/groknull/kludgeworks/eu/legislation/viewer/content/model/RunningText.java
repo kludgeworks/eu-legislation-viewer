@@ -247,7 +247,7 @@ final class RunningText {
                 .append("</a></sup>");
         case "ref" -> {
           var href = element.attribute("href");
-          if ("uri".equals(element.attribute("kind")) && href != null) {
+          if (href != null && "uri".equals(element.attribute("kind"))) {
             wrap(element, html, "a", " href=\"" + escape(href) + "\"");
           } else {
             wrap(element, html, "cite", "");

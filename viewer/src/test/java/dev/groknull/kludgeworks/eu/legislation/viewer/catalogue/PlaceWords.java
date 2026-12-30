@@ -70,7 +70,8 @@ public final class PlaceWords {
             .filter(each -> SUBDIVISIONS.contains(each.getKey()) && !each.getKey().equals("PTI"))
             .sorted(Comparator.comparingInt(each -> -each.getValue().split(" ").length))
             .toList();
-    for (var i = 0; i < tokens.length; ) {
+    var i = 0;
+    while (i < tokens.length) {
       String found = null;
       var length = 0;
       for (var each : byWords) {

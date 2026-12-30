@@ -45,9 +45,12 @@
     <Class name="dev.groknull.kludgeworks.build.SchemaDatabase" />
     <Bug code="SECCI" />
   </Match>
+  <!--
+    SECSQLIJDBC: CREATE DATABASE takes no parameter, and enquoteIdentifier quotes the name.
+  -->
   <Match>
     <Class name="dev.groknull.kludgeworks.build.postgres.Postgres" />
-    <Bug code="SECCI,SECUSS,SECHCP" />
+    <Bug code="SECCI,SECUSS,SECHCP,SECSQLIJDBC" />
   </Match>
   <Match>
     <Or>

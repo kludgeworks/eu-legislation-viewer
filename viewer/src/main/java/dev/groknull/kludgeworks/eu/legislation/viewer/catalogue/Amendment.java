@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.catalogue;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -81,11 +80,11 @@ public record Amendment(
     OTHER(false);
 
     private final boolean wording;
-    private final List<String> codes;
+    private final Set<String> codes;
 
     Role(boolean wording, String... codes) {
       this.wording = wording;
-      this.codes = List.of(codes);
+      this.codes = Set.of(codes);
     }
 
     /** Returns whether it changes the words, rather than when they apply. */

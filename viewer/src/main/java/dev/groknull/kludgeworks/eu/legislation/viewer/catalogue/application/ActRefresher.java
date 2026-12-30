@@ -58,7 +58,7 @@ class ActRefresher {
   @Async
   @TransactionalEventListener
   void on(ActChanged changed) {
-    try (var act = MDC.putCloseable("act", changed.act().celex())) {
+    try (var _ = MDC.putCloseable("act", changed.act().celex())) {
       refresh(changed);
     }
   }

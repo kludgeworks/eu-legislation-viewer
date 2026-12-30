@@ -5,10 +5,6 @@ import os
 import sys
 import tempfile
 import unittest
-
-# The XML is the repository's own, or a report of our tools: no untrusted input.
-# nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest import mock
 
@@ -32,9 +28,9 @@ def categories():
 
 
 def bug(code, pattern, classname, sourcefile="A.java"):
-    return ET.fromstring(
+    return exclusions.read_xml(
         f'<BugInstance abbrev="{code}" type="{pattern}"><Class classname="{classname}"'
-        f' primary="true"><SourceLine sourcefile="{sourcefile}"/></Class></BugInstance>'
+        f' primary="true"><SourceLine sourcefile="{sourcefile}"/></Class></BugInstance>'.encode()
     )
 
 
@@ -43,8 +39,7 @@ class ExclusionsTest(unittest.TestCase):
         known = categories()
         for name, path in RULESETS.items():
             with self.subTest(name):
-                # nosemgrep: python.lang.security.use-defused-xml-parse.use-defused-xml-parse
-                ruleset = ET.parse(path).getroot()
+                ruleset = exclusions.read_xml(path)
                 rules = sorted(
                     r.attrib["ref"].rsplit("/", 1)[1]
                     for r in ruleset.findall(f"{{{exclusions.NS}}}rule")
@@ -77,12 +72,13 @@ class ExclusionsTest(unittest.TestCase):
                 )
 
     def test_a_spotbugs_exclusion_counts_only_what_no_other_match_hides(self):
-        found = ET.fromstring(
-            "<FindBugsFilter>"
-            '<Match><Source name="~.*\\.kt"/></Match>'
-            '<Match><Class name="a.Shared"/><Bug code="CE,CC"/></Match>'
-            '<Match><Package name="~a\\.web(\\..*)?"/><Bug pattern="FCCD_FIND_CLASS_CIRCULAR_DEPENDENCY"/></Match>'
-            "</FindBugsFilter>"
+        found = exclusions.read_xml(
+            b"<FindBugsFilter>"
+            b'<Match><Source name="~.*\\.kt"/></Match>'
+            b'<Match><Class name="a.Shared"/><Bug code="CE,CC"/></Match>'
+            b'<Match><Package name="~a\\.web(\\..*)?"/>'
+            b'<Bug pattern="FCCD_FIND_CLASS_CIRCULAR_DEPENDENCY"/></Match>'
+            b"</FindBugsFilter>"
         ).findall("Match")
         bugs = [
             bug("CE", "CE_CLASS_ENVY", "a.Shared"),

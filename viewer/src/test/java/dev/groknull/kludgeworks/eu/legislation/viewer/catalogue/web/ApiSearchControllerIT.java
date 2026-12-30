@@ -73,9 +73,8 @@ class ApiSearchControllerIT {
   @Test
   void answersBadRequestForNoWordsAKindThatDoesNotExistAndAPageBeforeTheFirst() {
     for (var uri :
-        new String[] {
-          "/api/acts?q=...", "/api/acts?q=security&type=treaty", "/api/acts?q=security&page=0"
-        }) {
+        List.of(
+            "/api/acts?q=...", "/api/acts?q=security&type=treaty", "/api/acts?q=security&page=0")) {
       assertThat(mvc.get().uri(uri)).as(uri).hasStatus(HttpStatus.BAD_REQUEST);
     }
   }

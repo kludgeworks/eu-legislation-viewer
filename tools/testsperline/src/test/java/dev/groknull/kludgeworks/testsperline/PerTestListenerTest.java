@@ -4,9 +4,6 @@ package dev.groknull.kludgeworks.testsperline;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 
-import dev.groknull.kludgeworks.testsperline.sample.FailingArguments;
-import dev.groknull.kludgeworks.testsperline.sample.FailingSetup;
-import dev.groknull.kludgeworks.testsperline.sample.Parametrised;
 import dev.groknull.kludgeworks.testsperline.sample.Trace;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -26,7 +23,7 @@ class PerTestListenerTest {
   @Test
   void givesTheArgumentsToTheFirstCallAndTheSetupToTheFixture(@TempDir Path run)
       throws IOException {
-    var hits = run(run, Parametrised.class);
+    var hits = run(run, "Parametrised");
 
     assertThat(hits.get("fixture:Parametrised")).containsExactly("setup");
     assertThat(hits.get("Parametrised#square[1]")).containsExactly("arguments", "call 1");
@@ -35,7 +32,7 @@ class PerTestListenerTest {
 
   @Test
   void recordsAFailedContainerAsAFixtureThatTheReportNames(@TempDir Path run) throws IOException {
-    run(run, FailingSetup.class, FailingArguments.class);
+    run(run, "FailingSetup", "FailingArguments");
     var code = new ModuleCode("none/", List.of());
     var report = Report.of("sample", code, Runs.read(code, List.of(run)), null);
 
@@ -46,8 +43,8 @@ class PerTestListenerTest {
     assertThat(report.totals().tests()).isZero();
   }
 
-  /** Runs the classes, and returns the hits of each row of the index by its name. */
-  private static Map<String, List<String>> run(Path run, Class<?>... classes) throws IOException {
+  /** Runs the sample classes, and returns the hits of each row of the index by its name. */
+  private static Map<String, List<String>> run(Path run, String... samples) throws IOException {
     var sessions = new HashMap<String, List<String>>();
     Trace.take();
     var listener =
@@ -58,8 +55,8 @@ class PerTestListenerTest {
             },
             run);
     var request = LauncherDiscoveryRequestBuilder.request();
-    for (var type : classes) {
-      request.selectors(selectClass(type));
+    for (var sample : samples) {
+      request.selectors(selectClass(Trace.class.getPackageName() + "." + sample));
     }
     LauncherFactory.create(
             LauncherConfig.builder()

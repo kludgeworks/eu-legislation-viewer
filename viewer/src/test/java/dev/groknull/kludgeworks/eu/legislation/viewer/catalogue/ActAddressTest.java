@@ -124,10 +124,11 @@ class ActAddressTest {
   @ParameterizedTest
   @MethodSource("addresses")
   void parsesWhatItBuilds(ActAddress address) {
+    var with = address.with();
     assertThat(
             ActAddress.parse(
                 address.path(),
-                address.with() == null ? null : address.with().celex(),
+                with == null ? null : with.celex(),
                 address.changesHidden() ? "hidden" : null))
         .hasValue(address);
   }

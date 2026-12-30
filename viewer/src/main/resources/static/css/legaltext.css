@@ -16,6 +16,13 @@
       font-size: 1rem;
       line-height: 1.43;
       overflow-wrap: anywhere;
+
+      /* the space after the number that starts a paragraph */
+      --paragraph-num-gap: 0.5em;
+    }
+
+    :scope:not(.legal-text-consolidated) {
+      --paragraph-num-gap: 0.75em;
     }
 
     /* Titles are headings. h1 is the long title, and h2 to h6 follow the rank. They take the font of
@@ -207,23 +214,21 @@
  * comes after any tag. For example, "1.  For the purposes …". Two spaces follow the
  * number in a consolidated version, and three in an act as published. What follows starts from the
  * margin. A number that a list or a table follows keeps a line of its own. */
-    /* stylelint-disable-next-line selector-max-compound-selectors */
+    .occurrence-paragraph:has(> .num + p),
     .occurrence-paragraph:has(
-      > .num + p,
-      > .num
-        + .occurrence-subparagraph
-        > :is(p:first-child, .tag:first-child + p)
+      > .num + .occurrence-subparagraph > p:first-child
+    ),
+    .occurrence-paragraph:has(
+      > .num + .occurrence-subparagraph > .tag:first-child + p
     ) {
       margin-block-start: 0.5rem;
       text-align: justify;
     }
 
-    /* stylelint-disable-next-line selector-max-compound-selectors */
     .occurrence-paragraph
-      > .num:has(
-        + p,
-        + .occurrence-subparagraph > :is(p:first-child, .tag:first-child + p)
-      ),
+      > .num:has(+ p, + .occurrence-subparagraph > p:first-child),
+    .occurrence-paragraph
+      > .num:has(+ .occurrence-subparagraph > .tag:first-child + p),
     .occurrence-paragraph > .num + p,
     .occurrence-paragraph
       > .num
@@ -237,23 +242,11 @@
       display: inline;
     }
 
-    /* stylelint-disable-next-line selector-max-compound-selectors */
     .occurrence-paragraph
-      > .num:has(
-        + p,
-        + .occurrence-subparagraph > :is(p:first-child, .tag:first-child + p)
-      ) {
-      margin-inline-end: 0.5em;
-    }
-
-    /* stylelint-disable-next-line selector-max-compound-selectors */
-    :scope:not(.legal-text-consolidated)
-      .occurrence-paragraph
-      > .num:has(
-        + p,
-        + .occurrence-subparagraph > :is(p:first-child, .tag:first-child + p)
-      ) {
-      margin-inline-end: 0.75em;
+      > .num:has(+ p, + .occurrence-subparagraph > p:first-child),
+    .occurrence-paragraph
+      > .num:has(+ .occurrence-subparagraph > .tag:first-child + p) {
+      margin-inline-end: var(--paragraph-num-gap);
     }
 
     /* The entry of a definition list. In a consolidated version, it looks like a list item, with the

@@ -62,7 +62,9 @@ public final class Words {
         implements Part {
       public Linked {
         label = List.copyOf(label);
-        opens = opens == null ? null : List.copyOf(opens);
+        if (opens != null) {
+          opens = List.copyOf(opens);
+        }
       }
 
       /** Returns whether the link leaves the viewer. */

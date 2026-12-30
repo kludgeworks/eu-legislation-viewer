@@ -174,7 +174,7 @@ public final class JooqCodegen {
   private record Options(
       String packageName, Path output, @Nullable Path config, List<Path> migrations) {
 
-    static Options parse(String[] args) {
+    static Options parse(String... args) {
       String packageName = null;
       Path output = null;
       Path config = null;

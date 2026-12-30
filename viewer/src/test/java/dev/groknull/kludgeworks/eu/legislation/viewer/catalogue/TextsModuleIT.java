@@ -151,8 +151,8 @@ class TextsModuleIT {
 
     await()
         .atMost(Duration.ofMinutes(1))
-        .until(
-            () -> heard.consecutive, all -> all.contains(new ConsecutiveTextsBuilt(before, after)));
+        .untilAsserted(
+            () -> assertThat(heard.consecutive).contains(new ConsecutiveTextsBuilt(before, after)));
   }
 
   @Test

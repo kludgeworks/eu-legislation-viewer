@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.ApiSlashCelexApplicationIT;
+import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.SlashedCellar;
 import dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra.FormexFixturesConfiguration;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.Kind;
 import dev.groknull.kludgeworks.eu.legislation.viewer.testing.ReadyResources;
@@ -21,7 +21,7 @@ import org.springframework.web.client.RestClient;
  * in English between the converter's fixtures of 22 March and 1 October 2026.
  */
 @Kind.ApplicationIT
-@Import({FormexFixturesConfiguration.class, ApiSlashCelexApplicationIT.SlashedCellar.class})
+@Import({FormexFixturesConfiguration.class, SlashedCellar.class})
 class ApiSlashCelexComparisonApplicationIT {
   @LocalServerPort int port;
 

@@ -164,13 +164,14 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
     var same = (Moved.SameWords) moved;
     var was = same.wasAt();
     var is = same.isAt();
+    var holderNum = was.holderNum();
     return same.earlierWithTheWords() == 1
             && same.laterWithTheWords() == 1
             && same.length() >= 30
             && (was.num().equals(is.num()) || keepsItsPosition(same))
             && same.sameCitation()
             && (!is.num().isEmpty()
-                || (was.holderNum() != null && was.holderNum().equals(is.holderNum()))
+                || (holderNum != null && holderNum.equals(is.holderNum()))
                 || "definition".equals(same.is().element().attribute("kind")))
             && same.sameKind()
         ? List.of(new Pair(same.was(), same.is()))
@@ -316,7 +317,11 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
   record UnnumberedOccurrenceMovesByItsEid(String num, String eId) implements Rule<String> {
     @Override
     public String answer() {
-      return num.isEmpty() ? eId.substring(eId.lastIndexOf('/') + 1) : "number:" + num;
+      return num.isEmpty() ? lastSegment(eId) : "number:" + num;
+    }
+
+    private static String lastSegment(String path) {
+      return path.substring(path.lastIndexOf('/') + 1);
     }
   }
 }

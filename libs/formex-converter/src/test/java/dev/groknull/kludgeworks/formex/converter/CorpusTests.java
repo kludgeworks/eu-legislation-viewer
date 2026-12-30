@@ -11,6 +11,8 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.XdmNode;
 import org.xmlunit.assertj3.XmlAssert;
@@ -32,6 +34,8 @@ import org.xmlunit.assertj3.XmlAssert;
  * <p>corpus:test passes the manifest's hash as CORPUS_MANIFEST, so that Bazel caches the result
  * until the converter or the mirror changes.
  */
+// CorpusEngine makes its tests, so it declares none.
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
 final class CorpusTests {
 
   static final Processor SAXON = new Processor(false);
@@ -39,6 +43,9 @@ final class CorpusTests {
   static final TextConservation TEXT = new TextConservation(SAXON);
   static final MetadataConservation METADATA = new MetadataConservation(SAXON);
   static final LegalTextRules RULES = new LegalTextRules(SAXON);
+
+  /** A row of the manifest with a CELEX number: the Cellar ID, lastModified and the number. */
+  private static final Pattern ROW = Pattern.compile("([^\t]*)\t[^\t]*\t([^\t]+)");
 
   private CorpusTests() {}
 
@@ -99,9 +106,9 @@ final class CorpusTests {
     var celex = new TreeMap<String, String>();
     try (var lines = Files.lines(corpus.resolve("manifest.tsv"), StandardCharsets.UTF_8)) {
       lines
-          .map(line -> line.split("\t", -1))
-          .filter(f -> f.length == 3 && !f[2].isEmpty())
-          .forEach(f -> celex.put(f[0], f[2]));
+          .map(ROW::matcher)
+          .filter(Matcher::matches)
+          .forEach(row -> celex.put(row.group(1), row.group(2)));
     }
     return celex;
   }

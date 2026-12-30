@@ -10,7 +10,7 @@ metadata:
   name: postgres
 spec:
   instances: 2
-  # as the tests' (TestcontainersConfiguration), in CloudNativePG's image
+  # as the tests' (ContainersConfiguration), in CloudNativePG's image
   imageName: ghcr.io/cloudnative-pg/postgresql:18.6-minimal-trixie
   # the primary upgraded by handing over to the replica, not by restarting it where it is
   primaryUpdateMethod: switchover

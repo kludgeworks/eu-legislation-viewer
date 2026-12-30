@@ -26,14 +26,18 @@ warn_unpushed() {
 		warn "main here has commits that origin's doesn't: they won't be in the release" commits "$unpushed" push "git push origin main"
 }
 
+remove_scratch() {
+	git worktree remove --force "$scratch/main"
+	rm -rf "$scratch"
+}
+
 # What the workflow would release: origin's main prepared in a worktree of its own, then removed.
 # The checkout here, its branch and its changes, play no part.
 dry_run() {
-	local scratch
+	# not local: the trap reads it after this function has ended
 	scratch=$(mktemp -d "${TMPDIR:-/tmp}/release-dry-run.XXXXXX")
 	git worktree add --quiet --detach "$scratch/main" origin/main
-	# shellcheck disable=SC2064 # $scratch now, not when the trap runs
-	trap "git worktree remove --force '$scratch/main'; rm -rf '$scratch'" EXIT
+	trap remove_scratch EXIT
 	REPO_ROOT="$scratch/main" usage_dry_run=true "$prepare"
 }
 

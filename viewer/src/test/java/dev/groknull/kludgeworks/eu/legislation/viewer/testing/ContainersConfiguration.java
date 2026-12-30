@@ -21,7 +21,7 @@ import org.testcontainers.utility.DockerImageName;
  * released yet, such as {@code NEXT_001__description.sql}.
  */
 @TestConfiguration(proxyBeanMethods = false)
-public class TestcontainersConfiguration {
+public class ContainersConfiguration {
   // The digest makes a new image an input of the tests: Bazel does not reuse their old results.
   // Docker uses the digest and ignores the tag: always change both together.
   // For the digest of a tag, run: docker buildx imagetools inspect postgres:18.6

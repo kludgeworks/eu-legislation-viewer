@@ -31,7 +31,9 @@ public record WhoDeletedAnOccurrence(Deleted deleted) implements Rule<List<Tag>>
   public record AnOccurrence(@Nullable List<Tag> ofTheKeptDeletion, List<Around> around)
       implements Deleted {
     public AnOccurrence {
-      ofTheKeptDeletion = ofTheKeptDeletion == null ? null : List.copyOf(ofTheKeptDeletion);
+      if (ofTheKeptDeletion != null) {
+        ofTheKeptDeletion = List.copyOf(ofTheKeptDeletion);
+      }
       around = List.copyOf(around);
     }
   }

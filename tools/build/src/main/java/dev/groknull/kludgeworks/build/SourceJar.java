@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -24,9 +25,9 @@ final class SourceJar {
 
   /** A temporary directory to generate into, beside the jar. */
   static Path directoryFor(Path jar) throws IOException {
-    var parent = jar.toAbsolutePath().getParent();
+    var parent = Objects.requireNonNull(jar.toAbsolutePath().getParent());
     Files.createDirectories(parent);
-    return Files.createTempDirectory(parent, jar.getFileName() + ".");
+    return Files.createTempDirectory(parent, Objects.requireNonNull(jar.getFileName()) + ".");
   }
 
   /** Packs the .java files under {@code directory} into {@code jar}, then deletes the directory. */

@@ -16,6 +16,7 @@ import org.jspecify.annotations.Nullable;
  * Who made each difference of a comparison, and from when each change applies. The sidenotes of the
  * differences say it in words.
  */
+@FunctionalInterface
 public interface Attributions {
 
   /**

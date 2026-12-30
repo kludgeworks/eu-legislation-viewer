@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.Objects;
 import net.sf.saxon.s9api.Processor;
 import net.sf.saxon.s9api.SaxonApiException;
 import net.sf.saxon.s9api.XdmNode;
@@ -33,7 +34,7 @@ public final class UpdateExpected {
     var written = new HashSet<Path>();
     for (var fixture : Manifestations.fixtures().toList()) {
       var file = out.resolve(fixture.name() + ".xml");
-      Files.createDirectories(file.getParent());
+      Files.createDirectories(Objects.requireNonNull(file.getParent()));
       XdmNode legalText;
       try {
         legalText = fixture.legalText(stylesheet);
