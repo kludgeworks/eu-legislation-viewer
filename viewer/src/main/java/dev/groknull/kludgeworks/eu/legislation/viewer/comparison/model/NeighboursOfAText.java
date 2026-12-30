@@ -60,7 +60,7 @@ public final class NeighboursOfAText {
 
   private static void said(Element element, StringBuilder out) {
     var words = element.attribute("v");
-    if (element.name().equals("t") && words != null) {
+    if (words != null && element.name().equals("t")) {
       out.append(words);
     }
     element.children().forEach(child -> said(child, out));

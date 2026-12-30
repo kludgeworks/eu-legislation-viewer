@@ -20,7 +20,6 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -108,7 +107,7 @@ public record WhoMadeAChange(
    * {@snippet
    *  lang="properties" file="comparison/who-made-a-change.feature" region="acts-changed-together"}
    */
-  record ActsChangedTogether(List<Tag> tags, Collection<ActIdentifier> between)
+  record ActsChangedTogether(List<Tag> tags, Set<ActIdentifier> between)
       implements Rule<Map<ActIdentifier, Set<ActIdentifier>>> {
     ActsChangedTogether {
       tags = List.copyOf(tags);
@@ -168,7 +167,9 @@ public record WhoMadeAChange(
     FirstTextWithTheChange {
       changes = Set.copyOf(changes);
       first = Map.copyOf(first);
-      differing = differing == null ? null : Set.copyOf(differing);
+      if (differing != null) {
+        differing = Set.copyOf(differing);
+      }
     }
 
     /**

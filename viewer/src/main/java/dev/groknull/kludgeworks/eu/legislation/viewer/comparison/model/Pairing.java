@@ -594,14 +594,20 @@ final class Pairing {
     if (holder == null) {
       return true;
     }
-    for (var at = occurrence.parent(); at != null; ) {
+    var at = occurrence.parent();
+    while (at != null) {
       if (at.equals(holder.eId())) {
         return true;
       }
-      var up = occurrences.get(at);
-      at = up == null ? null : up.parent();
+      at = parentOf(occurrences, at);
     }
     return false;
+  }
+
+  /** Returns the eId of what holds the occurrence {@code eId}, or null. */
+  private static @Nullable String parentOf(Occurrences occurrences, String eId) {
+    var occurrence = occurrences.get(eId);
+    return occurrence == null ? null : occurrence.parent();
   }
 
   /**
@@ -609,7 +615,8 @@ final class Pairing {
    * {@code earlier} tells whether they are the occurrences of the earlier text.
    */
   private boolean inPaired(Occurrence occurrence, Occurrences occurrences, boolean earlier) {
-    for (var at = occurrence.parent(); at != null; ) {
+    var at = occurrence.parent();
+    while (at != null) {
       var holder = occurrences.get(at);
       if (holder == null || (earlier ? is(holder) : was(holder)) == null) {
         return false;

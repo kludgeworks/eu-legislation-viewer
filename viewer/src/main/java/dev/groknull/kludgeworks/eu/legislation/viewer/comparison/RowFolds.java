@@ -197,7 +197,8 @@ public final class RowFolds {
         }
       }
       var out = new ArrayList<Element>();
-      for (var b = 0; b < blocks.size(); ) {
+      var b = 0;
+      while (b < blocks.size()) {
         if (kept[b]) {
           out.addAll(rows.subList(blocks.get(b).start(), blocks.get(b).end() + 1));
           b++;

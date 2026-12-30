@@ -134,7 +134,7 @@ public record Occurrences(
       }
       for (var footnote : child.children()) {
         var eId = footnote.attribute("eId");
-        if (footnote.name().equals("footnote") && eId != null) {
+        if (eId != null && footnote.name().equals("footnote")) {
           footnotes.put(eId, footnote);
         }
       }
