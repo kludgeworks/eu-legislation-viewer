@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
@@ -37,6 +38,21 @@ import org.junit.platform.launcher.TestPlan;
 public final class PerTestListener implements TestExecutionListener {
   static final String EXEC = "testsperline.exec";
   static final String INDEX = "testsperline.tsv";
+
+  /** A kind of test, and how the name of its class or suite ends. */
+  private record Kind(String suffix, String name) {}
+
+  /** The first match wins. */
+  private static final List<Kind> KINDS =
+      List.of(
+          new Kind("KnownBugs", "known-bugs"),
+          new Kind("Rules", "feature"),
+          new Kind("ModuleIT", "module"),
+          new Kind("AdapterIT", "adapter"),
+          new Kind("ControllerIT", "web"),
+          new Kind("ApiDocumentationIT", "api-docs"),
+          new Kind("ApplicationIT", "application"),
+          new Kind("Test", "domain"));
 
   private final @Nullable Sessions agent;
   private final Path exec;
@@ -210,17 +226,11 @@ public final class PerTestListener implements TestExecutionListener {
         id.getSource().orElse(null) instanceof MethodSource method
             ? method.getClassName()
             : suite(id.getUniqueIdObject());
-    String[][] kinds = {
-      {"KnownBugs", "known-bugs"}, {"Rules", "feature"}, {"ModuleIT", "module"},
-      {"AdapterIT", "adapter"}, {"ControllerIT", "web"}, {"ApiDocumentationIT", "api-docs"},
-      {"ApplicationIT", "application"}, {"Test", "domain"}
-    };
-    for (var kind : kinds) {
-      if (type.endsWith(kind[0])) {
-        return kind[1];
-      }
-    }
-    return "other";
+    return KINDS.stream()
+        .filter(kind -> type.endsWith(kind.suffix()))
+        .findFirst()
+        .map(Kind::name)
+        .orElse("other");
   }
 
   private static String suite(UniqueId id) {

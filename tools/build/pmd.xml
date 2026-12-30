@@ -17,10 +17,6 @@
   <rule ref="category/java/multithreading.xml">
     <!-- J2EE container rule not applicable to standalone Spring Boot application -->
     <exclude name="DoNotUseThreads" />
-    <!-- Flags thread-confined local HashMaps where concurrent access is impossible -->
-    <exclude name="UseConcurrentHashMap" />
-    <!-- PMD 7 bug: throws ContextedRuntimeException when parsing Java records -->
-    <exclude name="NonThreadSafeSingleton" />
     <!-- Volatile variables are used for lightweight thread-safe state flags in test doubles -->
     <exclude name="AvoidUsingVolatile" />
   </rule>
@@ -29,8 +25,6 @@
   <rule ref="category/java/performance.xml">
     <!-- Constructing domain records and value objects inside database/XML mapping loops is idiomatic Java -->
     <exclude name="AvoidInstantiatingObjectsInLoops" />
-    <!-- Modern string concatenation in small loops (e.g. building citations) is optimized by invokedynamic -->
-    <exclude name="UseStringBufferForStringAppends" />
     <!-- Separate .append() statements are often preferred for readability over long chained builder expressions -->
     <exclude name="ConsecutiveAppendsShouldReuse" />
   </rule>
@@ -47,26 +41,18 @@
     <exclude name="AvoidCatchingGenericException" />
     <!-- Exception classes are never serialized across JVMs; Picnic Error Prone discourages serialVersionUID -->
     <exclude name="MissingSerialVersionUID" />
-    <!-- Non-serializable exception fields: checked exceptions in test code or internal errors are not serialized -->
-    <exclude name="NonSerializableClass" />
     <!-- Numbers like 0, 1, 2 in size/index condition checks are clear in context -->
     <exclude name="AvoidLiteralsInIfCondition" />
     <!-- Null assignments are used in linked structures and state resets; NullAway strictly enforces null safety -->
     <exclude name="NullAssignment" />
     <!-- Old J2EE check; Spring Boot and modular classloaders handle ClassLoader context -->
     <exclude name="UseProperClassLoader" />
-    <!-- Standard while ((line = reader.readLine()) != null) idiom in parsing -->
-    <exclude name="AssignmentInOperand" />
     <!-- Catching general RuntimeException and branching on specific cause types is standard error dispatch -->
     <exclude name="AvoidInstanceofChecksInCatchClause" />
     <!-- Dynamic test runners and abstract base test fixtures are not standalone test classes -->
     <exclude name="TestClassWithoutTestCases" />
-    <!-- Returning on first matching element in search loops is idiomatic -->
-    <exclude name="AvoidBranchingStatementAsLastInLoop" />
     <!-- Spring-managed @Bean resources (e.g. SimpleAsyncTaskExecutor) lifecycle is handled by Spring ApplicationContext -->
     <exclude name="CloseResource" />
-    <!-- A class that only holds the rule classes and types of one question has a private constructor and no static member. -->
-    <exclude name="MissingStaticMethodInNonInstantiatableClass" />
   </rule>
 
   <!-- Best Practices rules -->
@@ -81,34 +67,60 @@
     <exclude name="ImplicitFunctionalInterface" />
     <!-- Error Prone UnusedVariable handles unused variable analysis; PMD flags try-with-resources closeables (MDC, Tracing) -->
     <exclude name="UnusedLocalVariable" />
-    <!-- Error Prone UnusedMethod provides accurate AST compiler analysis; PMD false-positives on overloaded private methods -->
-    <exclude name="UnusedPrivateMethod" />
     <!-- Error Prone and NullAway handle formal parameter checks; varargs is not always preferred over arrays -->
     <exclude name="UseVarargs" />
     <!-- Error Prone CatchAndPrintStackTrace and sb-contrib LEST already enforce proper exception propagation -->
     <exclude name="PreserveStackTrace" />
-    <!-- BreakIterator boundary iteration requires dual control variables (start, end) as specified by JDK API -->
-    <exclude name="ForLoopVariableCount" />
     <!-- Value objects and private internal sinks manage arrays directly without defensive copying overhead -->
     <exclude name="ArrayIsStoredDirectly" />
     <!-- Modern unit and integration tests with AssertJ frequently contain multiple related assertions -->
     <exclude name="UnitTestContainsTooManyAsserts" />
     <!-- Dynamic test runners and helper assertions execute asserts inside utility methods or frameworks -->
     <exclude name="UnitTestShouldIncludeAssert" />
-    <!-- Command-line task scripts and generator tools intentionally write output to System.out and System.err -->
-    <exclude name="SystemPrintln" />
     <!-- Public test classes are required for reflection and test suite runner registration across packages -->
     <exclude name="JUnitJupiterTestShouldBePackagePrivate" />
     <!-- New in PMD 7.30.0. Off until the owner decides: see the report of the findings -->
     <exclude name="ControlFlowInTest" />
-    <!-- EU legal hierarchical numbering (e.g. point 8.1.2.3) matches IP address regex -->
-    <exclude name="AvoidUsingHardCodedIP" />
   </rule>
 
   <!-- The classes of ArchUnit have no interface to use in their place. The default value stays in the list. -->
   <rule ref="category/java/bestpractices.xml/LooseCoupling">
     <properties>
       <property name="allowedTypes" value="java.util.Properties,com.tngtech.archunit.core.domain.JavaClasses" />
+    </properties>
+  </rule>
+  <!-- Only the fields of Spring beans, which threads share. -->
+  <rule ref="category/java/multithreading.xml/UseConcurrentHashMap">
+    <properties>
+      <property name="violationSuppressXPath" value=".[ancestor-or-self::LocalVariableDeclaration or not(ancestor::ClassDeclaration[1]/ModifierList/Annotation[@SimpleName=('Service','Component','Repository','Controller','RestController','Configuration')])]" />
+    </properties>
+  </rule>
+  <rule ref="category/java/errorprone.xml/AssignmentInOperand">
+    <properties>
+      <property name="allowIncrementDecrement" value="true" />
+    </properties>
+  </rule>
+  <!-- A class that holds nested types. -->
+  <rule ref="category/java/errorprone.xml/MissingStaticMethodInNonInstantiatableClass">
+    <properties>
+      <property name="violationSuppressXPath" value=".[ClassBody/(RecordDeclaration|ClassDeclaration|EnumDeclaration|InterfaceDeclaration|AnnotationTypeDeclaration)]" />
+    </properties>
+  </rule>
+  <!-- In tests, 8.1.2.3 is a point of a law. -->
+  <rule ref="category/java/bestpractices.xml/AvoidUsingHardCodedIP">
+    <properties>
+      <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|IT|Fixtures)\.java$')]" />
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/ForLoopVariableCount">
+    <properties>
+      <property name="maximumVariables" value="2" />
+    </properties>
+  </rule>
+  <!-- The command-line tools and the tests. -->
+  <rule ref="category/java/bestpractices.xml/SystemPrintln">
+    <properties>
+      <property name="violationSuppressXPath" value=".[matches(pmd:fileName(),'(Test|Tests|IT|Fixtures|TestLib|TestSupport|KnownBugs)\.java$') or matches(pmd:fileName(),'^(RenderTexts|ConvertTexts|UpdateExpected|ModuleDocumentation)\.java$') or matches(ancestor::CompilationUnit/PackageDeclaration/@Name,'^(build|dev\.groknull\.kludgeworks\.(build|testsperline))(\.|$)')]" />
     </properties>
   </rule>
 </ruleset>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- The target settings of the strategic plan (mise run lint:exclusions, with its flag target). -->
+<FindBugsFilter>
+  <!-- Stay off everywhere -->
+  <Match>
+    <Bug code="OCP" />
+  </Match>
+  <Match>
+    <Bug code="EXS" />
+  </Match>
+  <Match>
+    <Bug code="MOM" />
+  </Match>
+  <Match>
+    <Bug pattern="NAB_NEEDLESS_BOOLEAN_CONSTANT_CONVERSION" />
+  </Match>
+  <!-- The API layer: Spring HATEOAS links a controller and its assembler to each other. -->
+  <Match>
+    <Package name="~.*\.web(\..*)?" />
+    <Bug code="FCCD" />
+  </Match>
+  <!-- Generated code and named places -->
+  <Match>
+    <Source name="~.*\.kt" />
+  </Match>
+  <Match>
+    <Package name="~.*\.infra\.jooq(\..*)?" />
+  </Match>
+  <Match>
+    <Class name="~.*Builder(\$.*)?" />
+  </Match>
+  <Match>
+    <Class name="~dev\.groknull\.kludgeworks\.eu\.legislation\.viewer\.catalogue\.infra\.CellarDates(\$.*)?" />
+    <Bug code="CC" />
+  </Match>
+  <Match>
+    <Or>
+      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.content.model.PublicTexts" />
+      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.content.model.RunningText" />
+    </Or>
+    <Bug code="CC" />
+  </Match>
+  <Match>
+    <Class name="dev.groknull.kludgeworks.build.SchemaDatabase" />
+    <Bug code="SECCI" />
+  </Match>
+  <Match>
+    <Class name="dev.groknull.kludgeworks.build.postgres.Postgres" />
+    <Bug code="SECCI,SECUSS,SECHCP" />
+  </Match>
+  <Match>
+    <Or>
+      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrencesTest" />
+      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Types" />
+    </Or>
+    <Bug code="CE" />
+  </Match>
+  <Match>
+    <Class name="~.*\.catalogue\.infra\.CellarDates\$.*" />
+    <Bug code="ENMI" />
+  </Match>
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration" />
+    <Bug code="SECCORS" />
+  </Match>
+  <Match>
+    <Class name="dev.groknull.kludgeworks.build.errorprone.ErrorProneAction" />
+    <Bug code="IICU" />
+  </Match>
+  <Match>
+    <Class name="dev.groknull.kludgeworks.build.errorprone.ErrorProneFix" />
+    <Bug code="SECCI,CLI" />
+  </Match>
+  <Match>
+    <Class name="build.tests.SuiteRunner" />
+    <Bug code="MDM" />
+  </Match>
+  <Match>
+    <Package name="~dev\.groknull\.kludgeworks\.build(\..*)?" />
+    <Bug code="SECPTI,SECRD" />
+  </Match>
+  <Match>
+    <Class name="~.*(Test|Tests|IT)(\$.*)?" />
+    <Bug code="SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,PRMC" />
+  </Match>
+</FindBugsFilter>

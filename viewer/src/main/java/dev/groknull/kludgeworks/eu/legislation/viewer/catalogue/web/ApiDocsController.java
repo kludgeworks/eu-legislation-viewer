@@ -24,11 +24,6 @@ import org.springframework.web.bind.annotation.GetMapping;
  *       /api/docs#text-failed}.
  * </ul>
  */
-/*
- * A handler takes the frame of its page as a Frame, which the site module gives. The check knows
- * only the arguments that Spring gives.
- */
-@SuppressWarnings("RequestMappingAnnotation")
 @Controller
 class ApiDocsController {
   /** The address of the page. */

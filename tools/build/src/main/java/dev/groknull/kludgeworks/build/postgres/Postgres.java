@@ -30,7 +30,7 @@ import org.postgresql.ds.PGSimpleDataSource;
  */
 @AutoBazelRepository
 public final class Postgres implements AutoCloseable {
-  private static final String HOST = "127.0.0.1";
+  private static final String HOST = InetAddress.getLoopbackAddress().getHostAddress();
   private static final String USERNAME = "postgres";
   private static final String PASSWORD = "postgres";
   private static final String DATABASE = "postgres";

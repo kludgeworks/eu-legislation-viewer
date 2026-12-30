@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: MIT
+// lint:exclusions's arguments and help; the code is in exclusions.py.
+
+long_about """
+    Without flags: run PMD and SpotBugs without the exclusions of tools/build/pmd.xml and spotbugs-exclude.xml, print the count behind each exclusion, and exit 1 when one hides nothing.
+
+    With --target or --count: run only the given rules with the settings of pmd-target.xml and spotbugs-target.xml. A name is a PMD rule, a SpotBugs code or pattern, or an Error Prone check.
+    """
+
+flag "--target" help="Print each finding, and exit 1 when there is one"
+flag "--count" help="Print the count of each rule, and exit 0"
+flag "--rule <rules>" var=#true help="Rules, separated by commas"
+flag "--path <path>" var=#true help="Only the findings under this path"
+
+example "mise run lint:exclusions" header="Audit the exclusions"
+example "mise run lint:exclusions --target --rule UnusedPrivateMethod,OI" header="Check two rules"

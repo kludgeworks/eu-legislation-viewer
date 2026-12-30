@@ -50,7 +50,7 @@ class ApiActAddressResolver
   }
 
   @Override
-  public Object resolveArgument(
+  public Record resolveArgument(
       MethodParameter parameter,
       @Nullable ModelAndViewContainer container,
       NativeWebRequest request,

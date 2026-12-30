@@ -35,11 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
  * The history of an act on a day, in the API. It shows the same {@link History} as the history
  * page: the state of the act with the facts that give it, and how each amending act stands.
  */
-/*
- * A handler takes the act and the language of its address as an ApiActAddress, which
- * ApiActAddressResolver gives. The check knows only the arguments that Spring gives.
- */
-@SuppressWarnings("RequestMappingAnnotation")
 @RestController
 @RequestMapping(produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
 class ApiHistoryController {

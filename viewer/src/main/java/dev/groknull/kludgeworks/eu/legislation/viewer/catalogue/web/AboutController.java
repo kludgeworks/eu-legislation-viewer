@@ -15,11 +15,6 @@ import org.springframework.web.bind.annotation.GetMapping;
  * The About page, which the home page's footer links to ("About · Privacy · API"). It says what the
  * viewer is, what it keeps about a reader, what it offers other programs, and which build this is.
  */
-/*
- * A handler takes the frame of its page as a Frame, which the site module gives. The check knows
- * only the arguments that Spring gives.
- */
-@SuppressWarnings("RequestMappingAnnotation")
 @Controller
 class AboutController {
   private final Release release;

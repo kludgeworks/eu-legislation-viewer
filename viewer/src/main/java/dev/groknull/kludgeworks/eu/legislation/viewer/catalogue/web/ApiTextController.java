@@ -45,11 +45,6 @@ import org.springframework.web.bind.annotation.RestController;
  *       response with a strong one.
  * </ul>
  */
-/*
- * A handler takes the address of its request as an ApiTextAddress, which ApiActAddressResolver gives. The
- * check knows only the arguments that Spring gives.
- */
-@SuppressWarnings("RequestMappingAnnotation")
 @RestController
 @RequestMapping(produces = {MediaTypes.HAL_JSON_VALUE, MediaType.APPLICATION_JSON_VALUE})
 class ApiTextController {
