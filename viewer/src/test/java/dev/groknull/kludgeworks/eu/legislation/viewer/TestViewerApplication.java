@@ -10,9 +10,13 @@ import org.springframework.boot.SpringApplication;
  * main, so only Docker is necessary. Run it with {@code mise run app:dev} or {@code bazel run
  * //viewer:dev}.
  */
-public interface TestViewerApplication {
+// A main class to run, not a class of tests.
+@SuppressWarnings("PMD.TestClassWithoutTestCases")
+public final class TestViewerApplication {
 
-  static void main(String[] args) {
+  private TestViewerApplication() {}
+
+  public static void main(String[] args) {
     SpringApplication.from(ViewerApplication::main)
         .with(ContainersConfiguration.class, ObservabilityContainers.class)
         .run(args);

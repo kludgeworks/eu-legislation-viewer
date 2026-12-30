@@ -48,12 +48,12 @@ class EncoderTest {
   void keepsTheEIdsAndFootnoteReferencesAsTheConverterWroteThem() {
     var xml =
         """
-        <legalText {ns}><body>
+        <legalText %s><body>
           <p eId="p_1"><t v="See"/><footnoteRef href="#n_1" marker="1"/></p>
           <footnote eId="n_1" marker="1"><p><t v="A footnote."/></p></footnote>
         </body></legalText>
         """
-            .replace("{ns}", NS);
+            .formatted(NS);
 
     var json = new String(Encoder.encode(LegalTexts.parse(xml)), StandardCharsets.UTF_8);
 
@@ -84,9 +84,8 @@ class EncoderTest {
 
   private static String text(String attributes) {
     return """
-    <legalText {ns}><body><occurrence {attributes}><heading><t v="Scope"/></heading></occurrence></body></legalText>
+    <legalText %s><body><occurrence %s><heading><t v="Scope"/></heading></occurrence></body></legalText>
     """
-        .replace("{ns}", NS)
-        .replace("{attributes}", attributes);
+        .formatted(NS, attributes);
   }
 }

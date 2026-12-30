@@ -666,15 +666,14 @@ class CellarActsTest {
         <?xml version="1.0" encoding="utf-8"?>
         <ACT>
           <ENACTING.TERMS>
-            <ARTICLE IDENTIFIER="00{number}">
-              <TI.ART>Article {number}</TI.ART>
-              <ALINEA>{body}</ALINEA>
+            <ARTICLE IDENTIFIER="00%s">
+              <TI.ART>Article %s</TI.ART>
+              <ALINEA>%s</ALINEA>
             </ARTICLE>
           </ENACTING.TERMS>
         </ACT>
         """
-            .replace("{number}", articleNumber)
-            .replace("{body}", body);
+            .formatted(articleNumber, articleNumber, body);
     return EnactedDates.parseArticles(
         act, new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
   }

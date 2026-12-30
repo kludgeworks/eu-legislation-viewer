@@ -226,4 +226,13 @@
     <Class name="~.*(Test|Tests|IT)(\$.*)?" />
     <Bug code="SECXXESF,SECXXEVAL,SECCI,SEC,PRMC" />
   </Match>
+
+  <!--
+    VA_FORMAT_STRING_USES_NEWLINE: a test fills a text block with formatted(). The line ends of a
+    text block are \n, and the text that the test compares has the same line ends, not %n.
+  -->
+  <Match>
+    <Class name="~.*(Test|Tests|IT|RenderTexts)(\$.*)?" />
+    <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE" />
+  </Match>
 </FindBugsFilter>
