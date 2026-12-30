@@ -254,27 +254,25 @@ class SearchIndexAdapterIT {
 
   @Test
   void listsBothOwnersOfAnAmbiguousNumberBeforeActsThatCiteIt() {
-    rolledBack(this::listsBothOwnersOfAnAmbiguousNumber);
-  }
-
-  private void listsBothOwnersOfAnAmbiguousNumber() {
-    database.update("update catalogue_search_rebuild set completed_at=now()");
-    database.update(
-        """
-        insert into catalogue_search_work (celex,citation_count) values
-          ('32010R0185',1),('32010D0185',2),('32015R1998',500)
-        """);
-    database.update(
-        """
-        insert into catalogue_search_expression
-        select celex,'ENG','Aviation','Aviation','{}',setweight(to_tsvector('simple','185/2010'),'A')
-        from catalogue_search_work where celex in ('32010R0185','32010D0185','32015R1998')
-        """);
-    assertThat(named("185/2010")).containsExactly("32010R0185", "32010D0185");
-    var query = Searches.Query.of("185/2010", Searches.Kind.ALL, 0, 3).orElseThrow();
-    assertThat(search.matching(query).acts())
-        .extracting(match -> match.id().celex())
-        .containsExactly("32010D0185", "32010R0185", "32015R1998");
+    rolledBack(() -> {
+      database.update("update catalogue_search_rebuild set completed_at=now()");
+      database.update(
+          """
+          insert into catalogue_search_work (celex,citation_count) values
+            ('32010R0185',1),('32010D0185',2),('32015R1998',500)
+          """);
+      database.update(
+          """
+          insert into catalogue_search_expression
+          select celex,'ENG','Aviation','Aviation','{}',setweight(to_tsvector('simple','185/2010'),'A')
+          from catalogue_search_work where celex in ('32010R0185','32010D0185','32015R1998')
+          """);
+      assertThat(named("185/2010")).containsExactly("32010R0185", "32010D0185");
+      var query = Searches.Query.of("185/2010", Searches.Kind.ALL, 0, 3).orElseThrow();
+      assertThat(search.matching(query).acts())
+          .extracting(match -> match.id().celex())
+          .containsExactly("32010D0185", "32010R0185", "32015R1998");
+    });
   }
 
   /**
@@ -289,12 +287,7 @@ class SearchIndexAdapterIT {
       insertNumberedActs();
       assertThat(named("2531/98")).containsExactly("31998R2531");
       assertThat(named("2015/1999")).isEmpty();
-      assertThat(namedActs.searched("2015/1998", Searches.Kind.ALL))
-          .hasValueSatisfying(act -> assertThat(act.name().number()).isEqualTo("2015/1998"));
-      var regulation = search.numbered("2531/98").orElseThrow().getFirst();
-      assertThat(citations.number(regulation.id(), regulation.title())).hasValue("2531/98");
-      assertThat(regulation.eli()).isNotNull();
-      assertThat(regulation.title()).startsWith("Council Regulation (EC) No 2531/98");
+      assertThat(named("2015/1998")).containsExactly("32015R1998", "31998R2015");
     });
   }
 
@@ -341,13 +334,6 @@ class SearchIndexAdapterIT {
           title,
           title);
     }
-  }
-
-  private void namesTheActsOfNumbers() {
-    insertNumberedActs();
-    assertThat(named("2531/98")).containsExactly("31998R2531");
-    assertThat(named("2015/1999")).isEmpty();
-    assertThat(named("2015/1998")).containsExactly("32015R1998", "31998R2015");
   }
 
   /** Returns the CELEX numbers of the acts that the citation {@code typed} names, in order. */

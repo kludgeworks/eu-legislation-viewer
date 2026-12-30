@@ -456,9 +456,9 @@ class ActPageService implements ActPages {
           changed.add(change.id().eId());
         }
         var where = change.difference().where();
-        if (where.section() != null
-            && (change.id().deleted() || !where.section().equals(change.id().eId()))) {
-          holding.add(where.section());
+        var section = where.section();
+        if (section != null && (change.id().deleted() || !section.equals(change.id().eId()))) {
+          holding.add(section);
         }
       }
     }

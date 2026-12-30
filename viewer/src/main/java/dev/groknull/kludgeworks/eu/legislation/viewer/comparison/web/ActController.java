@@ -139,29 +139,24 @@ class ActController {
     var address = parsed.orElseThrow();
     ActDetailAddress detail;
     try {
-      var change = request.getParameter("change");
-      var history = request.getParameter("history");
       var amendment = request.getParameter("amendment");
       if (fragment) {
         var key = UriUtils.decode(detailPath.group(3), StandardCharsets.UTF_8);
         if (key.isEmpty()) {
           return CompletableFuture.completedFuture(noPage(frame));
         }
-        if (detailPath.group(2).equals("changes")) {
-          change = key;
-          history = null;
-        } else {
-          history = key;
-        }
+        detail =
+            detailPath.group(2).equals("changes")
+                ? detailAddress(address, key, null, amendment)
+                : detailAddress(address, request.getParameter("change"), key, amendment);
+      } else {
+        detail =
+            detailAddress(
+                address,
+                request.getParameter("change"),
+                request.getParameter("history"),
+                amendment);
       }
-      detail =
-          change == null && history == null && amendment == null
-              ? null
-              : new ActDetailAddress(
-                  address,
-                  change == null ? null : DifferenceId.ofPath(change),
-                  history == null ? null : ProvisionId.ofPath(history),
-                  amendment == null ? null : new ActIdentifier(amendment));
     } catch (IllegalArgumentException e) {
       return CompletableFuture.completedFuture(noPage(frame));
     }
@@ -178,6 +173,22 @@ class ActController {
           return act.map(found -> page(frame, address, found, detail, fragment))
               .orElseGet(() -> noAct(frame));
         });
+  }
+
+  /** Returns the address of the detail that the values name, or null if they name none. */
+  private static @Nullable ActDetailAddress detailAddress(
+      ActAddress address,
+      @Nullable String change,
+      @Nullable String history,
+      @Nullable String amendment) {
+    if (change == null && history == null && amendment == null) {
+      return null;
+    }
+    return new ActDetailAddress(
+        address,
+        change == null ? null : DifferenceId.ofPath(change),
+        history == null ? null : ProvisionId.ofPath(history),
+        amendment == null ? null : new ActIdentifier(amendment));
   }
 
   /**
@@ -288,7 +299,7 @@ class ActController {
               .join();
     } catch (CompletionException e) {
       LOG.debug("No answer for {} from the Publications Office", address.path(), e);
-      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE);
+      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, null, e);
     }
     return act.filter(found -> hasText(found, address.language())).orElseThrow(Requests::notFound);
   }
@@ -398,11 +409,12 @@ class ActController {
     var ready = (ActPage.Ready) text.texts();
     var history =
         address.getProvision() != null || pages.hasAHistory(text, provision) ? provision : null;
+    var earlier = ready.earlier();
     return new ActDetail.Wording(
         address,
         change,
         history,
-        ready.earlier() == null ? null : image(ready.earlier().id()),
+        earlier == null ? null : image(earlier.id()),
         image(ready.later().id()));
   }
 
