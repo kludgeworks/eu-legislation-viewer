@@ -103,7 +103,7 @@ class ApiTextControllerIT {
   }
 
   @Test
-  void servesAReadyTextInThePublicModelWithItsLinks() throws UnsupportedEncodingException {
+  void servesAReadyTextInThePublicModel() throws UnsupportedEncodingException {
     textIs(new Text.Ready(STORED));
 
     var result = mvc.get().uri(TEXT).accept(MediaTypes.HAL_JSON).exchange();
@@ -121,6 +121,14 @@ class ApiTextControllerIT {
     assertThat(text.at("/text/annexes/0/type").asString()).isEqualTo("occurrence");
     assertThat(text.at("/text/annexes/0/content/0/html").asString()).isEqualTo("<i>Screening.</i>");
     assertThat(text.at("/text/body").isMissingNode()).isTrue();
+  }
+
+  @Test
+  void linksAReadyTextAndPreparesTheAct() throws UnsupportedEncodingException {
+    textIs(new Text.Ready(STORED));
+
+    var text = json(mvc.get().uri(TEXT).accept(MediaTypes.HAL_JSON).exchange());
+
     assertThat(text.at("/_links/self/href").asString()).isEqualTo(VERSION + "/texts/eng");
     assertThat(text.at("/_links/up/href").asString()).isEqualTo(VERSION);
     assertThat(text.at("/_links/alternate/href").asString()).isEqualTo(VERSION + "/texts/fra");

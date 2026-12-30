@@ -27,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Tests what other acts did to the provisions of an act, in the API, with the catalogue mocked. The
@@ -50,7 +51,30 @@ class ApiAmendmentsControllerIT {
   }
 
   @Test
-  void showsTheAmendmentsWithTheOwnDatesOfTheAmendingActs() throws UnsupportedEncodingException {
+  void showsTheAmendments() throws UnsupportedEncodingException {
+    var amendments = amendmentsOfAnActAmendedBy2019103();
+
+    assertThat(amendments.at("/amendments/0/act").asString()).isEqualTo("32019R0103");
+    assertThat(amendments.at("/amendments/0/cited").asString()).isEqualTo("2019/103");
+    assertThat(amendments.at("/amendments/0/location").asString()).isEqualTo("AN PO 11.1");
+    assertThat(amendments.at("/amendments/0/role").asString()).isEqualTo("replacement");
+    assertThat(amendments.at("/amendments/0/from").asString()).isEqualTo("2019-02-01");
+  }
+
+  @Test
+  void showsTheOwnDatesOfTheAmendingActs() throws UnsupportedEncodingException {
+    var amendments = amendmentsOfAnActAmendedBy2019103();
+
+    assertThat(amendments.at("/dates/32019R0103/1/date").asString()).isEqualTo("2021-12-31");
+    assertThat(amendments.at("/dates/32019R0103/1/kind").asString()).isEqualTo("application");
+    assertThat(amendments.at("/dates/32019R0103/1/forPart").asBoolean()).isTrue();
+    assertThat(amendments.at("/dates/32019R0103/1/clause").asString())
+        .isEqualTo("MA/PART V ART 2 ET 32020R0910");
+    assertThat(amendments.at("/dates/32019R0103/1/source").asString()).isEqualTo("cellar");
+    assertThat(amendments.at("/_links/up/href").asString()).isEqualTo(ACT);
+  }
+
+  private JsonNode amendmentsOfAnActAmendedBy2019103() throws UnsupportedEncodingException {
     var act = OneActCellar.ACT;
     var amendment =
         new Amendment(
@@ -78,19 +102,6 @@ class ApiAmendmentsControllerIT {
                     List.of(amendment),
                     act.publications())));
 
-    var amendments = json(mvc.get().uri("/api/acts/32015R1998/amendments").exchange());
-
-    assertThat(amendments.at("/amendments/0/act").asString()).isEqualTo("32019R0103");
-    assertThat(amendments.at("/amendments/0/cited").asString()).isEqualTo("2019/103");
-    assertThat(amendments.at("/amendments/0/location").asString()).isEqualTo("AN PO 11.1");
-    assertThat(amendments.at("/amendments/0/role").asString()).isEqualTo("replacement");
-    assertThat(amendments.at("/amendments/0/from").asString()).isEqualTo("2019-02-01");
-    assertThat(amendments.at("/dates/32019R0103/1/date").asString()).isEqualTo("2021-12-31");
-    assertThat(amendments.at("/dates/32019R0103/1/kind").asString()).isEqualTo("application");
-    assertThat(amendments.at("/dates/32019R0103/1/forPart").asBoolean()).isTrue();
-    assertThat(amendments.at("/dates/32019R0103/1/clause").asString())
-        .isEqualTo("MA/PART V ART 2 ET 32020R0910");
-    assertThat(amendments.at("/dates/32019R0103/1/source").asString()).isEqualTo("cellar");
-    assertThat(amendments.at("/_links/up/href").asString()).isEqualTo(ACT);
+    return json(mvc.get().uri("/api/acts/32015R1998/amendments").exchange());
   }
 }

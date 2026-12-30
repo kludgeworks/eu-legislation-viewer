@@ -112,6 +112,12 @@ class CellarActsTest {
     assertThat(act.dateOfDocument()).isEqualTo(LocalDate.of(2015, 11, 5));
     assertThat(act.inForce()).isTrue();
     assertThat(act.endOfValidity()).isNull();
+  }
+
+  @Test
+  void readsTheVersionsOfAnActInForce() {
+    var act = act(AVSEC);
+
     var versions = act.timeline().versions();
     assertThat(versions).hasSize(23);
     var original = versions.getFirst();

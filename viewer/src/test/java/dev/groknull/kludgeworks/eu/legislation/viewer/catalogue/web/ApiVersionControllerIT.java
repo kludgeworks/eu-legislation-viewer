@@ -56,7 +56,7 @@ class ApiVersionControllerIT {
   }
 
   @Test
-  void showsAVersionWithItsNeighbours() throws UnsupportedEncodingException {
+  void showsAVersion() throws UnsupportedEncodingException {
     var version = json(mvc.get().uri("/api/acts/32015R1998/versions/2021-03-15").exchange());
 
     assertThat(version.at("/kind").asString()).isEqualTo("consolidated");
@@ -65,6 +65,12 @@ class ApiVersionControllerIT {
     assertThat(version.at("/interim").asBoolean()).isFalse();
     assertThat(texts(version.at("/integrates"), "")).containsExactly("32019R0413", "32021R0255");
     assertThat(texts(version.at("/languages"), "")).containsExactly("eng", "fra");
+  }
+
+  @Test
+  void linksAVersionToItsNeighboursAndTexts() throws UnsupportedEncodingException {
+    var version = json(mvc.get().uri("/api/acts/32015R1998/versions/2021-03-15").exchange());
+
     assertThat(version.at("/_links/up/href").asString()).isEqualTo(ACT);
     assertThat(version.at("/_links/version-history/href").asString()).isEqualTo(ACT + "/versions");
     assertThat(version.at("/_links/predecessor-version/href").asString())

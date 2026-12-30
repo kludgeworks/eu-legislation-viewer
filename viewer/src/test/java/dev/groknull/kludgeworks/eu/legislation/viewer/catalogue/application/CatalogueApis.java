@@ -121,13 +121,15 @@ public final class CatalogueApis {
         .applying(any(), anySet());
   }
 
+  private static final String TO_STRING = "toString";
+
   /** Returns a mock that refuses each method that has no answer. It keeps no calls. */
   private static <T> T refusing(Class<T> api) {
     return mock(api, withSettings().stubOnly().defaultAnswer(CatalogueApis::refuse));
   }
 
   private static Object refuse(InvocationOnMock call) throws Throwable {
-    if ("toString".equals(call.getMethod().getName())) {
+    if (TO_STRING.equals(call.getMethod().getName())) {
       return RETURNS_DEFAULTS.answer(call);
     }
     throw new UnsupportedOperationException(call.getMethod().toString());
