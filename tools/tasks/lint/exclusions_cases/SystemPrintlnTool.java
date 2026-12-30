@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-package dev.groknull.kludgeworks.build;
+package dev.kludgeworks.build;
 
 class Tool {
   void say() {

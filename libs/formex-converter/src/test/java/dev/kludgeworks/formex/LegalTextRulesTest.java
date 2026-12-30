@@ -3,7 +3,7 @@ package dev.kludgeworks.formex;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.build.Schematron;
+import dev.kludgeworks.build.Schematron;
 import java.io.StringReader;
 import javax.xml.transform.stream.StreamSource;
 import net.sf.saxon.s9api.Processor;

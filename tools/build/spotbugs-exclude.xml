@@ -140,7 +140,7 @@
     BUILD target gives it (tbls), on the database it starts: the command is its input by design.
   -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.build.SchemaDatabase" />
+    <Class name="dev.kludgeworks.build.SchemaDatabase" />
     <Bug code="SECCI" />
   </Match>
 
@@ -152,7 +152,7 @@
     the name.
   -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.build.postgres.Postgres" />
+    <Class name="dev.kludgeworks.build.postgres.Postgres" />
     <Bug code="SECCI,SECUSS,SECHCP,SECSQLIJDBC" />
   </Match>
 
@@ -186,7 +186,7 @@
   <!-- DLC (Dubious List Collection): these search a List, whose order they keep. -->
   <Match>
     <Or>
-      <Class name="~dev\.groknull\.kludgeworks\.build\.errorprone\.ErrorProneFix(\$.*)?" />
+      <Class name="~dev\.kludgeworks\.build\.errorprone\.ErrorProneFix(\$.*)?" />
       <Class name="~.*\.TestKindsTest(\$.*)?" />
     </Or>
     <Bug code="DLC" />
@@ -206,17 +206,17 @@
     javac. ErrorProneFix runs bazel by design and reads the fixed columns of the TSV findings.
   -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.build.errorprone.ErrorProneAction" />
+    <Class name="dev.kludgeworks.build.errorprone.ErrorProneAction" />
     <Bug code="IICU" />
   </Match>
   <Match>
-    <Class name="dev.groknull.kludgeworks.build.errorprone.ErrorProneFix" />
+    <Class name="dev.kludgeworks.build.errorprone.ErrorProneFix" />
     <Bug code="SECCI,CLI" />
   </Match>
 
   <!-- SuiteRunner halts the JVM when a test calls System.exit: only halt changes the exit code then. -->
   <Match>
-    <Class name="build.tests.SuiteRunner" />
+    <Class name="dev.kludgeworks.build.tests.SuiteRunner" />
     <Bug code="MDM" />
   </Match>
 
@@ -226,7 +226,7 @@
     SECPTI (Path Traversal) and SECRD (regex ReDOS) do not apply to local build scripts.
   -->
   <Match>
-    <Package name="~dev\.groknull\.kludgeworks\.build(\..*)?" />
+    <Package name="~dev\.kludgeworks\.build(\..*)?" />
     <Bug code="SECPTI,SECRD" />
   </Match>
 

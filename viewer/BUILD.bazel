@@ -350,13 +350,13 @@ filegroup(
 java_junit5_test(
     name = "RulesCheckTest",
     size = "small",
-    srcs = glob(["src/test/rules/*.java"]),
+    srcs = glob(["src/test/rules/java/**/*.java"]),
     # The sources give the Javadoc of the rule records, which class files do not have.
     data = [
         "src/test/rules/PRINCIPLES.md",
         ":features",
     ] + glob(["src/main/java/**/*.java"]),
-    test_class = "rules.RulesCheckTest",
+    test_class = "dev.kludgeworks.rules.RulesCheckTest",
     runtime_deps = [
         ":viewer",
         "@maven//:org_junit_jupiter_junit_jupiter_engine",

@@ -33,7 +33,8 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 /**
  * Tests that each test class is of one kind, and that its kind agrees with what it starts. The runs
  * of viewer/tests.bzl give a class its run, size, tags and kind by the end of its name. This test
- * reads the kinds from the table of the runs, {@code /build/modulith/test-runs.json}.
+ * reads the kinds from the table of the runs, {@code
+ * /dev/kludgeworks/build/modulith/test-runs.json}.
  *
  * <p>Each rule reads a legacy list of the classes that break it today: the lines {@code <rule>
  * <class below the root package>} of {@code /kinds/<module>.txt}, or of {@code others.txt} for a
@@ -111,8 +112,9 @@ class TestKindsTest {
             .filter(not(kinds::contains))
             .sorted()
             .map(
-                ("Kind has @Kind.%s, which is no kind of /build/modulith/test-runs.json: delete the"
-                        + " annotation, or add the kind to a run in viewer/tests.bzl.")
+                ("Kind has @Kind.%s, which is no kind of"
+                     + " /dev/kludgeworks/build/modulith/test-runs.json: delete the annotation, or"
+                     + " add the kind to a run in viewer/tests.bzl.")
                     ::formatted)
             .toList());
     check(

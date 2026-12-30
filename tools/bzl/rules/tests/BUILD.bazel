@@ -8,7 +8,7 @@ load("//tools/bzl/rules:errorprone_checks.bzl", "REFASTER_NAME_PATTERN")
 # Each target of the package depends on this @NullMarked package-info, for NullAway.
 java_library(
     name = "package_info",
-    srcs = ["dev/groknull/kludgeworks/bzl/package-info.java"],
+    srcs = ["dev/kludgeworks/bzl/package-info.java"],
     exports = ["@maven//:org_jspecify_jspecify"],
     deps = ["@maven//:org_jspecify_jspecify"],
 )
@@ -17,9 +17,9 @@ java_library(
 java_junit5_test(
     name = "RefasterNamePatternTest",
     size = "small",
-    srcs = ["dev/groknull/kludgeworks/bzl/RefasterNamePatternTest.java"],
+    srcs = ["dev/kludgeworks/bzl/RefasterNamePatternTest.java"],
     env = {"REFASTER_NAME_PATTERN": REFASTER_NAME_PATTERN},
-    test_class = "dev.groknull.kludgeworks.bzl.RefasterNamePatternTest",
+    test_class = "dev.kludgeworks.bzl.RefasterNamePatternTest",
     runtime_deps = [
         "@maven//:org_junit_jupiter_junit_jupiter_engine",
         "@maven//:org_junit_platform_junit_platform_launcher",

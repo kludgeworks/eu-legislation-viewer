@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.formex;
 
-import dev.groknull.kludgeworks.build.Schematron;
+import dev.kludgeworks.build.Schematron;
 import java.util.List;
 import java.util.Objects;
 import net.sf.saxon.s9api.Processor;

@@ -3,7 +3,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import dev.groknull.kludgeworks.build.rules.KnownBugs;
+import dev.kludgeworks.build.rules.KnownBugs;
 import org.junit.jupiter.api.Test;
 
 /**

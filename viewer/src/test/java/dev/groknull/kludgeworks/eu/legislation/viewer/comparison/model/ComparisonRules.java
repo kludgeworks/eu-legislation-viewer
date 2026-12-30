@@ -28,5 +28,5 @@ import org.junit.platform.suite.api.Suite;
 @ConfigurationParameter(key = FILTER_TAGS_PROPERTY_NAME, value = "not @known-bug")
 @ConfigurationParameter(
     key = PLUGIN_PROPERTY_NAME,
-    value = "dev.groknull.kludgeworks.build.rules.RulesMessages")
+    value = "dev.kludgeworks.build.rules.RulesMessages")
 class ComparisonRules {}

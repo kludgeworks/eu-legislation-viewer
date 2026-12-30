@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer;
 
-import build.modulith.ProductionClasses;
 import com.google.devtools.build.runfiles.AutoBazelRepository;
 import com.google.devtools.build.runfiles.Runfiles;
 import com.tngtech.archunit.base.DescribedPredicate;
@@ -10,6 +9,7 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.Location;
+import dev.kludgeworks.build.modulith.ProductionClasses;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
@@ -67,8 +67,9 @@ final class ImportedClasses {
   }
 
   /**
-   * The test runs, in the order of viewer/tests.bzl, from {@code /build/modulith/test-runs.json},
-   * which modulith_app writes. A class is in the first run of its place whose end it has.
+   * The test runs, in the order of viewer/tests.bzl, from {@code
+   * /dev/kludgeworks/build/modulith/test-runs.json}, which modulith_app writes. A class is in the
+   * first run of its place whose end it has.
    */
   static List<Run> runs() {
     return Runs.TABLE;
@@ -92,7 +93,9 @@ final class ImportedClasses {
     private static final List<Run> TABLE = read();
 
     private static List<Run> read() {
-      try (var in = ImportedClasses.class.getResourceAsStream("/build/modulith/test-runs.json")) {
+      try (var in =
+          ImportedClasses.class.getResourceAsStream(
+              "/dev/kludgeworks/build/modulith/test-runs.json")) {
         return JsonMapper.shared()
             .readValue(
                 Objects.requireNonNull(in, "test-runs.json"), new TypeReference<List<Run>>() {});
