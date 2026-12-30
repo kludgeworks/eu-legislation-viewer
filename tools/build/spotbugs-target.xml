@@ -31,13 +31,13 @@
     <Class name="~.*Builder(\$.*)?" />
   </Match>
   <Match>
-    <Class name="~dev\.groknull\.kludgeworks\.eu\.legislation\.viewer\.catalogue\.infra\.CellarDates(\$.*)?" />
+    <Class name="~dev\.kludgeworks\.eulaw\.catalogue\.infra\.CellarDates(\$.*)?" />
     <Bug code="CC" />
   </Match>
   <Match>
     <Or>
-      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.content.model.PublicTexts" />
-      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.content.model.RunningText" />
+      <Class name="dev.kludgeworks.eulaw.content.model.PublicTexts" />
+      <Class name="dev.kludgeworks.eulaw.content.model.RunningText" />
     </Or>
     <Bug code="CC" />
   </Match>
@@ -54,8 +54,8 @@
   </Match>
   <Match>
     <Or>
-      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrencesTest" />
-      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Types" />
+      <Class name="dev.kludgeworks.eulaw.catalogue.TextOccurrencesTest" />
+      <Class name="dev.kludgeworks.eulaw.comparison.model.Types" />
     </Or>
     <Bug code="CE" />
   </Match>
@@ -64,7 +64,7 @@
     <Bug code="ENMI" />
   </Match>
   <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.ApiConfiguration" />
+    <Class name="dev.kludgeworks.eulaw.ApiConfiguration" />
     <Bug code="SECCORS" />
   </Match>
   <Match>
@@ -89,36 +89,36 @@
   </Match>
   <!-- TheHistory is an injected collaborator, shared by design and not a value to copy. -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService" />
+    <Class name="dev.kludgeworks.eulaw.catalogue.application.HistoryService" />
     <Field name="theHistory" />
     <Bug code="EI2" />
   </Match>
   <!-- Image bytes are handed on to be stored or served: a copy would double each image in memory. -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.image.Images$Rendition" />
+    <Class name="dev.kludgeworks.eulaw.image.Images$Rendition" />
     <Field name="webp" />
     <Bug code="EI,EI2" />
   </Match>
   <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.image.application.ImageRenderer$Rendered" />
+    <Class name="dev.kludgeworks.eulaw.image.application.ImageRenderer$Rendered" />
     <Field name="webp" />
     <Bug code="EI,EI2" />
   </Match>
   <!-- A digest is the value itself: it is only compared, and no caller writes to it. -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.content.application.TextStore$Kept" />
+    <Class name="dev.kludgeworks.eulaw.content.application.TextStore$Kept" />
     <Field name="digest" />
     <Bug code="EI,EI2" />
   </Match>
   <!-- TheHistory is an injected service that the steps share: it is not a value to copy. -->
   <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheAct" />
+    <Class name="dev.kludgeworks.eulaw.catalogue.TheAct" />
     <Field name="history" />
     <Bug code="EI,EI2" />
   </Match>
   <!-- Cucumber gives the steps the comparison of the scenario and the services: they share them, and they are not values to copy. -->
   <Match>
-    <Class name="~dev\.groknull\.kludgeworks\.eu\.legislation\.viewer\.comparison\.model\..*Steps" />
+    <Class name="~dev\.kludgeworks\.eulaw\.comparison\.model\..*Steps" />
     <Or>
       <Field name="comparing" />
       <Field name="pairs" />

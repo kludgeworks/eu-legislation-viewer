@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.ingest;
+
+/** The reason why a text could not be built. */
+public enum Failure {
+  /**
+   * Cellar lists no Formex of the version in the language. A job never fails with it: ingest is
+   * asked only for a text that Cellar lists.
+   */
+  NO_FORMEX,
+  /**
+   * It is not a legal act that the viewer shows. For example, it is a notice, case law or the table
+   * of contents of the OJ. Or its package holds more than one document and does not say which
+   * document is the text, as for the treaties in OJ C 326/2012.
+   */
+  OUT_OF_SCOPE,
+  /**
+   * The Formex that Cellar has under its CELEX number belongs to another document. It is another
+   * version of the consolidation, or the Formex of an OJ act. For example, in English and in
+   * Italian, 02013D0255-20160529 holds the version of 2016-10-01.
+   */
+  MISFILED,
+  /** Its Formex uses something that the converter does not handle yet. */
+  UNSUPPORTED,
+  /**
+   * The Publications Office did not answer on any attempt. It was not reached, too slow, or busy.
+   * Or it gave no Formex file of a text that it lists with Formex.
+   */
+  UNAVAILABLE,
+  /** Anything else, on every attempt. */
+  ERROR;
+
+  /**
+   * Returns whether another attempt may help. The Publications Office may answer, or a fault may be
+   * fixed.
+   */
+  public boolean retryable() {
+    return switch (this) {
+      case UNAVAILABLE, ERROR -> true;
+      case NO_FORMEX, OUT_OF_SCOPE, MISFILED, UNSUPPORTED -> false;
+    };
+  }
+}

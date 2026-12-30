@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.catalogue;
+
+import java.time.Instant;
+import java.time.LocalDate;
+
+/**
+ * Tells today, and now. A page and the API ask here, so they agree on the day: today is the day in
+ * Brussels ({@code TheVersions.today}).
+ */
+public interface Today {
+
+  /** Returns today. */
+  LocalDate today();
+
+  /** Returns this instant. */
+  Instant now();
+}

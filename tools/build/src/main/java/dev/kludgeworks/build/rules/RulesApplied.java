@@ -38,13 +38,13 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public final class RulesApplied {
   /** The contract of a rule: a record whose components are its facts. */
-  static final String RULE = "dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule";
+  static final String RULE = "dev.kludgeworks.eulaw.rules.Rule";
 
   /** The JSON file, next to a run's messages, that gives the records that apply each rule. */
   public static final String FILE = "rules-applied.json";
 
   /** The packages whose classes are read: the viewer's. */
-  public static final String PACKAGE = "dev.groknull.kludgeworks.eu.legislation.";
+  public static final String PACKAGE = "dev.kludgeworks.eulaw.";
 
   /** The names that a scan of the viewer reads. */
   public static final Names VIEWER = new Names(PACKAGE, RULE);

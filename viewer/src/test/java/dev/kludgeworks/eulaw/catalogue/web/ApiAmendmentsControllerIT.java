@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.catalogue.web;
+
+import static dev.kludgeworks.eulaw.catalogue.web.ApiActTesting.ACT;
+import static dev.kludgeworks.eulaw.catalogue.web.ApiActTesting.json;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+
+import dev.kludgeworks.eulaw.ApiConfiguration;
+import dev.kludgeworks.eulaw.catalogue.Act;
+import dev.kludgeworks.eulaw.catalogue.ActIdentifier;
+import dev.kludgeworks.eulaw.catalogue.Acts;
+import dev.kludgeworks.eulaw.catalogue.Amendment;
+import dev.kludgeworks.eulaw.catalogue.Location;
+import dev.kludgeworks.eulaw.catalogue.OneActCellar;
+import dev.kludgeworks.eulaw.catalogue.Place;
+import dev.kludgeworks.eulaw.catalogue.Texts;
+import dev.kludgeworks.eulaw.testing.Kind;
+import java.io.UnsupportedEncodingException;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * Tests what other acts did to the provisions of an act, in the API, with the catalogue mocked. The
+ * act is the act of {@link OneActCellar}.
+ */
+@Kind.ControllerIT(ApiAmendmentsController.class)
+@Import({
+  ApiConfiguration.class,
+  CataloguedTesting.class,
+  ApiActTesting.OnTheFirstOfJune2021.class,
+  ApiActTesting.Assemblers.class
+})
+class ApiAmendmentsControllerIT {
+  @Autowired MockMvcTester mvc;
+  @MockitoBean Acts acts;
+  @MockitoBean Texts texts;
+
+  @BeforeEach
+  void act() {
+    ActsStubs.oneAct(acts);
+  }
+
+  @Test
+  void showsTheAmendments() throws UnsupportedEncodingException {
+    var amendments = amendmentsOfAnActAmendedBy2019103();
+
+    assertThat(amendments.at("/amendments/0/act").asString()).isEqualTo("32019R0103");
+    assertThat(amendments.at("/amendments/0/cited").asString()).isEqualTo("2019/103");
+    assertThat(amendments.at("/amendments/0/location").asString()).isEqualTo("AN PO 11.1");
+    assertThat(amendments.at("/amendments/0/role").asString()).isEqualTo("replacement");
+    assertThat(amendments.at("/amendments/0/from").asString()).isEqualTo("2019-02-01");
+  }
+
+  @Test
+  void showsTheOwnDatesOfTheAmendingActs() throws UnsupportedEncodingException {
+    var amendments = amendmentsOfAnActAmendedBy2019103();
+
+    assertThat(amendments.at("/dates/32019R0103/1/date").asString()).isEqualTo("2021-12-31");
+    assertThat(amendments.at("/dates/32019R0103/1/kind").asString()).isEqualTo("application");
+    assertThat(amendments.at("/dates/32019R0103/1/forPart").asBoolean()).isTrue();
+    assertThat(amendments.at("/dates/32019R0103/1/clause").asString())
+        .isEqualTo("MA/PART V ART 2 ET 32020R0910");
+    assertThat(amendments.at("/dates/32019R0103/1/source").asString()).isEqualTo("cellar");
+    assertThat(amendments.at("/_links/up/href").asString()).isEqualTo(ACT);
+  }
+
+  private JsonNode amendmentsOfAnActAmendedBy2019103() throws UnsupportedEncodingException {
+    var act = OneActCellar.ACT;
+    var amendment =
+        new Amendment(
+            new ActIdentifier("32019R0103"),
+            new Location("AN PO 11.1"),
+            new Place("annex point 11.1"),
+            Amendment.Role.REPLACEMENT,
+            LocalDate.of(2019, 2, 1),
+            null,
+            Set.of());
+    when(acts.find(OneActCellar.CELEX))
+        .thenReturn(
+            Optional.of(
+                new Act(
+                    act.id(),
+                    act.eli(),
+                    act.type(),
+                    act.titles(),
+                    act.dateOfDocument(),
+                    act.inForce(),
+                    act.endOfValidity(),
+                    List.of(),
+                    act.timeline(),
+                    act.dates(),
+                    List.of(amendment),
+                    act.publications())));
+
+    return json(mvc.get().uri("/api/acts/32015R1998/amendments").exchange());
+  }
+}

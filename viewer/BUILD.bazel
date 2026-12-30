@@ -15,17 +15,17 @@ load(":tests.bzl", "APPLICATION_RUNS", "TEST_RUNS")
 # The only BUILD file of the viewer. modulith_app reads the Maven layout, and the globs here read
 # the other files that the build uses.
 
-JAVA = "src/main/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
+JAVA = "src/main/java/dev/kludgeworks/eulaw/"
 
 # DifferVersion is a digest of these packages. DifferVersionTest gets the same list.
 COMPARISON_PACKAGES = [
-    "viewer/comparison",
+    "comparison",
     # The form of a kept comparison
-    "viewer/comparison/infra",
-    "viewer/comparison/model",
-    "viewer/content",
-    "viewer/content/model",
-    "viewer/rules",
+    "comparison/infra",
+    "comparison/model",
+    "content",
+    "content/model",
+    "rules",
 ]
 
 npm_link_all_packages(name = "node_modules")
@@ -156,7 +156,7 @@ java_library(
 
 java_binary(
     name = "app",
-    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerApplication",
+    main_class = "dev.kludgeworks.eulaw.ViewerApplication",
     runtime_deps = [":viewer"],
 )
 
@@ -164,7 +164,7 @@ java_binary(
 spring_boot_jar(
     name = "viewer-app",
     app = ":viewer",
-    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ViewerApplication",
+    main_class = "dev.kludgeworks.eulaw.ViewerApplication",
 )
 
 alias(
@@ -178,17 +178,17 @@ alias(
 genrule(
     name = "differ_version",
     srcs = glob([
-        "src/main/java/dev/groknull/kludgeworks/eu/legislation/%s/*.java" % package
+        JAVA + "%s/*.java" % package
         for package in COMPARISON_PACKAGES
     ]) + glob(
         [
-            "src/main/kotlin/dev/groknull/kludgeworks/eu/legislation/%s/*.kt" % package
+            "src/main/kotlin/dev/kludgeworks/eulaw/%s/*.kt" % package
             for package in COMPARISON_PACKAGES
         ],
         allow_empty = True,
     ) + ["@maven//:io_github_java_diff_utils_java_diff_utils"],
     outs = [JAVA + "comparison/model/DifferVersion.java"],
-    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model DifferVersion $(SRCS)",
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.kludgeworks.eulaw.comparison.model DifferVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
 )
 
@@ -201,7 +201,7 @@ genrule(
         JAVA + "content/model/*.java",
     ]),
     outs = [JAVA + "content/model/OutlinesVersion.java"],
-    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.content.model OutlinesVersion $(SRCS)",
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.kludgeworks.eulaw.content.model OutlinesVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
 )
 
@@ -214,7 +214,7 @@ genrule(
         JAVA + "image/model/*.java",
     ]),
     outs = [JAVA + "image/model/RecipeVersion.java"],
-    cmd = "$(execpath //tools/build:source_digest) $@ dev.groknull.kludgeworks.eu.legislation.viewer.image.model RecipeVersion $(SRCS)",
+    cmd = "$(execpath //tools/build:source_digest) $@ dev.kludgeworks.eulaw.image.model RecipeVersion $(SRCS)",
     tools = ["//tools/build:source_digest"],
 )
 
@@ -265,7 +265,7 @@ js_library(
 
 # The tests: tests.bzl says how they run.
 
-TEST = "src/test/java/dev/groknull/kludgeworks/eu/legislation/viewer/"
+TEST = "src/test/java/dev/kludgeworks/eulaw/"
 
 # The libraries that each test can use, in addition to those of the application.
 java_library(
@@ -453,20 +453,20 @@ java_binary(
     # Testcontainers keeps the Postgres container and its data between runs. The tests never use
     # this.
     env = {"TESTCONTAINERS_REUSE_ENABLE": "true"},
-    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.TestViewerApplication",
+    main_class = "dev.kludgeworks.eulaw.TestViewerApplication",
     runtime_deps = [":viewer-test-classes"],
 )
 
 java_binary(
     name = "modules",
     testonly = True,
-    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.ModuleDocumentation",
+    main_class = "dev.kludgeworks.eulaw.ModuleDocumentation",
     runtime_deps = [":viewer-test-classes"],
 )
 
 java_binary(
     name = "render_texts",
     testonly = True,
-    main_class = "dev.groknull.kludgeworks.eu.legislation.viewer.legaltext.RenderTexts",
+    main_class = "dev.kludgeworks.eulaw.legaltext.RenderTexts",
     runtime_deps = [":viewer-legaltext-test-classes"],
 )

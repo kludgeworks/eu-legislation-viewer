@@ -112,7 +112,7 @@ def junit_run(name, srcs, runtime_deps, **kwargs):
         data = kwargs.pop("data", []) + _per_method(["@maven//:org_jacoco_org_jacoco_agent_runtime"]),
         # The last -D of a property wins, so these come after the flags of the run.
         jvm_flags = kwargs.pop("jvm_flags", []) + _per_method([
-            "-javaagent:$(rootpath @maven//:org_jacoco_org_jacoco_agent_runtime)=output=none,sessionid=start,includes=dev.groknull.kludgeworks.eu.legislation.*",
+            "-javaagent:$(rootpath @maven//:org_jacoco_org_jacoco_agent_runtime)=output=none,sessionid=start,includes=dev.kludgeworks.eulaw.*",
             "-Dtestsperline.memo=false",
         ] + ["-D%s.execution.parallel.enabled=false" % engine for engine in ["cucumber", "junit.jupiter"]]),
         **kwargs,

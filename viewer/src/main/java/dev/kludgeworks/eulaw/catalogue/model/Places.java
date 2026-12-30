@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.catalogue.model;
+
+import dev.kludgeworks.eulaw.catalogue.Amendment;
+import dev.kludgeworks.eulaw.catalogue.Location.Found;
+import dev.kludgeworks.eulaw.catalogue.Place;
+import dev.kludgeworks.eulaw.catalogue.TextOccurrences;
+import dev.kludgeworks.eulaw.rules.Rule;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * The metarule of the feature "Places".
+ *
+ * @param walk how far the place goes in the text ({@link WhereAPlaceIs.Walk#of})
+ * @param deletedByItsAct the eIds of the deleted provisions that the text keeps, and that the act
+ *     of the change deleted
+ */
+public record Places(
+    WhereAPlaceIs.Walk walk,
+    Amendment.Role role,
+    Set<String> deletedByItsAct,
+    Predicate<String> live,
+    TextOccurrences text)
+    implements Rule<Optional<Found>> {
+
+  public Places {
+    deletedByItsAct = Set.copyOf(deletedByItsAct);
+  }
+
+  @Override
+  public Optional<Found> answer() {
+    return new WhereAPlaceIs.APlaceIsTheOccurrencesItNames(walk, role, deletedByItsAct, live)
+        .answer()
+        .or(() -> new WhereAPlaceIs.APlaceTheTextDoesNotHave(walk, text).answer());
+  }
+
+  /**
+   * A code without words in {@code labels} keeps its code.
+   *
+   * {@snippet
+   *  lang="properties" file="catalogue/places.feature" region="a-page-names-a-place-as-eur-lex-does"
+   * }
+   *
+   * @param location the location as Cellar writes it, with the URIs of its codes. For example,
+   *     {@code {AN|…/fd_370/AN} {PO|…/fd_370/PO} 1.3.1.1 {PTA|…/fd_370/PTA} (g)}.
+   * @param labels the English words of each code of the location, by the URI of its concept, as
+   *     Cellar gives them. For example, "point" for {@code …/fd_370/PTA}.
+   */
+  public record APageNamesAPlaceAsEurLexDoes(String location, Map<String, String> labels)
+      implements Rule<Place> {
+
+    /**
+     * A code as Cellar writes it in a location, with the URI of its concept in the table of
+     * subdivisions. For example, {@code {AR|http://…/fd_370/AR}}.
+     */
+    private static final Pattern CODE = Pattern.compile("\\{([^|}]*)\\|([^}]*)}");
+
+    public APageNamesAPlaceAsEurLexDoes {
+      labels = Map.copyOf(labels);
+    }
+
+    @Override
+    public Place answer() {
+      var words =
+          CODE.matcher(location)
+              .replaceAll(code ->
+                  Matcher.quoteReplacement(labels.getOrDefault(code.group(2), code.group(1))));
+      return new Place(words.strip().replaceAll("\\s+", " "));
+    }
+  }
+}

@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.comparison.model;
+
+import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.rules.Rule;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.jmolecules.ddd.annotation.ValueObject;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The rules of which token an element of a block gives. If no rule applies, the walk of {@link
+ * Wording} reads the element as it reads all other elements.
+ */
+final class TokenOfAnElement {
+
+  private TokenOfAnElement() {}
+
+  /** What the walk reads of an element. */
+  sealed interface Token {
+
+    /** The element is one token. The walk does not read what is in it. */
+    @ValueObject
+    record Piece(String text) implements Token {
+
+      /**
+       * Returns the one token that an image is: {@code [image <src>]}. {@link WordsOfAText#image}
+       * also reads a figure with a file as this token.
+       */
+      static Piece image(@Nullable String src) {
+        return new Piece("[image " + src + "]");
+      }
+    }
+
+    /** The element is not words. The walk keeps it as it is and does not read what is in it. */
+    @ValueObject
+    record NotWords() implements Token {}
+  }
+
+  /**
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="image-is-one-piece"
+   * }
+   */
+  record ImageIsOnePiece(Element element) implements Rule<Optional<Token.Piece>> {
+
+    @Override
+    public Optional<Token.Piece> answer() {
+      return "img".equals(element.name())
+          ? Optional.of(Token.Piece.image(element.attribute("src")))
+          : Optional.empty();
+    }
+  }
+
+  /**
+   * The elements of its MathML alone do not read, so a changed formula shows whole as deleted, then
+   * whole as inserted.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="formula-is-one-piece"
+   * }
+   */
+  record FormulaIsOnePiece(Element element) implements Rule<Optional<Token.Piece>> {
+    private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
+
+    /** Returns the one token that the formula is: the text of its MathML elements, joined. */
+    @Override
+    public Optional<Token.Piece> answer() {
+      if (!"math".equals(element.name())) {
+        return Optional.empty();
+      }
+      var out = new StringBuilder();
+      text(element, out);
+      return Optional.of(new Token.Piece(SPACE.matcher(out).replaceAll(" ").strip()));
+    }
+
+    private static void text(Element element, StringBuilder out) {
+      out.append(element.text());
+      element.children().forEach(child -> text(child, out));
+    }
+  }
+
+  /**
+   * {@snippet
+   *  lang="properties" file="comparison/what-counts-as-a-difference.feature" region="kept-deletion-is-not-words"
+   * }
+   */
+  record KeptDeletionIsNotWords(Element element) implements Rule<Optional<Token.NotWords>> {
+    private static final Set<String> KEPT_DELETIONS = Set.of("deleted");
+
+    @Override
+    public Optional<Token.NotWords> answer() {
+      return KEPT_DELETIONS.contains(element.name())
+          ? Optional.of(new Token.NotWords())
+          : Optional.empty();
+    }
+  }
+}

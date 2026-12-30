@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.site
+
+import androidx.compose.runtime.Composable
+import kotlinx.browser.dom.HTMLElement
+import org.jetbrains.compose.web.dom.AttrBuilderContext
+import org.jetbrains.compose.web.dom.TagElement
+
+/** Writes the `<theme-switch>` element around the theme form. */
+@Composable
+public fun ThemeSwitchElement(content: @Composable () -> Unit) {
+    TagElement<HTMLElement>("theme-switch", null) { content() }
+}
+
+/** Writes a `<page-contents>` element. */
+@Composable
+public fun PageContents(
+    attrs: AttrBuilderContext<HTMLElement>? = null,
+    content: @Composable () -> Unit,
+): Unit = TagElement<HTMLElement>("page-contents", attrs) { content() }

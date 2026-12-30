@@ -2,7 +2,7 @@
   "stereotypes": {
     "kludgeworks.Rule": {
       "displayName": "Business rule",
-      "assignments": ["dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule"],
+      "assignments": ["dev.kludgeworks.eulaw.rules.Rule"],
       "groups": ["kludgeworks.rules"],
       "priority": 0
     }

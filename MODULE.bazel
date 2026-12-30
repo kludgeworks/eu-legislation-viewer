@@ -250,7 +250,7 @@ maven.artifact(
 modulith = use_extension("//tools/bzl/rules:modulith_modules.bzl", "modulith")
 modulith.app(
     name = "viewer_modules",
-    base_package = "dev.groknull.kludgeworks.eu.legislation.viewer",
+    base_package = "dev.kludgeworks.eulaw",
     build_file = "//viewer:BUILD.bazel",
 )
 use_repo(modulith, "viewer_modules")

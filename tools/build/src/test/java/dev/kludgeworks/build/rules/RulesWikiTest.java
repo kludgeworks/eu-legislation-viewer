@@ -13,8 +13,7 @@ import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
 class RulesWikiTest {
-  private static final String AROUND =
-      "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution";
+  private static final String AROUND = "dev.kludgeworks.eulaw.comparison.Attribution";
 
   private static final String TAGS =
       """
@@ -222,8 +221,8 @@ class RulesWikiTest {
                 + " inside")
         .contains(
             "_Applied by_ [`Attribution`](https://github.com/kludgeworks/"
-                + "eu-legislation-viewer/blob/2c55d943/viewer/src/main/java/dev/groknull/kludgeworks/"
-                + "eu/legislation/viewer/comparison/Attribution.java)")
+                + "eu-legislation-viewer/blob/2c55d943/viewer/src/main/java/dev/kludgeworks/eulaw/"
+                + "comparison/Attribution.java)")
         .contains("_Applied by no class yet: its examples are known bugs._");
   }
 
@@ -267,9 +266,9 @@ class RulesWikiTest {
         [ {
           "group" : "WHO_MADE_A_CHANGE",
           "name" : "tags-else-cellar",
-          "type" : "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution",
+          "type" : "dev.kludgeworks.eulaw.comparison.Attribution",
           "member" : "of",
-          "point" : "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Point",
+          "point" : "dev.kludgeworks.eulaw.comparison.Point",
           "order" : 20,
           "form" : "EACH"
         } ]
@@ -279,7 +278,7 @@ class RulesWikiTest {
     assertThat(old.shown()).isEqualTo("Attribution");
     assertThat(old.rule()).isEqualTo("WHO_MADE_A_CHANGE/tags-else-cellar");
 
-    var cases = "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Cases";
+    var cases = "dev.kludgeworks.eulaw.comparison.Cases";
     var applied = List.of(new RulesApplied.Applied("G", "cases", cases + "$Large"));
     RulesApplied.write(file, applied);
     assertThat(RulesApplied.read(file)).containsExactlyElementsOf(applied);

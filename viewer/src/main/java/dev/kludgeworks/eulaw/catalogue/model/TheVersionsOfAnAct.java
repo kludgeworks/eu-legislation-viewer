@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.catalogue.model;
+
+import dev.kludgeworks.eulaw.catalogue.Version;
+import dev.kludgeworks.eulaw.language.Language;
+import dev.kludgeworks.eulaw.rules.Rule;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+
+/**
+ * The feature "The versions of an act": its rules that are alone at their question. The rule of the
+ * original text is {@link TheOriginalTextOfAnAct}.
+ */
+public final class TheVersionsOfAnAct {
+
+  private TheVersionsOfAnAct() {}
+
+  /**
+   * {@snippet
+   *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="no-other-language-replaces-it"
+   * }
+   *
+   * @param versions the versions of an act, in the order of their dates
+   */
+  record NoOtherLanguageReplacesIt(List<Version> versions, Language language)
+      implements Rule<List<Version>> {
+    NoOtherLanguageReplacesIt {
+      versions = List.copyOf(versions);
+    }
+
+    @Override
+    public List<Version> answer() {
+      return versions.stream().filter(v -> v.languages().contains(language)).toList();
+    }
+  }
+
+  /**
+   * {@snippet
+   *  lang="properties" file="catalogue/the-versions-of-an-act.feature" region="today-is-the-day-in-brussels"
+   * }
+   */
+  record TodayIsTheDayInBrussels(Instant now) implements Rule<LocalDate> {
+    private static final ZoneId BRUSSELS = ZoneId.of("Europe/Brussels");
+
+    @Override
+    public LocalDate answer() {
+      return LocalDate.ofInstant(now, BRUSSELS);
+    }
+  }
+}

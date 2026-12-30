@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.comparison.attribution;
+
+import dev.kludgeworks.eulaw.catalogue.ActDate;
+import dev.kludgeworks.eulaw.catalogue.ActIdentifier;
+import dev.kludgeworks.eulaw.catalogue.Amendment;
+import dev.kludgeworks.eulaw.catalogue.Version;
+import dev.kludgeworks.eulaw.rules.Rule;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * The days that can give the date of the change that an act made at an occurrence: the days of a
+ * part ({@link TheDaysOfAPart}), else the days of Cellar that are not stale ({@link
+ * AStaleDayOfCellar}).
+ */
+final class TheDaysOfAChange {
+
+  private TheDaysOfAChange() {}
+
+  /**
+   * {@snippet
+   *  lang="properties" file="comparison/when-a-change-applies.feature" region="the-days-of-a-part"}
+   */
+  record TheDaysOfAPart(boolean forAPart, List<ActDate> datesOfTheAct, Version from, Version to)
+      implements Rule<Optional<Set<LocalDate>>> {
+    TheDaysOfAPart {
+      datesOfTheAct = List.copyOf(datesOfTheAct);
+    }
+
+    @Override
+    public Optional<Set<LocalDate>> answer() {
+      if (!forAPart) {
+        return Optional.empty();
+      }
+      return Optional.of(
+          datesOfTheAct.stream()
+              .map(ActDate::date)
+              .filter(Objects::nonNull)
+              .filter(day -> day.isAfter(from.date()) && !day.isAfter(to.date()))
+              .collect(Collectors.toSet()));
+    }
+  }
+
+  /**
+   * The earlier text does not have the change, so the change does not apply from a stale day.
+   *
+   * {@snippet
+   *  lang="properties" file="comparison/when-a-change-applies.feature" region="a-stale-day-of-cellar"
+   * }
+   */
+  record AStaleDayOfCellar(ActIdentifier amending, List<Amendment> amendments, Version from)
+      implements Rule<Set<LocalDate>> {
+    AStaleDayOfCellar {
+      amendments = List.copyOf(amendments);
+    }
+
+    @Override
+    public Set<LocalDate> answer() {
+      return amendments.stream()
+          .filter(amendment -> amendment.act().equals(amending))
+          .map(Amendment::from)
+          .filter(Objects::nonNull)
+          .filter(day -> day.isAfter(from.date()))
+          .collect(Collectors.toSet());
+    }
+  }
+}
