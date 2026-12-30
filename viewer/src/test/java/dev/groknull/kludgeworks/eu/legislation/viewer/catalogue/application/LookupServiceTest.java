@@ -43,13 +43,14 @@ class LookupServiceTest {
     catalogue.answers.addLast(() -> Optional.of(OneActCellar.ACT));
 
     var failed = lookups.lookUp(OneActCellar.CELEX);
+    assertThat(failed).failsWithin(Duration.ofSeconds(10));
     // Until the failure is forgotten, the failed lookup answers. Then a new lookup starts.
     var again =
         await()
             .atMost(Duration.ofSeconds(10))
-            .until(() -> lookups.lookUp(OneActCellar.CELEX), each -> !each.equals(failed));
+            .until(
+                () -> lookups.lookUp(OneActCellar.CELEX), each -> !each.isCompletedExceptionally());
 
-    assertThat(failed).isCompletedExceptionally();
     assertThat(again)
         .succeedsWithin(Duration.ofSeconds(10))
         .isEqualTo(Optional.of(OneActCellar.ACT));

@@ -616,9 +616,7 @@ class AttributedTest {
         .map(step ->
             step.modification().word()
                 + " "
-                + step.acts().stream()
-                    .map(each -> CITATIONS.cite(each))
-                    .collect(Collectors.joining(" and ")))
+                + step.acts().stream().map(CITATIONS::cite).collect(Collectors.joining(" and ")))
         .toList();
   }
 

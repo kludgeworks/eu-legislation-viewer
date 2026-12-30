@@ -25,7 +25,7 @@ class RootModelAssembler {
    * {@code av:act}, {@code av:act-by-celex}, {@code av:act-by-eli}, {@code av:search} (templates)
    * and {@code service-doc}.
    */
-  public RepresentationModel<?> toModel() {
+  RepresentationModel<?> toModel() {
     var self = linkTo(methodOn(ApiRootController.class).root()).withSelfRel();
     return new RepresentationModel<>()
         .add(self)

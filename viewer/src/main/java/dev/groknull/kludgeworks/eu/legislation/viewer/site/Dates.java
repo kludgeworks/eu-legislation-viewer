@@ -28,11 +28,11 @@ public final class Dates {
    */
   public static String range(LocalDate first, LocalDate last) {
     var start =
-        first.getYear() != last.getYear()
-            ? inWords(first)
-            : first.getMonth() != last.getMonth()
-                ? DAY_MONTH.format(first)
-                : String.valueOf(first.getDayOfMonth());
+        first.getYear() == last.getYear()
+            ? first.getMonth() == last.getMonth()
+                ? String.valueOf(first.getDayOfMonth())
+                : DAY_MONTH.format(first)
+            : inWords(first);
     return start + " to " + inWords(last);
   }
 

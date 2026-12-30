@@ -270,7 +270,9 @@ class ImageServiceTest {
 
     @Override
     public void touchRenditionIfStale(
-        byte[] sha256, Variant variant, String recipe, Duration minAge) {}
+        byte[] sha256, Variant variant, String recipe, Duration minAge) {
+      // this store keeps no access times
+    }
 
     @Override
     public void storeRendition(

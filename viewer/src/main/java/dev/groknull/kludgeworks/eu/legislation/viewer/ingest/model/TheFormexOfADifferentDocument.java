@@ -22,11 +22,9 @@ public record TheFormexOfADifferentDocument(
 
   @Override
   public Boolean answer() {
-    if (filedUnder.startsWith("0") != consolidated) {
-      return true;
-    }
-    return consolidated
-        && (starts == null
-            || !filedUnder.endsWith("-" + starts.format(DateTimeFormatter.BASIC_ISO_DATE)));
+    return filedUnder.startsWith("0") != consolidated
+        || (consolidated
+            && (starts == null
+                || !filedUnder.endsWith("-" + starts.format(DateTimeFormatter.BASIC_ISO_DATE))));
   }
 }

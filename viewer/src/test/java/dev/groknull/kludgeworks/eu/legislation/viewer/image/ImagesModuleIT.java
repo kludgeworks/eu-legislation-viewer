@@ -272,7 +272,7 @@ class ImagesModuleIT {
     var img = new BufferedImage(128, 128, BufferedImage.TYPE_INT_RGB);
     for (int y = 0; y < 128; y++) {
       for (int x = 0; x < 128; x++) {
-        int rgb = (x * 73856093) ^ (y * 19349663) ^ (seed * 83492791);
+        int rgb = (x * 73_856_093) ^ (y * 19_349_663) ^ (seed * 83_492_791);
         img.setRGB(x, y, rgb);
       }
     }

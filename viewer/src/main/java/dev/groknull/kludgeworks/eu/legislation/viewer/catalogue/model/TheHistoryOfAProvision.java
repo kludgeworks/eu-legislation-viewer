@@ -263,12 +263,12 @@ public final class TheHistoryOfAProvision {
     }
   }
 
-  /** Returns the nearest occurrence of the place of {@code each} that holds {@code occurrence}. */
-  private static Optional<String> holder(PlacedChange each, String occurrence) {
+  /** Returns the nearest occurrence of the place of {@code each} that holds {@code eId}. */
+  private static Optional<String> holder(PlacedChange each, String eId) {
     return each.place().within()
         ? Optional.empty()
         : each.place().live().stream()
-            .filter(eId -> Amended.in(occurrence, eId))
+            .filter(holder -> Amended.in(eId, holder))
             .max(Comparator.comparingInt(String::length));
   }
 

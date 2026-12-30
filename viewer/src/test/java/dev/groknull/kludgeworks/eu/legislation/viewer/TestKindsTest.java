@@ -84,6 +84,9 @@ class TestKindsTest {
 
   private static final List<String> LISTS = List.of("catalogue", "comparison", "others");
 
+  /** The words of a line of a list: the list, the rule and the class. */
+  private static final int FIELDS = 3;
+
   @Test
   void oneKind() {
     check(
@@ -107,10 +110,10 @@ class TestKindsTest {
         ANNOTATED.stream()
             .filter(not(kinds::contains))
             .sorted()
-            .map(annotation ->
+            .map(
                 ("Kind has @Kind.%s, which is no kind of /build/modulith/test-runs.json: delete the"
                         + " annotation, or add the kind to a run in viewer/tests.bzl.")
-                    .formatted(annotation))
+                    ::formatted)
             .toList());
     check(
         "kindAgrees",
@@ -210,23 +213,31 @@ class TestKindsTest {
     assertNone(
         IntStream.range(0, lines.size())
             .mapToObj(i -> {
-              var parts = lines.get(i).split(" ", -1);
-              var fault =
-                  lines.subList(0, i).contains(lines.get(i))
-                      ? "it is there two times; delete one of them"
-                      : parts.length != 3
-                          ? "it is not '<rule> <class>'; correct the line"
-                          : !RULES.contains(parts[1])
-                              ? "no such rule; delete the line"
-                              : !ImportedClasses.tests().contain(ROOT + "." + parts[2])
-                                  ? "no such class; delete the line"
-                                  : !parts[0].equals(listOf(parts[2]))
-                                      ? "move the line to kinds/" + listOf(parts[2]) + ".txt"
-                                      : "";
+              var fault = fault(lines, i);
               return fault.isEmpty() ? "" : listLine(lines.get(i)) + ": " + fault + ".";
             })
             .filter(not(String::isEmpty))
             .toList());
+  }
+
+  /** Returns what is wrong with line {@code i} of {@code lines}, or the empty string. */
+  private static String fault(List<String> lines, int i) {
+    var parts = lines.get(i).split(" ", -1);
+    if (lines.subList(0, i).contains(lines.get(i))) {
+      return "it is there two times; delete one of them";
+    }
+    if (parts.length != FIELDS) {
+      return "it is not '<rule> <class>'; correct the line";
+    }
+    if (!RULES.contains(parts[1])) {
+      return "no such rule; delete the line";
+    }
+    if (!ImportedClasses.tests().contain(ROOT + "." + parts[2])) {
+      return "no such class; delete the line";
+    }
+    return parts[0].equals(listOf(parts[2]))
+        ? ""
+        : "move the line to kinds/" + listOf(parts[2]) + ".txt";
   }
 
   /** Compares the classes that break {@code rule}, which have faults, with the lines for it. */

@@ -88,7 +88,6 @@ class CatalogueModuleIT {
   @Test
   void joinsTwoLookupsOfOneAct() throws Exception {
     jdbc.sql("truncate catalogued_act").update();
-    var asked = cellar.asked.size();
     // The lock lets the reads of the store pass and stops the write of the act that Cellar gave.
     var locked = new CountDownLatch(1);
     var release = new CountDownLatch(1);
@@ -101,6 +100,7 @@ class CatalogueModuleIT {
             }));
     locked.await();
 
+    var asked = cellar.asked.size();
     var first = lookups.lookUp(OneActCellar.ELI);
     await().until(this::aWriterWaitsForALock);
     var second = lookups.lookUp(OneActCellar.ELI);

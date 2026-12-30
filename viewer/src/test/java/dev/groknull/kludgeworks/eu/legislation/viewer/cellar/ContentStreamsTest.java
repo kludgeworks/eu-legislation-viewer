@@ -100,7 +100,11 @@ class ContentStreamsTest {
     }
   }
 
-  /** A body whose connection is lost after its first bytes. */
+  /**
+   * A body whose connection is lost after its first bytes. It has no multi-byte read: the one of
+   * InputStream returns the bytes before the loss, as a network does.
+   */
+  @SuppressWarnings("InputStreamSlowMultibyteRead")
   private static final class Broken extends InputStream {
     private static final int BYTES_BEFORE_LOSS = 10;
 

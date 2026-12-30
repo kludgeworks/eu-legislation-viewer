@@ -233,7 +233,8 @@ public class Sparql {
    */
   private static String escaped(String value) {
     var escaped = new StringBuilder(value.length());
-    for (var c : value.toCharArray()) {
+    for (var i = 0; i < value.length(); i++) {
+      var c = value.charAt(i);
       switch (c) {
         case '\\' -> escaped.append("\\\\");
         case '"' -> escaped.append("\\\"");

@@ -20,5 +20,6 @@ public interface ImageRenderer {
    * @param width final pixel width
    * @param height final pixel height
    */
+  @SuppressWarnings("ArrayRecordComponent") // the bytes go to the store as they are
   record Rendered(byte[] webp, int width, int height) {}
 }

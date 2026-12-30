@@ -27,7 +27,7 @@ class OccurrenceModelAssembler {
    * address, {@code up} (the text), and {@code describedby} schema, together with URLs for any
    * images referenced in the occurrence or its footnotes.
    */
-  public EntityModel<OccurrenceModel> toModel(
+  EntityModel<OccurrenceModel> toModel(
       Asked asked,
       TextId textId,
       String eId,

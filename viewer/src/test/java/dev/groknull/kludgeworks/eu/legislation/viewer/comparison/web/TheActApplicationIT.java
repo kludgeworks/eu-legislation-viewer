@@ -29,7 +29,7 @@ class TheActApplicationIT {
   @LocalServerPort int port;
 
   @Test
-  void showsTheTextAfter2026_449WithItsChangesOnceItsTextsArePrepared() {
+  void showsTheTextAfter2026Slash449WithItsChangesOnceItsTextsArePrepared() {
     var http = RestClient.create("http://127.0.0.1:" + port);
 
     var page =

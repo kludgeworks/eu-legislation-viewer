@@ -4,7 +4,6 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 
 /**
@@ -15,7 +14,10 @@ import java.util.function.Function;
 final class ReadBlocks {
 
   private final Function<Element, String> reading;
-  private final Map<Element, String> matched = new IdentityHashMap<>();
+
+  // The type says that the keys compare by identity. Error Prone IdentityHashMapUsage asks for it.
+  @SuppressWarnings("PMD.LooseCoupling")
+  private final IdentityHashMap<Element, String> matched = new IdentityHashMap<>();
 
   ReadBlocks(Function<Element, String> reading) {
     this.reading = reading;

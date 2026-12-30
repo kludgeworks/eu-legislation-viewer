@@ -136,27 +136,18 @@ public final class Wording {
    */
   List<Element> walk(Element element, Sink sink) {
     var v = element.attributes().getOrDefault("v", "");
-    switch (element.name()) {
-      case "t" -> {
-        return sink.words(element, words(v));
-      }
-      case "number" -> {
-        return sink.token(element, v, true);
-      }
-      case "eol" -> {
-        return sink.token(element, " ", false);
-      }
-      case "figure" -> {
-        return sink.figure(element);
-      }
-      default -> {
-        return switch (words.token(element)) {
-          case Token.Piece(var text) -> sink.token(element, text, true);
-          case Token.NotWords _ -> List.of(element);
-          case null -> inside(element, sink);
-        };
-      }
-    }
+    return switch (element.name()) {
+      case "t" -> sink.words(element, words(v));
+      case "number" -> sink.token(element, v, true);
+      case "eol" -> sink.token(element, " ", false);
+      case "figure" -> sink.figure(element);
+      default ->
+          switch (words.token(element)) {
+            case Token.Piece(var text) -> sink.token(element, text, true);
+            case Token.NotWords _ -> List.of(element);
+            case null -> inside(element, sink);
+          };
+    };
   }
 
   /** Returns {@code element}, which gives no token of its own rule, as {@code sink} rebuilds it. */
@@ -224,7 +215,9 @@ public final class Wording {
     QuotationMark quotationMark(String mark);
 
     /** Visits the start or the end of an element whose words are apart from the words around it. */
-    default void apart() {}
+    default void apart() {
+      // Only a sink that keeps words apart has something to do here.
+    }
   }
 
   /**

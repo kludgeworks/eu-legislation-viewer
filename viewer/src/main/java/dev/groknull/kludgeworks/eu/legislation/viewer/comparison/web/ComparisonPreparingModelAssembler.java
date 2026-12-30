@@ -22,8 +22,7 @@ class ComparisonPreparingModelAssembler {
    * Returns the representation of a comparison whose texts are still being prepared: links to
    * {@code self} and {@code up} (the act).
    */
-  public RepresentationModel<?> toModel(
-      ApiComparisonAddress address, @Nullable String amendingAct) {
+  RepresentationModel<?> toModel(ApiComparisonAddress address, @Nullable String amendingAct) {
     return HalModelBuilder.halModelOf(Preparing.of(address))
         .link(links.at(address, amendingAct, IanaLinkRelations.SELF))
         .link(links.up(address.act()))

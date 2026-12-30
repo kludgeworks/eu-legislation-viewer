@@ -19,7 +19,9 @@ import org.springframework.context.annotation.Import;
  */
 @TestConfiguration(proxyBeanMethods = false)
 @Import({CataloguedTesting.class, OpenStreams.class})
-public class ControllerTesting {
+public final class ControllerTesting {
+  private ControllerTesting() {}
+
   /**
    * The act of {@link OneActCellar} while it is prepared in {@code language}. None of its texts is
    * built yet.

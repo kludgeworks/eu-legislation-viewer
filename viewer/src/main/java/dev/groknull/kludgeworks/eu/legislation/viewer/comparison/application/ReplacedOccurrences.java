@@ -28,7 +28,7 @@ import org.springframework.stereotype.Component;
  * of one provision when a reader opens it.
  */
 @Component
-class ReplacedOccurrences {
+public class ReplacedOccurrences {
   private static final Logger LOG = LoggerFactory.getLogger(ReplacedOccurrences.class);
 
   private final Content content;

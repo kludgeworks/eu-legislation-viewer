@@ -33,7 +33,11 @@ final class ChangeFootnotes {
   private final boolean whole;
   private final LaterNotes later;
   private int next;
-  private final Map<Element, String> anchors = new IdentityHashMap<>();
+
+  // The type says that the keys compare by identity. Error Prone IdentityHashMapUsage asks for it.
+  @SuppressWarnings("PMD.LooseCoupling")
+  private final IdentityHashMap<Element, String> anchors = new IdentityHashMap<>();
+
   private final Set<Element> moved = Collections.newSetFromMap(new IdentityHashMap<>());
   private final Set<String> used = new HashSet<>();
 

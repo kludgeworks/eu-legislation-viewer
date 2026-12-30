@@ -60,6 +60,8 @@ public class ComparedTextService implements ComparedTexts {
   private final TheChangesOfAnAct changes;
   private final NeighboursOfAText neighbours;
 
+  // One parameter for each injected service.
+  @SuppressWarnings("PMD.ExcessiveParameterList")
   public ComparedTextService(
       Acts acts,
       Texts texts,

@@ -9,6 +9,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 /** A made-up test class whose source of arguments fails. The listener test runs it. */
 @NullMarked
 class FailingArguments {
+  // Only JUnit calls it, by reflection: @DoNotCall would guard no caller.
+  @SuppressWarnings("DoNotCallSuggester")
   static Stream<Integer> numbers() {
     throw new IllegalStateException("The arguments fail");
   }

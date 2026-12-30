@@ -34,7 +34,7 @@ final class WhoMadeADifference {
    */
   @ValueObject
   record Named(Map<ActIdentifier, Modification> acts, List<ActIdentifier> candidates) {
-    public Named {
+    Named {
       acts = Collections.unmodifiableMap(new LinkedHashMap<>(acts));
       candidates = List.copyOf(candidates);
     }

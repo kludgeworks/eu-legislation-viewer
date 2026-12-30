@@ -89,11 +89,9 @@ public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
    * anx/pnt_3}.
    */
   public static boolean in(String eId, String occurrence) {
-    if (eId.startsWith(occurrence + "/")) {
-      return true;
-    }
-    return NUMBERED.matcher(occurrence.substring(occurrence.lastIndexOf('/') + 1)).matches()
-        && eId.startsWith(occurrence + ".");
+    return eId.startsWith(occurrence + "/")
+        || (NUMBERED.matcher(occurrence.substring(occurrence.lastIndexOf('/') + 1)).matches()
+            && eId.startsWith(occurrence + "."));
   }
 
   /** Returns how many amendments are at an occurrence. Each amendment counts once. */

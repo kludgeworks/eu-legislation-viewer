@@ -85,7 +85,8 @@ record Refresh(
       for (var language : new TreeSet<>(version.languages())) {
         var formex = version.formex().get(language);
         var keptFormex = kept.formex().get(language);
-        if (!kept.languages().contains(language)) {
+        var added = !kept.languages().contains(language);
+        if (added) {
           events.add(new LanguageAdded(read.id(), version.celex(), language));
         } else if (formex != null && keptFormex != null && keptFormex.republishedAs(formex)) {
           events.add(

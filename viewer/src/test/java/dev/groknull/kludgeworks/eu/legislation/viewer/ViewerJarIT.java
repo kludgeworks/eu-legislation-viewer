@@ -16,12 +16,15 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.Test;
@@ -113,7 +116,7 @@ class ViewerJarIT {
    * The number of migrations applied, in the history of every module. A history is the table {@code
    * flyway_schema_history_<module>}.
    */
-  private static int applied(PostgreSQLContainer postgres) throws Exception {
+  private static int applied(PostgreSQLContainer postgres) throws SQLException {
     try (var connection =
         DriverManager.getConnection(
             postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
@@ -173,7 +176,8 @@ class ViewerJarIT {
     return pending;
   }
 
-  private static void assertStarts(Process app) throws Exception {
+  private static void assertStarts(Process app)
+      throws InterruptedException, ExecutionException, TimeoutException {
     try {
       var started =
           CompletableFuture.supplyAsync(() ->

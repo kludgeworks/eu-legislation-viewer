@@ -26,6 +26,8 @@ public final class Encoder {
   private Encoder() {}
 
   /**
+   * Returns the encoded bytes of a text.
+   *
    * @param legalText a legal-text document, or its element
    */
   public static byte[] encode(XdmNode legalText) {

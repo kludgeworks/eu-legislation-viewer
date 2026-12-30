@@ -236,20 +236,20 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
       boolean inMainPub = false;
       while (reader.hasNext()) {
         int event = reader.next();
-        if (event == XMLStreamConstants.START_ELEMENT) {
-          var name = reader.getLocalName();
-          if (MAIN_PUBLICATION.equals(name)) {
-            inMainPub = true;
-          } else if (inMainPub && "REF.PHYS".equals(name)) {
-            var type = reader.getAttributeValue(null, "TYPE");
-            var file = reader.getAttributeValue(null, "FILE");
-            if (file != null && "DOC.XML".equals(type)) {
-              return Optional.of(file);
-            }
-          }
+        if (event == XMLStreamConstants.START_ELEMENT
+            && MAIN_PUBLICATION.equals(reader.getLocalName())) {
+          inMainPub = true;
         } else if (event == XMLStreamConstants.END_ELEMENT
             && MAIN_PUBLICATION.equals(reader.getLocalName())) {
           inMainPub = false;
+        } else if (event == XMLStreamConstants.START_ELEMENT
+            && inMainPub
+            && "REF.PHYS".equals(reader.getLocalName())) {
+          var type = reader.getAttributeValue(null, "TYPE");
+          var file = reader.getAttributeValue(null, "FILE");
+          if (file != null && "DOC.XML".equals(type)) {
+            return Optional.of(file);
+          }
         }
       }
       return Optional.empty();
@@ -451,20 +451,19 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
       var artNo = parts.orElseThrow().article();
       var paraNo = parts.orElseThrow().paragraph();
       for (var article : articles) {
-        if (artNo.equalsIgnoreCase(article.number())) {
-          if (paraNo != null) {
-            var matchingPara =
-                article.paragraphs().stream()
-                    .filter(p -> paraNo.equalsIgnoreCase(p.number()))
-                    .toList();
-            if (!matchingPara.isEmpty()) {
-              selected.addAll(matchingPara);
-            } else if (article.paragraphs().stream().noneMatch(p -> p.number() != null)) {
-              selected.addAll(article.paragraphs());
-            }
-          } else {
-            selected.addAll(article.paragraphs());
-          }
+        if (!artNo.equalsIgnoreCase(article.number())) {
+          continue;
+        }
+        if (paraNo == null) {
+          selected.addAll(article.paragraphs());
+        } else {
+          var matchingPara =
+              article.paragraphs().stream()
+                  .filter(p -> paraNo.equalsIgnoreCase(p.number()))
+                  .toList();
+          var unnumbered = article.paragraphs().stream().noneMatch(p -> p.number() != null);
+          selected.addAll(
+              matchingPara.isEmpty() && unnumbered ? article.paragraphs() : matchingPara);
         }
       }
     }
@@ -663,5 +662,5 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
 
   record Paragraph(@Nullable String number, String rawWithDateMarkers, List<LocalDate> dates) {}
 
-  private record Sentence(String cleanText, String markedText, List<LocalDate> dates) {}
+  record Sentence(String cleanText, String markedText, List<LocalDate> dates) {}
 }

@@ -187,7 +187,7 @@ final class WhatCountsAsADifference {
     public List<AbstractDelta<String>> answer() {
       return DiffRowGenerator.WHITESPACE_EQUALITIES_MERGER.apply(
           new InlineDeltaMergeInfo(
-              DiffUtils.diff(before, after, new MyersDiffWithLinearSpace<String>(), null, false)
+              DiffUtils.diff(before, after, new MyersDiffWithLinearSpace<>(), null, false)
                   .getDeltas(),
               before,
               after));
@@ -353,7 +353,7 @@ final class WhatCountsAsADifference {
   record ACellGetsOrLosesItsValue(String was, String is) implements Rule<CellChange> {
     @Override
     public CellChange answer() {
-      return was.isBlank() != is.isBlank() ? CellChange.VALUE : CellChange.CELL;
+      return was.isBlank() == is.isBlank() ? CellChange.CELL : CellChange.VALUE;
     }
   }
 

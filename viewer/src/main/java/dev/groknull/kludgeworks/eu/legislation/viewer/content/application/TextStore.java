@@ -78,6 +78,7 @@ public interface TextStore {
    *
    * @param digest the SHA-256 of its JSON
    */
+  @SuppressWarnings("ArrayRecordComponent") // a digest is bytes, and no caller compares records
   record Kept(TextId id, byte[] digest) {}
 
   /**

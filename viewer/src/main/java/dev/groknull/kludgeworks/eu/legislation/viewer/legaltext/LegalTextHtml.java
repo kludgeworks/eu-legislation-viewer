@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
  * text is not kept.
  */
 @Component
-class LegalTextHtml {
+public class LegalTextHtml {
   private static final Logger LOG = LoggerFactory.getLogger(LegalTextHtml.class);
 
   private final Content content;

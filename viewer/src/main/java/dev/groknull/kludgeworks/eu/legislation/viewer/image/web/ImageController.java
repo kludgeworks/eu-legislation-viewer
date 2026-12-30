@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -64,14 +65,14 @@ class ImageController {
     var parsedVariant = parseVariant(variant);
     var recipe = RecipeVersion.value();
     var cacheControl = recipe.equals(v) ? IMMUTABLE : Release.REVALIDATED;
-    if (request.getHeader(HttpHeaders.IF_NONE_MATCH) != null) {
-      var knownDigest = images.sourceDigest(id, file);
-      if (knownDigest.isPresent()) {
-        var etag = etag(recipe, knownDigest.orElseThrow());
-        if (Release.notModified(request, response, cacheControl, etag)) {
-          return ResponseEntity.status(HttpStatus.NOT_MODIFIED).build();
-        }
-      }
+    var knownDigest =
+        request.getHeader(HttpHeaders.IF_NONE_MATCH) == null
+            ? Optional.<String>empty()
+            : images.sourceDigest(id, file);
+    if (knownDigest.isPresent()
+        && Release.notModified(
+            request, response, cacheControl, etag(recipe, knownDigest.orElseThrow()))) {
+      return ResponseEntity.status(HttpStatus.NOT_MODIFIED).build();
     }
     try {
       var rendition = images.rendition(id, file, parsedVariant);

@@ -16,6 +16,7 @@ import com.sun.source.util.SourcePositions;
 import com.sun.source.util.TreePathScanner;
 import io.cucumber.messages.types.Comment;
 import io.cucumber.messages.types.GherkinDocument;
+import io.cucumber.messages.types.Location;
 import io.cucumber.messages.types.RuleChild;
 import io.cucumber.messages.types.Scenario;
 import java.io.IOException;
@@ -112,9 +113,9 @@ public final class RuleDocs {
       var positions = trees.getSourcePositions();
       for (var unit : task.parse()) {
         var source = unit.getSourceFile().getCharContent(true).toString();
-        new TreePathScanner<Void, String>() {
+        new TreePathScanner<@Nullable Void, String>() {
           @Override
-          public Void visitClass(ClassTree tree, String outer) {
+          public @Nullable Void visitClass(ClassTree tree, String outer) {
             var name = outer + tree.getSimpleName();
             var doc = trees.getDocCommentTree(getCurrentPath());
             if (doc != null) {
@@ -130,11 +131,11 @@ public final class RuleDocs {
 
   private static Doc doc(DocCommentTree doc, List<String> comments) {
     var snippets = new ArrayList<Snippet>();
-    new DocTreeScanner<Void, Void>() {
+    new DocTreeScanner<@Nullable Void, @Nullable Void>() {
       @Override
-      public Void visitSnippet(SnippetTree snippet, Void unused) {
+      public @Nullable Void visitSnippet(SnippetTree snippet, @Nullable Void unused) {
         snippets.add(snippet(snippet));
-        return super.visitSnippet(snippet, unused);
+        return super.visitSnippet(snippet, null);
       }
     }.scan(doc, null);
     var above = new StringBuilder();
@@ -464,7 +465,7 @@ public final class RuleDocs {
         .map(RuleChild::getScenario)
         .flatMap(Optional::stream)
         .map(Scenario::getLocation)
-        .mapToLong(location -> location.getLine())
+        .mapToLong(Location::getLine)
         .min()
         .orElse(Long.MAX_VALUE);
   }
@@ -474,6 +475,6 @@ public final class RuleDocs {
     return document.getComments().stream()
         .filter(comment -> comment.getText().strip().equals(text))
         .map(Comment::getLocation)
-        .mapToLong(location -> location.getLine());
+        .mapToLong(Location::getLine);
   }
 }

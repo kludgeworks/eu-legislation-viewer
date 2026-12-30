@@ -424,7 +424,8 @@ class ActController {
 
   /** Gathers the text of a page whose texts are ready, with the images of its two texts. */
   private Optional<ReadyText> ready(ActPage page) {
-    if (!(page.texts() instanceof ActPage.Ready(var earlier, var later))) {
+    if (!(page.texts()
+        instanceof ActPage.Ready(ActPage.@Nullable StoredText earlier, ActPage.StoredText later))) {
       return Optional.empty();
     }
     return pages

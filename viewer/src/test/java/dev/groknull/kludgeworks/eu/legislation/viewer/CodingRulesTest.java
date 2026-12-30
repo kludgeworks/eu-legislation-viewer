@@ -95,7 +95,7 @@ class CodingRulesTest {
   void noParameterIsAnOptional() {
     codeUnits()
         .should(
-            new ArchCondition<JavaCodeUnit>("not take an Optional") {
+            new ArchCondition<>("not take an Optional") {
               @Override
               public void check(JavaCodeUnit occurrence, ConditionEvents events) {
                 // The lambdas that javac compiles to synthetic methods take the values they
@@ -121,7 +121,7 @@ class CodingRulesTest {
     var tests = ImportedClasses.tests();
     classes()
         .should(
-            new ArchCondition<JavaClass>("use only the root package of another module") {
+            new ArchCondition<>("use only the root package of another module") {
               @Override
               public void check(JavaClass test, ConditionEvents events) {
                 for (var dependency : test.getDirectDependenciesFromSelf()) {
@@ -147,7 +147,7 @@ class CodingRulesTest {
     var used = new HashMap<String, Set<String>>();
     classes()
         .should(
-            new ArchCondition<JavaClass>("use only the modules that the code of its module uses") {
+            new ArchCondition<>("use only the modules that the code of its module uses") {
               @Override
               public void check(JavaClass test, ConditionEvents events) {
                 var own = moduleOf(test);
@@ -175,7 +175,7 @@ class CodingRulesTest {
     var tests = ImportedClasses.tests();
     classes()
         .should(
-            new ArchCondition<JavaClass>("use no test class of the root package") {
+            new ArchCondition<>("use no test class of the root package") {
               @Override
               public void check(JavaClass test, ConditionEvents events) {
                 if (moduleOf(test) == null) {

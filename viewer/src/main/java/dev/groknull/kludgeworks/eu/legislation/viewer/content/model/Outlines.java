@@ -48,6 +48,8 @@ public final class Outlines {
   private Outlines() {}
 
   /**
+   * Returns the outline of a text.
+   *
    * @param text the element of a text, {@code legalText}
    */
   public static Outline of(Element text) {

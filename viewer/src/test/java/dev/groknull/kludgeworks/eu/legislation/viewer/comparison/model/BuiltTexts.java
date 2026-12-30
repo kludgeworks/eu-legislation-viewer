@@ -69,7 +69,7 @@ final class BuiltTexts {
       String modification,
       Element... occurrences) {
     var children = new ArrayList<Element>();
-    if (!act.isEmpty() && !modification.isEmpty() && !"renumbered".equals(modification)) {
+    if (!act.isEmpty() && !modification.isEmpty() && !RENUMBERED.equals(modification)) {
       var attrs = new HashMap<String, String>();
       attrs.put("amendingAct", act);
       attrs.put("modification", modification);
@@ -81,7 +81,7 @@ final class BuiltTexts {
     Element numBlock;
     if (RENUMBERED.equals(modification)) {
       var attrs = new HashMap<String, String>();
-      attrs.put("modification", "renumbered");
+      attrs.put("modification", RENUMBERED);
       attrs.put("amendingAct", act);
       if (!tagId.isEmpty()) {
         attrs.put("tagId", tagId);
@@ -117,16 +117,16 @@ final class BuiltTexts {
               ""));
     }
     Element numBlock;
-    if (!renumberedAct.isEmpty()) {
+    if (renumberedAct.isEmpty()) {
+      numBlock = block("num", num);
+    } else {
       var changed =
           new Element(
               "changed",
-              Map.of("modification", "renumbered", "amendingAct", renumberedAct),
+              Map.of("modification", RENUMBERED, "amendingAct", renumberedAct),
               List.of(new Element("t", Map.of("v", num), List.of(), "")),
               "");
       numBlock = new Element("num", Map.of(), List.of(changed), "");
-    } else {
-      numBlock = block("num", num);
     }
     children.add(numBlock);
     if (!words.isEmpty()) {

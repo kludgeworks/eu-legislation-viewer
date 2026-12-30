@@ -57,6 +57,8 @@ public final class PublicTexts {
   private PublicTexts() {}
 
   /**
+   * Returns the public form of a text.
+   *
    * @param legalText the element of a text, {@code legalText}
    */
   public static PublicText of(Element legalText) {

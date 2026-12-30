@@ -71,7 +71,7 @@ class ActPageModuleIT {
   }
 
   @Test
-  void opensTheTextAfter2026_449AndFindsTheChangesAndTheirClauses() {
+  void opensTheTextAfter2026Slash449AndFindsTheChangesAndTheirClauses() {
     var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
 
     assertTexts(page, "02015R1998-20260101", "02015R1998-20261001");

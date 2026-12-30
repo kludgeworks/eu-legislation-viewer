@@ -150,9 +150,9 @@ public class HistoryService implements Histories {
       Version from,
       Version to,
       @Nullable String occurrence,
-      LocalDate toDay,
+      LocalDate laterDay,
       Map<Version, TextTags> texts) {
-    return theHistory.comparedDays(overTime, from, to, occurrence, toDay, texts);
+    return theHistory.comparedDays(overTime, from, to, occurrence, laterDay, texts);
   }
 
   @Override

@@ -32,7 +32,7 @@ public record ACitationGoesToOneAct(Citation citation, List<Citation.Candidate> 
         .filter(each -> {
           var type = each.type();
           return citation.subtype().isEmpty()
-              || type != null && type.code().endsWith("_" + citation.subtype());
+              || (type != null && type.code().endsWith("_" + citation.subtype()));
         })
         .sorted(
             Comparator.<Citation.Candidate, Boolean>comparing(each -> !asTyped(citation, each))

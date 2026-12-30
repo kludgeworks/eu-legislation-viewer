@@ -44,7 +44,7 @@ class ActViewsModuleIT {
   @Autowired Texts texts;
 
   @Test
-  void theTextAfter2026_449HasASignAndAStepForEachChange() {
+  void theTextAfter2026Slash449HasASignAndAStepForEachChange() {
     var act = acts.find(AVSEC).orElseThrow();
     await()
         .atMost(Duration.ofMinutes(3))

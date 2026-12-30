@@ -44,7 +44,7 @@ class ComparisonModelAssembler {
    *
    * @param between the amending acts between the two texts
    */
-  public RepresentationModel<?> toModel(
+  RepresentationModel<?> toModel(
       ApiComparisonAddress address,
       Ends ends,
       Attributions.Compared attributed,

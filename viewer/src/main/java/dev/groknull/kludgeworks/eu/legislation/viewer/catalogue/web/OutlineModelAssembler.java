@@ -18,7 +18,7 @@ class OutlineModelAssembler {
    * Returns the representation of the outline of an act's version in a language: links to {@code
    * self}, {@code up} (the text), and {@code av:occurrence} (template).
    */
-  public EntityModel<OutlineModel> toModel(Asked asked, Outline outline) {
+  EntityModel<OutlineModel> toModel(Asked asked, Outline outline) {
     var celex = asked.act().id();
     var key = ApiActResources.key(asked.version());
     var text =

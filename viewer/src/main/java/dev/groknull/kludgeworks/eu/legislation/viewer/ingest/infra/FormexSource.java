@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.eu.legislation.viewer.ingest.infra;
 
-import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
 import java.io.InputStream;
-import java.net.URI;
-import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
 
@@ -15,17 +12,6 @@ import java.util.function.BiFunction;
  */
 @FunctionalInterface
 interface FormexSource {
-
-  /**
-   * The fetched Formex package: its manifestation URI, read XML documents, and image source
-   * entries.
-   */
-  record Fetched<T>(URI manifestation, List<T> documents, List<Images.Source> images) {
-    public Fetched {
-      documents = List.copyOf(documents);
-      images = List.copyOf(images);
-    }
-  }
 
   /**
    * Applies {@code read} to each XML file of the Formex of the document {@code celex} in {@code

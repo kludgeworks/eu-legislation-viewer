@@ -186,7 +186,7 @@ final class CellarDates {
     return new CheckedDates(checked, corrections);
   }
 
-  private void checkAct(
+  private static void checkAct(
       ActIdentifier act,
       List<ActDate> actDates,
       Map<ActIdentifier, Publication> publications,
@@ -228,7 +228,7 @@ final class CellarDates {
     }
   }
 
-  private ActDate resolveDate(
+  private static ActDate resolveDate(
       ActIdentifier act,
       ActDate actDate,
       @Nullable LocalDate published,
@@ -434,7 +434,7 @@ final class CellarDates {
    * that it names ({@link ALaterActAmendedOrSetTheDate}). {@code amending} are the acts that amend
    * the act of the date.
    */
-  private Clause clause(String text, Set<ActIdentifier> amending) {
+  private static Clause clause(String text, Set<ActIdentifier> amending) {
     var read = new WhatSetsADate(text).answer();
     var later = new ALaterActAmendedOrSetTheDate(read.named(), amending).answer();
     return new Clause(
@@ -501,21 +501,19 @@ final class CellarDates {
                   default -> Anchor.DOCUMENT;
                 };
             // The days are one token "+20", two tokens "+" and "20", or digits only up to 3 digits.
-            if (next != null) {
-              if ("+".equals(next)
-                  && i + 2 < tokens.length
-                  && DIGITS.matcher(tokens[i + 2]).matches()) {
-                days = Integer.valueOf(tokens[i + 2]);
-                i += 2;
-              } else {
-                var plus = PLUS_DAYS.matcher(next);
-                if (plus.matches()) {
-                  days = Integer.valueOf(plus.group(1));
-                  i++;
-                } else if (PLAIN_DAYS.matcher(next).matches()) {
-                  days = Integer.valueOf(next);
-                  i++;
-                }
+            if (i + 2 < tokens.length
+                && "+".equals(next)
+                && DIGITS.matcher(tokens[i + 2]).matches()) {
+              days = Integer.valueOf(tokens[i + 2]);
+              i += 2;
+            } else if (next != null) {
+              var plus = PLUS_DAYS.matcher(next);
+              if (plus.matches()) {
+                days = Integer.valueOf(plus.group(1));
+                i++;
+              } else if (PLAIN_DAYS.matcher(next).matches()) {
+                days = Integer.valueOf(next);
+                i++;
               }
             }
           }

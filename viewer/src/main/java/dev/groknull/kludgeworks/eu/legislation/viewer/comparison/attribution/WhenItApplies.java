@@ -95,7 +95,7 @@ public class WhenItApplies {
    * Returns the days that can give the date of the change of {@code amending} ({@link
    * WhenAChangeApplies}).
    */
-  private Set<LocalDate> days(
+  private static Set<LocalDate> days(
       Act act,
       ActIdentifier amending,
       boolean part,
