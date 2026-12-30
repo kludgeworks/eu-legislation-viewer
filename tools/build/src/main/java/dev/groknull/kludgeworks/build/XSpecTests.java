@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Path;
@@ -28,7 +29,7 @@ import org.junit.jupiter.api.TestFactory;
  * a stylesheet by XSpec's compiler, then called at x:main, which writes the report read here. The
  * suites run in parallel; each has its own stylesheet and report.
  */
-public class XSpecTests {
+class XSpecTests {
   private static final String XSPEC = "http://www.jenitennison.com/xslt/xspec";
   private static final String COMPILER = "/io/xspec/xspec/impl/src/compiler/compile-xslt-tests.xsl";
 
@@ -42,6 +43,8 @@ public class XSpecTests {
 
   @TestFactory
   Stream<DynamicContainer> suites() throws SaxonApiException {
+    var files = System.getProperty("xspec.files").trim();
+    assertFalse(files.isEmpty(), "no XSpec suites");
     var compiler =
         saxon
             .newXsltCompiler()
@@ -49,7 +52,7 @@ public class XSpecTests {
                 new StreamSource(
                     Objects.requireNonNull(XSpecTests.class.getResource(COMPILER), COMPILER)
                         .toExternalForm()));
-    return Arrays.stream(System.getProperty("xspec.files").trim().split("\\s+"))
+    return Arrays.stream(files.split("\\s+"))
         .parallel()
         .map(Path::of)
         .map(suite ->

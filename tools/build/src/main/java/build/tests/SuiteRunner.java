@@ -24,7 +24,6 @@ public final class SuiteRunner {
   public static void main(String[] classes) throws IOException {
     // --test_filter: a part of the name of a class.
     var filter = System.getenv().getOrDefault("TESTBRIDGE_TEST_ONLY", "");
-    var out = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
     // A test that calls System.exit(0) must not make the target pass.
     var early =
         new Thread(() -> {
@@ -32,7 +31,10 @@ public final class SuiteRunner {
           Runtime.getRuntime().halt(1);
         });
     Runtime.getRuntime().addShutdownHook(early);
-    var passed = run(List.of(classes), filter, System.getenv("XML_OUTPUT_FILE"), out);
+    boolean passed;
+    try (var out = new PrintWriter(System.out, true, StandardCharsets.UTF_8)) {
+      passed = run(List.of(classes), filter, System.getenv("XML_OUTPUT_FILE"), out);
+    }
     Runtime.getRuntime().removeShutdownHook(early);
     System.exit(passed ? 0 : 1);
   }

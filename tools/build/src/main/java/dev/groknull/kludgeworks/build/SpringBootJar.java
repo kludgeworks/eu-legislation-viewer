@@ -68,7 +68,7 @@ public final class SpringBootJar {
         ENTRY_TIME);
   }
 
-  private static List<String> expand(String[] args) throws IOException {
+  private static List<String> expand(String... args) throws IOException {
     var expanded = new ArrayList<String>();
     for (var arg : args) {
       if (arg.startsWith("@")) {

@@ -218,7 +218,8 @@ class RulesAppliedTest {
 
   private static RulesApplied.Scan recordScan(String fixture) {
     var scan =
-        RulesApplied.scan(RulesAppliedTest.class.getClassLoader(), RecordFixtures.names(fixture));
+        RulesApplied.scan(
+            Thread.currentThread().getContextClassLoader(), RecordFixtures.names(fixture));
     assertThat(scan.unread()).isEmpty();
     return scan;
   }

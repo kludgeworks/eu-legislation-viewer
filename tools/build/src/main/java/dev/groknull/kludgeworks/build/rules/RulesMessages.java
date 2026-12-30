@@ -32,7 +32,7 @@ public final class RulesMessages implements ConcurrentEventListener {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-    applied = RulesApplied.scan(RulesMessages.class.getClassLoader()).applied();
+    applied = RulesApplied.scan(Thread.currentThread().getContextClassLoader()).applied();
   }
 
   @Override

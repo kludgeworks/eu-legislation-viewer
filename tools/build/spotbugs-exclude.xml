@@ -139,10 +139,12 @@
     SECCI (Command Injection), SECUSS (Unencrypted ServerSocket), SECHCP (Hardcoded Password):
     Postgres runs initdb and pg_ctl binaries resolved from Bazel runfiles on a temporary loopback
     port allocated via ServerSocket with local trust authentication for build and test databases.
+    SECSQLIJDBC (SQL Injection): CREATE DATABASE takes no parameter, and enquoteIdentifier quotes
+    the name.
   -->
   <Match>
     <Class name="dev.groknull.kludgeworks.build.postgres.Postgres" />
-    <Bug code="SECCI,SECUSS,SECHCP" />
+    <Bug code="SECCI,SECUSS,SECHCP,SECSQLIJDBC" />
   </Match>
 
   <!--

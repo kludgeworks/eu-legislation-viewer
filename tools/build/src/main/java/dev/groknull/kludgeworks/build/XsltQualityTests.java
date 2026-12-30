@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.groknull.kludgeworks.build;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Path;
@@ -16,12 +17,14 @@ import org.junit.jupiter.api.TestFactory;
  * spaces) with xslt-quality, one dynamic test each: any finding fails it. The validator is built
  * once, by the xslt_quality_validator genrule; this only runs it.
  */
-public class XsltQualityTests {
+class XsltQualityTests {
 
   @TestFactory
   Stream<DynamicTest> stylesheets() throws Exception {
     var quality = XsltQuality.load(new Processor(false));
-    return Arrays.stream(System.getProperty("xslt-quality.files").trim().split("\\s+"))
+    var files = System.getProperty("xslt-quality.files").trim();
+    assertFalse(files.isEmpty(), "no stylesheets");
+    return Arrays.stream(files.split("\\s+"))
         .map(Path::of)
         .map(stylesheet ->
             DynamicTest.dynamicTest(

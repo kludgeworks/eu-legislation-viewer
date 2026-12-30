@@ -62,7 +62,7 @@ spring:
           "[application/hal+json]": version
       supported: 1
       default: 1
-  # the store: Postgres at spring.datasource.* (locally a container: TestcontainersConfiguration)
+  # the store: Postgres at spring.datasource.* (locally a container: ContainersConfiguration)
   jooq:
     sql-dialect: postgres
   flyway:

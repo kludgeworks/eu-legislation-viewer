@@ -23,6 +23,10 @@ class Queries {
     connection.prepareStatement("select * from act where id = ?");
     // ok: jdbc-no-raw-sql-concatenation
     statement.execute("select 1");
+    // ok: jdbc-no-raw-sql-concatenation
+    statement.execute("create database " + statement.enquoteIdentifier(name, true));
+    // ruleid: jdbc-no-raw-sql-concatenation
+    statement.execute("grant " + role + " to " + statement.enquoteIdentifier(name, true));
   }
 }
 

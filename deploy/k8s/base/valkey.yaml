@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: valkey
-          # as the tests' (TestcontainersConfiguration)
+          # as the tests' (ContainersConfiguration)
           image: valkey/valkey:9.1.2
           # maxmemory below the container's memory limit: a full cache drops the keys read
           # longest ago (allkeys-lru), not only the expired ones

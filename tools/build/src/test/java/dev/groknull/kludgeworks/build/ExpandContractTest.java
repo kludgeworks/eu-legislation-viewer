@@ -213,15 +213,9 @@ class ExpandContractTest {
   }
 
   private ExpandContract.Report check() throws IOException, SQLException {
-    var instance = Objects.requireNonNull(postgres);
     var name = "test_" + DATABASES.incrementAndGet();
-    try (var connection = instance.dataSource().getConnection();
-        var statement = connection.createStatement()) {
-      // name is test_ and a counter: no input
-      // nosemgrep: semgrep.jdbc-no-raw-sql-concatenation
-      statement.execute("create database " + name);
-    }
-    return ExpandContract.check(instance.dataSource(name), migrations);
+    Objects.requireNonNull(postgres).createDatabase(name);
+    return ExpandContract.check(Objects.requireNonNull(postgres).dataSource(name), migrations);
   }
 
   /** A migration file of the module and its statements. */

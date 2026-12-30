@@ -584,8 +584,11 @@ public final class RulesWiki {
 
   private static void steps(StringBuilder md, List<Step> steps) {
     for (var step : steps) {
-      md.append("- **").append(step.getKeyword().strip()).append("** ").append(step.getText());
-      md.append('\n');
+      md.append("- **")
+          .append(step.getKeyword().strip())
+          .append("** ")
+          .append(step.getText())
+          .append('\n');
       step.getDataTable().ifPresent(table -> table(md, table.getRows()));
       step.getDocString()
           .ifPresent(doc -> {
@@ -644,8 +647,12 @@ public final class RulesWiki {
       } else {
         state = "";
       }
-      body.append("## ").append(text.id()).append(" · ").append(text.title()).append("\n\n");
-      body.append(state);
+      body.append("## ")
+          .append(text.id())
+          .append(" · ")
+          .append(text.title())
+          .append("\n\n")
+          .append(state);
       principleLine(body, followed(feature, text.rule()), principles);
       tags(body, text.rule().getTags());
       body.append(markdown(text.rule().getDescription())).append("\n\n");
@@ -705,8 +712,10 @@ public final class RulesWiki {
           .append(count(removed.size(), "removed"))
           .append(".\n\n");
     }
-    md.append(markdown(feature.getDescription())).append("\n\n").append(body);
-    md.append("---\n\n_Generated from `")
+    md.append(markdown(feature.getDescription()))
+        .append("\n\n")
+        .append(body)
+        .append("---\n\n_Generated from `")
         .append(document.getUri().orElse("?").replaceFirst("^classpath:", ""))
         .append('`')
         .append(commit == null ? "" : " at " + commit)

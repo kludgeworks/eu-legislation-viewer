@@ -8,7 +8,6 @@ import dev.groknull.kludgeworks.build.postgres.Postgres;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Objects;
@@ -47,18 +46,9 @@ class PendingMigrationsTest {
 
   @BeforeEach
   void database() throws SQLException {
-    var instance = Objects.requireNonNull(postgres);
     var name = "test_" + DATABASES.incrementAndGet();
-    try (var connection =
-            DriverManager.getConnection(
-                instance.jdbcUrl(), instance.username(), instance.password());
-        var statement = connection.createStatement()) {
-      // PostgreSQL CREATE DATABASE does not accept parameterized identifiers; name is a safe atomic
-      // integer
-      // nosemgrep: semgrep.jdbc-no-raw-sql-concatenation
-      statement.execute("create database " + name);
-    }
-    url = instance.jdbcUrl(name);
+    Objects.requireNonNull(postgres).createDatabase(name);
+    url = Objects.requireNonNull(postgres).jdbcUrl(name);
   }
 
   @Test
@@ -134,10 +124,12 @@ class PendingMigrationsTest {
   }
 
   private Flyway flyway() {
-    var instance = Objects.requireNonNull(postgres);
     return PendingMigrations.configure(Flyway.configure())
         .callbacks(new RenamedMigrations())
-        .dataSource(url, instance.username(), instance.password())
+        .dataSource(
+            url,
+            Objects.requireNonNull(postgres).username(),
+            Objects.requireNonNull(postgres).password())
         .locations("filesystem:" + migrations)
         .load();
   }

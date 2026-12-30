@@ -2,6 +2,7 @@
 package dev.groknull.kludgeworks.formex.converter;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.io.IOException;
 import java.io.StringReader;
@@ -105,7 +106,8 @@ class FormexConverterFixturesTest {
     factory.setResourceResolver(catalog);
     var validator = factory.newSchema().newValidator();
     validator.setResourceResolver(catalog);
-    validator.validate(new StreamSource(new StringReader(fixture.xml()), fixture.toString()));
+    var document = new StreamSource(new StringReader(fixture.xml()), fixture.toString());
+    assertThatCode(() -> validator.validate(document)).doesNotThrowAnyException();
   }
 
   /** The output is what libs/formex-converter/src/test/resources/expected holds for the fixture. */

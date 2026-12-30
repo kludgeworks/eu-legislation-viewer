@@ -17,7 +17,7 @@ import org.junit.jupiter.api.TestFactory;
  * SparqlTerms}): one test per query file. The macro passes the ontologies, the queries and the
  * allowed terms as system properties.
  */
-public class SparqlTermsTests {
+class SparqlTermsTests {
 
   @TestFactory
   Stream<DynamicTest> queriesUseOnlyDeclaredTerms() throws IOException {

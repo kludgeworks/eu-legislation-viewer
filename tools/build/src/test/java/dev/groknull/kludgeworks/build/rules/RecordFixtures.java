@@ -12,6 +12,7 @@ final class RecordFixtures {
   private RecordFixtures() {}
 
   /** A rule: a record of its facts with one answer. */
+  @FunctionalInterface
   interface Rule<A> {
     A answer();
   }
@@ -102,6 +103,7 @@ final class RecordFixtures {
   static final class Bridge {
     private Bridge() {}
 
+    @FunctionalInterface
     interface Measured extends Rule<Integer> {}
 
     record Length(String text) implements Measured {
