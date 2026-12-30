@@ -169,8 +169,7 @@ class BroadcastConfiguration {
     for (var pkg : AutoConfigurationPackages.get(beans)) {
       for (var candidate : scanner.findCandidateComponents(pkg)) {
         var name = Objects.requireNonNull(candidate.getBeanClassName());
-        types.put(
-            name, ClassUtils.resolveClassName(name, BroadcastConfiguration.class.getClassLoader()));
+        types.put(name, ClassUtils.resolveClassName(name, ClassUtils.getDefaultClassLoader()));
       }
     }
     return types;

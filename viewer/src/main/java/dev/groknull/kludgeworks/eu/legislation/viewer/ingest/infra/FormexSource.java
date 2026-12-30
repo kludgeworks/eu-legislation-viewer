@@ -13,6 +13,7 @@ import java.util.function.BiFunction;
  * The source of the Formex of a document. It gives the XML files of its package to the converter,
  * together with the image metadata of its manifestation.
  */
+@FunctionalInterface
 interface FormexSource {
 
   /**

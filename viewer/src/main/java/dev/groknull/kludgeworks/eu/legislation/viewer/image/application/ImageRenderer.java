@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.image.application;
 import dev.groknull.kludgeworks.eu.legislation.viewer.image.Images;
 
 /** Decodes source TIFF images and encodes lossless WebP renditions. */
+@FunctionalInterface
 public interface ImageRenderer {
 
   /**

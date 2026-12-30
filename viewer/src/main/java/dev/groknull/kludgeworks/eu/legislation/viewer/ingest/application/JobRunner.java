@@ -131,10 +131,10 @@ class JobRunner {
   private @Nullable RuntimeException run(IngestJob job) {
     var span = span(job);
     var start = System.nanoTime();
-    try (var id = MDC.putCloseable("job", String.valueOf(job.id()));
-        var celex = MDC.putCloseable("celex", job.celex());
-        var language = MDC.putCloseable("language", job.language().code());
-        var scope = tracer.withSpan(span)) {
+    try (var _ = MDC.putCloseable("job", String.valueOf(job.id()));
+        var _ = MDC.putCloseable("celex", job.celex());
+        var _ = MDC.putCloseable("language", job.language().code());
+        var _ = tracer.withSpan(span)) {
       return build(job, start);
     } catch (OptimisticLockingFailureException e) {
       // Nothing of this attempt is written. The job is another worker's now, or is gone.
@@ -203,31 +203,39 @@ class JobRunner {
       throw e;
     } catch (ConversionException e) {
       fail(job, Failure.ERROR, detail(e));
+    } catch (SourceUnavailableException e) {
+      return retryOrFail(job, e, Failure.UNAVAILABLE, start);
     } catch (RuntimeException e) {
-      if (job.attempts() >= properties.maxAttempts()) {
-        LOG.error(
-            "Failed {} in {} after {} attempts",
-            job.celex(),
-            job.language().code(),
-            job.attempts(),
-            e);
-        fail(
-            job,
-            e instanceof SourceUnavailableException ? Failure.UNAVAILABLE : Failure.ERROR,
-            e.toString());
-      } else {
-        LOG.warn(
-            "Attempt {} at {} in {} failed after {} ms, to be tried again: {}",
-            job.attempts(),
-            job.celex(),
-            job.language().code(),
-            millis(start),
-            e.toString());
-        defer(job, e.toString());
-        return e;
-      }
+      return retryOrFail(job, e, Failure.ERROR, start);
     }
     return null;
+  }
+
+  /**
+   * Defers the job after a failure that another attempt can get past, and returns that failure.
+   * After the last attempt, fails the job as {@code failure} and returns null.
+   */
+  private @Nullable RuntimeException retryOrFail(
+      IngestJob job, RuntimeException e, Failure failure, long start) {
+    if (job.attempts() >= properties.maxAttempts()) {
+      LOG.error(
+          "Failed {} in {} after {} attempts",
+          job.celex(),
+          job.language().code(),
+          job.attempts(),
+          e);
+      fail(job, failure, e.toString());
+      return null;
+    }
+    LOG.warn(
+        "Attempt {} at {} in {} failed after {} ms, to be tried again: {}",
+        job.attempts(),
+        job.celex(),
+        job.language().code(),
+        millis(start),
+        e.toString());
+    defer(job, e.toString());
+    return e;
   }
 
   private void fail(IngestJob job, Failure failure, String detail) {

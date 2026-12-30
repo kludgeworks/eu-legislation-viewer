@@ -70,7 +70,7 @@ public final class Outlines {
       }
     }
     var rank = container.attribute("rank");
-    if (!deleted && container.name().equals("occurrence") && rank != null) {
+    if (!deleted && rank != null && container.name().equals("occurrence")) {
       add(container, Integer.parseInt(rank));
     }
     for (var child : container.children()) {
