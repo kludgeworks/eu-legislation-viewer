@@ -5,10 +5,10 @@ import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.joo
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.Tables.CATALOGUE_SEARCH_EXPRESSION;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.Tables.CATALOGUE_SEARCH_REBUILD;
 import static dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.Tables.CATALOGUE_SEARCH_WORK;
-import static dev.groknull.kludgeworks.jooq.postgres.TextSearch.matches;
-import static dev.groknull.kludgeworks.jooq.postgres.TextSearch.plainToTsQuery;
-import static dev.groknull.kludgeworks.jooq.postgres.TextSearch.rankCd;
-import static dev.groknull.kludgeworks.jooq.postgres.TextSearch.wordSimilar;
+import static dev.kludgeworks.jooq.TextSearch.matches;
+import static dev.kludgeworks.jooq.TextSearch.plainToTsQuery;
+import static dev.kludgeworks.jooq.TextSearch.rankCd;
+import static dev.kludgeworks.jooq.TextSearch.wordSimilar;
 import static org.jooq.impl.DSL.concat;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.field;
@@ -36,7 +36,7 @@ import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.jooq.table
 import dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.model.Citations;
 import dev.groknull.kludgeworks.eu.legislation.viewer.cellar.Sparql;
 import dev.groknull.kludgeworks.eu.legislation.viewer.language.Language;
-import dev.groknull.kludgeworks.jooq.postgres.TsQuery;
+import dev.kludgeworks.jooq.TsQuery;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import java.math.BigDecimal;

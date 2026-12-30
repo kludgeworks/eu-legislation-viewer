@@ -52,9 +52,8 @@ import org.jspecify.annotations.Nullable;
  */
 final class FormexConverter {
 
-  static final String STYLESHEET =
-      "/dev/groknull/kludgeworks/formex/converter/xslt/formex-to-legal-text.xsl";
-  static final String VERSION = "/dev/groknull/kludgeworks/formex/converter/version.txt";
+  static final String STYLESHEET = "/dev/kludgeworks/formex/xslt/formex-to-legal-text.xsl";
+  static final String VERSION = "/dev/kludgeworks/formex/version.txt";
   static final String ERRORS = "https://kludgeworks.groknull.dev/ns/formex-converter";
 
   /**

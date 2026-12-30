@@ -5,7 +5,7 @@
      in packages/: a minimal package each. -->
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
     xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
-    stylesheet="../../main/resources/dev/groknull/kludgeworks/formex/converter/xslt/formex-to-legal-text.xsl">
+    stylesheet="../../main/resources/dev/kludgeworks/formex/xslt/formex-to-legal-text.xsl">
 
   <!-- the CELEX number the application passes for an OJ act -->
   <x:param name="celex" select="'32026R0001'"/>

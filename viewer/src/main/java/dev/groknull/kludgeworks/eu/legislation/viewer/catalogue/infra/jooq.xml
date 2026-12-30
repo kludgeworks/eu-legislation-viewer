@@ -84,10 +84,10 @@
           <includeTypes>language_code</includeTypes>
         </forcedType>
         <forcedType>
-          <userType>dev.groknull.kludgeworks.jooq.postgres.TsVector</userType>
+          <userType>dev.kludgeworks.jooq.TsVector</userType>
           <lambdaConverter>
-            <from>dev.groknull.kludgeworks.jooq.postgres.TsVector::of</from>
-            <to>dev.groknull.kludgeworks.jooq.postgres.TsVector::text</to>
+            <from>dev.kludgeworks.jooq.TsVector::of</from>
+            <to>dev.kludgeworks.jooq.TsVector::text</to>
           </lambdaConverter>
           <includeTypes>(?i:tsvector)</includeTypes>
         </forcedType>

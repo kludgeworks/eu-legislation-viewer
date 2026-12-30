@@ -6,7 +6,7 @@
      consolidations, because the pass looks across the text. -->
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
     xmlns="https://kludgeworks.groknull.dev/ns/legal-text/1"
-    stylesheet="../../main/resources/dev/groknull/kludgeworks/formex/converter/xslt/formex-to-legal-text.xsl">
+    stylesheet="../../main/resources/dev/kludgeworks/formex/xslt/formex-to-legal-text.xsl">
 
   <!-- ======================================== shapes of the first pass that a deleted level takes part in -->
 

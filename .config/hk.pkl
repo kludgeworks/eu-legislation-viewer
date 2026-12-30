@@ -14,7 +14,7 @@ local verbatimCellarResponses =
 local vendored =
   List(
     "libs/formex-converter/src/test/resources/mathml3/**",
-    "libs/formex-converter/src/main/resources/dev/groknull/kludgeworks/formex/converter/schema/xml.xsd",
+    "libs/formex-converter/src/main/resources/dev/kludgeworks/formex/schema/xml.xsd",
     // a fixer would change the context lines of a patch, and then the patch does not apply
     "**/*.patch",
     "LICENSES/**",
