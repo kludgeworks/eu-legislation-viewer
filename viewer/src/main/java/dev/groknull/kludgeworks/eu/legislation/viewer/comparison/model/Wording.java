@@ -161,7 +161,7 @@ public final class Wording {
 
   /** Returns {@code element}, which gives no token of its own rule, as {@code sink} rebuilds it. */
   private List<Element> inside(Element element, Sink sink) {
-    if ("quote".equals(element.name())) {
+    if (Element.QUOTATION.equals(element.name())) {
       return quote(element, sink);
     }
     var apart = APART.contains(element.name());
@@ -295,7 +295,7 @@ public final class Wording {
 
     @Override
     public List<Element> token(Element element, String said, boolean editable) {
-      if ("img".equals(element.name())) {
+      if (Element.IMAGE.equals(element.name())) {
         out.append(' ').append(said).append(' ');
       } else {
         out.append(said);

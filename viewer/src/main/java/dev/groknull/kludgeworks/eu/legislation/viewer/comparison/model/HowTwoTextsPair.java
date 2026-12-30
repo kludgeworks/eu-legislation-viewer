@@ -4,6 +4,7 @@ package dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Occurrences.Occurrence;
 import dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.WhatCountsAsADifference.TwoElements;
 import dev.groknull.kludgeworks.eu.legislation.viewer.content.Element;
+import dev.groknull.kludgeworks.eu.legislation.viewer.content.Modification;
 import dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -357,12 +358,12 @@ final class HowTwoTextsPair {
   private static Set<Renumbering> renumberings(Occurrence occurrence) {
     var found = new HashSet<Renumbering>();
     for (var child : occurrence.element().children()) {
-      if ("tag".equals(child.name())) {
+      if (Element.TAG.equals(child.name())) {
         add(child, found);
       }
     }
     for (var block : occurrence.blocks()) {
-      if ("num".equals(block.name())) {
+      if (Element.NUMBER.equals(block.name())) {
         renumberings(block, found);
       }
     }
@@ -379,7 +380,7 @@ final class HowTwoTextsPair {
   }
 
   private static void add(Element element, Set<Renumbering> found) {
-    if ("renumbered".equals(element.attribute("modification"))) {
+    if (Modification.RENUMBERED.word().equals(element.attribute("modification"))) {
       found.add(new Renumbering(element.attribute("amendingAct"), element.attribute("tagId")));
     }
   }
@@ -407,7 +408,7 @@ final class HowTwoTextsPair {
   }
 
   private static void said(Element element, StringBuilder said) {
-    if ("t".equals(element.name())) {
+    if (Element.TEXT_RUN.equals(element.name())) {
       var value = element.attribute("v");
       if (value != null && !value.isBlank()) {
         if (!said.isEmpty()) {

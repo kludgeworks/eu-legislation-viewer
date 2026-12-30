@@ -23,10 +23,13 @@ public final class SourceDigest {
   /** How many hex digits of the SHA-256 the version keeps: enough to tell versions apart. */
   private static final int DIGITS = 16;
 
+  /** The output, the package, the class and one source file. */
+  private static final int FEWEST_ARGUMENTS = 4;
+
   private SourceDigest() {}
 
   public static void main(String[] args) throws IOException, NoSuchAlgorithmException {
-    if (args.length < 4) {
+    if (args.length < FEWEST_ARGUMENTS) {
       throw new IllegalArgumentException(
           "Usage: SourceDigest <out.java> <package> <class> <file>…");
     }

@@ -225,12 +225,13 @@ public record Difference(
 
     private static long occurrences(Element element) {
       return element.children().stream()
-          .mapToLong(child -> ("occurrence".equals(child.name()) ? 1 : 0) + occurrences(child))
+          .mapToLong(
+              child -> (Element.OCCURRENCE.equals(child.name()) ? 1 : 0) + occurrences(child))
           .sum();
     }
 
     private static long words(Element element) {
-      var text = "t".equals(element.name()) ? element.attribute("v") : null;
+      var text = Element.TEXT_RUN.equals(element.name()) ? element.attribute("v") : null;
       var own = text == null || text.isBlank() ? 0 : text.strip().split("\\s+").length;
       return own + element.children().stream().mapToLong(Whole::words).sum();
     }
@@ -439,7 +440,7 @@ public record Difference(
   }
 
   private static boolean hasEditOutsideTable(Element element) {
-    if ("table".equals(element.name())) {
+    if (Element.TABLE.equals(element.name())) {
       // The rows of a table have lines of their own. Its caption is words of the occurrence.
       return element.children().stream()
           .filter(child -> !isRows(child))
@@ -459,6 +460,6 @@ public record Difference(
 
   /** Returns whether {@code element} is a row or a group of rows of a table. */
   public static boolean isRows(Element element) {
-    return "tr".equals(element.name()) || "rowGroup".equals(element.name());
+    return Element.TABLE_ROW.equals(element.name()) || Element.ROW_GROUP.equals(element.name());
   }
 }

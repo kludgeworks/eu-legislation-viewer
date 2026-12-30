@@ -42,6 +42,13 @@ import org.springframework.web.client.RestClientException;
  */
 @Component
 class EnactedDates implements CellarDates.EnactedDateLookup {
+
+  /** The Formex element of quoted provisions, which are not the act's own. */
+  private static final String QUOTED_BLOCK = "QUOT.S";
+
+  /** The Formex element that refers to the files of an act's main publication. */
+  private static final String MAIN_PUBLICATION = "DOC.MAIN.PUB";
+
   private static final Logger LOG = LoggerFactory.getLogger(EnactedDates.class);
   private static final long MAX_XML_BYTES = 4L * 1024 * 1024;
   private static final DateTimeFormatter FORMEX_DATE = DateTimeFormatter.BASIC_ISO_DATE;
@@ -231,7 +238,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
         int event = reader.next();
         if (event == XMLStreamConstants.START_ELEMENT) {
           var name = reader.getLocalName();
-          if ("DOC.MAIN.PUB".equals(name)) {
+          if (MAIN_PUBLICATION.equals(name)) {
             inMainPub = true;
           } else if (inMainPub && "REF.PHYS".equals(name)) {
             var type = reader.getAttributeValue(null, "TYPE");
@@ -241,7 +248,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
             }
           }
         } else if (event == XMLStreamConstants.END_ELEMENT
-            && "DOC.MAIN.PUB".equals(reader.getLocalName())) {
+            && MAIN_PUBLICATION.equals(reader.getLocalName())) {
           inMainPub = false;
         }
       }
@@ -287,7 +294,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
 
     void onStart(XMLStreamReader reader) {
       var name = reader.getLocalName();
-      if ("QUOT.S".equals(name)) {
+      if (QUOTED_BLOCK.equals(name)) {
         quotDepth++;
         return;
       }
@@ -358,7 +365,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
     }
 
     void onEnd(String name) {
-      if ("QUOT.S".equals(name)) {
+      if (QUOTED_BLOCK.equals(name)) {
         if (quotDepth > 0) {
           quotDepth--;
         }

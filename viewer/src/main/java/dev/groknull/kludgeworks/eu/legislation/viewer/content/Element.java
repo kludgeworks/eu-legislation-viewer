@@ -25,6 +25,60 @@ import org.jspecify.annotations.Nullable;
 public record Element(
     String name, Map<String, String> attributes, List<Element> children, String text) {
 
+  /** A table. */
+  public static final String TABLE = "table";
+
+  /** A row of a table. */
+  public static final String TABLE_ROW = "tr";
+
+  /** A group of rows of a table. */
+  public static final String ROW_GROUP = "rowGroup";
+
+  /** The act and the modification that put an occurrence in its form. */
+  public static final String TAG = "tag";
+
+  /** The number of an occurrence or a block, for example {@code (a)}. */
+  public static final String NUMBER = "num";
+
+  /** A run of text. */
+  public static final String TEXT_RUN = "t";
+
+  /** A footnote. */
+  public static final String FOOTNOTE = "footnote";
+
+  /** The place in the text that refers to a footnote. */
+  public static final String FOOTNOTE_REFERENCE = "footnoteRef";
+
+  /** A consolidation's kept deletions, which are not part of the text. */
+  public static final String KEPT_DELETIONS = "deleted";
+
+  /** A figure. */
+  public static final String FIGURE = "figure";
+
+  /** Quoted text. */
+  public static final String QUOTATION = "quote";
+
+  /** An image. */
+  public static final String IMAGE = "img";
+
+  /** A MathML formula, by its local name. */
+  public static final String MATH = "math";
+
+  /** A MathML formula, by its prefixed name. */
+  public static final String PREFIXED_MATH = "m:math";
+
+  /** The signatures at the end of an act. */
+  public static final String SIGNATURE = "signature";
+
+  /** The line of a signature that says where and when the act was done. */
+  public static final String PLACE_AND_DATE = "placeAndDate";
+
+  /** The preamble of an act. */
+  public static final String PREAMBLE = "preamble";
+
+  /** A provision or other addressable part of a text, with an eId. */
+  public static final String OCCURRENCE = "occurrence";
+
   public Element {
     attributes = Map.copyOf(attributes);
     children = List.copyOf(children);
@@ -79,10 +133,10 @@ public record Element(
         return now;
       }
       // A consolidation keeps its kept deletions here. They are not part of the text.
-      if ("deleted".equals(child.name())) {
+      if (KEPT_DELETIONS.equals(child.name())) {
         continue;
       }
-      var eId = "occurrence".equals(child.name()) ? child.attribute("eId") : null;
+      var eId = OCCURRENCE.equals(child.name()) ? child.attribute("eId") : null;
       if (eId != null && eId.equals(first)) {
         now = Position.IN;
       }

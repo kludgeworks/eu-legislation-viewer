@@ -30,6 +30,9 @@ import org.springframework.stereotype.Service;
 @Service
 final class Tables {
 
+  /** The attribute that identifies a cell or a row of a table across the two texts. */
+  private static final String CELL_ID = "cell";
+
   @ValueObject
   record Diffed(Edited edited, Table table) {}
 
@@ -112,7 +115,7 @@ final class Tables {
       if (isCell(child)) {
         int cellIdx = c++;
         String cellId = rowId + "-c" + cellIdx;
-        newChildren.add(withAttr(child, "cell", cellId));
+        newChildren.add(withAttr(child, CELL_ID, cellId));
         var col = headers.column(r, cellIdx);
         var tags = ownTags(child);
         if (deleted) {
@@ -151,15 +154,15 @@ final class Tables {
       rows.add(
           new TableRow(new Difference.Index(r, -1, -1), Kind.INSERTED, rowTags, List.of(), cells));
     }
-    return withAttr(Differ.copy(row, newChildren), "cell", rowId);
+    return withAttr(Differ.copy(row, newChildren), CELL_ID, rowId);
   }
 
   private static Element mapRows(Element container, Function<Element, Element> transformRow) {
     var out = new ArrayList<Element>(container.children().size());
     for (var child : container.children()) {
-      if ("tr".equals(child.name())) {
+      if (Element.TABLE_ROW.equals(child.name())) {
         out.add(transformRow.apply(child));
-      } else if ("rowGroup".equals(child.name())) {
+      } else if (Element.ROW_GROUP.equals(child.name())) {
         out.add(mapRows(child, transformRow));
       } else {
         out.add(child);
@@ -195,9 +198,9 @@ final class Tables {
       for (int a = 0; a <= after.size(); a++) {
         for (var _ : byAt.deletes.getOrDefault(a, List.of())) {
           var was = before.get(b++);
-          if ("tr".equals(was.name())) {
+          if (Element.TABLE_ROW.equals(was.name())) {
             shown.delete(a, deletedRow(was));
-          } else if ("rowGroup".equals(was.name())) {
+          } else if (Element.ROW_GROUP.equals(was.name())) {
             shown.delete(a, deletedRowGroup(was));
           } else if (!words.keptDeletion(was)) {
             shown.delete(a, edits.shown(was, null));
@@ -210,18 +213,18 @@ final class Tables {
         var ch = byAt.changes.get(a);
         var ins = byAt.inserts.get(a);
         if (ins != null) {
-          if ("tr".equals(is.name())) {
+          if (Element.TABLE_ROW.equals(is.name())) {
             shown.replace(a, insertedRow(is));
-          } else if ("rowGroup".equals(is.name())) {
+          } else if (Element.ROW_GROUP.equals(is.name())) {
             shown.replace(a, insertedRowGroup(is));
           } else {
             shown.replace(a, edits.shown(null, is));
           }
         } else if (ch != null) {
           var was = before.get(b++);
-          if ("tr".equals(was.name()) && "tr".equals(is.name())) {
+          if (Element.TABLE_ROW.equals(was.name()) && Element.TABLE_ROW.equals(is.name())) {
             shown.replace(a, changedRow(was, is));
-          } else if ("rowGroup".equals(was.name()) && "rowGroup".equals(is.name())) {
+          } else if (Element.ROW_GROUP.equals(was.name()) && Element.ROW_GROUP.equals(is.name())) {
             shown.replace(a, diffContainer(was, is));
           } else {
             shown.delete(a, edits.shown(was, null));
@@ -246,7 +249,7 @@ final class Tables {
       for (var child : isRow.children()) {
         if (isCell(child)) {
           int cellIdx = c++;
-          children.add(withAttr(child, "cell", rowId + "-c" + cellIdx));
+          children.add(withAttr(child, CELL_ID, rowId + "-c" + cellIdx));
           cells.add(
               new TableCell(
                   new Difference.Index(cellIdx, -1, -1),
@@ -262,7 +265,7 @@ final class Tables {
       rows.add(
           new TableRow(
               new Difference.Index(r, -1, -1), Kind.INSERTED, directTags(isRow), List.of(), cells));
-      return edits.shown(null, withAttr(Differ.copy(isRow, children), "cell", rowId));
+      return edits.shown(null, withAttr(Differ.copy(isRow, children), CELL_ID, rowId));
     }
 
     private Edited deletedRow(Element wasRow) {
@@ -274,7 +277,7 @@ final class Tables {
       for (var child : wasRow.children()) {
         if (isCell(child)) {
           int cellIdx = c++;
-          children.add(withAttr(child, "cell", rowId + "-c" + cellIdx));
+          children.add(withAttr(child, CELL_ID, rowId + "-c" + cellIdx));
           cells.add(
               new TableCell(
                   new Difference.Index(-1, cellIdx, -1),
@@ -294,14 +297,14 @@ final class Tables {
               directTags(wasRow),
               List.of(),
               cells));
-      return edits.shown(withAttr(Differ.copy(wasRow, children), "cell", rowId), null);
+      return edits.shown(withAttr(Differ.copy(wasRow, children), CELL_ID, rowId), null);
     }
 
     private Edited insertedRowGroup(Element isGroup) {
       var children = new ArrayList<Element>(isGroup.children().size());
       int insWords = 0;
       for (var child : isGroup.children()) {
-        if ("tr".equals(child.name())) {
+        if (Element.TABLE_ROW.equals(child.name())) {
           var e = insertedRow(child);
           children.add(e.element());
           insWords += e.inserted();
@@ -318,7 +321,7 @@ final class Tables {
       var children = new ArrayList<Element>(wasGroup.children().size());
       int delWords = 0;
       for (var child : wasGroup.children()) {
-        if ("tr".equals(child.name())) {
+        if (Element.TABLE_ROW.equals(child.name())) {
           var e = deletedRow(child);
           children.add(e.element());
           delWords += e.deleted();
@@ -357,7 +360,7 @@ final class Tables {
           if (isCell(was)) {
             int ec = beforeCellIdx[bi];
             String cellId = "del-t" + earlierTableIndex + "-r" + rEarlier + "-c" + ec;
-            var edited = edits.shown(withAttr(was, "cell", cellId), null);
+            var edited = edits.shown(withAttr(was, CELL_ID, cellId), null);
             shown.delete(a, edited);
             int standingCell =
                 (a < afterCellIdx.length && afterCellIdx[a] >= 0)
@@ -385,7 +388,7 @@ final class Tables {
           if (isCell(is)) {
             int lc = afterCellIdx[a];
             String cellId = "t" + tableIndex + "-r" + rLater + "-c" + lc;
-            var edited = edits.shown(null, withAttr(is, "cell", cellId));
+            var edited = edits.shown(null, withAttr(is, CELL_ID, cellId));
             shown.replace(a, edited);
             rowCells.add(
                 new TableCell(
@@ -453,7 +456,7 @@ final class Tables {
       shown.replace(
           at,
           new Edited(
-              withAttr(rawEdited.element(), "cell", cellId),
+              withAttr(rawEdited.element(), CELL_ID, cellId),
               rawEdited.inserted(),
               rawEdited.deleted()));
       rowCells.add(
@@ -507,10 +510,10 @@ final class Tables {
   }
 
   private static int countRows(Element element) {
-    if ("tr".equals(element.name())) {
+    if (Element.TABLE_ROW.equals(element.name())) {
       return 1;
     }
-    if ("rowGroup".equals(element.name())) {
+    if (Element.ROW_GROUP.equals(element.name())) {
       int sum = 0;
       for (var c : element.children()) {
         sum += countRows(c);
@@ -574,9 +577,9 @@ final class Tables {
   static List<Tag> directTags(Element row) {
     var tags = new ArrayList<Tag>();
     for (var child : row.children()) {
-      if ("tag".equals(child.name())) {
+      if (Element.TAG.equals(child.name())) {
         addTagElement(child, tags);
-      } else if ("changed".equals(child.name()) || "deleted".equals(child.name())) {
+      } else if ("changed".equals(child.name()) || Element.KEPT_DELETIONS.equals(child.name())) {
         collectTags(child, tags);
       }
     }
@@ -591,9 +594,9 @@ final class Tables {
     var tags = new ArrayList<Tag>();
     for (var child : table.children()) {
       var n = child.name();
-      if ("tag".equals(n)) {
+      if (Element.TAG.equals(n)) {
         addTagElement(child, tags);
-      } else if ("rowGroup".equals(n)) {
+      } else if (Element.ROW_GROUP.equals(n)) {
         tags.addAll(tableTags(child));
       }
     }
@@ -608,11 +611,11 @@ final class Tables {
   }
 
   private static void collectTags(Element element, List<Tag> tags) {
-    if ("occurrence".equals(element.name())) {
+    if (Element.OCCURRENCE.equals(element.name())) {
       return;
     }
     var n = element.name();
-    if ("tag".equals(n) || "changed".equals(n) || "deleted".equals(n)) {
+    if (Element.TAG.equals(n) || "changed".equals(n) || Element.KEPT_DELETIONS.equals(n)) {
       addTagElement(element, tags);
     }
     for (var child : element.children()) {
@@ -733,9 +736,9 @@ final class Tables {
 
     private static void collectRows(Element el, List<Element> trs) {
       for (var c : el.children()) {
-        if ("tr".equals(c.name())) {
+        if (Element.TABLE_ROW.equals(c.name())) {
           trs.add(c);
-        } else if ("rowGroup".equals(c.name())) {
+        } else if (Element.ROW_GROUP.equals(c.name())) {
           collectRows(c, trs);
         }
       }
