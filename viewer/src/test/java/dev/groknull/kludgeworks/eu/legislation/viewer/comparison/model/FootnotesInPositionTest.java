@@ -164,7 +164,7 @@ class FootnotesInPositionTest {
     assertThat(copies(tree)).isEmpty();
     var removed =
         elements(tree)
-            .filter(element -> Element.KEPT_DELETIONS.equals(element.attribute("changeKind")))
+            .filter(element -> "deleted".equals(element.attribute("changeKind")))
             .flatMap(deletion -> references(deletion).stream())
             .toList();
     assertThat(removed).isNotEmpty();
