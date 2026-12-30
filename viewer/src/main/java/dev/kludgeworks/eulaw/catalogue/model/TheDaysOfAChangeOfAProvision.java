@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.catalogue.model;
+
+import dev.kludgeworks.eulaw.catalogue.ActDates;
+import dev.kludgeworks.eulaw.catalogue.Amendment;
+import dev.kludgeworks.eulaw.catalogue.ProvisionHistory;
+import dev.kludgeworks.eulaw.rules.Rule;
+import java.time.LocalDate;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * {@snippet
+ *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-days-of-a-change-of-a-provision"
+ * }
+ *
+ * @param change a change that Cellar annotates. Null for a deletion or a tag.
+ * @param deletion an act that deleted a deleted provision that the text keeps, with no change at
+ *     it. Null for a change or a tag.
+ */
+public record TheDaysOfAChangeOfAProvision(
+    @Nullable Amendment change, ProvisionHistory.@Nullable Deletion deletion)
+    implements Rule<Set<LocalDate>> {
+
+  @Override
+  public Set<LocalDate> answer() {
+    if (change != null) {
+      return ActDates.days(change);
+    }
+    if (deletion != null) {
+      return deletion.around().stream()
+          .flatMap(each -> ActDates.days(each).stream())
+          .collect(Collectors.toUnmodifiableSet());
+    }
+    return Set.of();
+  }
+}

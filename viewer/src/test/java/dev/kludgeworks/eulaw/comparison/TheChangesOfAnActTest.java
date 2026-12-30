@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.comparison;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import dev.kludgeworks.eulaw.catalogue.ActIdentifier;
+import dev.kludgeworks.eulaw.comparison.Difference.Kind;
+import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
+import dev.kludgeworks.eulaw.comparison.attribution.TheChangesOfAnAct;
+import dev.kludgeworks.eulaw.content.Element;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Tests which differences of a comparison are at a place ({@link TheChangesOfAnAct#at}). The eIds
+ * are from 2018/1862, as 2022/1190 changed it.
+ */
+class TheChangesOfAnActTest {
+  private static final TheChangesOfAnAct CHANGES = ComparisonServices.get(TheChangesOfAnAct.class);
+  private static final ActIdentifier ONLY = new ActIdentifier("32022R1190");
+
+  private static final List<Difference> DIFFERENCES =
+      List.of(
+          difference("art_3/pnt_8", Kind.CHANGED),
+          difference("art_20/par_1/sub_1", Kind.CHANGED),
+          difference("art_20/par_1/sub_2", Kind.INSERTED),
+          difference("art_20/par_2/pnt_b", Kind.CHANGED),
+          difference("cpt_IXa", Kind.INSERTED));
+
+  @Test
+  void anOccurrenceThatIsTheSameInBothTextsHasNoDifference() {
+    assertThat(eIds(List.of("art_4"))).isEmpty();
+    // art_2 is not art_20: an occurrence is in another by its path, not by its letters.
+    assertThat(eIds(List.of("art_2"))).isEmpty();
+  }
+
+  @Test
+  void theChangesOfTheActAtAPlaceWithADifferenceDoNotAskWhoMadeIt() {
+    var at =
+        CHANGES.at(
+            DIFFERENCES,
+            List.of("art_3/pnt_8"),
+            ONLY,
+            () -> {
+              throw new AssertionError("The rules asked who made each difference.");
+            });
+    assertThat(at)
+        .hasValueSatisfying(found -> {
+          assertThat(found.differences())
+              .extracting(Difference::eId)
+              .containsExactly("art_3/pnt_8");
+          assertThat(found.taggedBy()).isNull();
+        });
+  }
+
+  @Test
+  void theChangesOfTheActAtAPlaceWithNoDifferenceAreNotKnownWithoutWhoMadeThem() {
+    assertThat(CHANGES.at(DIFFERENCES, List.of("art_4"), ONLY, Optional::empty)).isEmpty();
+  }
+
+  private static List<String> eIds(List<String> place) {
+    return CHANGES
+        .at(DIFFERENCES, place, null, Optional::empty)
+        .orElseThrow()
+        .differences()
+        .stream()
+        .map(Difference::eId)
+        .toList();
+  }
+
+  private static Difference difference(String eId, Kind kind) {
+    return new Difference(
+        eId,
+        kind,
+        new Sibling(eId, "level", ""),
+        new Element("occurrence", Map.of("eId", eId), List.of(), ""),
+        1,
+        0,
+        Difference.Where.outermost(),
+        Difference.Before.nothing(),
+        Difference.Tags.none(),
+        null,
+        List.of());
+  }
+}

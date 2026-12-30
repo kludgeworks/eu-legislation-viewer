@@ -72,7 +72,7 @@ for module in "${modules[@]}"; do
 	bazel build --config=remote --remote_download_outputs=toplevel "//viewer:viewer-$module-internals"
 	jar=$(bazel cquery --config=remote --output=files "//viewer:viewer-$module-internals" 2>/dev/null |
 		grep -E -- "-internals\.jar\$" | grep -v -- "-src" | head -1)
-	args=(--module "$module" --package "dev/groknull/kludgeworks/eu/legislation/viewer/$module/"
+	args=(--module "$module" --package "dev/kludgeworks/eulaw/$module/"
 		--out "$out" --jar "$root/$jar" --sources "$root/viewer/src/main/java" "$root/viewer/src/main/kotlin")
 	$verify && args+=(--verify)
 	mise exec -- java -jar "$root/$reader" "${args[@]}" \

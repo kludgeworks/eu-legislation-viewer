@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.catalogue.model;
+
+import dev.kludgeworks.eulaw.rules.Rule;
+import java.util.OptionalInt;
+
+/**
+ * The Official Journal wrote the years until 1998 with two digits.
+ *
+ * {@snippet lang="properties" file="catalogue/search.feature" region="a-year-of-two-digits"}
+ *
+ * @param typed the number, as the reader typed it
+ */
+public record AYearOfTwoDigits(String typed) implements Rule<OptionalInt> {
+
+  @Override
+  public OptionalInt answer() {
+    return switch (typed.length()) {
+      case 4 -> OptionalInt.of(Integer.parseInt(typed));
+      case 2 -> OptionalInt.of(1900 + Integer.parseInt(typed));
+      default -> OptionalInt.empty();
+    };
+  }
+}

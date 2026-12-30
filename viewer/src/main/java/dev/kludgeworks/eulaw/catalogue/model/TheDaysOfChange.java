@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.catalogue.model;
+
+import dev.kludgeworks.eulaw.catalogue.Applying;
+import dev.kludgeworks.eulaw.rules.Rule;
+import java.time.LocalDate;
+import java.util.List;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * {@snippet
+ *  lang="properties" file="catalogue/the-history-of-an-act.feature" region="the-days-of-change"}
+ *
+ * @param applying when the amending act applies, as its dates tell. Null if Cellar has no dates of
+ *     it.
+ */
+public record TheDaysOfChange(@Nullable Applying applying) implements Rule<List<LocalDate>> {
+
+  @Override
+  public List<LocalDate> answer() {
+    return switch (applying) {
+      case Applying.From from -> List.of(from.day());
+      case Applying.FromMoreThanOneDay parts ->
+          parts.starts().stream()
+              .filter(start -> !start.entryIntoForce() || start.day().equals(parts.first()))
+              .map(Applying.Start::day)
+              .toList();
+      case Applying.InForce inForce -> List.of(inForce.day());
+      case null, default -> List.of();
+    };
+  }
+}

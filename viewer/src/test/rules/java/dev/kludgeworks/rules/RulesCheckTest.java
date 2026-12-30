@@ -28,8 +28,7 @@ import org.junit.jupiter.api.Test;
 @NullMarked
 class RulesCheckTest {
   /** The contract of a rule of the viewer. */
-  private static final String VIEWER_RULE =
-      "dev.groknull.kludgeworks.eu.legislation.viewer.rules.Rule";
+  private static final String VIEWER_RULE = "dev.kludgeworks.eulaw.rules.Rule";
 
   private static final String WHO = "WHO_MADE_A_CHANGE";
 

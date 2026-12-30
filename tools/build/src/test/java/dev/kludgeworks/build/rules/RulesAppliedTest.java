@@ -13,8 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class RulesAppliedTest {
-  private static final String ATTRIBUTION =
-      "dev.groknull.kludgeworks.eu.legislation.viewer.comparison.Attribution";
+  private static final String ATTRIBUTION = "dev.kludgeworks.eulaw.comparison.Attribution";
 
   private static final String WHO = "WHO_MADE_A_CHANGE";
 
@@ -73,7 +72,7 @@ class RulesAppliedTest {
     assertThat(applied.get(1).shown()).isEqualTo("Attribution.Step");
     assertThat(applied.get(1).rule()).isEqualTo("THE_CHANGES_OF_ONE_ACT/one-act-is-one-step");
     assertThat(applied.get(1).source())
-        .isEqualTo("dev/groknull/kludgeworks/eu/legislation/viewer/comparison/Attribution.java");
+        .isEqualTo("dev/kludgeworks/eulaw/comparison/Attribution.java");
   }
 
   @Test

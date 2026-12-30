@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: MIT
+package dev.kludgeworks.eulaw.catalogue;
+
+import io.cucumber.spring.CucumberContextConfiguration;
+import org.springframework.test.context.ContextConfiguration;
+
+/** The Spring context of the catalogue's rules: the rule book of the catalogue. */
+@CucumberContextConfiguration
+@ContextConfiguration(classes = CatalogueServices.Rules.class)
+class CatalogueCucumberContext {}
