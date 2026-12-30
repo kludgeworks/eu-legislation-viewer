@@ -32,11 +32,6 @@
     <Bug code="OCP" />
   </Match>
 
-  <!-- A future is handed on to be waited for: a copy would not be the one that completes. -->
-  <Match>
-    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs$Running" />
-    <Bug code="EI,EI2" />
-  </Match>
   <!-- TheHistory is an injected collaborator, shared by design and not a value to copy. -->
   <Match>
     <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService" />
