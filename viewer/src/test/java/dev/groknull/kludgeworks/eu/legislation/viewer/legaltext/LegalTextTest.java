@@ -108,11 +108,11 @@ class LegalTextTest {
    * deleted, because the Read mode shows only its tag.
    */
   private static List<Element> runs(Element element, List<Element> out) {
-    if (element.name().equals("deleted")) {
+    if ("deleted".equals(element.name())) {
       return out;
     }
     if (RUNNING.contains(element.name())
-        && element.children().stream().noneMatch(c -> c.name().equals("content"))) {
+        && element.children().stream().noneMatch(c -> "content".equals(c.name()))) {
       out.add(element);
     } else {
       element.children().forEach(child -> runs(child, out));

@@ -43,8 +43,6 @@
   <rule ref="category/java/bestpractices.xml">
     <!-- SLF4J parameterized logging handles lazy message construction; log level guards are redundant for standard logs -->
     <exclude name="GuardLogStatement" />
-    <!-- JSpecify @NullMarked guarantees string references are non-null; Yoda conditions ("lit".equals(s)) reduce readability -->
-    <exclude name="LiteralsFirstInComparisons" />
     <!-- Modern unit and integration tests with AssertJ frequently contain multiple related assertions -->
     <exclude name="UnitTestContainsTooManyAsserts" />
     <!-- New in PMD 7.30.0. Off until the owner decides: see the report of the findings -->

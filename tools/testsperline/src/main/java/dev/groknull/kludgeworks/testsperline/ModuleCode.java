@@ -142,20 +142,20 @@ final class ModuleCode {
   /** The method that a method counts with: itself, or for a lambda the method around it. */
   private static Optional<IMethodCoverage> enclosing(
       IMethodCoverage method, Collection<IMethodCoverage> all) {
-    if (method.getName().equals("<clinit>")) {
+    if ("<clinit>".equals(method.getName())) {
       return Optional.empty();
     }
     var java = JAVA_LAMBDA.matcher(method.getName());
     var kotlin = KOTLIN_LAMBDA.matcher(method.getName());
     String around;
     if (java.matches()) {
-      around = java.group(1).equals("new") ? "<init>" : java.group(1);
+      around = "new".equals(java.group(1)) ? "<init>" : java.group(1);
     } else if (kotlin.matches()) {
       around = kotlin.group(1);
     } else {
       return Optional.of(method);
     }
-    if (around.equals("static")) {
+    if ("static".equals(around)) {
       return Optional.empty();
     }
     var named = all.stream().filter(m -> m.getName().equals(around)).toList();

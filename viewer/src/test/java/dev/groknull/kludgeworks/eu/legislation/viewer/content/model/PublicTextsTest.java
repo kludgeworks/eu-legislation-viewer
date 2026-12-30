@@ -285,7 +285,7 @@ class PublicTextsTest {
 
   /** Adds the eIds of the occurrences of a stored text, wherever they are. */
   private static List<String> occurrences(Element element, List<String> eIds) {
-    if (element.name().equals("occurrence")) {
+    if ("occurrence".equals(element.name())) {
       eIds.add(Objects.requireNonNull(element.attribute("eId")));
     }
     element.children().forEach(child -> occurrences(child, eIds));

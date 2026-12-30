@@ -821,7 +821,7 @@ public final class RulesWiki {
     }
     var others =
         names.stream()
-            .filter(name -> !name.equals(KNOWN_BUG) && !ISSUE.matcher(name).matches())
+            .filter(name -> !KNOWN_BUG.equals(name) && !ISSUE.matcher(name).matches())
             .filter(name -> !name.startsWith(PRINCIPLE))
             .map(name -> "`" + name + "`")
             .toList();

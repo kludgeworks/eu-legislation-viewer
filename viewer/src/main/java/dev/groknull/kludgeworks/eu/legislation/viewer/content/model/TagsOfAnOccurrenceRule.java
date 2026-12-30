@@ -118,7 +118,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
         boolean inTable) {
       var isOccurrence = occurrence != null && occurrence.equals(eId(element));
       for (var child : element.children()) {
-        if (child.name().equals("deleted") && holdsOccurrences(child)) {
+        if ("deleted".equals(child.name()) && holdsOccurrences(child)) {
           keptDeletion(child);
           continue;
         }
@@ -145,7 +145,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
             child,
             eId != null ? eId : occurrence,
             wholeAround,
-            inTitle || child.name().equals("preface"),
+            inTitle || "preface".equals(child.name()),
             eId == null && ofTheTable);
       }
     }
@@ -159,7 +159,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
     private static List<Tag> whole(Element occurrence) {
       var tags = new LinkedHashSet<Tag>();
       for (var child : occurrence.children()) {
-        var tag = child.name().equals("tag") ? tag(child, true, false) : null;
+        var tag = "tag".equals(child.name()) ? tag(child, true, false) : null;
         if (tag != null
             && (tag.modification() == Modification.REPLACED
                 || tag.modification() == Modification.INSERTED)) {
@@ -180,14 +180,14 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
         tags.add(own);
       }
       for (var child : deletion.children()) {
-        var tag = child.name().equals("tag") ? tag(child, true, false) : null;
+        var tag = "tag".equals(child.name()) ? tag(child, true, false) : null;
         if (tag != null) {
           tags.add(tag);
         }
       }
       var deleting = List.copyOf(tags);
       for (var child : deletion.children()) {
-        if (!child.name().equals("tag")) {
+        if (!"tag".equals(child.name())) {
           deleted(child, deleting);
         }
       }
@@ -236,7 +236,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
         return null;
       }
       var on =
-          onAnOccurrence && element.name().equals("tag")
+          onAnOccurrence && "tag".equals(element.name())
               ? Tag.On.WHOLE
               : inATable ? Tag.On.TABLE : Tag.On.PART;
       return new Tag(act, Modification.of(modification), on);
@@ -247,7 +247,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
      * of rows or a row of the table. A caption is not.
      */
     private static boolean ofATable(Element element, Element child) {
-      return element.name().equals("table")
+      return "table".equals(element.name())
           && Set.of("tag", "rowGroup", "tr").contains(child.name());
     }
 
@@ -259,7 +259,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
 
     /** Returns the eId of an occurrence. Returns null for any other element. */
     private static @Nullable String eId(Element element) {
-      return element.name().equals("occurrence") ? element.attribute("eId") : null;
+      return "occurrence".equals(element.name()) ? element.attribute("eId") : null;
     }
   }
 }

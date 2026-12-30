@@ -65,7 +65,7 @@ class FormexFilesTest {
 
     // The package descriptor, 11 more XML files and 15 images.
     assertThat(version.files()).hasSize(27);
-    assertThat(version.files()).filteredOn(f -> f.mediaType().equals("image/tiff")).hasSize(15);
+    assertThat(version.files()).filteredOn(f -> "image/tiff".equals(f.mediaType())).hasSize(15);
     assertThat(version.file("L_2023214EN.01000901.doc.xml"))
         .map(FormexManifestation.File::uri)
         .hasValue(

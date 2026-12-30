@@ -30,7 +30,7 @@ class LanguageTest {
     "EU, en,"
   })
   void isFoundByItsCode(String kind, String code, @Nullable Language language) {
-    Function<String, Language> find = kind.equals("ISO") ? Language::ofIso : Language::ofCode;
+    Function<String, Language> find = "ISO".equals(kind) ? Language::ofIso : Language::ofCode;
     if (language == null) {
       assertThatIllegalArgumentException().isThrownBy(() -> find.apply(code));
     } else {

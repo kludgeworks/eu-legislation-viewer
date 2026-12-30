@@ -69,7 +69,7 @@ record Report(
     static Counts of(Runs runs) {
       var counts = new Counts(new HashMap<>(), new HashMap<>());
       for (var test : runs.tests().values()) {
-        if (!test.kind().equals("fixture")) {
+        if (!"fixture".equals(test.kind())) {
           test.hits()
               .methods()
               .forEach(m -> counts.tests().computeIfAbsent(m, k -> new ArrayList<>()).add(test));
@@ -114,14 +114,14 @@ record Report(
     }
     var exampleLines = new HashSet<String>();
     first.tests().values().stream()
-        .filter(t -> t.kind().equals("feature") && first.passedExamples().contains(t.name()))
+        .filter(t -> "feature".equals(t.kind()) && first.passedExamples().contains(t.name()))
         .forEach(t -> exampleLines.addAll(t.hits().lines()));
     var tests = new ArrayList<TestRow>();
     for (var test : first.tests().values()) {
-      var only = test.kind().equals("fixture") ? List.<String>of() : counts.only(test);
+      var only = "fixture".equals(test.kind()) ? List.<String>of() : counts.only(test);
       var again = second == null ? null : second.tests().get(test.name());
       var otherOnly =
-          other == null || test.kind().equals("fixture")
+          other == null || "fixture".equals(test.kind())
               ? only
               : again == null ? List.<String>of() : other.only(again);
       tests.add(
@@ -141,7 +141,7 @@ record Report(
     if (second != null) {
       failures(second, "second", failed);
     }
-    var starts = (int) tests.stream().filter(t -> t.kind().equals("fixture")).count();
+    var starts = (int) tests.stream().filter(t -> "fixture".equals(t.kind())).count();
     var totals =
         new Totals(
             tests.size() - starts,
@@ -154,7 +154,7 @@ record Report(
 
   private static void failures(Runs runs, String run, List<Failure> into) {
     runs.tests().values().stream()
-        .filter(t -> t.status().equals("FAILED"))
+        .filter(t -> "FAILED".equals(t.status()))
         .forEach(t -> into.add(new Failure(t.name(), run, t.status())));
   }
 
@@ -172,7 +172,7 @@ record Report(
   }
 
   String markdown() {
-    var real = tests.stream().filter(t -> !t.kind().equals("fixture")).toList();
+    var real = tests.stream().filter(t -> !"fixture".equals(t.kind())).toList();
     var text = new StringBuilder();
     line(text, "# Tests per method: %s%n", module);
     if (failed.isEmpty()) {
@@ -211,7 +211,7 @@ record Report(
         .forEach(m -> row(text, m.tests(), m.kinds(), code(m.method()), moves(m.secondOrder())));
     line(text, "%n## Methods of the domain ring and of the rule records that no test hits%n");
     methods.stream()
-        .filter(m -> m.tests() == 0 && !m.ring().equals("other"))
+        .filter(m -> m.tests() == 0 && !"other".equals(m.ring()))
         .forEach(m -> line(text, "- %s: %s", m.ring(), code(m.method())));
     var nothing = real.stream().filter(t -> t.onlyMethods().isEmpty()).toList();
     line(text, "%n## Tests that hit no method of their own%n");

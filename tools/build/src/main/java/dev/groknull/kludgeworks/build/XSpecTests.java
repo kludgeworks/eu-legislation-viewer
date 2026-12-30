@@ -115,7 +115,7 @@ class XSpecTests {
    * its own result. A line break in a value shows as ⏎.
    */
   private DynamicTest expectation(String file, String scenario, XdmNode test) {
-    var successful = string("string(@successful)", test).equals("true");
+    var successful = "true".equals(string("string(@successful)", test));
     var detail =
         string(
             "'expected: ' || (if (*:expect-test-wrap and not(x:result))"

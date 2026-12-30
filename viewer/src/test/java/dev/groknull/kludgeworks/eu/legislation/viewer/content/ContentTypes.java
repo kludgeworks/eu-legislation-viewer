@@ -54,10 +54,10 @@ public class ContentTypes {
     if (!matcher.matches()) {
       throw new IllegalArgumentException("Not an act as the rules cite one: " + cited);
     }
-    var kind = matcher.group(1) == null ? "R" : matcher.group(1).equals("Decision ") ? "D" : "L";
+    var kind = matcher.group(1) == null ? "R" : "Decision ".equals(matcher.group(1)) ? "D" : "L";
     var first = Integer.parseInt(matcher.group(2));
     var second = Integer.parseInt(matcher.group(3));
-    var yearFirst = !kind.equals("R") || first >= 2015;
+    var yearFirst = !"R".equals(kind) || first >= 2015;
     return String.format(
         Locale.ROOT, "3%d%s%04d", yearFirst ? first : second, kind, yearFirst ? second : first);
   }

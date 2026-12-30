@@ -304,7 +304,7 @@ class TestKindsTest {
 
   /** The runs of the place of a class: the base package, or a module. */
   private static Stream<ImportedClasses.Run> runs(JavaClass type) {
-    var place = type.getPackageName().equals(ROOT) ? "application" : "module";
+    var place = ROOT.equals(type.getPackageName()) ? "application" : "module";
     return ImportedClasses.runs().stream().filter(run -> run.place().equals(place));
   }
 
@@ -332,7 +332,7 @@ class TestKindsTest {
     var calls =
         classes.stream()
             .flatMap(nested -> nested.getMethodCallsFromSelf().stream())
-            .filter(call -> call.getTargetOwner().getName().equals("org.mockito.Mockito"))
+            .filter(call -> "org.mockito.Mockito".equals(call.getTargetOwner().getName()))
             .filter(call -> Set.of("mock", "spy").contains(call.getName()))
             .flatMap(call ->
                 call.getOrigin().getReferencedClassObjects().stream()

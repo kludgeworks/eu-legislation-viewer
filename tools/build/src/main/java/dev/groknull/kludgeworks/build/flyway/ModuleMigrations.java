@@ -24,8 +24,8 @@ public final class ModuleMigrations {
       return directories
           .filter(Files::isDirectory)
           .sorted((a, b) -> {
-            var aRoot = Objects.requireNonNull(a.getFileName()).toString().equals(ROOT);
-            var bRoot = Objects.requireNonNull(b.getFileName()).toString().equals(ROOT);
+            var aRoot = ROOT.equals(Objects.requireNonNull(a.getFileName()).toString());
+            var bRoot = ROOT.equals(Objects.requireNonNull(b.getFileName()).toString());
             return aRoot == bRoot ? a.compareTo(b) : aRoot ? -1 : 1;
           })
           .toList();

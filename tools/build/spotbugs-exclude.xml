@@ -17,14 +17,6 @@
   </Match>
 
   <!--
-    LSC (Literal String Comparison): sb-contrib flags 's.equals("lit")' advocating '"lit".equals(s)'.
-    Under JSpecify @NullMarked, strings are guaranteed non-null; 's.equals("lit")' is standard modern Java.
-  -->
-  <Match>
-    <Bug code="LSC" />
-  </Match>
-
-  <!--
     MOM (Misleading Overload Model): sb-contrib flags static factory methods (e.g. of(), name())
     that share names with instance methods on records/classes. Static factory methods are idiomatic in Java.
   -->

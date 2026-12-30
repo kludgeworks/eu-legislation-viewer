@@ -236,7 +236,7 @@ public final class PerTestListener implements TestExecutionListener {
 
   private static String suite(UniqueId id) {
     return id.getSegments().stream()
-        .filter(segment -> segment.getType().equals("suite"))
+        .filter(segment -> "suite".equals(segment.getType()))
         .findFirst()
         .map(UniqueId.Segment::getValue)
         .orElse("");

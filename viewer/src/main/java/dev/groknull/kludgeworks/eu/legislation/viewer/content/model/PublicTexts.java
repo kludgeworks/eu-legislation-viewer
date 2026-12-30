@@ -137,9 +137,9 @@ public final class PublicTexts {
   private List<Block> conclusions(Element conclusions) {
     var blocks = new ArrayList<Block>();
     for (var child : conclusions.children()) {
-      if (child.name().equals("signature")) {
+      if ("signature".equals(child.name())) {
         for (var line : child.children()) {
-          if (line.name().equals("placeAndDate")) {
+          if ("placeAndDate".equals(line.name())) {
             blocks.add(RunningText.text(line.children(), List.of()));
           } else {
             line.children().stream()
@@ -157,14 +157,14 @@ public final class PublicTexts {
   private List<Footnote> footnotes(Element footnotes) {
     var found = new ArrayList<Footnote>();
     for (var child : footnotes.children()) {
-      if (child.name().equals("footnote")) {
+      if ("footnote".equals(child.name())) {
         found.add(footnote(child, List.of()));
       } else {
         // The footnotes of the text that an amendment deleted, under the tags of the acts that
         // deleted them
         var deletedBy = tags(child);
         child.children().stream()
-            .filter(footnote -> footnote.name().equals("footnote"))
+            .filter(footnote -> "footnote".equals(footnote.name()))
             .forEach(footnote -> found.add(footnote(footnote, deletedBy)));
       }
     }
@@ -247,7 +247,7 @@ public final class PublicTexts {
                 new Row(
                     "true".equals(element.attribute("header")),
                     element.children().stream()
-                        .filter(cell -> cell.name().equals("td"))
+                        .filter(cell -> "td".equals(cell.name()))
                         .map(this::cell)
                         .toList(),
                     element.attribute("cell")));
@@ -301,7 +301,7 @@ public final class PublicTexts {
   }
 
   private static @Nullable Integer span(@Nullable String span) {
-    return span == null || span.equals("1") ? null : Integer.valueOf(span);
+    return span == null || "1".equals(span) ? null : Integer.valueOf(span);
   }
 
   private Figure figure(Element figure) {
@@ -319,7 +319,7 @@ public final class PublicTexts {
    */
   private static Inline lines(Element lines) {
     var children = child(lines, "content").map(Element::children).orElseGet(lines::children);
-    if (children.stream().noneMatch(child -> child.name().equals("p"))) {
+    if (children.stream().noneMatch(child -> "p".equals(child.name()))) {
       return RunningText.inline(children);
     }
     var texts =
@@ -337,22 +337,22 @@ public final class PublicTexts {
 
   private static List<Tag> tags(Element element) {
     return element.children().stream()
-        .filter(child -> child.name().equals("tag"))
+        .filter(child -> "tag".equals(child.name()))
         .map(tag -> new Tag(attribute(tag, "amendingAct"), attribute(tag, "modification")))
         .toList();
   }
 
   private static List<Element> withoutTags(Element element) {
-    return element.children().stream().filter(child -> !child.name().equals("tag")).toList();
+    return element.children().stream().filter(child -> !"tag".equals(child.name())).toList();
   }
 
   /** Returns the blocks of an element, without its tag, heading and caption. */
   private static List<Element> withoutParts(Element element) {
     return element.children().stream()
         .filter(child ->
-            !child.name().equals("tag")
-                && !child.name().equals("heading")
-                && !child.name().equals("caption"))
+            !"tag".equals(child.name())
+                && !"heading".equals(child.name())
+                && !"caption".equals(child.name()))
         .toList();
   }
 
@@ -363,7 +363,7 @@ public final class PublicTexts {
 
   /** Adds the eIds of the footnotes that {@code element} refers to, in order. */
   private static void references(Element element, Set<String> eIds) {
-    if (element.name().equals("footnoteRef")) {
+    if ("footnoteRef".equals(element.name())) {
       eIds.add(attribute(element, "href").substring(1));
     }
     element.children().forEach(child -> references(child, eIds));
@@ -374,11 +374,11 @@ public final class PublicTexts {
    * group gets the tags of the acts that deleted it.
    */
   private void allFootnotes(Element element, List<Tag> deletedBy, Map<String, Footnote> footnotes) {
-    if (element.name().equals("footnote")) {
+    if ("footnote".equals(element.name())) {
       footnotes.put(attribute(element, "eId"), footnote(element, deletedBy));
       return;
     }
-    var inside = element.name().equals("deleted") ? tags(element) : deletedBy;
+    var inside = "deleted".equals(element.name()) ? tags(element) : deletedBy;
     element.children().forEach(child -> allFootnotes(child, inside, footnotes));
   }
 }

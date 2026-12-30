@@ -70,7 +70,7 @@ final class RunningText {
     var text = new StringBuilder();
     var html = new StringBuilder();
     for (var child : math.children()) {
-      if (child.name().equals("m:math")) {
+      if ("m:math".equals(child.name())) {
         mathText(child, text);
         mathml(child, html, true);
       }
@@ -109,7 +109,7 @@ final class RunningText {
         }
         case "math" ->
             element.children().stream()
-                .filter(child -> child.name().equals("m:math"))
+                .filter(child -> "m:math".equals(child.name()))
                 .forEach(child -> {
                   var text = new StringBuilder();
                   mathText(child, text);
@@ -261,7 +261,7 @@ final class RunningText {
                 .append("\">");
         case "math" ->
             element.children().stream()
-                .filter(child -> child.name().equals("m:math"))
+                .filter(child -> "m:math".equals(child.name()))
                 .forEach(child -> mathml(child, html, false));
         case "changed" -> wrap(element, html, "span", tagAttributes(element));
         case "deleted" -> wrap(element, html, "s", tagAttributes(element));
@@ -302,7 +302,7 @@ final class RunningText {
   private static void mathml(Element element, StringBuilder html, boolean block) {
     var name = element.name().substring(element.name().indexOf(':') + 1);
     html.append('<').append(name);
-    if (name.equals("math")) {
+    if ("math".equals(name)) {
       html.append(" xmlns=\"").append(MATHML).append('"');
       if (block && !element.attributes().containsKey("display")) {
         html.append(" display=\"block\"");
