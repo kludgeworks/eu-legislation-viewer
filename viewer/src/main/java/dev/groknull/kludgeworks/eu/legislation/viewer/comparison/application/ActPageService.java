@@ -263,15 +263,13 @@ class ActPageService implements ActPages {
     if (from != null && (before == null || before instanceof Text.Failed)) {
       return Reading.state(failed(act, versions, from, lines));
     }
-    if (!(after instanceof Text.Ready later)
-        || (before != null && !(before instanceof Text.Ready))) {
+    var earlier = before instanceof Text.Ready built ? built : null;
+    if (!(after instanceof Text.Ready later) || (before != null && earlier == null)) {
       return Reading.state(new ActPage.Preparing(preparation));
     }
     var ready =
         new ActPage.Ready(
-            from != null && before instanceof Text.Ready earlier
-                ? new ActPage.StoredText(from, earlier.text())
-                : null,
+            from != null && earlier != null ? new ActPage.StoredText(from, earlier.text()) : null,
             new ActPage.StoredText(to, later.text()));
     if (from == null || from.equals(to)) {
       return content
@@ -500,7 +498,7 @@ class ActPageService implements ActPages {
         page.act(),
         page.language(),
         page.selected().reference().act(),
-        text.map(each -> each.signs().size()).orElse(0),
+        text.stream().mapToInt(each -> each.signs().size()).sum(),
         TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
     return text;
   }
@@ -632,7 +630,7 @@ class ActPageService implements ActPages {
         provision,
         page.act(),
         page.language(),
-        history.map(each -> each.changes().size()).orElse(0),
+        history.stream().mapToInt(each -> each.changes().size()).sum(),
         TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
     return history;
   }

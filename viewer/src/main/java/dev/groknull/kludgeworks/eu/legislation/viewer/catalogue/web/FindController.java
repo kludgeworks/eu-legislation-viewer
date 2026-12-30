@@ -60,7 +60,6 @@ import org.springframework.web.util.UriComponentsBuilder;
  * A handler takes the frame of its page as a Frame, which the site module gives. The check knows
  * only the arguments that Spring gives.
  */
-@SuppressWarnings("RequestMappingAnnotation")
 @Controller
 @EnableConfigurationProperties(FindProperties.class)
 class FindController {

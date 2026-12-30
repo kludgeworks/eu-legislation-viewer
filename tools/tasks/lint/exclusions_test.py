@@ -10,6 +10,7 @@ import unittest
 # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
 import exclusions
@@ -74,6 +75,16 @@ class ExclusionsTest(unittest.TestCase):
                 rules.write_text(text.format("".join(f'<exclude name="{n}"/>' for n in names)))
                 counts = exclusions.audit(TOOLS, inputs("SystemPrintln"), rules, filtered)
                 self.assertEqual(status, exclusions.report_audit(counts))
+
+    def test_the_summary_of_a_job_names_first_what_hides_nothing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            summary = Path(temp, "summary.md")
+            with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+                self.assertEqual(1, exclusions.report_audit([("pmd A", 2), ("pmd B", 0)]))
+            self.assertEqual(
+                "1 exclusions hide nothing: pmd B\n\n```text\n     2  pmd A\n     0  pmd B\n```\n",
+                summary.read_text(),
+            )
 
 
 if __name__ == "__main__":

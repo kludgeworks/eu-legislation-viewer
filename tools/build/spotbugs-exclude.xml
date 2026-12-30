@@ -222,6 +222,6 @@
   </Match>
   <Match>
     <Class name="~.*(Fixtures|TestLib|TestSupport|RenderTexts)(\$.*)?" />
-    <Bug code="PRMC,FS" />
+    <Bug code="FS" />
   </Match>
 </FindBugsFilter>

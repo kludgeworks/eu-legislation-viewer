@@ -416,11 +416,16 @@ def audit(tools, inputs, pmd_file, spotbugs_file):
 
 
 def report_audit(counts):
-    for label, count in counts:
-        print(f"{count:6}  {label}")
+    table = "\n".join(f"{count:6}  {label}" for label, count in counts)
+    print(table)
     empty = [label for label, count in counts if not count]
-    if empty:
-        print(f"\n{len(empty)} exclusions hide nothing: {', '.join(empty)}")
+    verdict = f"{len(empty)} exclusions hide nothing: {', '.join(empty)}" if empty else ""
+    if verdict:
+        print(f"\n{verdict}")
+    # GitHub shows this file on the page of the run; the log of a scheduled job goes unread.
+    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(summary, "a", encoding="utf-8") as out:
+            out.write("\n\n".join(filter(None, [verdict, f"```text\n{table}\n```"])) + "\n")
     return 1 if empty else 0
 
 

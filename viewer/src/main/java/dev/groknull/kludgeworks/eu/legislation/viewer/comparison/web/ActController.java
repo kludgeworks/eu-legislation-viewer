@@ -69,7 +69,6 @@ import org.springframework.web.util.UriUtils;
  * A handler takes the frame of its page as a Frame, which the site module gives. The check knows
  * only the arguments that Spring gives.
  */
-@SuppressWarnings("RequestMappingAnnotation")
 @Controller
 class ActController {
   private static final Logger LOG = LoggerFactory.getLogger(ActController.class);
