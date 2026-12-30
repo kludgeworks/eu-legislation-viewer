@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.sf.saxon.s9api.Processor;
@@ -28,7 +29,7 @@ class XsltQualityTests {
         .map(Path::of)
         .map(stylesheet ->
             DynamicTest.dynamicTest(
-                stylesheet.getFileName().toString(),
+                Objects.requireNonNull(stylesheet.getFileName()).toString(),
                 stylesheet.toUri(),
                 () -> {
                   var findings = quality.check(stylesheet);

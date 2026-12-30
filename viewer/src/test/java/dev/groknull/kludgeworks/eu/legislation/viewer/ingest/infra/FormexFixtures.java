@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -113,7 +114,7 @@ public final class FormexFixtures implements FormexSource {
     try (var files = Files.list(fixture(celex))) {
       for (var file : files.filter(f -> f.toString().endsWith(".xml")).sorted().toList()) {
         try (var in = Files.newInputStream(file)) {
-          documents.add(read.apply(file.getFileName().toString(), in));
+          documents.add(read.apply(Objects.requireNonNull(file.getFileName()).toString(), in));
         }
       }
     } catch (IOException e) {
@@ -123,7 +124,11 @@ public final class FormexFixtures implements FormexSource {
     try (var files = Files.list(fixture(celex))) {
       for (var file : files.filter(f -> f.toString().endsWith(".tif")).sorted().toList()) {
         images.add(
-            new Images.Source(file.getFileName().toString(), file.toUri(), "image/tiff", null));
+            new Images.Source(
+                Objects.requireNonNull(file.getFileName()).toString(),
+                file.toUri(),
+                "image/tiff",
+                null));
       }
     } catch (IOException e) {
       throw new UncheckedIOException(e);

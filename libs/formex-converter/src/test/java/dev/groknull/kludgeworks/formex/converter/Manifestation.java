@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -94,7 +95,7 @@ record Manifestation(String name, Path folder) {
    * so its Formex's is used; refused documents have none.
    */
   Optional<String> celex() {
-    var folderName = folder.getFileName().toString();
+    var folderName = Objects.requireNonNull(folder.getFileName()).toString();
     return CELEX.matcher(folderName).matches() ? Optional.of(folderName) : Optional.empty();
   }
 
@@ -113,7 +114,10 @@ record Manifestation(String name, Path folder) {
 
   private List<Path> xmlFiles() {
     try (var files = Files.list(folder)) {
-      return files.filter(p -> p.getFileName().toString().endsWith(".xml")).sorted().toList();
+      return files
+          .filter(p -> Objects.requireNonNull(p.getFileName()).toString().endsWith(".xml"))
+          .sorted()
+          .toList();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

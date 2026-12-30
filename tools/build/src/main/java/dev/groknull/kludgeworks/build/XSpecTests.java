@@ -57,7 +57,9 @@ class XSpecTests {
         .map(Path::of)
         .map(suite ->
             DynamicContainer.dynamicContainer(
-                suite.getFileName().toString(), suite.toUri(), scenarios(compiler, suite)))
+                Objects.requireNonNull(suite.getFileName()).toString(),
+                suite.toUri(),
+                scenarios(compiler, suite)))
         .toList()
         .stream();
   }
@@ -67,7 +69,7 @@ class XSpecTests {
    * and so is a suite with no expectation.
    */
   private Stream<DynamicNode> scenarios(XsltExecutable compiler, Path suite) {
-    var file = suite.getFileName().toString();
+    var file = Objects.requireNonNull(suite.getFileName()).toString();
     XdmNode report;
     try {
       report = run(compiler, suite);

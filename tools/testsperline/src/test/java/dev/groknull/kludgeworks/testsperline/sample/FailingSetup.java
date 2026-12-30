@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 /** A made-up test class whose {@code @BeforeAll} fails. The listener test runs it. */
 @NullMarked
-public class FailingSetup {
+class FailingSetup {
   @BeforeAll
   static void setUp() {
     throw new IllegalStateException("The setup fails");

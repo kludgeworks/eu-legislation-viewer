@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -27,7 +28,7 @@ class SparqlTermsTests {
     return SparqlTerms.queries().stream()
         .map(query ->
             DynamicTest.dynamicTest(
-                query.getFileName().toString(),
+                Objects.requireNonNull(query.getFileName()).toString(),
                 () ->
                     assertEquals(
                         List.of(),

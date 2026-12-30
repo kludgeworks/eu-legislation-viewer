@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /** A made-up test class whose source of arguments fails. The listener test runs it. */
 @NullMarked
-public class FailingArguments {
+class FailingArguments {
   static Stream<Integer> numbers() {
     throw new IllegalStateException("The arguments fail");
   }

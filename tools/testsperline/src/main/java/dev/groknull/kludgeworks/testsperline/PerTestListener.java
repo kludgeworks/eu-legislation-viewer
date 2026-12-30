@@ -61,6 +61,7 @@ public final class PerTestListener implements TestExecutionListener {
   private String session = "start";
 
   /** Gives the probes of a session. The tests give a stand-in for the agent. */
+  @FunctionalInterface
   interface Sessions {
     /** Returns the probes of the session {@code name}, resets them and starts {@code next}. */
     byte[] take(String name, String next) throws ReflectiveOperationException;

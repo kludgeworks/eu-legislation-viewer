@@ -9,7 +9,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /** A made-up test class whose first test is parametrised. The listener test runs it. */
 @NullMarked
-public class Parametrised {
+class Parametrised {
   @BeforeAll
   static void setUp() {
     Trace.hit("setup");

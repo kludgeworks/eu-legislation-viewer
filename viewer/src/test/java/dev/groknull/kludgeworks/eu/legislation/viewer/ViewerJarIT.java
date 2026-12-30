@@ -145,7 +145,7 @@ class ViewerJarIT {
     var pending =
         files.stream()
             .anyMatch(file -> {
-              var name = file.getFileName().toString();
+              var name = Objects.requireNonNull(file.getFileName()).toString();
               return !PendingMigrations.runsAs(name).equals(name);
             });
     if (pending) {
@@ -155,7 +155,10 @@ class ViewerJarIT {
                 .resolve("db/migration")
                 .resolve(migrations.relativize(file.getParent()).toString());
         Files.createDirectories(module);
-        Files.copy(file, module.resolve(PendingMigrations.runsAs(file.getFileName().toString())));
+        Files.copy(
+            file,
+            module.resolve(
+                PendingMigrations.runsAs(Objects.requireNonNull(file.getFileName()).toString())));
       }
     }
     return pending;

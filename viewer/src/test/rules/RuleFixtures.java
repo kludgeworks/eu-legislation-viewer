@@ -12,6 +12,7 @@ final class RuleFixtures {
   private RuleFixtures() {}
 
   /** A rule: a record of its facts with one answer. */
+  @FunctionalInterface
   interface Rule<A> {
     A answer();
   }

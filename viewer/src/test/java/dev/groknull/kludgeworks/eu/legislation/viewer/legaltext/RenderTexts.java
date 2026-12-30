@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Renders a folder of legal texts as the viewer shows them. The texts are the {@code {CELEX}.xml}
@@ -34,7 +35,8 @@ public final class RenderTexts {
     var rendered = 0;
     try (var files = Files.list(Path.of(args[0]))) {
       for (var file : files.filter(f -> f.toString().endsWith(".xml")).sorted().toList()) {
-        var celex = file.getFileName().toString().replaceFirst("\\.xml$", "");
+        var celex =
+            Objects.requireNonNull(file.getFileName()).toString().replaceFirst("\\.xml$", "");
         var text = LegalTexts.stored(LegalTexts.parse(file));
         var body = LegalTextApi.legalHtml(List.of(text), LegalImages.none(), false);
         var page = Files.createDirectories(out.resolve(celex).resolve(args[2]));

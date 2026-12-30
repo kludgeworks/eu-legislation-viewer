@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Objects;
 
 /** Rule records and their features for {@link RuleDocsTest}: each record but two has one fault. */
 final class DocFixtures {
@@ -301,7 +302,7 @@ final class DocFixtures {
             "rules/fixture/sizes.feature", SIZES);
     for (var each : files.entrySet()) {
       var path = root.resolve(each.getKey());
-      Files.createDirectories(path.getParent());
+      Files.createDirectories(Objects.requireNonNull(path.getParent()));
       Files.writeString(path, each.getValue());
     }
   }

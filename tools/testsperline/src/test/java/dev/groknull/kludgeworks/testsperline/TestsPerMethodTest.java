@@ -170,9 +170,9 @@ class TestsPerMethodTest {
     private final byte[] bytes;
 
     OneClassLoader(String name, byte[] bytes) {
-      super(TestsPerMethodTest.class.getClassLoader());
+      super(Thread.currentThread().getContextClassLoader());
       this.name = name;
-      this.bytes = bytes;
+      this.bytes = bytes.clone();
     }
 
     @Override

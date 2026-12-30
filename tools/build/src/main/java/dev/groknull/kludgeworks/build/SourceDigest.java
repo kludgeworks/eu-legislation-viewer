@@ -9,6 +9,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.Objects;
 
 /**
  * Writes a Java class that gives the SHA-256 of some source files: a version of what they do, which
@@ -35,7 +36,8 @@ public final class SourceDigest {
     var files = Arrays.stream(args, 3, args.length).sorted().map(Path::of).toList();
     var sha = MessageDigest.getInstance("SHA-256");
     for (var file : files) {
-      sha.update(file.getFileName().toString().getBytes(StandardCharsets.UTF_8));
+      sha.update(
+          Objects.requireNonNull(file.getFileName()).toString().getBytes(StandardCharsets.UTF_8));
       sha.update((byte) 0);
       sha.update(Files.readAllBytes(file));
       sha.update((byte) 0);

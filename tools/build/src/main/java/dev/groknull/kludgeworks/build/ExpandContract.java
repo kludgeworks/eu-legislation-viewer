@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
@@ -120,7 +121,7 @@ public final class ExpandContract {
     for (var module : modules) {
       try (Stream<Path> files = Files.list(module)) {
         for (var file : files.toList()) {
-          var released = RELEASED.matcher(file.getFileName().toString());
+          var released = RELEASED.matcher(Objects.requireNonNull(file.getFileName()).toString());
           if (released.matches()) {
             var version =
                 List.of(
@@ -255,12 +256,18 @@ public final class ExpandContract {
       try (Stream<Path> files = Files.list(module)) {
         for (var file :
             files
-                .filter(f -> PENDING.matcher(f.getFileName().toString()).matches())
+                .filter(f ->
+                    PENDING.matcher(Objects.requireNonNull(f.getFileName()).toString()).matches())
                 .sorted()
                 .toList()) {
           var matcher = BREAKING.matcher(Files.readString(file));
           while (matcher.find()) {
-            reasons.add(module.getFileName() + "/" + file.getFileName() + ": " + matcher.group(1));
+            reasons.add(
+                module.getFileName()
+                    + "/"
+                    + Objects.requireNonNull(file.getFileName())
+                    + ": "
+                    + matcher.group(1));
           }
         }
       }

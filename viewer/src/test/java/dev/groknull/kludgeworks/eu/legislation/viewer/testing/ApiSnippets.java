@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.extension.AfterEachCallback;
@@ -197,7 +198,7 @@ public final class ApiSnippets implements BeforeEachCallback, AfterEachCallback 
       example.put("body", body.isEmpty() ? null : body);
       example.put("curl", "curl " + request.get("url") + " " + request.get("options"));
       var file = OUTPUT.resolve(operation.getName()).resolve("example.json");
-      Files.createDirectories(file.getParent());
+      Files.createDirectories(Objects.requireNonNull(file.getParent()));
       Files.writeString(file, JSON.writeValueAsString(example) + "\n", StandardCharsets.UTF_8);
     }
   }
