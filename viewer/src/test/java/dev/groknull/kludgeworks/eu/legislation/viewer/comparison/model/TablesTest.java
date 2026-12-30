@@ -186,7 +186,7 @@ class TablesTest {
     assertThat(cell.change()).isEqualTo(CellChange.CELL);
     var inner =
         descendants(diffed.edited().element()).stream()
-            .filter(element -> element.name().equals("table"))
+            .filter(element -> "table".equals(element.name()))
             .toList();
     assertThat(inner).hasSize(1);
     assertThat(descendants(inner.getFirst()))
@@ -211,8 +211,8 @@ class TablesTest {
             .findFirst()
             .orElseThrow();
     return point.children().stream()
-        .filter(element -> element.name().equals("table"))
-        .filter(table -> descendants(table).stream().anyMatch(each -> each.name().equals("table")))
+        .filter(element -> "table".equals(element.name()))
+        .filter(table -> descendants(table).stream().anyMatch(each -> "table".equals(each.name())))
         .findFirst()
         .orElseThrow();
   }

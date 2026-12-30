@@ -432,7 +432,7 @@ class AttributedTest {
 
     var line =
         attributed.cells().stream()
-            .filter(each -> each.cellId().equals("del-t0-r2-c1"))
+            .filter(each -> "del-t0-r2-c1".equals(each.cellId()))
             .findFirst()
             .orElseThrow();
     assertThat(line.made().attribution().acts())

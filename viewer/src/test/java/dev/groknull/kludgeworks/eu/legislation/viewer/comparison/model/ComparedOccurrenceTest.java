@@ -43,7 +43,7 @@ class ComparedOccurrenceTest {
     assertThat(RULES.sameActsOneDifference(one)).isTrue();
     var shown = ShownOccurrence.of(one, true);
     assertThat(descendants(shown))
-        .filteredOn(each -> each.name().equals("occurrence"))
+        .filteredOn(each -> "occurrence".equals(each.name()))
         .extracting(each -> each.attribute("eId"))
         .containsExactly("1/a", "1/b");
     assertThat(said(shown)).contains("[+New]", "[+new]", "[-old]").containsPattern("\\[-[^]]*gone");

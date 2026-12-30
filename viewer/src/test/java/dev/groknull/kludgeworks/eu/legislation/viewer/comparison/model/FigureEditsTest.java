@@ -52,7 +52,7 @@ class FigureEditsTest {
     assertThat(BuiltTexts.said(delFigure)).contains("Diagram 1");
     assertThat(
             descendants(delFigure).stream()
-                .filter(el -> el.name().equals("caption"))
+                .filter(el -> "caption".equals(el.name()))
                 .map(BuiltTexts::said))
         .containsExactly("Diagram 1");
     assertThat(edited.children().get(1).name()).isEqualTo("diff:ins");
@@ -61,7 +61,7 @@ class FigureEditsTest {
     assertThat(insFigure.attribute("src")).isEqualTo("new.tif");
     assertThat(
             descendants(insFigure).stream()
-                .filter(el -> el.name().equals("caption"))
+                .filter(el -> "caption".equals(el.name()))
                 .map(BuiltTexts::said))
         .containsExactly("Diagram 2");
   }
@@ -116,8 +116,8 @@ class FigureEditsTest {
     var figure = edited.children().getFirst();
     assertThat(figure.name()).isEqualTo("figure");
     assertThat(figure.attribute("src")).isEqualTo("same.tif");
-    var dels = descendants(figure).stream().filter(el -> el.name().equals("diff:del")).toList();
-    var inss = descendants(figure).stream().filter(el -> el.name().equals("diff:ins")).toList();
+    var dels = descendants(figure).stream().filter(el -> "diff:del".equals(el.name())).toList();
+    var inss = descendants(figure).stream().filter(el -> "diff:ins".equals(el.name())).toList();
     assertThat(dels).hasSize(1);
     assertThat(inss).hasSize(1);
     assertThat(dels.getFirst().children().getFirst().attribute("v")).isEqualTo("1");

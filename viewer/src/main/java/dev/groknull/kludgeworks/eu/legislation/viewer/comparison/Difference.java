@@ -225,12 +225,12 @@ public record Difference(
 
     private static long occurrences(Element element) {
       return element.children().stream()
-          .mapToLong(child -> (child.name().equals("occurrence") ? 1 : 0) + occurrences(child))
+          .mapToLong(child -> ("occurrence".equals(child.name()) ? 1 : 0) + occurrences(child))
           .sum();
     }
 
     private static long words(Element element) {
-      var text = element.name().equals("t") ? element.attribute("v") : null;
+      var text = "t".equals(element.name()) ? element.attribute("v") : null;
       var own = text == null || text.isBlank() ? 0 : text.strip().split("\\s+").length;
       return own + element.children().stream().mapToLong(Whole::words).sum();
     }

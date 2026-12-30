@@ -244,7 +244,7 @@ class DifferSamplesTest {
       Element element, String without, String occurrence, Map<String, StringBuilder> said) {
     var name = element.name();
     if (name.equals(without)
-        || name.equals("footnotes")
+        || "footnotes".equals(name)
         || ComparisonServices.get(WordsOfAText.class).keptDeletion(element)) {
       return;
     }
@@ -256,7 +256,7 @@ class DifferSamplesTest {
       return;
     }
     // Wording reads a quote as its opening mark, what is in it, and its closing mark.
-    var quote = name.equals("quote");
+    var quote = "quote".equals(name);
     words.append(quote ? mark(element, "startQuote") : WORDING.matched(leaf(element)));
     element.children().forEach(child -> read(child, without, in, said));
     if (quote) {

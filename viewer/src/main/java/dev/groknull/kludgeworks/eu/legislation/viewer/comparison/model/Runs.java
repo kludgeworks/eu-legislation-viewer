@@ -127,8 +127,8 @@ final class Runs implements Wording.Sink {
     for (var piece : pieces) {
       var last = joined.isEmpty() ? null : joined.getLast();
       if (last != null
-          && last.name().equals("t")
-          && piece.name().equals("t")
+          && "t".equals(last.name())
+          && "t".equals(piece.name())
           && others(last).equals(others(piece))) {
         joined.set(joined.size() - 1, text(last, last.attribute("v") + piece.attribute("v")));
       } else {

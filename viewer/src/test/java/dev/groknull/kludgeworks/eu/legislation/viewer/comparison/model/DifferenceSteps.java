@@ -150,9 +150,9 @@ public class DifferenceSteps {
     for (var i = 0; i + 1 < runs.size(); i++) {
       var run = runs.get(i);
       var next = runs.get(i + 1);
-      if (run.mark().equals(DELETED)
+      if (DELETED.equals(run.mark())
           && said(run.text()).equals(said(before))
-          && next.mark().equals(INSERTED)
+          && INSERTED.equals(next.mark())
           && said(next.text()).startsWith(said(inserted))) {
         found = true;
         break;
@@ -165,7 +165,7 @@ public class DifferenceSteps {
 
   @Then("it {word} all its words")
   public void allWords(String how) {
-    var mark = how.equals("inserts") ? INSERTED : DELETED;
+    var mark = "inserts".equals(how) ? INSERTED : DELETED;
     var runs = runs(difference().shown());
     assertThat(runs)
         .filteredOn(run -> run.text().codePoints().anyMatch(Character::isLetterOrDigit))
@@ -183,7 +183,7 @@ public class DifferenceSteps {
   public void footnotes() {
     var footnotes =
         difference().shown().children().stream()
-            .filter(child -> child.name().equals("footnotes"))
+            .filter(child -> "footnotes".equals(child.name()))
             .toList();
     assertThat(footnotes).as("the footnotes under it").hasSize(1);
     assertThat(runs(footnotes.getFirst()))
@@ -195,7 +195,7 @@ public class DifferenceSteps {
   public void footnoteWhole(int marker, String how) {
     assertThat(footnote(marker).attribute("diff"))
         .as("footnote %d", marker)
-        .isEqualTo(how.equals("inserted") ? "ins" : "del");
+        .isEqualTo("inserted".equals(how) ? "ins" : "del");
   }
 
   @Then("it shows footnote {int} below it with its edits, not inserted or deleted whole")
@@ -218,7 +218,7 @@ public class DifferenceSteps {
   /** Returns the footnote with {@code marker} that the difference shows below it. */
   private Element footnote(int marker) {
     return difference().shown().children().stream()
-        .filter(child -> child.name().equals("footnotes"))
+        .filter(child -> "footnotes".equals(child.name()))
         .flatMap(footnotes -> footnotes.children().stream())
         .filter(child -> String.valueOf(marker).equals(child.attribute("marker")))
         .findFirst()
@@ -230,9 +230,9 @@ public class DifferenceSteps {
    */
   private Element reference(int marker) {
     return difference().shown().children().stream()
-        .filter(child -> !child.name().equals("footnotes"))
+        .filter(child -> !"footnotes".equals(child.name()))
         .flatMap(child -> descendants(child).stream())
-        .filter(each -> each.name().equals("footnoteRef"))
+        .filter(each -> "footnoteRef".equals(each.name()))
         .filter(each -> String.valueOf(marker).equals(each.attribute("marker")))
         .findFirst()
         .orElseThrow(() -> new AssertionError("No reference to footnote " + marker));
@@ -508,7 +508,7 @@ public class DifferenceSteps {
         Objects.requireNonNull(laterArticle, "no later article"));
     difference =
         compared().differences().stream()
-            .filter(each -> each.eId().equals("art_1"))
+            .filter(each -> "art_1".equals(each.eId()))
             .findFirst()
             .orElseThrow(() -> new AssertionError("No difference at art_1"));
   }
@@ -680,15 +680,15 @@ public class DifferenceSteps {
       return false;
     }
     var child = element.children().getFirst();
-    return (child.name().equals("figure") || child.name().equals("img"))
+    return ("figure".equals(child.name()) || "img".equals(child.name()))
         && src.equals(child.attribute("src"));
   }
 
   private static boolean keptImage(Element element, String src) {
-    if (element.name().equals(Edits.DELETED) || element.name().equals(Edits.INSERTED)) {
+    if (Edits.DELETED.equals(element.name()) || Edits.INSERTED.equals(element.name())) {
       return false;
     }
-    if ((element.name().equals("figure") || element.name().equals("img"))
+    if (("figure".equals(element.name()) || "img".equals(element.name()))
         && src.equals(element.attribute("src"))) {
       return true;
     }
@@ -762,8 +762,8 @@ public class DifferenceSteps {
 
   private static void walk(Element element, String mark, List<Run> runs) {
     var name = element.name();
-    var at = name.equals(Edits.INSERTED) ? INSERTED : name.equals(Edits.DELETED) ? DELETED : mark;
-    if (name.equals("footnotes") && mark.isEmpty() && !runs.isEmpty()) {
+    var at = Edits.INSERTED.equals(name) ? INSERTED : Edits.DELETED.equals(name) ? DELETED : mark;
+    if ("footnotes".equals(name) && mark.isEmpty() && !runs.isEmpty()) {
       // The footnotes stand under the occurrence: their words are not next to its own words.
       runs.add(new Run("", "\n"));
     }
@@ -800,9 +800,9 @@ public class DifferenceSteps {
    */
   private static int wholeFormulas(Element element) {
     var found = 0;
-    if (element.name().equals(Edits.INSERTED)
+    if (Edits.INSERTED.equals(element.name())
         && element.children().size() == 1
-        && element.children().getFirst().name().equals("math")) {
+        && "math".equals(element.children().getFirst().name())) {
       found++;
     }
     for (var child : element.children()) {
