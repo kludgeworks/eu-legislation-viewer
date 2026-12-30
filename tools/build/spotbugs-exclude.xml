@@ -154,12 +154,15 @@
 
   <!--
     CE (Class Envy): CompareView.Card builds card view data from Act models, and JooqChangeStore
-    writes a WaitingRefresh into its row.
+    writes a WaitingRefresh into its row. TextOccurrencesTest asserts on what another class finds,
+    and comparison.model.Types builds a Difference: CE is false for both.
   -->
   <Match>
     <Or>
       <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.web.view.CompareView$Card" />
       <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.infra.JooqChangeStore" />
+      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TextOccurrencesTest" />
+      <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.comparison.model.Types" />
     </Or>
     <Bug code="CE" />
   </Match>

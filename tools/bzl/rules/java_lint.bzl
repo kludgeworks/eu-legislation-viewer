@@ -45,12 +45,21 @@ def _spotbugs(ctx, name, java):
     args = ctx.actions.args()
     args.add_all(["-textui", "-effort:default", "-exclude", ctx.file._spotbugs_exclude])
     args.add_joined("-pluginList", ctx.files._spotbugs_plugins, join_with = ":")
+    listed = ctx.actions.declare_file(name + ".spotbugs-classpath")
+    classpath = ctx.actions.args()
+    classpath.set_param_file_format("multiline")
+    classpath.add_all(java.transitive_runtime_jars)
+    ctx.actions.write(listed, classpath)
+    args.add("-auxclasspathFromFile", listed)
     args.add_all(_own_jars(java))
     ctx.actions.run_shell(
         # SpotBugs also ends with 0 when it cannot read the filter or a class. Only its log says so.
         command = '"$@" > "{0}" 2> "{0}.err" && [ ! -s "{0}" ] && ! grep -q "errors occurred during analysis" "{0}.err" || {{ cat "{0}.err" "{0}" >&2; exit 1; }}'.format(report.path),
         arguments = [ctx.executable._spotbugs.path, args],
-        inputs = _own_jars(java) + [ctx.file._spotbugs_exclude] + ctx.files._spotbugs_plugins,
+        inputs = depset(
+            _own_jars(java) + [listed, ctx.file._spotbugs_exclude] + ctx.files._spotbugs_plugins,
+            transitive = [java.transitive_runtime_jars],
+        ),
         tools = [ctx.attr._spotbugs[DefaultInfo].files_to_run],
         outputs = [report],
         mnemonic = "SpotBugs",

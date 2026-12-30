@@ -170,7 +170,10 @@ final class ModuleCode {
   private String key(IClassCoverage type, IMethodCoverage method) {
     var arguments =
         Arrays.stream(Type.getArgumentTypes(method.getDesc()))
-            .map(t -> t.getClassName().substring(t.getClassName().lastIndexOf('.') + 1))
+            .map(t -> {
+              var className = t.getClassName();
+              return className.substring(className.lastIndexOf('.') + 1);
+            })
             .collect(Collectors.joining(","));
     return type.getName().substring(prefix.length())
         + "."

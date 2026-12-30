@@ -75,7 +75,8 @@ public final class Encoder {
 
   private static void write(XdmNode el, JsonGenerator json) {
     json.writeStartArray();
-    json.writeString(LegalText.elementName(el.getNodeName()));
+    var name = LegalText.elementName(el.getNodeName());
+    json.writeString(name);
     var attributes = new TreeMap<String, String>();
     el.axisIterator(Axis.ATTRIBUTE)
         .forEachRemaining(
@@ -93,9 +94,9 @@ public final class Encoder {
     } else {
       var text = new StringBuilder();
       for (var child : el.children()) {
-        if (child.getNodeKind() != XdmNodeKind.TEXT) {
-          throw new IllegalArgumentException(
-              "A " + child.getNodeKind() + " in " + LegalText.elementName(el.getNodeName()));
+        var kind = child.getNodeKind();
+        if (kind != XdmNodeKind.TEXT) {
+          throw new IllegalArgumentException("A " + kind + " in " + name);
         }
         text.append(child.getStringValue());
       }
