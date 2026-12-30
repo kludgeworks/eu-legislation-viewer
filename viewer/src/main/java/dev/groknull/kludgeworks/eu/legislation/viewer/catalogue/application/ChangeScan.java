@@ -78,6 +78,8 @@ class ChangeScan {
    *
    * @return the acts it had read again, or none if it did not scan
    */
+  // A scan that Cellar fails in any way is logged, and the next tick scans again.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   List<ActIdentifier> scan() {
     // A little less than the interval, so that the next tick of the instance that scanned claims
     // the next scan.

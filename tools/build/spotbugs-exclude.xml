@@ -32,11 +32,33 @@
     <Bug code="OCP" />
   </Match>
 
-  <!--
-    EI / EI2 (Exposing Internal Representation): SpotBugs flags records and domain value objects holding
-    byte[] or collections. Value objects (TextStore.Kept with its digest) and records are treated as immutable representations.
-  -->
+  <!-- A future is handed on to be waited for: a copy would not be the one that completes. -->
   <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.NamedActs$Running" />
+    <Bug code="EI,EI2" />
+  </Match>
+  <!-- TheHistory is an injected collaborator, shared by design and not a value to copy. -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.application.HistoryService" />
+    <Bug code="EI2" />
+  </Match>
+  <!-- Image bytes are handed on to be stored or served: a copy would double each image in memory. -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.image.Images$Rendition" />
+    <Bug code="EI,EI2" />
+  </Match>
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.image.application.ImageRenderer$Rendered" />
+    <Bug code="EI,EI2" />
+  </Match>
+  <!-- A digest is the value itself: it is only compared, and no caller writes to it. -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.content.application.TextStore$Kept" />
+    <Bug code="EI,EI2" />
+  </Match>
+  <!-- TheHistory is an injected service that the steps share: it is not a value to copy. -->
+  <Match>
+    <Class name="dev.groknull.kludgeworks.eu.legislation.viewer.catalogue.TheAct" />
     <Bug code="EI,EI2" />
   </Match>
 

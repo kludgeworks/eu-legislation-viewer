@@ -76,6 +76,8 @@ public class Sparql {
   }
 
   /** Labels the outbound HTTP span with a stable query-template name when one is available. */
+  // Whatever the executor throws must complete the future, or its callers wait for ever.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public CompletableFuture<SparqlResult> answer(String query, @Nullable String templateName) {
     var mine = new CompletableFuture<SparqlResult>();
     var theirs = running.putIfAbsent(query, mine);

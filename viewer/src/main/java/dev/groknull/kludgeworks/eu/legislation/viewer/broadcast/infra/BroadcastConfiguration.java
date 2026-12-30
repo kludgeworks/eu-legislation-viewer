@@ -96,6 +96,8 @@ class BroadcastConfiguration {
       return configuration.supports(event);
     }
 
+    // Any failure of the transport fails the future, so that the publication stays incomplete.
+    @SuppressWarnings("PMD.AvoidCatchingGenericException")
     @ApplicationModuleListener(propagation = Propagation.SUPPORTS)
     CompletableFuture<?> externalize(Object event) {
       try {
@@ -148,6 +150,8 @@ class BroadcastConfiguration {
    * even before its first read. Reading from the latest entry, {@code $}, would miss these. If
    * Valkey cannot tell the last entry, it reads from the latest.
    */
+  // A stream whose last entry cannot be told, for whatever reason, is still read.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private static ReadOffset after(StringRedisTemplate redis, String stream) {
     try {
       var last =

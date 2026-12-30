@@ -32,6 +32,8 @@ class StreamReader implements StreamListener<String, MapRecord<String, String, S
     this.events = events;
   }
 
+  // An entry that cannot be read is skipped: the stream goes on with the next one.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   @Override
   public void onMessage(MapRecord<String, String, String> entry) {
     var name = entry.getValue().get(StreamTransport.TYPE);

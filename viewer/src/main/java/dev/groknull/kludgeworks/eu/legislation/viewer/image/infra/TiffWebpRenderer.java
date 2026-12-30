@@ -89,6 +89,8 @@ class TiffWebpRenderer implements ImageRenderer {
     }
   }
 
+  // An image must still show when only its resolution cannot be read.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private static Resolution readResolution(ImageReader reader) {
     try {
       var metadata = reader.getImageMetadata(0);
@@ -102,7 +104,7 @@ class TiffWebpRenderer implements ImageRenderer {
       var either = horizontal != null ? horizontal : vertical;
       return new Resolution(
           horizontal != null ? horizontal : either, vertical != null ? vertical : either);
-    } catch (IOException | IllegalArgumentException | IndexOutOfBoundsException e) {
+    } catch (IOException | RuntimeException e) {
       LOG.warn("No resolution read from a TIFF image, so its preview is not scaled by DPI", e);
       return new Resolution(null, null);
     }

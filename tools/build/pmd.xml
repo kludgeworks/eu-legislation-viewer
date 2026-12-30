@@ -29,8 +29,6 @@
   <rule ref="category/java/errorprone.xml">
     <!-- In Java records and modern accessors, field names intentionally match accessor method names -->
     <exclude name="AvoidFieldNameMatchingMethodName" />
-    <!-- In service and job boundaries, catching RuntimeException to wrap or report unhandled failures is intentional -->
-    <exclude name="AvoidCatchingGenericException" />
     <!-- Exception classes are never serialized across JVMs; Picnic Error Prone discourages serialVersionUID -->
     <exclude name="MissingSerialVersionUID" />
   </rule>
@@ -57,6 +55,12 @@
   <rule ref="category/java/multithreading.xml/UseConcurrentHashMap">
     <properties>
       <property name="violationSuppressXPath" value=".[ancestor-or-self::LocalVariableDeclaration or not(ancestor::ClassDeclaration[1]/ModifierList/Annotation[@SimpleName=('Service','Component','Repository','Controller','RestController','Configuration')])]" />
+    </properties>
+  </rule>
+  <!-- A catch that throws again. -->
+  <rule ref="category/java/errorprone.xml/AvoidCatchingGenericException">
+    <properties>
+      <property name="violationSuppressXPath" value=".[ancestor-or-self::CatchClause[1]/Block/ThrowStatement]" />
     </properties>
   </rule>
   <rule ref="category/java/errorprone.xml/AssignmentInOperand">

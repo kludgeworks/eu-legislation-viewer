@@ -107,6 +107,8 @@ public record ErrorProneFix(Path root, List<String> paths) {
     }
   }
 
+  // The end of the tool: every failure is reported and becomes its exit status.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   public static void main(String[] args) {
     int status;
     try {
@@ -251,6 +253,8 @@ public record ErrorProneFix(Path root, List<String> paths) {
   }
 
   /** Applies the fixes, then formats the changed files, also when a pass fails. */
+  // The formatter's failure, of any kind, must not hide the failure of the fixes.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   private void fixAndFormat(Set<String> checks, List<String> targets)
       throws IOException, InterruptedException {
     Set<String> changed = new TreeSet<>();

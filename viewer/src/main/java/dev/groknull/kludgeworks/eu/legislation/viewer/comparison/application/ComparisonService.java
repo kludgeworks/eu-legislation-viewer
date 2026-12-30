@@ -202,6 +202,8 @@ class ComparisonService implements Comparisons {
    * them. Then the work is joined by the key of the kept comparison, so a request after a change to
    * the replacements does not wait for the work with the old ones.
    */
+  // Whatever the executor throws must complete the future, or its callers wait for ever.
+  @SuppressWarnings("PMD.AvoidCatchingGenericException")
   CompletableFuture<Optional<Comparison>> comparing(TextId from, TextId to) {
     var key = new Asked(from, to, replaced.revision());
     var lookup = new CompletableFuture<Set<Replaced>>();
