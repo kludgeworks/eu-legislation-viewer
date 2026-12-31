@@ -113,10 +113,6 @@ local linters = new Mapping<String, Step> {
     check =
       "out=$(nu-lint check --format compact {{files}}); echo \"$out\"; ! printf '%s\\n' \"$out\" | grep -qE ': (error|warning)\\('"
   }
-  ["node_types"] = new Step {
-    glob = List("mise.toml", "viewer/package.json")
-    check = "mise run lint:node-types"
-  }
   ["flyway_migrations"] = new Step {
     glob = migrations
     check = "mise run lint:db-migrations {{files}}"

@@ -41,8 +41,11 @@ description = "Pin the Maven dependencies after changing them in MODULE.bazel"
 run = "REPIN=1 bazel run @maven//:pin && REPIN=1 bazel run @pmd_maven//:pin"
 
 ["deps:plugin"]
-description = "Link the mise plugin that upgrades the Bazel and Maven pins (tools/mise-plugins/bazel-deps)"
-run = "mise plugins link --force bazel-deps tools/mise-plugins/bazel-deps"
+description = "Link the mise plugins of mise deps upgrade: bazel-deps (Bazel and Maven pins) and types-node (@types/node)"
+run = [
+  "mise plugins link --force bazel-deps tools/mise-plugins/bazel-deps",
+  "mise plugins link --force types-node tools/mise-plugins/types-node",
+]
 
 ["deps:vale-grammars"]
 description = "Install the grammars with which Vale finds code comments and the prose of the API documentation in Kotlin"
