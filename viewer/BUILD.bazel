@@ -287,6 +287,17 @@ js_library(
 
 TEST = "src/test/java/dev/kludgeworks/eulaw/"
 
+# The code that reads legal texts. LegalTextNamesTest finds the names that it writes as strings.
+filegroup(
+    name = "legal-text-readers",
+    testonly = True,
+    srcs = glob([
+        JAVA + "%s/*.java" % package
+        for package in COMPARISON_PACKAGES + ["legaltext"]
+        if not package.endswith("infra") and package != "rules"
+    ]) + glob(["src/main/kotlin/dev/kludgeworks/eulaw/legaltext/*.kt"]),
+)
+
 # The libraries that each test can use, in addition to those of the application.
 java_library(
     name = "test-libraries",
