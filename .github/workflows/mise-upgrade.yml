@@ -43,8 +43,10 @@ jobs:
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install: false
-      - name: Link the bazel-deps plugin
-        run: mise plugins link --force bazel-deps "$GITHUB_WORKSPACE/tools/mise-plugins/bazel-deps"
+      - name: Link the plugins of mise deps upgrade
+        run: |
+          mise plugins link --force bazel-deps "$GITHUB_WORKSPACE/tools/mise-plugins/bazel-deps"
+          mise plugins link --force types-node "$GITHUB_WORKSPACE/tools/mise-plugins/types-node"
       - uses: ./.github/actions/bazel
         with:
           cache-save: "false"

@@ -45,7 +45,7 @@ python.toolchain(
     python_version = "3.12",
 )
 
-# LuaJIT runs Lua 5.1, as mise does: for the tests of tools/mise-plugins/bazel-deps.
+# LuaJIT runs Lua 5.1, as mise does: for the tests of the plugins in tools/mise-plugins.
 bazel_dep(name = "luajit", version = "2.1.1794214635", dev_dependency = True)
 
 # A C toolchain for Linux: nothing here is C, but every java_test needs one to analyse (the Windows

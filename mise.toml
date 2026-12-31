@@ -42,7 +42,7 @@ shellcheck = "0.12.0"
 stylua = "2.7.0"
 "aqua:Kampfkarren/selene/light" = "0.33.0"
 # node: the major of MODULE.bazel's node.toolchain; mise.lock holds the exact version
-# @types/node in viewer/package.json and its cap in [upgrade_prs.groups.npm] follow this major: lint:node-types checks them
+# @types/node in viewer/package.json follows this major: the plugin types-node keeps it there ([deps.types-node.upgrade])
 node = "24"
 prettier = "3.10.3"
 # the page scripts' linter (hk ox_lint): its JSDoc, unicorn, import and Vitest rules are built in
@@ -94,9 +94,24 @@ minimum_release_age = "3d"
 
 # node and java are written as a major. Without bump only mise.lock moves, inside that major.
 # A new major is a change by hand, with MODULE.bazel (node.toolchain) and .bazelrc (remotejdk).
-# A new node major also changes the npm cap below and @types/node in viewer/package.json.
+# After a new node major, the group types-node moves @types/node to it.
 [upgrade_prs.groups.runtimes]
 tools = ["node", "java"]
+minimum_release_age = "3d"
+
+# @types/node, on the major of node. Link the plugin first: mise run deps:plugin
+# mise finds this provider only at the root and npm only in viewer/, so the files can overlap.
+[deps.types-node.upgrade]
+files = [
+  "mise.toml",
+  "viewer/package.json",
+  "viewer/pnpm-lock.yaml",
+  "viewer/pnpm-workspace.yaml",
+]
+plugin = "types-node"
+
+[upgrade_prs.groups.types-node]
+types-node = ["@types/node"]
 minimum_release_age = "3d"
 
 # the age of viewer/pnpm-workspace.yaml (minimumReleaseAge 4320 minutes); the two change together
@@ -106,8 +121,8 @@ npm = ["*"]
 bump = true
 breaking = "separate"
 minimum_release_age = "3d"
-# The types follow the major of node (node = "24" in [tools]).
-allowed_versions = { "@types/node" = "24.x" }
+# A group matches only the packages of its own provider: without this, npm proposes the next major.
+exclude_packages = ["@types/node"]
 
 # GitHub Actions pins, with arbitre
 [upgrade_prs.groups.actions]
