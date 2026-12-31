@@ -43,11 +43,14 @@ import org.springframework.web.client.RestClientException;
 @Component
 class EnactedDates implements CellarDates.EnactedDateLookup {
 
-  /** The Formex element of quoted provisions, which are not the act's own. */
-  private static final String QUOTED_BLOCK = "QUOT.S";
+  /** The attributes of a reference to a file, and the type of the file with the text of an act. */
+  private static final String TYPE = "TYPE";
 
-  /** The Formex element that refers to the files of an act's main publication. */
-  private static final String MAIN_PUBLICATION = "DOC.MAIN.PUB";
+  private static final String FILE = "FILE";
+  private static final String MAIN_TEXT = "DOC.XML";
+
+  /** The attribute of a date with its day. */
+  private static final String ISO = "ISO";
 
   private static final Logger LOG = LoggerFactory.getLogger(EnactedDates.class);
   private static final long MAX_XML_BYTES = 4L * 1024 * 1024;
@@ -237,17 +240,17 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
       while (reader.hasNext()) {
         int event = reader.next();
         if (event == XMLStreamConstants.START_ELEMENT
-            && MAIN_PUBLICATION.equals(reader.getLocalName())) {
+            && FormexTag.of(reader.getLocalName()) == FormexTag.DOC_MAIN_PUB) {
           inMainPub = true;
         } else if (event == XMLStreamConstants.END_ELEMENT
-            && MAIN_PUBLICATION.equals(reader.getLocalName())) {
+            && FormexTag.of(reader.getLocalName()) == FormexTag.DOC_MAIN_PUB) {
           inMainPub = false;
         } else if (event == XMLStreamConstants.START_ELEMENT
             && inMainPub
-            && "REF.PHYS".equals(reader.getLocalName())) {
-          var type = reader.getAttributeValue(null, "TYPE");
-          var file = reader.getAttributeValue(null, "FILE");
-          if (file != null && "DOC.XML".equals(type)) {
+            && FormexTag.of(reader.getLocalName()) == FormexTag.REF_PHYS) {
+          var type = reader.getAttributeValue(null, TYPE);
+          var file = reader.getAttributeValue(null, FILE);
+          if (file != null && MAIN_TEXT.equals(type)) {
             return Optional.of(file);
           }
         }
@@ -293,29 +296,29 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
     private final List<Paragraph> paragraphs = new ArrayList<>();
 
     void onStart(XMLStreamReader reader) {
-      var name = reader.getLocalName();
-      if (QUOTED_BLOCK.equals(name)) {
+      var tag = FormexTag.of(reader.getLocalName());
+      if (tag == FormexTag.QUOT_S) {
         quotDepth++;
         return;
       }
       if (quotDepth > 0) {
         return;
       }
-      switch (name) {
-        case "ENACTING.TERMS" -> inEnactingTerms = true;
-        case "ARTICLE" -> {
+      switch (tag) {
+        case ENACTING_TERMS -> inEnactingTerms = true;
+        case ARTICLE -> {
           if (inEnactingTerms) {
             inArticle = true;
             articleNumberParts.clear();
             paragraphs.clear();
           }
         }
-        case "TI.ART" -> inTitle = inArticle;
-        case "PARAG" -> startParagraph();
-        case "NO.PARAG" -> inParagraphNo = inParagraph;
-        case "ALINEA" -> startAlinea();
-        case "DATE" -> recordDate(reader.getAttributeValue(null, "ISO"));
-        default -> {}
+        case TI_ART -> inTitle = inArticle;
+        case PARAG -> startParagraph();
+        case NO_PARAG -> inParagraphNo = inParagraph;
+        case ALINEA -> startAlinea();
+        case DATE -> recordDate(reader.getAttributeValue(null, ISO));
+        case null, default -> {}
       }
     }
 
@@ -365,7 +368,8 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
     }
 
     void onEnd(String name) {
-      if (QUOTED_BLOCK.equals(name)) {
+      var tag = FormexTag.of(name);
+      if (tag == FormexTag.QUOT_S) {
         if (quotDepth > 0) {
           quotDepth--;
         }
@@ -374,17 +378,17 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
       if (quotDepth > 0) {
         return;
       }
-      switch (name) {
-        case "TI.ART" -> inTitle = false;
-        case "NO.PARAG" -> inParagraphNo = false;
-        case "ALINEA" -> {
+      switch (tag) {
+        case TI_ART -> inTitle = false;
+        case NO_PARAG -> inParagraphNo = false;
+        case ALINEA -> {
           if (!inParagraph && inAlinea) {
             paragraphs.add(
                 new Paragraph(null, String.join("", sentenceParts), List.copyOf(paragraphDates)));
           }
           inAlinea = false;
         }
-        case "PARAG" -> {
+        case PARAG -> {
           if (inParagraph) {
             paragraphs.add(
                 new Paragraph(
@@ -394,7 +398,7 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
             inParagraph = false;
           }
         }
-        case "ARTICLE" -> {
+        case ARTICLE -> {
           if (inArticle) {
             articles.add(
                 new Article(
@@ -403,8 +407,8 @@ class EnactedDates implements CellarDates.EnactedDateLookup {
             inArticle = false;
           }
         }
-        case "ENACTING.TERMS" -> inEnactingTerms = false;
-        default -> {}
+        case ENACTING_TERMS -> inEnactingTerms = false;
+        case null, default -> {}
       }
     }
   }

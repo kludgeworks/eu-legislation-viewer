@@ -40,6 +40,11 @@ import org.springframework.web.client.RestClient;
  */
 @Component
 public class FormexFiles {
+  /** The element of a link in the list of files, and its attribute with the address. */
+  private static final String LINK = "a";
+
+  private static final String ADDRESS = "href";
+
   private static final Logger LOG = LoggerFactory.getLogger(FormexFiles.class);
   private static final Pattern CELEX = Pattern.compile("\\S+");
   private static final Pattern LANGUAGE = Pattern.compile("[A-Z]{3}");
@@ -133,8 +138,8 @@ public class FormexFiles {
       var reader = factory.createXMLStreamReader(new ByteArrayInputStream(page));
       while (reader.hasNext()) {
         if (reader.next() == XMLStreamConstants.START_ELEMENT
-            && "a".equals(reader.getLocalName())) {
-          var href = reader.getAttributeValue(null, "href");
+            && LINK.equals(reader.getLocalName())) {
+          var href = reader.getAttributeValue(null, ADDRESS);
           if (href != null && href.startsWith(prefix)) {
             var name = URLDecoder.decode(href.substring(prefix.length()), StandardCharsets.UTF_8);
             files.add(new FormexManifestation.File(name, URI.create(href), mediaType(name)));

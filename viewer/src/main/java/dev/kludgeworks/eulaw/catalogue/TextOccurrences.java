@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.catalogue;
 
+import dev.kludgeworks.eulaw.content.EIdName;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -46,7 +47,7 @@ public final class TextOccurrences {
     }
     named.forEach((segment, occurrences) -> bySegment.put(segment, List.copyOf(occurrences)));
     var annexes =
-        eIds.stream().filter(e -> e.startsWith("anx") && !e.contains("/")).distinct().toList();
+        eIds.stream().filter(e -> EIdName.ANNEX.names(e) && !e.contains("/")).distinct().toList();
     this.annex = annexes.size() == 1 ? annexes.getFirst() : null;
   }
 
@@ -75,15 +76,15 @@ public final class TextOccurrences {
     var slash = holder.lastIndexOf('/');
     var segment = holder.substring(slash + 1);
     var prefix = holder.substring(0, slash + 1);
-    if (!segment.startsWith("pnt_") || !eId.startsWith(prefix)) {
+    if (!segment.startsWith(EIdName.POINT.prefix()) || !eId.startsWith(prefix)) {
       return false;
     }
-    var number = segment.substring("pnt_".length());
+    var number = segment.substring(EIdName.POINT.prefix().length());
     var rest = eId.substring(prefix.length());
     var end = rest.indexOf('/');
     var beside = end < 0 ? rest : rest.substring(0, end);
-    return beside.startsWith("pnt_" + number + ".")
-        || beside.startsWith("level_ATTACHMENT-" + number + "-");
+    return beside.startsWith(EIdName.POINT.numbered(number + "."))
+        || beside.startsWith(EIdName.LEVEL_ATTACHMENT.numbered(number + "-"));
   }
 
   /** Returns whether the text has the occurrence {@code eId}. */
@@ -106,7 +107,7 @@ public final class TextOccurrences {
    * none, and {@code at} is a frame, returns those below {@code outer}, the occurrence that the
    * frame is in.
    */
-  public List<String> below(String at, @Nullable String outer, List<String> names, String number) {
+  public List<String> below(String at, @Nullable String outer, List<EIdName> names, String number) {
     var found = below(at, names, number);
     return found.isEmpty() && outer != null ? below(outer, names, number) : found;
   }
@@ -118,12 +119,9 @@ public final class TextOccurrences {
    * and our eIds do not always agree on the case: Cellar writes {@code IXA} and {@code C)} where
    * our eIds have {@code IXa} and {@code c}.
    */
-  private List<String> below(String at, List<String> names, String number) {
+  private List<String> below(String at, List<EIdName> names, String number) {
     var prefix = at.isEmpty() ? "" : at + "/";
-    var segments =
-        names.stream()
-            .map(name -> name + (name.startsWith("level_") ? "-" : "_") + number)
-            .toList();
+    var segments = names.stream().map(name -> name.numbered(number)).toList();
     for (var children : List.of(true, false)) {
       for (var exact : List.of(true, false)) {
         for (var segment : segments) {

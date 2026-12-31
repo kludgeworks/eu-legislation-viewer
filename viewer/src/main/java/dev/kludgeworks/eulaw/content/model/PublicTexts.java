@@ -335,7 +335,8 @@ public final class PublicTexts {
   }
 
   private static @Nullable Integer span(@Nullable String span) {
-    return span == null || "1".equals(span) ? null : Integer.valueOf(span);
+    var width = span == null ? 1 : Integer.parseInt(span);
+    return width == 1 ? null : width;
   }
 
   private Figure figure(Element figure) {

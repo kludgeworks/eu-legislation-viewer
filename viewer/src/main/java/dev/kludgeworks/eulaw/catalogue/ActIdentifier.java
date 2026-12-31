@@ -133,7 +133,7 @@ public record ActIdentifier(String celex) {
    */
   public boolean directive() {
     var matched = NUMBERED.matcher(celex);
-    return matched.matches() && "L".equals(matched.group(2));
+    return matched.matches() && CelexType.DIRECTIVE.isLetter(matched.group(2));
   }
 
   /**

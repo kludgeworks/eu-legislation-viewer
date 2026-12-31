@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.catalogue;
 
+import dev.kludgeworks.eulaw.content.EIdName;
 import dev.kludgeworks.eulaw.language.Language;
 import java.net.URI;
 import java.util.Locale;
@@ -56,13 +57,13 @@ final class EurLex {
         var paragraph = matched.group(2);
         yield Optional.of(
             paragraph == null
-                ? "art_" + article
+                ? EIdName.ARTICLE.numbered(Integer.toString(article))
                 : String.format(Locale.ROOT, "%03d.%03d", article, Integer.valueOf(paragraph)));
       }
       case ANNEX ->
           number == null
-              ? Optional.of("anx_1")
-              : Optional.of(number).filter(ANNEX.asMatchPredicate()).map(each -> "anx_" + each);
+              ? Optional.of(EIdName.ANNEX.numbered("1"))
+              : Optional.of(number).filter(ANNEX.asMatchPredicate()).map(EIdName.ANNEX::numbered);
     };
   }
 

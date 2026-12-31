@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 public record APageCitesAnActByItsNumber(
     ActIdentifier act, @Nullable String number, String title, @Nullable String corrected)
     implements Rule<String> {
+  private static final String DIRECTIVE = "Directive";
 
   @Override
   public String answer() {
@@ -35,10 +36,7 @@ public record APageCitesAnActByItsNumber(
     var directiveOrDecision = directiveOrDecision();
     if (directiveOrDecision.isPresent()) {
       var found = directiveOrDecision.orElseThrow();
-      return ("Directive".equals(found.group(1)) ? "Dir. " : "Dec. ")
-          + number
-          + "/"
-          + found.group(2);
+      return (DIRECTIVE.equals(found.group(1)) ? "Dir. " : "Dec. ") + number + "/" + found.group(2);
     }
     return Objects.requireNonNullElse(number, act.celex());
   }
@@ -62,7 +60,9 @@ public record APageCitesAnActByItsNumber(
     return before2015()
         .map(each ->
             Pattern.compile(
-                    "(Directive|Decision)\\s+(?:No\\s+)?"
+                    "("
+                        + DIRECTIVE
+                        + "|Decision)\\s+(?:No\\s+)?"
                         + Pattern.quote(each)
                         + "/([A-Za-z]+(?:,\\s?[A-Za-z]+)?)",
                     Pattern.UNICODE_CHARACTER_CLASS)

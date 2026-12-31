@@ -221,7 +221,7 @@ class CellarActAssembler {
     }
     var listedEntryIntoForce =
         dates(work, "entryIntoForce").stream().filter(d -> !d.equals(UNKNOWN)).toList();
-    var inForce = row.find("inForce").filter(CellarActAssembler::isTrue).isPresent();
+    var inForce = row.find("inForce").filter(SparqlResult::isTrue).isPresent();
     var endOfValidity = new AnEndForAPart(inForce, ends(work)).answer();
     var dateOfDocument = row.find("dateOfDocument").map(cellarDates::day).orElse(null);
     var type = ResourceType.ofUri(types.getFirst());
@@ -329,7 +329,7 @@ class CellarActAssembler {
               Version.Kind.CONSOLIDATED,
               LocalDate.parse(first.get("date")),
               first.get("version"),
-              !isTrue(first.get("pdf")),
+              !SparqlResult.isTrue(first.get("pdf")),
               integrates.stream().map(ActIdentifier::new).toList(),
               texts.keySet(),
               texts));
@@ -440,13 +440,5 @@ class CellarActAssembler {
 
   private static List<LocalDate> dates(SparqlResult result, String variable) {
     return distinct(result, variable).stream().map(LocalDate::parse).toList();
-  }
-
-  /**
-   * Reads an {@code xsd:boolean} as SPARQL JSON writes it. True is {@code "true"}, or {@code "1"}
-   * from Virtuoso.
-   */
-  private static boolean isTrue(@Nullable String value) {
-    return "true".equals(value) || "1".equals(value);
   }
 }

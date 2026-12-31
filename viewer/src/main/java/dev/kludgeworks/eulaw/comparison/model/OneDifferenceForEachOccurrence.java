@@ -9,6 +9,7 @@ import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Insertion;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Opening;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.ReadOccurrence;
 import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
+import dev.kludgeworks.eulaw.content.EIdName;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.rules.Rule;
 import java.util.ArrayList;
@@ -72,8 +73,8 @@ record OneDifferenceForEachOccurrence(
     var first = opening.first().occurrence();
     var suffix =
         later.element().attribute(OccurrenceKind.KIND_KEY) == OccurrenceKind.ARTICLE
-            ? "/unp_1"
-            : "/sub_1";
+            ? "/" + EIdName.UNNUMBERED.numbered("1")
+            : "/" + EIdName.SUBPARAGRAPH.numbered("1");
     if (opening.firstPairs()
         || first.blocks().isEmpty()
         || !first.eId().equals(later.eId() + suffix)) {

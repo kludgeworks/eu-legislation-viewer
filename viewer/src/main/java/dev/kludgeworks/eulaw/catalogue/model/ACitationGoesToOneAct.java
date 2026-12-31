@@ -27,12 +27,14 @@ public record ACitationGoesToOneAct(Citation citation, List<Citation.Candidate> 
   @Override
   public List<ActIdentifier> answer() {
     return candidates.stream()
-        .filter(each ->
-            citation.kind().isEmpty() || each.act().celex().substring(5, 6).equals(citation.kind()))
+        .filter(each -> {
+          var kind = citation.kind();
+          return kind == null || kind.isLetter(each.act().celex().substring(5, 6));
+        })
         .filter(each -> {
           var type = each.type();
-          return citation.subtype().isEmpty()
-              || (type != null && type.code().endsWith("_" + citation.subtype()));
+          var subtype = citation.subtype();
+          return subtype == null || (type != null && type.code().endsWith("_" + subtype.name()));
         })
         .sorted(
             Comparator.<Citation.Candidate, Boolean>comparing(each -> !asTyped(citation, each))

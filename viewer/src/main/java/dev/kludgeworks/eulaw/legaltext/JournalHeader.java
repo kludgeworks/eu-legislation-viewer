@@ -44,6 +44,9 @@ import org.jspecify.annotations.Nullable;
  */
 @NullMarked
 public record JournalHeader(String date, String language, String journal, String reference) {
+  /** The letter of the series for information and notices. */
+  private static final String INFORMATION = "C";
+
   private static final LocalDate NICE = LocalDate.of(2003, 2, 1);
   private static final DateTimeFormatter DATE =
       DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT);
@@ -96,7 +99,9 @@ public record JournalHeader(String date, String language, String journal, String
     if (document == null) {
       return null;
     }
-    return language.series(series) + " " + ("C".equals(series) ? "C/" + document : document);
+    return language.series(series)
+        + " "
+        + (INFORMATION.equals(series) ? series + "/" + document : document);
   }
 
   private static @Nullable Element child(@Nullable Element element, ElementName name) {

@@ -118,7 +118,7 @@ class CellarSearch implements Searches {
                         (int) Double.parseDouble(row.get("relevance"))));
         row.find("eli").flatMap(Eli::parse).ifPresent(eli -> folding.eli = eli);
         row.find("type").map(ResourceType::ofUri).ifPresent(type -> folding.type = type);
-        row.find("inForce").ifPresent(value -> folding.inForce |= isTrue(value));
+        row.find("inForce").ifPresent(value -> folding.inForce |= SparqlResult.isTrue(value));
         row.find("amends")
             .ifPresent(celex ->
                 folding.amends.putIfAbsent(
@@ -130,14 +130,6 @@ class CellarSearch implements Searches {
     } catch (IllegalArgumentException | IllegalStateException e) {
       throw new CellarException("Cellar's search answer makes no acts: " + e.getMessage(), e);
     }
-  }
-
-  /**
-   * Reads an {@code xsd:boolean} as SPARQL JSON writes it. True is {@code "true"}, or {@code "1"}
-   * from Virtuoso.
-   */
-  private static boolean isTrue(String value) {
-    return "true".equals(value) || "1".equals(value);
   }
 
   /** A match and its rank. */
