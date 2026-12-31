@@ -86,27 +86,28 @@ public class ContentStreams {
                     + maxBytes
                     + ")");
           }
-          var body = new Watched(response.getBody());
-          T read;
-          try {
-            read = reader.apply(limited(unzipped(body), uri, maxBytes));
-          } catch (RuntimeException e) {
-            if (body.failure == null) {
-              throw e;
+          try (var body = new Watched(response.getBody())) {
+            T read;
+            try {
+              read = reader.apply(limited(unzipped(body), uri, maxBytes));
+            } catch (RuntimeException e) {
+              if (body.failure == null) {
+                throw e;
+              }
+              var failure = failed(uri, body.failure);
+              failure.addSuppressed(e);
+              throw failure;
             }
-            var failure = failed(uri, body.failure);
-            failure.addSuppressed(e);
-            throw failure;
+            if (body.failure != null) {
+              throw failed(uri, body.failure);
+            }
+            LOG.debug(
+                "Read {}: {} KB in {} ms",
+                uri,
+                body.count / 1024,
+                Duration.ofNanos(System.nanoTime() - started).toMillis());
+            return read;
           }
-          if (body.failure != null) {
-            throw failed(uri, body.failure);
-          }
-          LOG.debug(
-              "Read {}: {} KB in {} ms",
-              uri,
-              body.count / 1024,
-              Duration.ofNanos(System.nanoTime() - started).toMillis());
-          return read;
         });
   }
 
