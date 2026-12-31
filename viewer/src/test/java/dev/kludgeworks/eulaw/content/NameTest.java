@@ -5,7 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import dev.kludgeworks.eulaw.content.AttributeValues.EmphasisKind;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Tests the names that the legal-text JSON has. */
 class NameTest {
@@ -54,5 +57,17 @@ class NameTest {
     assertThat(EmphasisKind.STRIKE.is("strike")).isTrue();
     assertThat(EmphasisKind.STRIKE.is(null)).isFalse();
     assertThatIllegalArgumentException().isThrownBy(() -> EmphasisKind.of("blink"));
+  }
+
+  @Test
+  void readsAnElementBackFromJson() {
+    var json = JsonMapper.shared();
+    var formula = Elements.element("m:math", Map.of("display", "block"), List.of(), "x");
+    var occurrence =
+        Elements.element(
+            "occurrence", Map.of("kind", "article", "diff:earlier", "true"), List.of(formula), "");
+
+    var written = json.writeValueAsString(occurrence);
+    assertThat(json.readValue(written, Element.class)).isEqualTo(occurrence);
   }
 }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content;
 
+import com.fasterxml.jackson.annotation.JsonKey;
+
 /**
  * The name of an attribute. The attributes of legal-text are in {@link AttributeName}, which comes
  * from the schema, so a name that legal-text does not have does not compile.
@@ -8,6 +10,7 @@ package dev.kludgeworks.eulaw.content;
 public sealed interface AttributeKey permits AttributeName, MarkAttribute, ForeignAttribute {
 
   /** Returns the name as the legal-text JSON has it, for example {@code eId}. */
+  @JsonKey
   String value();
 
   /**

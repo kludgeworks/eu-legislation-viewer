@@ -9,7 +9,10 @@ import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
 import static dev.kludgeworks.eulaw.content.ElementName.SUBHEADING;
 import static dev.kludgeworks.eulaw.content.ElementName.TAG;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -46,6 +49,22 @@ public record Element(
     if (!children.isEmpty() && !text.isEmpty()) {
       throw new IllegalArgumentException("Text beside elements in " + name);
     }
+  }
+
+  /**
+   * Reads an element that Jackson wrote, for example in a kept comparison. The attributes of MathML
+   * have no prefix, so only the name of the element tells them from the others.
+   */
+  @JsonCreator
+  static Element read(
+      @JsonProperty("name") String name,
+      @JsonProperty("attributes") Map<String, String> attributes,
+      @JsonProperty("children") List<Element> children,
+      @JsonProperty("text") String text) {
+    var of = Name.of(name);
+    var keys = new HashMap<AttributeKey, String>();
+    attributes.forEach((key, value) -> keys.put(AttributeKey.of(of, key), value));
+    return new Element(of, keys, children, text);
   }
 
   /**
