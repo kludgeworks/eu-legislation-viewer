@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.PREAMBLE;
+
 import dev.kludgeworks.eulaw.comparison.ActPage.Citation;
 import dev.kludgeworks.eulaw.comparison.Comparison.Side;
 import dev.kludgeworks.eulaw.comparison.Difference;
@@ -133,11 +135,11 @@ public final class Differ {
    * preface and its body, so the search stops there.
    */
   private static boolean preamble(Element text) {
-    if (Element.PREAMBLE.equals(text.name())) {
+    if (PREAMBLE.equals(text.name())) {
       return Occurrences.holdsOccurrences(text);
     }
     for (var child : text.children()) {
-      if (Element.PREAMBLE.equals(child.name()) && Occurrences.holdsOccurrences(child)) {
+      if (PREAMBLE.equals(child.name()) && Occurrences.holdsOccurrences(child)) {
         return true;
       }
     }
@@ -148,7 +150,7 @@ public final class Differ {
   private static Element withoutPreamble(Element element) {
     var children = new ArrayList<Element>();
     for (var child : element.children()) {
-      if (!Element.PREAMBLE.equals(child.name())) {
+      if (!PREAMBLE.equals(child.name())) {
         children.add(withoutPreamble(child));
       }
     }

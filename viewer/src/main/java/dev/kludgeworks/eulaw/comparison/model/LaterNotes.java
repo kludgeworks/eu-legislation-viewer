@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
+
 import dev.kludgeworks.eulaw.content.Element;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -59,10 +63,10 @@ final class LaterNotes {
     if (outside(element)) {
       return;
     }
-    if (Element.FOOTNOTES.equals(element.name())) {
+    if (FOOTNOTES.equals(element.name())) {
       for (var note : element.children()) {
         var eId = note.attribute("eId");
-        if (eId != null && Element.FOOTNOTE.equals(note.name())) {
+        if (eId != null && FOOTNOTE.equals(note.name())) {
           found.putIfAbsent(eId, note);
         }
       }
@@ -111,7 +115,7 @@ final class LaterNotes {
     if (outside(tree)) {
       return tree;
     }
-    var footnotes = Element.FOOTNOTES.equals(tree.name());
+    var footnotes = FOOTNOTES.equals(tree.name());
     var children = new ArrayList<Element>(tree.children().size());
     var changed = false;
     for (var child : tree.children()) {
@@ -119,7 +123,7 @@ final class LaterNotes {
       Element placed;
       if (footnotes) {
         placed =
-            Element.FOOTNOTE.equals(child.name()) && eId != null && notes.containsKey(eId)
+            FOOTNOTE.equals(child.name()) && eId != null && notes.containsKey(eId)
                 ? shown(eId)
                 : child;
       } else {
@@ -174,7 +178,7 @@ final class LaterNotes {
   }
 
   private static boolean outside(Element element) {
-    return Element.KEPT_DELETIONS.equals(element.name())
+    return DELETED.equals(element.name())
         || "diff:del".equals(element.name())
         || element.attribute(ShownOccurrence.EARLIER) != null
         || element.attribute(ShownOccurrence.NOTES) != null;

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementNames.T;
+import static dev.kludgeworks.eulaw.content.ElementNames.TABLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.TR;
+
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Modification;
 import io.soabase.recordbuilder.core.RecordBuilder;
@@ -225,13 +231,12 @@ public record Difference(
 
     private static long occurrences(Element element) {
       return element.children().stream()
-          .mapToLong(
-              child -> (Element.OCCURRENCE.equals(child.name()) ? 1 : 0) + occurrences(child))
+          .mapToLong(child -> (OCCURRENCE.equals(child.name()) ? 1 : 0) + occurrences(child))
           .sum();
     }
 
     private static long words(Element element) {
-      var text = Element.TEXT_RUN.equals(element.name()) ? element.attribute("v") : null;
+      var text = T.equals(element.name()) ? element.attribute("v") : null;
       var own = text == null || text.isBlank() ? 0 : text.strip().split("\\s+").length;
       return own + element.children().stream().mapToLong(Whole::words).sum();
     }
@@ -440,7 +445,7 @@ public record Difference(
   }
 
   private static boolean hasEditOutsideTable(Element element) {
-    if (Element.TABLE.equals(element.name())) {
+    if (TABLE.equals(element.name())) {
       // The rows of a table have lines of their own. Its caption is words of the occurrence.
       return element.children().stream()
           .filter(child -> !isRows(child))
@@ -460,6 +465,6 @@ public record Difference(
 
   /** Returns whether {@code element} is a row or a group of rows of a table. */
   public static boolean isRows(Element element) {
-    return Element.TABLE_ROW.equals(element.name()) || Element.ROW_GROUP.equals(element.name());
+    return TR.equals(element.name()) || ROW_GROUP.equals(element.name());
   }
 }

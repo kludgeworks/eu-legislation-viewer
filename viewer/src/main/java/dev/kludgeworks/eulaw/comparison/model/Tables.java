@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+import static dev.kludgeworks.eulaw.content.ElementNames.TR;
+
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.CellChange;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
@@ -160,9 +166,9 @@ final class Tables {
   private static Element mapRows(Element container, Function<Element, Element> transformRow) {
     var out = new ArrayList<Element>(container.children().size());
     for (var child : container.children()) {
-      if (Element.TABLE_ROW.equals(child.name())) {
+      if (TR.equals(child.name())) {
         out.add(transformRow.apply(child));
-      } else if (Element.ROW_GROUP.equals(child.name())) {
+      } else if (ROW_GROUP.equals(child.name())) {
         out.add(mapRows(child, transformRow));
       } else {
         out.add(child);
@@ -198,9 +204,9 @@ final class Tables {
       for (int a = 0; a <= after.size(); a++) {
         for (var _ : byAt.deletes.getOrDefault(a, List.of())) {
           var was = before.get(b++);
-          if (Element.TABLE_ROW.equals(was.name())) {
+          if (TR.equals(was.name())) {
             shown.delete(a, deletedRow(was));
-          } else if (Element.ROW_GROUP.equals(was.name())) {
+          } else if (ROW_GROUP.equals(was.name())) {
             shown.delete(a, deletedRowGroup(was));
           } else if (!words.keptDeletion(was)) {
             shown.delete(a, edits.shown(was, null));
@@ -213,18 +219,18 @@ final class Tables {
         var ch = byAt.changes.get(a);
         var ins = byAt.inserts.get(a);
         if (ins != null) {
-          if (Element.TABLE_ROW.equals(is.name())) {
+          if (TR.equals(is.name())) {
             shown.replace(a, insertedRow(is));
-          } else if (Element.ROW_GROUP.equals(is.name())) {
+          } else if (ROW_GROUP.equals(is.name())) {
             shown.replace(a, insertedRowGroup(is));
           } else {
             shown.replace(a, edits.shown(null, is));
           }
         } else if (ch != null) {
           var was = before.get(b++);
-          if (Element.TABLE_ROW.equals(was.name()) && Element.TABLE_ROW.equals(is.name())) {
+          if (TR.equals(was.name()) && TR.equals(is.name())) {
             shown.replace(a, changedRow(was, is));
-          } else if (Element.ROW_GROUP.equals(was.name()) && Element.ROW_GROUP.equals(is.name())) {
+          } else if (ROW_GROUP.equals(was.name()) && ROW_GROUP.equals(is.name())) {
             shown.replace(a, diffContainer(was, is));
           } else {
             shown.delete(a, edits.shown(was, null));
@@ -304,7 +310,7 @@ final class Tables {
       var children = new ArrayList<Element>(isGroup.children().size());
       int insWords = 0;
       for (var child : isGroup.children()) {
-        if (Element.TABLE_ROW.equals(child.name())) {
+        if (TR.equals(child.name())) {
           var e = insertedRow(child);
           children.add(e.element());
           insWords += e.inserted();
@@ -321,7 +327,7 @@ final class Tables {
       var children = new ArrayList<Element>(wasGroup.children().size());
       int delWords = 0;
       for (var child : wasGroup.children()) {
-        if (Element.TABLE_ROW.equals(child.name())) {
+        if (TR.equals(child.name())) {
           var e = deletedRow(child);
           children.add(e.element());
           delWords += e.deleted();
@@ -510,10 +516,10 @@ final class Tables {
   }
 
   private static int countRows(Element element) {
-    if (Element.TABLE_ROW.equals(element.name())) {
+    if (TR.equals(element.name())) {
       return 1;
     }
-    if (Element.ROW_GROUP.equals(element.name())) {
+    if (ROW_GROUP.equals(element.name())) {
       int sum = 0;
       for (var c : element.children()) {
         sum += countRows(c);
@@ -577,9 +583,9 @@ final class Tables {
   static List<Tag> directTags(Element row) {
     var tags = new ArrayList<Tag>();
     for (var child : row.children()) {
-      if (Element.TAG.equals(child.name())) {
+      if (TAG.equals(child.name())) {
         addTagElement(child, tags);
-      } else if ("changed".equals(child.name()) || Element.KEPT_DELETIONS.equals(child.name())) {
+      } else if ("changed".equals(child.name()) || DELETED.equals(child.name())) {
         collectTags(child, tags);
       }
     }
@@ -594,9 +600,9 @@ final class Tables {
     var tags = new ArrayList<Tag>();
     for (var child : table.children()) {
       var n = child.name();
-      if (Element.TAG.equals(n)) {
+      if (TAG.equals(n)) {
         addTagElement(child, tags);
-      } else if (Element.ROW_GROUP.equals(n)) {
+      } else if (ROW_GROUP.equals(n)) {
         tags.addAll(tableTags(child));
       }
     }
@@ -611,11 +617,11 @@ final class Tables {
   }
 
   private static void collectTags(Element element, List<Tag> tags) {
-    if (Element.OCCURRENCE.equals(element.name())) {
+    if (OCCURRENCE.equals(element.name())) {
       return;
     }
     var n = element.name();
-    if (Element.TAG.equals(n) || "changed".equals(n) || Element.KEPT_DELETIONS.equals(n)) {
+    if (TAG.equals(n) || "changed".equals(n) || DELETED.equals(n)) {
       addTagElement(element, tags);
     }
     for (var child : element.children()) {
@@ -736,9 +742,9 @@ final class Tables {
 
     private static void collectRows(Element el, List<Element> trs) {
       for (var c : el.children()) {
-        if (Element.TABLE_ROW.equals(c.name())) {
+        if (TR.equals(c.name())) {
           trs.add(c);
-        } else if (Element.ROW_GROUP.equals(c.name())) {
+        } else if (ROW_GROUP.equals(c.name())) {
           collectRows(c, trs);
         }
       }

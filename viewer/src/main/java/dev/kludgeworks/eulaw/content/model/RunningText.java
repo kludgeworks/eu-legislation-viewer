@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.MATH;
 import static dev.kludgeworks.eulaw.content.model.LegalText.attribute;
 import static dev.kludgeworks.eulaw.content.model.LegalText.child;
 import static dev.kludgeworks.eulaw.content.model.LegalText.content;
@@ -302,7 +303,7 @@ final class RunningText {
   private static void mathml(Element element, StringBuilder html, boolean block) {
     var name = element.name().substring(element.name().indexOf(':') + 1);
     html.append('<').append(name);
-    if (Element.MATH.equals(name)) {
+    if (MATH.equals(name)) {
       html.append(" xmlns=\"").append(MATHML).append('"');
       if (block && !element.attributes().containsKey("display")) {
         html.append(" display=\"block\"");

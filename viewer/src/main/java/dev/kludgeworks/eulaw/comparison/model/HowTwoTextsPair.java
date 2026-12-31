@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.ElementNames.T;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.TwoElements;
 import dev.kludgeworks.eulaw.content.Element;
@@ -358,12 +362,12 @@ final class HowTwoTextsPair {
   private static Set<Renumbering> renumberings(Occurrence occurrence) {
     var found = new HashSet<Renumbering>();
     for (var child : occurrence.element().children()) {
-      if (Element.TAG.equals(child.name())) {
+      if (TAG.equals(child.name())) {
         add(child, found);
       }
     }
     for (var block : occurrence.blocks()) {
-      if (Element.NUMBER.equals(block.name())) {
+      if (NUM.equals(block.name())) {
         renumberings(block, found);
       }
     }
@@ -408,7 +412,7 @@ final class HowTwoTextsPair {
   }
 
   private static void said(Element element, StringBuilder said) {
-    if (Element.TEXT_RUN.equals(element.name())) {
+    if (T.equals(element.name())) {
       var value = element.attribute("v");
       if (value != null && !value.isBlank()) {
         said.append(said.isEmpty() ? "" : " ").append(value);

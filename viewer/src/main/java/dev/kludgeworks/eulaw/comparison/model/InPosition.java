@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
+
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.RowFolds;
@@ -147,7 +150,7 @@ public class InPosition {
       }
       var children = new ArrayList<Element>();
       for (var child : shown.children()) {
-        if (Element.KEPT_DELETIONS.equals(child.name())
+        if (DELETED.equals(child.name())
             || child.attribute(ShownOccurrence.EARLIER) != null
             || child.attribute(ShownOccurrence.NOTES) != null
             || Occurrences.block(child)) {
@@ -199,7 +202,7 @@ public class InPosition {
         return;
       }
       int at = children.size();
-      while (at > 0 && Element.FOOTNOTES.equals(children.get(at - 1).name())) {
+      while (at > 0 && FOOTNOTES.equals(children.get(at - 1).name())) {
         at--;
       }
       var added = new ArrayList<Element>();
@@ -253,7 +256,7 @@ public class InPosition {
         deleted.add(edits.removeFirst());
         edited = edits.peekFirst();
       }
-      if (Element.KEPT_DELETIONS.equals(child.name())) {
+      if (DELETED.equals(child.name())) {
         children.add(child);
         continue;
       }

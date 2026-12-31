@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.IMG;
+import static dev.kludgeworks.eulaw.content.ElementNames.QUOTE;
+
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.Token;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.FormOfApostrophesAndQuotes;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Read;
@@ -152,7 +155,7 @@ public final class Wording {
 
   /** Returns {@code element}, which gives no token of its own rule, as {@code sink} rebuilds it. */
   private List<Element> inside(Element element, Sink sink) {
-    if (Element.QUOTATION.equals(element.name())) {
+    if (QUOTE.equals(element.name())) {
       return quote(element, sink);
     }
     var apart = APART.contains(element.name());
@@ -288,7 +291,7 @@ public final class Wording {
 
     @Override
     public List<Element> token(Element element, String said, boolean editable) {
-      if (Element.IMAGE.equals(element.name())) {
+      if (IMG.equals(element.name())) {
         out.append(' ').append(said).append(' ');
       } else {
         out.append(said);

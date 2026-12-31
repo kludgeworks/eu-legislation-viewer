@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+
 import dev.kludgeworks.eulaw.content.Element;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -110,14 +113,14 @@ final class ShownOccurrence {
     for (int i = 0; i < element.children().size(); i++) {
       var child = element.children().get(i);
       var eId = Occurrences.eId(child);
-      if (Element.KEPT_DELETIONS.equals(child.name())) {
+      if (DELETED.equals(child.name())) {
         continue;
       }
       if (eId != null) {
         if (withOccurrences) {
           out.addAll(occurrence(eId, child));
         }
-      } else if (Element.TAG.equals(child.name()) || "footnotes".equals(child.name())) {
+      } else if (TAG.equals(child.name()) || "footnotes".equals(child.name())) {
         // The footnotes at the end of an annex are not its blocks. See Occurrences.
         out.add(child);
       } else if (Occurrences.holdsOccurrences(child)) {

@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementNames.TR;
+
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementNames;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -83,9 +87,9 @@ public final class RowFolds {
   /** Adds the rows of {@code element}, through its row groups, to {@code rows}. */
   private static void rows(Element element, List<Element> rows) {
     for (var child : element.children()) {
-      if (Element.TABLE_ROW.equals(child.name())) {
+      if (TR.equals(child.name())) {
         rows.add(child);
-      } else if (Element.ROW_GROUP.equals(child.name())) {
+      } else if (ROW_GROUP.equals(child.name())) {
         rows(child, rows);
       }
     }
@@ -100,10 +104,10 @@ public final class RowFolds {
 
   /** Adds the tables in {@code element} to {@code tables}, in order, but not those in a row. */
   private static void tables(Element element, List<Element> tables) {
-    if (Element.TABLE_ROW.equals(element.name())) {
+    if (TR.equals(element.name())) {
       return;
     }
-    if (Element.TABLE.equals(element.name())) {
+    if (ElementNames.TABLE.equals(element.name())) {
       tables.add(element);
     }
     element.children().forEach(child -> tables(child, tables));
@@ -121,7 +125,7 @@ public final class RowFolds {
     private int row;
 
     Element occurrence(Element element) {
-      if (Element.TABLE.equals(element.name())) {
+      if (ElementNames.TABLE.equals(element.name())) {
         var number = tables++;
         if (hasFolds(element)) {
           return element;
@@ -145,13 +149,13 @@ public final class RowFolds {
       var children = new ArrayList<Element>();
       var rows = new ArrayList<Element>();
       for (var child : element.children()) {
-        if (Element.TABLE_ROW.equals(child.name())) {
+        if (TR.equals(child.name())) {
           rows.add(child);
           continue;
         }
         children.addAll(folded(rows, table));
         rows.clear();
-        if (Element.ROW_GROUP.equals(child.name())) {
+        if (ROW_GROUP.equals(child.name())) {
           children.add(rowsOf(child, table));
         } else {
           children.add(occurrence(child));
@@ -242,8 +246,7 @@ public final class RowFolds {
   private static boolean hasFolds(Element table) {
     return table.children().stream()
         .anyMatch(child ->
-            FOLD.equals(child.name())
-                || (Element.ROW_GROUP.equals(child.name()) && hasFolds(child)));
+            FOLD.equals(child.name()) || (ROW_GROUP.equals(child.name()) && hasFolds(child)));
   }
 
   /**

@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE_REF;
+import static dev.kludgeworks.eulaw.content.ElementNames.PLACE_AND_DATE;
+import static dev.kludgeworks.eulaw.content.ElementNames.SIGNATURE;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
 import static dev.kludgeworks.eulaw.content.model.LegalText.attribute;
 import static dev.kludgeworks.eulaw.content.model.LegalText.child;
 import static dev.kludgeworks.eulaw.content.model.LegalText.content;
@@ -139,9 +145,9 @@ public final class PublicTexts {
   private List<Block> conclusions(Element conclusions) {
     var blocks = new ArrayList<Block>();
     for (var child : conclusions.children()) {
-      if (Element.SIGNATURE.equals(child.name())) {
+      if (SIGNATURE.equals(child.name())) {
         for (var line : child.children()) {
-          if (Element.PLACE_AND_DATE.equals(line.name())) {
+          if (PLACE_AND_DATE.equals(line.name())) {
             blocks.add(RunningText.text(line.children(), List.of()));
           } else {
             line.children().stream()
@@ -159,14 +165,14 @@ public final class PublicTexts {
   private List<Footnote> footnotes(Element footnotes) {
     var found = new ArrayList<Footnote>();
     for (var child : footnotes.children()) {
-      if (Element.FOOTNOTE.equals(child.name())) {
+      if (FOOTNOTE.equals(child.name())) {
         found.add(footnote(child, List.of()));
       } else {
         // The footnotes of the text that an amendment deleted, under the tags of the acts that
         // deleted them
         var deletedBy = tags(child);
         child.children().stream()
-            .filter(footnote -> Element.FOOTNOTE.equals(footnote.name()))
+            .filter(footnote -> FOOTNOTE.equals(footnote.name()))
             .forEach(footnote -> found.add(footnote(footnote, deletedBy)));
       }
     }
@@ -339,20 +345,20 @@ public final class PublicTexts {
 
   private static List<Tag> tags(Element element) {
     return element.children().stream()
-        .filter(child -> Element.TAG.equals(child.name()))
+        .filter(child -> TAG.equals(child.name()))
         .map(tag -> new Tag(attribute(tag, "amendingAct"), attribute(tag, "modification")))
         .toList();
   }
 
   private static List<Element> withoutTags(Element element) {
-    return element.children().stream().filter(child -> !Element.TAG.equals(child.name())).toList();
+    return element.children().stream().filter(child -> !TAG.equals(child.name())).toList();
   }
 
   /** Returns the blocks of an element, without its tag, heading and caption. */
   private static List<Element> withoutParts(Element element) {
     return element.children().stream()
         .filter(child ->
-            !Element.TAG.equals(child.name())
+            !TAG.equals(child.name())
                 && !"heading".equals(child.name())
                 && !"caption".equals(child.name()))
         .toList();
@@ -365,7 +371,7 @@ public final class PublicTexts {
 
   /** Adds the eIds of the footnotes that {@code element} refers to, in order. */
   private static void references(Element element, Set<String> eIds) {
-    if (Element.FOOTNOTE_REFERENCE.equals(element.name())) {
+    if (FOOTNOTE_REF.equals(element.name())) {
       eIds.add(attribute(element, "href").substring(1));
     }
     element.children().forEach(child -> references(child, eIds));
@@ -376,11 +382,11 @@ public final class PublicTexts {
    * group gets the tags of the acts that deleted it.
    */
   private void allFootnotes(Element element, List<Tag> deletedBy, Map<String, Footnote> footnotes) {
-    if (Element.FOOTNOTE.equals(element.name())) {
+    if (FOOTNOTE.equals(element.name())) {
       footnotes.put(attribute(element, "eId"), footnote(element, deletedBy));
       return;
     }
-    var inside = Element.KEPT_DELETIONS.equals(element.name()) ? tags(element) : deletedBy;
+    var inside = DELETED.equals(element.name()) ? tags(element) : deletedBy;
     element.children().forEach(child -> allFootnotes(child, inside, footnotes));
   }
 }

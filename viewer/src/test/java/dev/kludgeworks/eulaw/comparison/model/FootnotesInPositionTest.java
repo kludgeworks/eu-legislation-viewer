@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
@@ -301,7 +303,7 @@ class FootnotesInPositionTest {
 
   private static void collectIds(Element element, boolean omitted, List<String> ids) {
     var omit = omitted || omitsIds(element);
-    if (Element.FOOTNOTE.equals(element.name())) {
+    if (FOOTNOTE.equals(element.name())) {
       var id = element.attribute("diff:note-id");
       if (id == null && !omit) {
         id = element.attribute("eId");
@@ -317,7 +319,7 @@ class FootnotesInPositionTest {
   private static Map<String, Element> anchors(Element tree) {
     var anchors = new TreeMap<String, Element>();
     later(tree)
-        .filter(element -> Element.FOOTNOTE.equals(element.name()))
+        .filter(element -> FOOTNOTE.equals(element.name()))
         .forEach(note -> anchors.putIfAbsent(anchor(note), note));
     elements(tree)
         .filter(FootnotesInPositionTest::copy)
@@ -331,7 +333,7 @@ class FootnotesInPositionTest {
   }
 
   private static List<Element> footnotes(Element element) {
-    return elements(element).filter(child -> Element.FOOTNOTE.equals(child.name())).toList();
+    return elements(element).filter(child -> FOOTNOTE.equals(child.name())).toList();
   }
 
   private static List<Element> footnotes(Element element, String words) {
@@ -346,10 +348,10 @@ class FootnotesInPositionTest {
   }
 
   private static void collectLive(Element element, List<Element> found) {
-    if (Element.KEPT_DELETIONS.equals(element.name())) {
+    if (DELETED.equals(element.name())) {
       return;
     }
-    if (Element.FOOTNOTE.equals(element.name()) && element.attribute("eId") != null) {
+    if (FOOTNOTE.equals(element.name()) && element.attribute("eId") != null) {
       found.add(element);
     }
     element.children().forEach(child -> collectLive(child, found));

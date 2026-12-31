@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE_REF;
+import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementNames.TABLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.OccurrenceAround;
 import dev.kludgeworks.eulaw.content.Tagging;
@@ -139,7 +146,7 @@ public record Occurrences(
       }
       for (var footnote : child.children()) {
         var eId = footnote.attribute("eId");
-        if (eId != null && Element.FOOTNOTE.equals(footnote.name())) {
+        if (eId != null && FOOTNOTE.equals(footnote.name())) {
           footnotes.put(eId, footnote);
         }
       }
@@ -152,7 +159,7 @@ public record Occurrences(
    */
   private static void referred(
       Element element, Map<String, Element> footnotes, Map<String, Element> found) {
-    if (Element.FOOTNOTE_REFERENCE.equals(element.name())) {
+    if (FOOTNOTE_REF.equals(element.name())) {
       var href = element.attribute("href");
       var footnote =
           href == null || !href.startsWith("#") ? null : footnotes.get(href.substring(1));
@@ -161,7 +168,7 @@ public record Occurrences(
       }
       return;
     }
-    if (Element.KEPT_DELETIONS.equals(element.name())) {
+    if (DELETED.equals(element.name())) {
       return;
     }
     for (var child : element.children()) {
@@ -205,9 +212,7 @@ public record Occurrences(
       Map<String, Occurrence> occurrences,
       Deque<Ranked> ranked,
       Map<String, Element> footnotes) {
-    if (Element.KEPT_DELETIONS.equals(element.name())
-        || "footnotes".equals(element.name())
-        || block(element)) {
+    if (DELETED.equals(element.name()) || "footnotes".equals(element.name()) || block(element)) {
       return;
     }
     var eId = eId(element);
@@ -291,8 +296,8 @@ public record Occurrences(
   private static void own(Element element, List<Element> blocks) {
     for (var child : element.children()) {
       if (eId(child) != null
-          || Element.TAG.equals(child.name())
-          || Element.KEPT_DELETIONS.equals(child.name())
+          || TAG.equals(child.name())
+          || DELETED.equals(child.name())
           || "footnotes".equals(child.name())) {
         continue;
       }
@@ -343,7 +348,7 @@ public record Occurrences(
   static boolean holdsOccurrences(Element element) {
     return !block(element)
         && element.children().stream()
-            .filter(child -> !Element.KEPT_DELETIONS.equals(child.name()))
+            .filter(child -> !DELETED.equals(child.name()))
             .anyMatch(child -> eId(child) != null || holdsOccurrences(child));
   }
 
@@ -355,14 +360,14 @@ public record Occurrences(
    * and cells instead.
    */
   static boolean block(Element element) {
-    return Element.TABLE.equals(element.name());
+    return TABLE.equals(element.name());
   }
 
   /**
    * Returns the eId of an occurrence. Returns null for any other element, for example a footnote.
    */
   static @Nullable String eId(Element element) {
-    return Element.OCCURRENCE.equals(element.name()) ? element.attribute("eId") : null;
+    return OCCURRENCE.equals(element.name()) ? element.attribute("eId") : null;
   }
 
   /**

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.ElementNames.T;
+
 import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
 import dev.kludgeworks.eulaw.comparison.Difference.Tag;
 import dev.kludgeworks.eulaw.content.Element;
@@ -51,7 +54,7 @@ public final class NeighboursOfAText {
     var kind = occurrence.attribute("kind");
     var num = new StringBuilder();
     for (var child : occurrence.children()) {
-      if (Element.NUMBER.equals(child.name())) {
+      if (NUM.equals(child.name())) {
         said(child, num);
       }
     }
@@ -60,7 +63,7 @@ public final class NeighboursOfAText {
 
   private static void said(Element element, StringBuilder out) {
     var words = element.attribute("v");
-    if (words != null && Element.TEXT_RUN.equals(element.name())) {
+    if (words != null && T.equals(element.name())) {
       out.append(words);
     }
     element.children().forEach(child -> said(child, out));
