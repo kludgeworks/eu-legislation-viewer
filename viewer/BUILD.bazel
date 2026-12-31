@@ -41,6 +41,9 @@ modulith_app(
         migrations = "src/main/resources/db/migration",
     ) + [
         JAVA + "comparison/model/DifferVersion.java",
+        JAVA + "content/AttributeNames.java",
+        JAVA + "content/AttributeValues.java",
+        JAVA + "content/ElementNames.java",
         JAVA + "content/model/OutlinesVersion.java",
         JAVA + "image/model/RecipeVersion.java",
     ],
@@ -170,6 +173,23 @@ spring_boot_jar(
 alias(
     name = "jar",
     actual = ":viewer-app",
+)
+
+# The names and the values of legal-text as constants, from its schema. Code that uses a name that the
+# schema does not have does not compile.
+genrule(
+    name = "legal_text_names",
+    srcs = ["//libs/formex-converter:legal-text.xsd"],
+    outs = [JAVA + "content/%s.java" % name for name in [
+        "AttributeNames",
+        "AttributeValues",
+        "ElementNames",
+    ]],
+    cmd = "$(execpath //tools/build:saxon) -s:$< -xsl:$(execpath //tools/build:schema_names) -o:$(RULEDIR)/" + JAVA + "content/ElementNames.java package=dev.kludgeworks.eulaw.content",
+    tools = [
+        "//tools/build:saxon",
+        "//tools/build:schema_names",
+    ],
 )
 
 # The viewer keeps each comparison with DifferVersion, the digest of the code that made it, and makes
