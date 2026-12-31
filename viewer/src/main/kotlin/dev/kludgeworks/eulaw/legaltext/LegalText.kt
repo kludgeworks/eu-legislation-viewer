@@ -2,7 +2,12 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
+import dev.kludgeworks.eulaw.content.AttributeNames.E_ID
 import dev.kludgeworks.eulaw.content.Element
+import dev.kludgeworks.eulaw.content.ElementNames.LONG_TITLE
+import dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE
+import dev.kludgeworks.eulaw.content.ElementNames.PREFACE
+import dev.kludgeworks.eulaw.content.ElementNames.TAG
 
 /**
  * Writes [element] and its content using a row or a composable.
@@ -21,8 +26,8 @@ internal fun LegalChildren(
 ) {
     val parent = element.name()
     val historyTag = LocalHistoryTag.current
-    val provision = if (parent == "preface" || parent == "longTitle") "title" else null
-    val firstTag = element.children().firstOrNull { it.name() == "tag" }
+    val provision = if (parent == PREFACE || parent == LONG_TITLE) "title" else null
+    val firstTag = element.children().firstOrNull { it.name() == TAG }
     for (child in element.children()) {
         if (filter(child)) {
             val control = if (child === firstTag && provision != null) historyTag?.invoke(provision) else null
@@ -38,7 +43,7 @@ internal fun Dispatched(
     parent: String?,
     asItself: Boolean = false,
 ) {
-    val eId = if (asItself || element.name() != "occurrence") null else element.attribute("eId")
+    val eId = if (asItself || element.name() != OCCURRENCE) null else element.attribute(E_ID)
     val instead = eId?.let { LocalInstead.current[it] }
     if (instead != null) return instead(element)
 

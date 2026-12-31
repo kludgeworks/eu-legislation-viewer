@@ -1,8 +1,17 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.END_QUOTE;
+import static dev.kludgeworks.eulaw.content.AttributeNames.START_QUOTE;
+import static dev.kludgeworks.eulaw.content.AttributeNames.V;
+import static dev.kludgeworks.eulaw.content.ElementNames.EOL;
+import static dev.kludgeworks.eulaw.content.ElementNames.FIGURE;
 import static dev.kludgeworks.eulaw.content.ElementNames.IMG;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUMBER;
+import static dev.kludgeworks.eulaw.content.ElementNames.P;
 import static dev.kludgeworks.eulaw.content.ElementNames.QUOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.T;
+import static dev.kludgeworks.eulaw.content.ElementNames.TD;
 
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.Token;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.FormOfApostrophesAndQuotes;
@@ -48,7 +57,7 @@ public final class Wording {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
 
   /** The elements whose words are apart from the words next to them: a cell and a paragraph. */
-  private static final Set<String> APART = Set.of("td", "th", "p");
+  private static final Set<String> APART = Set.of(TD, P);
 
   private final WordsOfAText words;
 
@@ -138,12 +147,12 @@ public final class Wording {
    * example, a {@code t} that is split at its edits gives several elements.
    */
   List<Element> walk(Element element, Sink sink) {
-    var v = element.attributes().getOrDefault("v", "");
+    var v = element.attributes().getOrDefault(V, "");
     return switch (element.name()) {
-      case "t" -> sink.words(element, words(v));
-      case "number" -> sink.token(element, v, true);
-      case "eol" -> sink.token(element, " ", false);
-      case "figure" -> sink.figure(element);
+      case T -> sink.words(element, words(v));
+      case NUMBER -> sink.token(element, v, true);
+      case EOL -> sink.token(element, " ", false);
+      case FIGURE -> sink.figure(element);
       default ->
           switch (words.token(element)) {
             case Token.Piece(var text) -> sink.token(element, text, true);
@@ -180,20 +189,20 @@ public final class Wording {
    */
   private List<Element> quote(Element element, Sink sink) {
     var attributes = new HashMap<>(element.attributes());
-    var opening = sink.quotationMark(attributes.getOrDefault("startQuote", ""));
+    var opening = sink.quotationMark(attributes.getOrDefault(START_QUOTE, ""));
     var children = new ArrayList<Element>();
     if (opening.edited() != null) {
       children.add(opening.edited());
-      attributes.put("startQuote", "");
+      attributes.put(START_QUOTE, "");
     }
     for (var child : element.children()) {
       children.addAll(walk(child, sink));
     }
-    var closing = sink.quotationMark(attributes.getOrDefault("endQuote", ""));
+    var closing = sink.quotationMark(attributes.getOrDefault(END_QUOTE, ""));
     children.addAll(closing.before());
     if (closing.edited() != null) {
       children.add(closing.edited());
-      attributes.put("endQuote", "");
+      attributes.put(END_QUOTE, "");
     }
     // What was deleted before the opening quotation mark goes before the quote.
     var out = new ArrayList<>(opening.before());

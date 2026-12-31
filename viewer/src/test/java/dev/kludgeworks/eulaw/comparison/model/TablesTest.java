@@ -65,8 +65,7 @@ class TablesTest {
     var kept = difference.kept();
     var stampedCells =
         descendants(kept.shown()).stream()
-            .filter(el ->
-                ("td".equals(el.name()) || "th".equals(el.name())) && el.attribute("cell") != null)
+            .filter(el -> "td".equals(el.name()) && el.attribute("cell") != null)
             .map(el -> el.attribute("cell"))
             .toList();
     assertThat(stampedCells).contains("t0-r4-c1");

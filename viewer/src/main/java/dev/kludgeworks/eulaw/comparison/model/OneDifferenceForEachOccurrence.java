@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Insertion;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Opening;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.ReadOccurrence;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.rules.Rule;
 import java.util.ArrayList;
@@ -53,7 +58,7 @@ record OneDifferenceForEachOccurrence(
         !inserted.hasFootnotes()
             && inserted.blocks().stream()
                 .allMatch(block ->
-                    ("heading".equals(block.kind()) || "num".equals(block.kind()))
+                    (HEADING.equals(block.kind()) || NUM.equals(block.kind()))
                         && inserted.surroundingBlocks().contains(block));
     var onlyPairedChildren = inserted.childrenPair().stream().allMatch(Boolean::booleanValue);
     return !(onlyPairedChildren && (onlyRepeatedLabels || openingMoved(opening)));
@@ -66,7 +71,8 @@ record OneDifferenceForEachOccurrence(
     }
     var later = opening.later().occurrence();
     var first = opening.first().occurrence();
-    var suffix = "article".equals(later.element().attribute("kind")) ? "/unp_1" : "/sub_1";
+    var suffix =
+        OccurrenceKind.ARTICLE.equals(later.element().attribute(KIND)) ? "/unp_1" : "/sub_1";
     if (opening.firstPairs()
         || first.blocks().isEmpty()
         || !first.eId().equals(later.eId() + suffix)) {

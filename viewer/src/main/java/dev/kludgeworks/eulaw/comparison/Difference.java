@@ -1,12 +1,19 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeNames.V;
+import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
 import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
 import static dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementNames.SUBHEADING;
 import static dev.kludgeworks.eulaw.content.ElementNames.T;
 import static dev.kludgeworks.eulaw.content.ElementNames.TABLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
 import static dev.kludgeworks.eulaw.content.ElementNames.TR;
 
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Modification;
 import io.soabase.recordbuilder.core.RecordBuilder;
@@ -60,7 +67,7 @@ public record Difference(
     List<Table> tables) {
 
   /** The children of an annex that are its opening, as {@link #kept} keeps them. */
-  private static final Set<String> OPENING = Set.of("tag", "num", "heading", "subheading");
+  private static final Set<String> OPENING = Set.of(TAG, NUM, HEADING, SUBHEADING);
 
   public Difference {
     tables = List.copyOf(tables);
@@ -155,7 +162,7 @@ public record Difference(
    * one annex can be tens of MB.
    */
   public boolean annexInserted() {
-    return kind == Kind.INSERTED && "annex".equals(occurrence.kind());
+    return kind == Kind.INSERTED && OccurrenceKind.ANNEX.equals(occurrence.kind());
   }
 
   /**
@@ -200,7 +207,7 @@ public record Difference(
 
   private static boolean has(Element element, String eId) {
     for (var child : element.children()) {
-      if (eId.equals(child.attribute("eId")) || has(child, eId)) {
+      if (eId.equals(child.attribute(E_ID)) || has(child, eId)) {
         return true;
       }
     }
@@ -236,7 +243,7 @@ public record Difference(
     }
 
     private static long words(Element element) {
-      var text = T.equals(element.name()) ? element.attribute("v") : null;
+      var text = T.equals(element.name()) ? element.attribute(V) : null;
       var own = text == null || text.isBlank() ? 0 : text.strip().split("\\s+").length;
       return own + element.children().stream().mapToLong(Whole::words).sum();
     }

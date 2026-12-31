@@ -2,7 +2,16 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
+import dev.kludgeworks.eulaw.content.AttributeNames.COLSPAN
+import dev.kludgeworks.eulaw.content.AttributeNames.COLUMNS
+import dev.kludgeworks.eulaw.content.AttributeNames.HEADER
+import dev.kludgeworks.eulaw.content.AttributeNames.ROWSPAN
 import dev.kludgeworks.eulaw.content.Element
+import dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES
+import dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP
+import dev.kludgeworks.eulaw.content.ElementNames.TABLE
+import dev.kludgeworks.eulaw.content.ElementNames.TD
+import dev.kludgeworks.eulaw.content.ElementNames.TR
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Span
@@ -15,9 +24,9 @@ import org.jetbrains.compose.web.dom.Tr
 /** The writers for tables, their cells and row groups. */
 internal val tableElements: List<OwnElement> =
     listOf(
-        OwnElement("table") { LegalTable(it) },
-        OwnElement("td") { TableCell(it) },
-        OwnElement("rowGroup") { RowGroup(it) },
+        OwnElement(TABLE) { LegalTable(it) },
+        OwnElement(TD) { TableCell(it) },
+        OwnElement(ROW_GROUP) { RowGroup(it) },
         OwnElement("rowGroup/num") { RowGroupNum(it) },
     )
 
@@ -26,15 +35,15 @@ internal val tableElements: List<OwnElement> =
 private fun LegalTable(element: Element) {
     Div({ classes("table-frame") }) {
         Table({ classes("table") }) {
-            LegalChildren(element) { it.name() != "footnotes" }
+            LegalChildren(element) { it.name() != FOOTNOTES }
         }
     }
-    LegalChildren(element) { it.name() == "footnotes" }
+    LegalChildren(element) { it.name() == FOOTNOTES }
 }
 
 @Composable
 private fun TableCell(element: Element) {
-    if (element.attribute("header") == "true") {
+    if (element.attribute(HEADER) == "true") {
         Th({ cellAttributes(element) }) { LegalChildren(element) }
     } else {
         Td({ cellAttributes(element) }) { LegalChildren(element) }
@@ -42,20 +51,19 @@ private fun TableCell(element: Element) {
 }
 
 private fun AttrsScope<*>.cellAttributes(element: Element) {
-    element.attribute("colspan")?.let { attr("colspan", it) }
-    element.attribute("rowspan")?.let { attr("rowspan", it) }
+    element.attribute(COLSPAN)?.let { attr("colspan", it) }
+    element.attribute(ROWSPAN)?.let { attr("rowspan", it) }
     element.attribute("cell")?.let { attr("data-cell", it) }
 }
 
-private val rowGroupTitleNames = setOf("num", "heading", "subheading")
-private val rowGroupRowNames = setOf("tr", "rowGroup")
+private val rowGroupRowNames = setOf(TR, ROW_GROUP)
 
 @Composable
 private fun RowGroup(element: Element) {
-    if (element.children().any { it.name() in rowGroupTitleNames }) {
+    if (element.children().any { it.name() in titleNames }) {
         Tr({ classes("row-group-heading") }) {
-            Th({ element.attribute("columns")?.let { attr("colspan", it) } }) {
-                LegalChildren(element) { it.name() in rowGroupTitleNames }
+            Th({ element.attribute(COLUMNS)?.let { attr("colspan", it) } }) {
+                LegalChildren(element) { it.name() in titleNames }
             }
         }
     }

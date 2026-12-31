@@ -2,7 +2,18 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
+import dev.kludgeworks.eulaw.content.AttributeNames.BOX
+import dev.kludgeworks.eulaw.content.AttributeNames.DEPTH
+import dev.kludgeworks.eulaw.content.AttributeNames.NUMBERED
+import dev.kludgeworks.eulaw.content.AttributeNames.RANK
+import dev.kludgeworks.eulaw.content.AttributeNames.SEPARATOR
 import dev.kludgeworks.eulaw.content.Element
+import dev.kludgeworks.eulaw.content.ElementNames.HEADING
+import dev.kludgeworks.eulaw.content.ElementNames.LIST
+import dev.kludgeworks.eulaw.content.ElementNames.NUM
+import dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE
+import dev.kludgeworks.eulaw.content.ElementNames.SUBHEADING
+import dev.kludgeworks.eulaw.content.ElementNames.TAG
 import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.Div
@@ -13,32 +24,32 @@ import org.jetbrains.compose.web.dom.Text
 /** The writers for occurrences and lists. */
 internal val occurrenceElements: List<OwnElement> =
     listOf(
-        OwnElement("occurrence") { Occurrence(it) },
-        OwnElement("list") { LegalList(it) },
+        OwnElement(OCCURRENCE) { Occurrence(it) },
+        OwnElement(LIST) { LegalList(it) },
     )
 
-private val titleNames = setOf("num", "heading", "subheading")
-private val runInNames = setOf("num", "heading")
+internal val titleNames = setOf(NUM, HEADING, SUBHEADING)
+private val runInNames = setOf(NUM, HEADING)
 private const val MAX_HEADING_LEVEL = 6
 
 @Composable
 private fun Occurrence(element: Element) {
-    val rank = element.attribute("rank")
-    val numbered = element.attribute("numbered") == "true"
-    val runIn = numbered && element.children().any { it.name() == "heading" }
+    val rank = element.attribute(RANK)
+    val numbered = element.attribute(NUMBERED) == "true"
+    val runIn = numbered && element.children().any { it.name() == HEADING }
     val titled = rank != null || runIn
     val occurrenceId = occurrenceId(element)
     Div({
         occurrenceAttributes(element, numbered && !titled, occurrenceId)
-        element.attribute("box")?.let { attr("data-box", it) }
+        element.attribute(BOX)?.let { attr("data-box", it) }
     }) {
         ChangeSign(element)
         HistoryControl(occurrenceId)
         if (titled) {
-            LegalChildren(element) { it.name() == "tag" }
+            LegalChildren(element) { it.name() == TAG }
             Title(element, rank, runIn)
             val names = if (runIn) runInNames else titleNames
-            LegalChildren(element) { it.name() != "tag" && it.name() !in names }
+            LegalChildren(element) { it.name() != TAG && it.name() !in names }
         } else {
             LegalChildren(element)
         }
@@ -77,13 +88,13 @@ private fun Title(
 
 @Composable
 private fun LegalList(element: Element) {
-    val separator = element.attribute("separator")
+    val separator = element.attribute(SEPARATOR)
     Div({ classes("list", "list-${element.attribute("kind").orEmpty()}") }) {
         if (separator == null) {
             LegalChildren(element)
         } else {
             for (child in element.children()) {
-                if (child.name() == "occurrence") {
+                if (child.name() == OCCURRENCE) {
                     EarlierContent(child) { Definition(child, separator) }
                 } else {
                     LegalText(child)
@@ -99,24 +110,24 @@ private fun Definition(
     separator: String,
 ) {
     val occurrenceId = occurrenceId(element)
-    Div({ occurrenceAttributes(element, element.attribute("numbered") == "true", occurrenceId) }) {
+    Div({ occurrenceAttributes(element, element.attribute(NUMBERED) == "true", occurrenceId) }) {
         ChangeSign(element)
         HistoryControl(occurrenceId)
-        LegalChildren(element) { it.name() == "tag" }
+        LegalChildren(element) { it.name() == TAG }
         NumberAndHeading(element)
         Text(" ")
         Span({ classes("separator") }) { Text(separator) }
         Text(" ")
-        LegalChildren(element) { it.name() != "tag" && it.name() !in runInNames }
+        LegalChildren(element) { it.name() != TAG && it.name() !in runInNames }
     }
     Text("\n")
 }
 
 @Composable
 private fun NumberAndHeading(element: Element) {
-    LegalChildren(element) { it.name() == "num" }
+    LegalChildren(element) { it.name() == NUM }
     Text(" ")
-    LegalChildren(element) { it.name() == "heading" }
+    LegalChildren(element) { it.name() == HEADING }
 }
 
 private fun AttrsScope<*>.occurrenceAttributes(
@@ -128,5 +139,5 @@ private fun AttrsScope<*>.occurrenceAttributes(
     if (numbered) classes("numbered")
     occurrenceId?.let { id(it) }
     changeAttributes(element)
-    element.attribute("depth")?.let { attr("data-depth", it) }
+    element.attribute(DEPTH)?.let { attr("data-depth", it) }
 }

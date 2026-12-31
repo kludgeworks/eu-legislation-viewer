@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementNames.LONG_TITLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
 import static dev.kludgeworks.eulaw.content.ElementNames.PREAMBLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.PREFACE;
 
 import dev.kludgeworks.eulaw.comparison.ActPage.Citation;
 import dev.kludgeworks.eulaw.comparison.Comparison.Side;
@@ -165,7 +171,7 @@ public final class Differ {
    * Returns {@code footnotes} as the footnotes of an occurrence, under its blocks and occurrences.
    */
   static Element footnotes(List<Element> footnotes) {
-    return new Element("footnotes", Map.of(ShownOccurrence.NOTES, "true"), footnotes, "");
+    return new Element(FOOTNOTES, Map.of(ShownOccurrence.NOTES, "true"), footnotes, "");
   }
 
   /**
@@ -177,10 +183,10 @@ public final class Differ {
     if (deleted) {
       return keptDeletion(text, eId, false)
           .map(element -> {
-            var kind = element.attribute("kind");
+            var kind = element.attribute(KIND);
             var num =
                 element.children().stream()
-                    .filter(child -> "num".equals(child.name()))
+                    .filter(child -> NUM.equals(child.name()))
                     .findFirst()
                     .map(wording::joined)
                     .orElse("");
@@ -199,7 +205,7 @@ public final class Differ {
 
   /** Returns the occurrence {@code eId} in a kept deletion of {@code element}. */
   private static Optional<Element> keptDeletion(Element element, String eId, boolean inDeletion) {
-    var deletion = inDeletion || "deleted".equals(element.name());
+    var deletion = inDeletion || DELETED.equals(element.name());
     if (deletion && eId.equals(Occurrences.eId(element))) {
       return Optional.of(element);
     }
@@ -313,9 +319,9 @@ public final class Differ {
 
   private static @Nullable Element longTitle(Element text) {
     return text.children().stream()
-        .filter(child -> "preface".equals(child.name()))
+        .filter(child -> PREFACE.equals(child.name()))
         .flatMap(preface -> preface.children().stream())
-        .filter(child -> "longTitle".equals(child.name()))
+        .filter(child -> LONG_TITLE.equals(child.name()))
         .findFirst()
         .orElse(null);
   }

@@ -2,6 +2,8 @@
 package dev.kludgeworks.eulaw.comparison.model;
 
 import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementNames.LIST;
 import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
 
 import dev.kludgeworks.eulaw.content.Element;
@@ -120,7 +122,7 @@ final class ShownOccurrence {
         if (withOccurrences) {
           out.addAll(occurrence(eId, child));
         }
-      } else if (TAG.equals(child.name()) || "footnotes".equals(child.name())) {
+      } else if (TAG.equals(child.name()) || FOOTNOTES.equals(child.name())) {
         // The footnotes at the end of an annex are not its blocks. See Occurrences.
         out.add(child);
       } else if (Occurrences.holdsOccurrences(child)) {
@@ -179,7 +181,7 @@ final class ShownOccurrence {
       }
     }
     return out.stream()
-        .map(element -> "list".equals(element.name()) ? earlier(element) : element)
+        .map(element -> LIST.equals(element.name()) ? earlier(element) : element)
         .toList();
   }
 

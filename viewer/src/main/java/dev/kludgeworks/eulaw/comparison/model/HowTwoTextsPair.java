@@ -1,9 +1,24 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.AMENDING_ACT;
+import static dev.kludgeworks.eulaw.content.AttributeNames.MODIFICATION;
+import static dev.kludgeworks.eulaw.content.AttributeNames.TAG_ID;
+import static dev.kludgeworks.eulaw.content.AttributeNames.V;
+import static dev.kludgeworks.eulaw.content.ElementNames.CAPTION;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.LIST;
 import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementNames.SUBHEADING;
 import static dev.kludgeworks.eulaw.content.ElementNames.T;
+import static dev.kludgeworks.eulaw.content.ElementNames.TABLE;
 import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+import static dev.kludgeworks.eulaw.content.ElementNames.TD;
+import static dev.kludgeworks.eulaw.content.ElementNames.TR;
 
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.TwoElements;
@@ -29,7 +44,8 @@ import org.jspecify.annotations.Nullable;
  * rules of {@link MovedOccurrence}.
  */
 final class HowTwoTextsPair {
-  private static final Set<String> TITLES = Set.of("num", "heading", "subheading");
+  /** The elements that say which provision an occurrence is: its label and its titles. */
+  static final Set<String> TITLES = Set.of(NUM, HEADING, SUBHEADING);
 
   private HowTwoTextsPair() {}
 
@@ -284,16 +300,7 @@ final class HowTwoTextsPair {
      * lists, occurrences and footnotes in a cell.
      */
     private static final Set<String> PIECES =
-        Set.of(
-            "table",
-            "caption",
-            "rowGroup",
-            "tr",
-            "td",
-            "list",
-            "occurrence",
-            "footnotes",
-            "footnote");
+        Set.of(TABLE, CAPTION, ROW_GROUP, TR, TD, LIST, OCCURRENCE, FOOTNOTES, FOOTNOTE);
 
     @Override
     public Boolean answer() {
@@ -308,8 +315,8 @@ final class HowTwoTextsPair {
    */
   static MovedOccurrence.Words words(
       Occurrence earlier, Occurrence later, Function<String, Map<String, Integer>> counted) {
-    var was = said(earlier, Set.of("num"));
-    var is = said(later, Set.of("num"));
+    var was = said(earlier, Set.of(NUM));
+    var is = said(later, Set.of(NUM));
     return new MovedOccurrence.Words(
         was.equals(is), Likeness.of(counted.apply(was), counted.apply(is)));
   }
@@ -384,8 +391,8 @@ final class HowTwoTextsPair {
   }
 
   private static void add(Element element, Set<Renumbering> found) {
-    if (Modification.RENUMBERED.word().equals(element.attribute("modification"))) {
-      found.add(new Renumbering(element.attribute("amendingAct"), element.attribute("tagId")));
+    if (Modification.RENUMBERED.word().equals(element.attribute(MODIFICATION))) {
+      found.add(new Renumbering(element.attribute(AMENDING_ACT), element.attribute(TAG_ID)));
     }
   }
 
@@ -413,7 +420,7 @@ final class HowTwoTextsPair {
 
   private static void said(Element element, StringBuilder said) {
     if (T.equals(element.name())) {
-      var value = element.attribute("v");
+      var value = element.attribute(V);
       if (value != null && !value.isBlank()) {
         said.append(said.isEmpty() ? "" : " ").append(value);
       }

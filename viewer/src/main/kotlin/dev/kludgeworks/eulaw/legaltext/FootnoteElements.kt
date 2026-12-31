@@ -3,12 +3,13 @@ package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
 import dev.kludgeworks.eulaw.content.Element
+import dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
 /** The writer for footnotes. */
-internal val footnoteElements: List<OwnElement> = listOf(OwnElement("footnote") { Footnote(it) })
+internal val footnoteElements: List<OwnElement> = listOf(OwnElement(FOOTNOTE) { Footnote(it) })
 
 @Composable
 private fun Footnote(element: Element) {

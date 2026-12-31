@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.V;
+import static dev.kludgeworks.eulaw.content.ElementNames.T;
+
 import dev.kludgeworks.eulaw.content.Element;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -110,8 +113,8 @@ final class Runs implements Wording.Sink {
    */
   static Element text(@Nullable Element like, String v) {
     var attributes = new HashMap<String, String>(like == null ? Map.of() : like.attributes());
-    attributes.put("v", v);
-    return new Element("t", attributes, List.of(), "");
+    attributes.put(V, v);
+    return new Element(T, attributes, List.of(), "");
   }
 
   static Element wrap(String edit, Element element) {
@@ -127,10 +130,10 @@ final class Runs implements Wording.Sink {
     for (var piece : pieces) {
       var last = joined.isEmpty() ? null : joined.getLast();
       if (last != null
-          && "t".equals(last.name())
-          && "t".equals(piece.name())
+          && T.equals(last.name())
+          && T.equals(piece.name())
           && others(last).equals(others(piece))) {
-        joined.set(joined.size() - 1, text(last, last.attribute("v") + piece.attribute("v")));
+        joined.set(joined.size() - 1, text(last, last.attribute(V) + piece.attribute(V)));
       } else {
         joined.add(piece);
       }
@@ -141,7 +144,7 @@ final class Runs implements Wording.Sink {
   /** Returns the attributes of {@code t} other than its words. */
   private static Map<String, String> others(Element t) {
     var others = new HashMap<>(t.attributes());
-    others.remove("v");
+    others.remove(V);
     return others;
   }
 

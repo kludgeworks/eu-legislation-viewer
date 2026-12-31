@@ -3,6 +3,7 @@ package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.kludgeworks.eulaw.content.AttributeNames.E_ID
 import dev.kludgeworks.eulaw.content.Element
 import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.attributes.AttrsScope
@@ -57,7 +58,7 @@ internal fun AttrsScope<*>.changeAttributes(element: Element) {
 @Composable
 internal fun occurrenceId(element: Element): String? {
     val copy = LocalOmitSourceIds.current
-    return if (copy) null else element.attribute("eId")
+    return if (copy) null else element.attribute(E_ID)
 }
 
 /** Writes the anchor `change-<n>` with the sign of the numbered change. */

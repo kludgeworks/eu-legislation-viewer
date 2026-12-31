@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
 import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
 import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
 import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
@@ -65,7 +66,7 @@ final class LaterNotes {
     }
     if (FOOTNOTES.equals(element.name())) {
       for (var note : element.children()) {
-        var eId = note.attribute("eId");
+        var eId = note.attribute(E_ID);
         if (eId != null && FOOTNOTE.equals(note.name())) {
           found.putIfAbsent(eId, note);
         }
@@ -119,7 +120,7 @@ final class LaterNotes {
     var children = new ArrayList<Element>(tree.children().size());
     var changed = false;
     for (var child : tree.children()) {
-      var eId = child.attribute("eId");
+      var eId = child.attribute(E_ID);
       Element placed;
       if (footnotes) {
         placed =

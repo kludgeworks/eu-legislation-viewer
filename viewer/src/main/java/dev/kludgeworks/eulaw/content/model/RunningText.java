@@ -1,11 +1,45 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.AMENDING_ACT;
+import static dev.kludgeworks.eulaw.content.AttributeNames.END_QUOTE;
+import static dev.kludgeworks.eulaw.content.AttributeNames.HREF;
+import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeNames.MARKER;
+import static dev.kludgeworks.eulaw.content.AttributeNames.MODIFICATION;
+import static dev.kludgeworks.eulaw.content.AttributeNames.SRC;
+import static dev.kludgeworks.eulaw.content.AttributeNames.START_QUOTE;
+import static dev.kludgeworks.eulaw.content.AttributeNames.V;
+import static dev.kludgeworks.eulaw.content.AttributeNames.XML_LANG;
+import static dev.kludgeworks.eulaw.content.ElementNames.CAPTION;
+import static dev.kludgeworks.eulaw.content.ElementNames.CHANGED;
+import static dev.kludgeworks.eulaw.content.ElementNames.DATE;
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_DATE;
+import static dev.kludgeworks.eulaw.content.ElementNames.EMPHASIS;
+import static dev.kludgeworks.eulaw.content.ElementNames.EOL;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE_REF;
+import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.IMG;
 import static dev.kludgeworks.eulaw.content.ElementNames.MATH;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUMBER;
+import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementNames.P;
+import static dev.kludgeworks.eulaw.content.ElementNames.QUOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.REF;
+import static dev.kludgeworks.eulaw.content.ElementNames.SPAN;
+import static dev.kludgeworks.eulaw.content.ElementNames.SUBHEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.T;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
 import static dev.kludgeworks.eulaw.content.model.LegalText.attribute;
 import static dev.kludgeworks.eulaw.content.model.LegalText.child;
 import static dev.kludgeworks.eulaw.content.model.LegalText.content;
 
+import dev.kludgeworks.eulaw.content.AttributeNames;
+import dev.kludgeworks.eulaw.content.AttributeValues.EmphasisKind;
+import dev.kludgeworks.eulaw.content.AttributeValues.RefKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.PublicText.Edited;
 import dev.kludgeworks.eulaw.content.PublicText.Inline;
@@ -45,7 +79,13 @@ final class RunningText {
 
   /** The typefaces that have an element of their own in HTML. */
   private static final Map<String, String> TYPEFACES =
-      Map.of("b", "b", "i", "i", "u", "u", "sup", "sup", "sub", "sub", "strike", "s");
+      Map.of(
+          EmphasisKind.B, "b",
+          EmphasisKind.I, "i",
+          EmphasisKind.U, "u",
+          EmphasisKind.SUP, "sup",
+          EmphasisKind.SUB, "sub",
+          EmphasisKind.STRIKE, "s");
 
   private RunningText() {}
 
@@ -101,14 +141,14 @@ final class RunningText {
   private static void words(List<Element> inline, Op op, Words words) {
     for (var element : inline) {
       switch (element.name()) {
-        case "t", "number" -> words.add(op, attribute(element, "v"));
-        case "eol" -> words.add(op, "\n");
-        case "quote" -> {
-          words.add(op, attribute(element, "startQuote"));
+        case T, NUMBER -> words.add(op, attribute(element, V));
+        case EOL -> words.add(op, "\n");
+        case QUOTE -> {
+          words.add(op, attribute(element, START_QUOTE));
           words(element.children(), op, words);
-          words.add(op, attribute(element, "endQuote"));
+          words.add(op, attribute(element, END_QUOTE));
         }
-        case "math" ->
+        case MATH ->
             element.children().stream()
                 .filter(child -> Element.PREFIXED_MATH.equals(child.name()))
                 .forEach(child -> {
@@ -118,7 +158,7 @@ final class RunningText {
                 });
         case "diff:ins" -> words(element.children(), Op.INSERT, words);
         case "diff:del" -> words(element.children(), Op.DELETE, words);
-        case "footnoteRef", "deleted", "img", "tag" -> {
+        case FOOTNOTE_REF, DELETED, IMG, TAG -> {
           // Not printed as text, or not in force
         }
         default -> words(element.children(), op, words);
@@ -133,17 +173,17 @@ final class RunningText {
   private static void lines(List<Element> blocks, Words words) {
     for (var element : blocks) {
       switch (element.name()) {
-        case "p" -> {
+        case P -> {
           words(element.children(), Op.EQUAL, words);
           words.add(Op.EQUAL, "\n");
         }
-        case "occurrence" -> {
-          child(element, "num")
+        case OCCURRENCE -> {
+          child(element, NUM)
               .ifPresent(num -> {
                 words(num.children(), Op.EQUAL, words);
                 words.add(Op.EQUAL, " ");
               });
-          for (var title : List.of("heading", "subheading")) {
+          for (var title : List.of(HEADING, SUBHEADING)) {
             child(element, title)
                 .ifPresent(heading -> {
                   words(heading.children(), Op.EQUAL, words);
@@ -152,11 +192,11 @@ final class RunningText {
           }
           lines(content(element), words);
         }
-        case "math" -> {
+        case MATH -> {
           words(List.of(element), Op.EQUAL, words);
           words.add(Op.EQUAL, "\n");
         }
-        case "deleted", "tag", "footnotes", "caption" -> {
+        case DELETED, TAG, FOOTNOTES, CAPTION -> {
           // Not in force, or not the occurrence's wording
         }
         default -> lines(element.children(), words);
@@ -220,10 +260,10 @@ final class RunningText {
   private static void html(List<Element> inline, StringBuilder html) {
     for (var element : inline) {
       switch (element.name()) {
-        case "t", "number" -> html.append(escape(attribute(element, "v")));
-        case "eol" -> html.append("<br>");
-        case "emphasis" -> {
-          var kind = attribute(element, "kind");
+        case T, NUMBER -> html.append(escape(attribute(element, V)));
+        case EOL -> html.append("<br>");
+        case EMPHASIS -> {
+          var kind = attribute(element, KIND);
           var typeface = TYPEFACES.get(kind);
           wrap(
               element,
@@ -231,44 +271,44 @@ final class RunningText {
               typeface == null ? "span" : typeface,
               typeface == null ? " class=\"" + escape(kind) + "\"" : "");
         }
-        case "date", "docDate" -> {
-          var date = element.attribute("date");
+        case DATE, DOC_DATE -> {
+          var date = element.attribute(AttributeNames.DATE);
           wrap(element, html, "time", date == null ? "" : " datetime=\"" + escape(date) + "\"");
         }
-        case "quote" -> {
-          html.append(escape(attribute(element, "startQuote")));
+        case QUOTE -> {
+          html.append(escape(attribute(element, START_QUOTE)));
           html(element.children(), html);
-          html.append(escape(attribute(element, "endQuote")));
+          html.append(escape(attribute(element, END_QUOTE)));
         }
-        case "footnoteRef" ->
+        case FOOTNOTE_REF ->
             html.append("<sup><a href=\"")
-                .append(escape(attribute(element, "href")))
+                .append(escape(attribute(element, HREF)))
                 .append("\">")
-                .append(escape(attribute(element, "marker")))
+                .append(escape(attribute(element, MARKER)))
                 .append("</a></sup>");
-        case "ref" -> {
-          var href = element.attribute("href");
-          if (href != null && "uri".equals(element.attribute("kind"))) {
+        case REF -> {
+          var href = element.attribute(HREF);
+          if (href != null && RefKind.URI.equals(element.attribute(KIND))) {
             wrap(element, html, "a", " href=\"" + escape(href) + "\"");
           } else {
             wrap(element, html, "cite", "");
           }
         }
-        case "span" ->
-            wrap(element, html, "span", " lang=\"" + escape(attribute(element, "xml:lang")) + "\"");
-        case "img" ->
+        case SPAN ->
+            wrap(element, html, "span", " lang=\"" + escape(attribute(element, XML_LANG)) + "\"");
+        case IMG ->
             html.append("<img alt=\"\" data-file=\"")
-                .append(escape(attribute(element, "src")))
+                .append(escape(attribute(element, SRC)))
                 .append("\">");
-        case "math" ->
+        case MATH ->
             element.children().stream()
                 .filter(child -> Element.PREFIXED_MATH.equals(child.name()))
                 .forEach(child -> mathml(child, html, false));
-        case "changed" -> wrap(element, html, "span", tagAttributes(element));
-        case "deleted" -> wrap(element, html, "s", tagAttributes(element));
+        case CHANGED -> wrap(element, html, "span", tagAttributes(element));
+        case DELETED -> wrap(element, html, "s", tagAttributes(element));
         case "diff:ins" -> wrap(element, html, "ins", "");
         case "diff:del" -> wrap(element, html, "del", "");
-        case "tag" -> {
+        case TAG -> {
           // The paragraph gives it
         }
         default -> html(element.children(), html);
@@ -287,9 +327,9 @@ final class RunningText {
    */
   private static String tagAttributes(Element element) {
     return " data-act=\""
-        + escape(attribute(element, "amendingAct"))
+        + escape(attribute(element, AMENDING_ACT))
         + "\" data-modification=\""
-        + escape(attribute(element, "modification"))
+        + escape(attribute(element, MODIFICATION))
         + "\"";
   }
 

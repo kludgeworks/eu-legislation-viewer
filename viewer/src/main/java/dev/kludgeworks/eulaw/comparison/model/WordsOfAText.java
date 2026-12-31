@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.SRC;
+
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.FormulaIsOnePiece;
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.ImageIsOnePiece;
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.KeptDeletionIsNotWords;
@@ -56,7 +58,7 @@ final class WordsOfAText {
 
   /** Returns the one token that the image of {@code element} is, from its {@code src}. */
   String image(Element element) {
-    return Token.Piece.image(element.attribute("src")).text();
+    return Token.Piece.image(element.attribute(SRC)).text();
   }
 
   /** Returns {@code num}, what the num of an occurrence says, as the comparison reads it. */

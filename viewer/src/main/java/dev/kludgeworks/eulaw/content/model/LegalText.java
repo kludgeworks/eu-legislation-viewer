@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
+import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.LEGAL_TEXT;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.ElementNames.SUBHEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+
 import dev.kludgeworks.eulaw.content.Element;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +46,7 @@ final class LegalText {
   private LegalText() {}
 
   /** What an occurrence holds before its content. */
-  private static final Set<String> OCCURRENCE_PARTS = Set.of("tag", "num", "heading", "subheading");
+  private static final Set<String> OCCURRENCE_PARTS = Set.of(TAG, NUM, HEADING, SUBHEADING);
 
   /** Returns what an occurrence holds after its number, headings and tag. */
   static List<Element> content(Element occurrence) {
@@ -68,7 +74,7 @@ final class LegalText {
   }
 
   static boolean isRoot(XdmNode el) {
-    return new QName(NAMESPACE, "legalText").equals(el.getNodeName());
+    return new QName(NAMESPACE, LEGAL_TEXT).equals(el.getNodeName());
   }
 
   /**

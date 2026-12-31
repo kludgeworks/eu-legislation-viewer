@@ -2,20 +2,22 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
+import dev.kludgeworks.eulaw.content.AttributeNames.XML_LANG
 import dev.kludgeworks.eulaw.content.Element
+import dev.kludgeworks.eulaw.content.ElementNames.LEGAL_TEXT
 import org.jetbrains.compose.web.dom.Article
 import org.jetbrains.compose.web.dom.Header
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
 
 /** The writer for a whole legal text. */
-internal val articleElements: List<OwnElement> = listOf(OwnElement("legalText") { LegalArticle(it) })
+internal val articleElements: List<OwnElement> = listOf(OwnElement(LEGAL_TEXT) { LegalArticle(it) })
 
 @Composable
 private fun LegalArticle(element: Element) {
     Article({
         classes("legal-text", "legal-text-${element.attribute("kind").orEmpty()}")
-        element.attribute("xml:lang")?.let { attr("lang", it) }
+        element.attribute(XML_LANG)?.let { attr("lang", it) }
     }) {
         JournalHeader.of(element)?.let { OfficialJournalHeader(it) }
         LegalChildren(element)

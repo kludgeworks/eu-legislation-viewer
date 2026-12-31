@@ -1,10 +1,32 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeNames.HREF;
+import static dev.kludgeworks.eulaw.content.AttributeNames.RANK;
+import static dev.kludgeworks.eulaw.content.ElementNames.CHANGED;
+import static dev.kludgeworks.eulaw.content.ElementNames.DATE;
 import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_DATE;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_NUMBER;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_PURPOSE;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_TYPE;
+import static dev.kludgeworks.eulaw.content.ElementNames.EMPHASIS;
+import static dev.kludgeworks.eulaw.content.ElementNames.EOL;
 import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
 import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE_REF;
+import static dev.kludgeworks.eulaw.content.ElementNames.IMG;
+import static dev.kludgeworks.eulaw.content.ElementNames.LIST;
+import static dev.kludgeworks.eulaw.content.ElementNames.MATH;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUMBER;
 import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementNames.P;
+import static dev.kludgeworks.eulaw.content.ElementNames.QUOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.REF;
+import static dev.kludgeworks.eulaw.content.ElementNames.SPAN;
+import static dev.kludgeworks.eulaw.content.ElementNames.T;
 import static dev.kludgeworks.eulaw.content.ElementNames.TABLE;
 import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
 
@@ -76,24 +98,24 @@ public record Occurrences(
    */
   private static final Set<String> RUNNING =
       Set.of(
-          "p",
-          "num",
-          "math",
-          "t",
-          "emphasis",
-          "date",
-          "number",
-          "quote",
-          "footnoteRef",
-          "ref",
-          "eol",
-          "span",
-          "img",
-          "changed",
-          "docType",
-          "docNumber",
-          "docDate",
-          "docPurpose");
+          P,
+          NUM,
+          MATH,
+          T,
+          EMPHASIS,
+          DATE,
+          NUMBER,
+          QUOTE,
+          FOOTNOTE_REF,
+          REF,
+          EOL,
+          SPAN,
+          IMG,
+          CHANGED,
+          DOC_TYPE,
+          DOC_NUMBER,
+          DOC_DATE,
+          DOC_PURPOSE);
 
   /**
    * Returns the occurrences of {@code text}.
@@ -140,12 +162,12 @@ public record Occurrences(
       if (RUNNING.contains(child.name())) {
         continue;
       }
-      if (!"footnotes".equals(child.name())) {
+      if (!FOOTNOTES.equals(child.name())) {
         collectFootnotes(child, footnotes);
         continue;
       }
       for (var footnote : child.children()) {
-        var eId = footnote.attribute("eId");
+        var eId = footnote.attribute(E_ID);
         if (eId != null && FOOTNOTE.equals(footnote.name())) {
           footnotes.put(eId, footnote);
         }
@@ -160,7 +182,7 @@ public record Occurrences(
   private static void referred(
       Element element, Map<String, Element> footnotes, Map<String, Element> found) {
     if (FOOTNOTE_REF.equals(element.name())) {
-      var href = element.attribute("href");
+      var href = element.attribute(HREF);
       var footnote =
           href == null || !href.startsWith("#") ? null : footnotes.get(href.substring(1));
       if (footnote != null) {
@@ -212,7 +234,7 @@ public record Occurrences(
       Map<String, Occurrence> occurrences,
       Deque<Ranked> ranked,
       Map<String, Element> footnotes) {
-    if (DELETED.equals(element.name()) || "footnotes".equals(element.name()) || block(element)) {
+    if (DELETED.equals(element.name()) || FOOTNOTES.equals(element.name()) || block(element)) {
       return;
     }
     var eId = eId(element);
@@ -256,7 +278,7 @@ public record Occurrences(
       @Nullable String parent,
       Map<String, Occurrence> occurrences,
       Deque<Ranked> ranked) {
-    var rank = element.attribute("rank");
+    var rank = element.attribute(RANK);
     if (rank != null) {
       var value = Integer.parseInt(rank);
       while (!ranked.isEmpty() && ranked.peekFirst().rank() >= value) {
@@ -279,7 +301,7 @@ public record Occurrences(
 
   /** Returns {@code container} without its items, if it is a list. Returns null if it is not. */
   private static @Nullable Element list(@Nullable Element container) {
-    return container == null || !"list".equals(container.name())
+    return container == null || !LIST.equals(container.name())
         ? null
         : new Element(container.name(), container.attributes(), List.of(), container.text());
   }
@@ -298,7 +320,7 @@ public record Occurrences(
       if (eId(child) != null
           || TAG.equals(child.name())
           || DELETED.equals(child.name())
-          || "footnotes".equals(child.name())) {
+          || FOOTNOTES.equals(child.name())) {
         continue;
       }
       if (holdsOccurrences(child)) {
@@ -325,9 +347,9 @@ public record Occurrences(
         return true;
       }
       if (id != null
-          || "tag".equals(child.name())
-          || "deleted".equals(child.name())
-          || "footnotes".equals(child.name())) {
+          || TAG.equals(child.name())
+          || DELETED.equals(child.name())
+          || FOOTNOTES.equals(child.name())) {
         continue;
       }
       if (holdsOccurrences(child)) {
@@ -367,7 +389,7 @@ public record Occurrences(
    * Returns the eId of an occurrence. Returns null for any other element, for example a footnote.
    */
   static @Nullable String eId(Element element) {
-    return OCCURRENCE.equals(element.name()) ? element.attribute("eId") : null;
+    return OCCURRENCE.equals(element.name()) ? element.attribute(E_ID) : null;
   }
 
   /**

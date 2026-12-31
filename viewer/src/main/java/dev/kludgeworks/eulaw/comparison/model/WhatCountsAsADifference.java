@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.SRC;
+import static dev.kludgeworks.eulaw.content.ElementNames.FIGURE;
+
 import com.github.difflib.DiffUtils;
 import com.github.difflib.algorithm.myers.MyersDiffWithLinearSpace;
 import com.github.difflib.patch.AbstractDelta;
@@ -359,7 +362,7 @@ final class WhatCountsAsADifference {
 
   /** Returns whether {@code figure} references an image file via a non-empty {@code src}. */
   static boolean figureHasFile(Element figure) {
-    var src = figure.attribute("src");
+    var src = figure.attribute(SRC);
     return src != null && !src.isEmpty();
   }
 
@@ -386,10 +389,10 @@ final class WhatCountsAsADifference {
     public FigureComparison answer() {
       var was = elements.was();
       var is = elements.is();
-      if (!"figure".equals(was.name()) || !"figure".equals(is.name())) {
+      if (!FIGURE.equals(was.name()) || !FIGURE.equals(is.name())) {
         return FigureComparison.NOT_FIGURES;
       }
-      return Objects.equals(was.attribute("src"), is.attribute("src"))
+      return Objects.equals(was.attribute(SRC), is.attribute(SRC))
           ? FigureComparison.BY_PIECES
           : FigureComparison.BEFORE_AND_AFTER;
     }
@@ -408,15 +411,15 @@ final class WhatCountsAsADifference {
     public Boolean answer() {
       var was = elements.was();
       var is = elements.is();
-      return !"figure".equals(was.name())
-          && !"figure".equals(is.name())
+      return !FIGURE.equals(was.name())
+          && !FIGURE.equals(is.name())
           && was.name().equals(is.name())
           && (holdsFigure(was) || holdsFigure(is));
     }
 
     private static boolean holdsFigure(Element element) {
       return element.children().stream()
-          .anyMatch(child -> "figure".equals(child.name()) || holdsFigure(child));
+          .anyMatch(child -> FIGURE.equals(child.name()) || holdsFigure(child));
     }
   }
 }

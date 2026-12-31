@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.AMENDING_ACT;
+import static dev.kludgeworks.eulaw.content.AttributeNames.COLSPAN;
+import static dev.kludgeworks.eulaw.content.AttributeNames.HEADER;
+import static dev.kludgeworks.eulaw.content.AttributeNames.MODIFICATION;
+import static dev.kludgeworks.eulaw.content.AttributeNames.ROWSPAN;
+import static dev.kludgeworks.eulaw.content.ElementNames.CHANGED;
 import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
 import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
 import static dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP;
 import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+import static dev.kludgeworks.eulaw.content.ElementNames.TD;
 import static dev.kludgeworks.eulaw.content.ElementNames.TR;
 
 import dev.kludgeworks.eulaw.comparison.Difference;
@@ -570,7 +577,7 @@ final class Tables {
 
   private static boolean isCell(Element el) {
     var n = el.name();
-    return "td".equals(n) || "th".equals(n);
+    return TD.equals(n);
   }
 
   private static Element withAttr(Element element, String key, String value) {
@@ -585,7 +592,7 @@ final class Tables {
     for (var child : row.children()) {
       if (TAG.equals(child.name())) {
         addTagElement(child, tags);
-      } else if ("changed".equals(child.name()) || DELETED.equals(child.name())) {
+      } else if (CHANGED.equals(child.name()) || DELETED.equals(child.name())) {
         collectTags(child, tags);
       }
     }
@@ -621,7 +628,7 @@ final class Tables {
       return;
     }
     var n = element.name();
-    if (TAG.equals(n) || "changed".equals(n) || DELETED.equals(n)) {
+    if (TAG.equals(n) || CHANGED.equals(n) || DELETED.equals(n)) {
       addTagElement(element, tags);
     }
     for (var child : element.children()) {
@@ -630,8 +637,8 @@ final class Tables {
   }
 
   private static void addTagElement(Element el, List<Tag> tags) {
-    var act = el.attribute("amendingAct");
-    var mod = el.attribute("modification");
+    var act = el.attribute(AMENDING_ACT);
+    var mod = el.attribute(MODIFICATION);
     if (act != null && mod != null) {
       tags.add(new Tag(act, Modification.of(mod), null));
     }
@@ -664,7 +671,7 @@ final class Tables {
 
       for (int r = 0; r < trs.size(); r++) {
         var tr = trs.get(r);
-        boolean isHeaderRow = "true".equals(tr.attribute("header"));
+        boolean isHeaderRow = "true".equals(tr.attribute(HEADER));
         if (isHeaderRow && !inHeaderBand) {
           headers.clear();
         }
@@ -681,8 +688,8 @@ final class Tables {
             continue;
           }
           column = firstFree(fromRowsAbove, column);
-          long end = column + span(child.attribute("colspan"));
-          int rowspan = span(child.attribute("rowspan"));
+          long end = column + span(child.attribute(COLSPAN));
+          int rowspan = span(child.attribute(ROWSPAN));
           if (isHeaderRow) {
             var text = cleanHeader(child, wording);
             if (text != null) {

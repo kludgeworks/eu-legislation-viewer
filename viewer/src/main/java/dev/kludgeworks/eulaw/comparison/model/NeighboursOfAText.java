@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeNames.V;
 import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
 import static dev.kludgeworks.eulaw.content.ElementNames.T;
 
@@ -50,8 +53,8 @@ public final class NeighboursOfAText {
 
   /** Returns {@code occurrence} as a row cites it: its eId, kind and num. */
   public Sibling sibling(Element occurrence) {
-    var eId = occurrence.attribute("eId");
-    var kind = occurrence.attribute("kind");
+    var eId = occurrence.attribute(E_ID);
+    var kind = occurrence.attribute(KIND);
     var num = new StringBuilder();
     for (var child : occurrence.children()) {
       if (NUM.equals(child.name())) {
@@ -62,7 +65,7 @@ public final class NeighboursOfAText {
   }
 
   private static void said(Element element, StringBuilder out) {
-    var words = element.attribute("v");
+    var words = element.attribute(V);
     if (words != null && T.equals(element.name())) {
       out.append(words);
     }

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeNames.HREF;
 import static dev.kludgeworks.eulaw.content.ElementNames.FIGURE;
 import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
 import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
@@ -389,7 +391,7 @@ final class Edits {
 
   private Element referring(Element element, Set<String> enclosing, boolean inTable) {
     if (FOOTNOTE_REF.equals(element.name())) {
-      return element.attribute(ONLY) == null && enclosing.contains(element.attribute("href"))
+      return element.attribute(ONLY) == null && enclosing.contains(element.attribute(HREF))
           ? only(element, ONLY_INSERTED)
           : element;
     }
@@ -426,7 +428,7 @@ final class Edits {
         continue;
       }
       for (var footnote : child.children()) {
-        var eId = footnote.attribute("eId");
+        var eId = footnote.attribute(E_ID);
         if (!FOOTNOTE.equals(footnote.name()) || eId == null) {
           continue;
         }

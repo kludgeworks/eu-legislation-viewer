@@ -1,6 +1,68 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.legaltext;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.AMENDING_ACT;
+import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeNames.HEADER;
+import static dev.kludgeworks.eulaw.content.AttributeNames.HREF;
+import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeNames.MODIFICATION;
+import static dev.kludgeworks.eulaw.content.AttributeNames.NAME;
+import static dev.kludgeworks.eulaw.content.AttributeNames.V;
+import static dev.kludgeworks.eulaw.content.AttributeNames.XML_LANG;
+import static dev.kludgeworks.eulaw.content.ElementNames.ANNEXES;
+import static dev.kludgeworks.eulaw.content.ElementNames.ANNOTATION;
+import static dev.kludgeworks.eulaw.content.ElementNames.BLOCK_CONTAINER;
+import static dev.kludgeworks.eulaw.content.ElementNames.BODY;
+import static dev.kludgeworks.eulaw.content.ElementNames.CAPTION;
+import static dev.kludgeworks.eulaw.content.ElementNames.CHANGED;
+import static dev.kludgeworks.eulaw.content.ElementNames.CITATIONS;
+import static dev.kludgeworks.eulaw.content.ElementNames.CONCLUSIONS;
+import static dev.kludgeworks.eulaw.content.ElementNames.CONTENT;
+import static dev.kludgeworks.eulaw.content.ElementNames.DATE;
+import static dev.kludgeworks.eulaw.content.ElementNames.DESCRIPTION;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_DATE;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_NUMBER;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_PURPOSE;
+import static dev.kludgeworks.eulaw.content.ElementNames.DOC_TYPE;
+import static dev.kludgeworks.eulaw.content.ElementNames.EMPHASIS;
+import static dev.kludgeworks.eulaw.content.ElementNames.EOL;
+import static dev.kludgeworks.eulaw.content.ElementNames.EVENT_REF;
+import static dev.kludgeworks.eulaw.content.ElementNames.FIGURE;
+import static dev.kludgeworks.eulaw.content.ElementNames.FILE;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementNames.FORMULA;
+import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.INTRO;
+import static dev.kludgeworks.eulaw.content.ElementNames.LIFECYCLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.LONG_TITLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.MATH;
+import static dev.kludgeworks.eulaw.content.ElementNames.NEW;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.ElementNames.OLD;
+import static dev.kludgeworks.eulaw.content.ElementNames.ORGANIZATION;
+import static dev.kludgeworks.eulaw.content.ElementNames.P;
+import static dev.kludgeworks.eulaw.content.ElementNames.PERSON;
+import static dev.kludgeworks.eulaw.content.ElementNames.PLACE_AND_DATE;
+import static dev.kludgeworks.eulaw.content.ElementNames.PREAMBLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.PREFACE;
+import static dev.kludgeworks.eulaw.content.ElementNames.PUBLICATION;
+import static dev.kludgeworks.eulaw.content.ElementNames.QUOTED_STRUCTURE;
+import static dev.kludgeworks.eulaw.content.ElementNames.RECITALS;
+import static dev.kludgeworks.eulaw.content.ElementNames.REF;
+import static dev.kludgeworks.eulaw.content.ElementNames.ROLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.SIGNATORY;
+import static dev.kludgeworks.eulaw.content.ElementNames.SIGNATURE;
+import static dev.kludgeworks.eulaw.content.ElementNames.SOURCE;
+import static dev.kludgeworks.eulaw.content.ElementNames.SPAN;
+import static dev.kludgeworks.eulaw.content.ElementNames.SUBHEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.T;
+import static dev.kludgeworks.eulaw.content.ElementNames.TABLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.TABLE_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+import static dev.kludgeworks.eulaw.content.ElementNames.TR;
+
+import dev.kludgeworks.eulaw.content.AttributeNames;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,113 +151,108 @@ final class Rows {
 
   private static void structure(Map<String, Row> rows) {
     // the structure of a text
-    for (var name :
-        List.of("annexes", "body", "citations", "content", "file", "intro", "recitals")) {
+    for (var name : List.of(ANNEXES, BODY, CITATIONS, CONTENT, FILE, INTRO, RECITALS)) {
       rows.put(name, block("div", name));
     }
-    rows.put("conclusions", block("div", "conclusions final"));
-    rows.put("preface", block("header", "preface"));
+    rows.put(CONCLUSIONS, block("div", "conclusions final"));
+    rows.put(PREFACE, block("header", "preface"));
     rows.put(
-        "preamble",
-        tag("section", Body.CHILDREN, new Fixed("class", "preamble"), new Copied("id", "eId")));
-    rows.put("longTitle", block("h1", "long-title"));
-    rows.put("longTitle/p", block("span", "norm"));
-    rows.put("docDate", time("doc-date"));
-    rows.put("docNumber", block("span", "doc-number"));
-    rows.put("docPurpose", block("span", "doc-purpose"));
-    rows.put("docType", block("span", "doc-type"));
+        PREAMBLE,
+        tag("section", Body.CHILDREN, new Fixed("class", "preamble"), new Copied("id", E_ID)));
+    rows.put(LONG_TITLE, block("h1", "long-title"));
+    rows.put(in(LONG_TITLE, P), block("span", "norm"));
+    rows.put(DOC_DATE, time("doc-date"));
+    rows.put(DOC_NUMBER, block("span", "doc-number"));
+    rows.put(DOC_PURPOSE, block("span", "doc-purpose"));
+    rows.put(DOC_TYPE, block("span", "doc-type"));
     // what the page does not show
-    for (var name : List.of("eventRef", "lifecycle", "publication", "source")) {
+    for (var name : List.of(EVENT_REF, LIFECYCLE, PUBLICATION, SOURCE)) {
       rows.put(name, new Hidden());
     }
     // a tag in a table or in a row of a table has no place there: the row shows it
-    rows.put("table/tag", new Hidden());
-    rows.put("tr/tag", new Hidden());
+    rows.put(in(TABLE, TAG), new Hidden());
+    rows.put(in(TR, TAG), new Hidden());
   }
 
   private static void blocks(Map<String, Row> rows) {
     // blocks
-    rows.put("p", block("p", "norm"));
-    rows.put("num", block("span", "num"));
-    rows.put("heading", block("span", "heading"));
-    rows.put("subheading", block("span", "subheading"));
+    rows.put(P, block("p", "norm"));
+    rows.put(NUM, block("span", "num"));
+    rows.put(HEADING, block("span", "heading"));
+    rows.put(SUBHEADING, block("span", "subheading"));
     rows.put(
-        "blockContainer",
+        BLOCK_CONTAINER,
         tag(
             "div",
             Body.CHILDREN,
-            new Ending("class", "block-container emphasis-", "emphasis"),
-            new Copied("lang", "xml:lang")));
+            new Ending("class", "block-container emphasis-", AttributeNames.EMPHASIS),
+            new Copied("lang", XML_LANG)));
     rows.put(
-        "quotedStructure",
+        QUOTED_STRUCTURE,
         tag(
             "blockquote",
             Body.CHILDREN,
             new Fixed("class", "quoted-structure"),
-            new Copied("id", "eId")));
-    rows.put("annotation", block("aside", "annotation"));
-    rows.put("footnotes", block("aside", "footnotes"));
-    rows.put("formula", tag("div", Body.CHILDREN, new Ending("class", "formula formula-", "name")));
-    rows.put("new", block("div", "correction-new"));
-    rows.put("old", block("div", "correction-old"));
+            new Copied("id", E_ID)));
+    rows.put(ANNOTATION, block("aside", "annotation"));
+    rows.put(FOOTNOTES, block("aside", "footnotes"));
+    rows.put(FORMULA, tag("div", Body.CHILDREN, new Ending("class", "formula formula-", NAME)));
+    rows.put(NEW, block("div", "correction-new"));
+    rows.put(OLD, block("div", "correction-old"));
   }
 
   private static void tablesAndFigures(Map<String, Row> rows) {
     // tables and figures
-    rows.put("tableGroup", block("div", "table-group"));
-    rows.put("table/caption", tag("caption", Body.CHILDREN));
-    rows.put("table/footnotes", block("aside", "footnotes table-footnotes"));
+    rows.put(TABLE_GROUP, block("div", "table-group"));
+    rows.put(in(TABLE, CAPTION), tag("caption", Body.CHILDREN));
+    rows.put(in(TABLE, FOOTNOTES), block("aside", "footnotes table-footnotes"));
     rows.put(
-        "tr",
+        TR,
         tag(
             "tr",
             Body.CHILDREN,
-            new Copied("data-header", "header"),
+            new Copied("data-header", HEADER),
             new Copied("data-cell", "cell")));
-    rows.put("figure/caption", tag("figcaption", Body.CHILDREN));
-    rows.put("caption", block("div", "caption"));
-    rows.put("description", block("div", "description"));
+    rows.put(in(FIGURE, CAPTION), tag("figcaption", Body.CHILDREN));
+    rows.put(CAPTION, block("div", "caption"));
+    rows.put(DESCRIPTION, block("div", "description"));
   }
 
   private static void runningText(Map<String, Row> rows) {
     // running text
-    rows.put("t", new Value("v"));
-    rows.put("eol", new Void("br"));
-    rows.put("emphasis", tag("span", Body.CHILDREN, new Ending("class", "emphasis-", "kind")));
-    rows.put("span", tag("span", Body.CHILDREN, new Copied("lang", "xml:lang")));
-    rows.put("date", tag("time", Body.CHILDREN, new Copied("datetime", "date")));
+    rows.put(T, new Value(V));
+    rows.put(EOL, new Void("br"));
+    rows.put(EMPHASIS, tag("span", Body.CHILDREN, new Ending("class", "emphasis-", KIND)));
+    rows.put(SPAN, tag("span", Body.CHILDREN, new Copied("lang", XML_LANG)));
+    rows.put(DATE, tag("time", Body.CHILDREN, new Copied("datetime", AttributeNames.DATE)));
     rows.put(
-        "ref",
-        tag(
-            "a",
-            Body.CHILDREN,
-            new Ending("class", "ref ref-", "kind"),
-            new Copied("href", "href")));
+        REF,
+        tag("a", Body.CHILDREN, new Ending("class", "ref ref-", KIND), new Copied("href", HREF)));
     rows.put(
-        "changed",
+        CHANGED,
         tag(
             "ins",
             Body.CHILDREN,
             new Fixed("class", "changed"),
-            new Copied("data-act", "amendingAct"),
-            new Copied("data-modification", "modification")));
+            new Copied("data-act", AMENDING_ACT),
+            new Copied("data-modification", MODIFICATION)));
     // the edits of a comparison
     rows.put("diff/ins", block("ins", "diff"));
   }
 
   private static void signatures(Map<String, Row> rows) {
     // signatures
-    rows.put("signature", block("div", "signature"));
-    rows.put("signatory", block("div", "signatory"));
-    rows.put("placeAndDate", block("p", "place-and-date"));
-    rows.put("organization", block("div", "signatory-organization"));
-    rows.put("person", block("div", "signatory-person"));
-    rows.put("role", block("div", "signatory-role"));
+    rows.put(SIGNATURE, block("div", "signature"));
+    rows.put(SIGNATORY, block("div", "signatory"));
+    rows.put(PLACE_AND_DATE, block("p", "place-and-date"));
+    rows.put(ORGANIZATION, block("div", "signatory-organization"));
+    rows.put(PERSON, block("div", "signatory-person"));
+    rows.put(ROLE, block("div", "signatory-role"));
   }
 
   private static void formulas(Map<String, Row> rows) {
     // formulas: MathML, as the browser reads it
-    rows.put("math", block("span", "math"));
+    rows.put(MATH, block("span", "math"));
     rows.put("m/math", tag("math", Body.CHILDREN, new Copied("display", "display")));
     for (var name : List.of("mfrac", "mroot", "mrow", "msqrt", "msub", "msubsup", "msup")) {
       rows.put("m/" + name, tag(name, Body.CHILDREN));
@@ -216,6 +273,11 @@ final class Rows {
             new Copied("accent", "accent")));
   }
 
+  /** Returns the path of the element {@code child} in the element {@code parent}. */
+  private static String in(String parent, String child) {
+    return parent + "/" + child;
+  }
+
   private static Row block(String tag, String classes) {
     return tag(tag, Body.CHILDREN, new Fixed("class", classes));
   }
@@ -225,6 +287,10 @@ final class Rows {
   }
 
   private static Row time(String classes) {
-    return tag("time", Body.CHILDREN, new Fixed("class", classes), new Copied("datetime", "date"));
+    return tag(
+        "time",
+        Body.CHILDREN,
+        new Fixed("class", classes),
+        new Copied("datetime", AttributeNames.DATE));
   }
 }

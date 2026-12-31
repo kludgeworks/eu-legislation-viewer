@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.legaltext;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.DOCUMENT;
+import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeNames.NUMBER;
+import static dev.kludgeworks.eulaw.content.AttributeNames.PAGE;
+import static dev.kludgeworks.eulaw.content.AttributeNames.SERIES;
+import static dev.kludgeworks.eulaw.content.AttributeNames.XML_LANG;
+import static dev.kludgeworks.eulaw.content.ElementNames.PUBLICATION;
+import static dev.kludgeworks.eulaw.content.ElementNames.SOURCE;
+
+import dev.kludgeworks.eulaw.content.AttributeNames;
+import dev.kludgeworks.eulaw.content.AttributeValues.DocumentKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.language.Language;
 import java.time.LocalDate;
@@ -52,13 +63,15 @@ public record JournalHeader(String date, String language, String journal, String
    * </ul>
    */
   public static @Nullable JournalHeader of(Element text) {
-    var publication = child(child(text, "source"), "publication");
-    var lang = text.attribute("xml:lang");
-    if (publication == null || lang == null || !"original".equals(text.attribute("kind"))) {
+    var publication = child(child(text, SOURCE), PUBLICATION);
+    var lang = text.attribute(XML_LANG);
+    if (publication == null
+        || lang == null
+        || !DocumentKind.ORIGINAL.equals(text.attribute(KIND))) {
       return null;
     }
-    var series = publication.attribute("series");
-    var date = publication.attribute("date");
+    var series = publication.attribute(SERIES);
+    var date = publication.attribute(AttributeNames.DATE);
     if (series == null || date == null || LocalDate.parse(date).isBefore(NICE)) {
       return null;
     }
@@ -74,9 +87,9 @@ public record JournalHeader(String date, String language, String journal, String
   }
 
   private static @Nullable String reference(Element publication, String series, Language language) {
-    var number = publication.attribute("number");
-    var page = publication.attribute("page");
-    var document = publication.attribute("document");
+    var number = publication.attribute(NUMBER);
+    var page = publication.attribute(PAGE);
+    var document = publication.attribute(DOCUMENT);
     if (number != null) {
       return page == null ? null : series + " " + number + "/" + page;
     }

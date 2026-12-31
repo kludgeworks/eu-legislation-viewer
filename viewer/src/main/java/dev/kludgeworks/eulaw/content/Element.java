@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
 import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
 import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
 
@@ -88,7 +89,7 @@ public record Element(
       if (DELETED.equals(child.name())) {
         continue;
       }
-      var eId = OCCURRENCE.equals(child.name()) ? child.attribute("eId") : null;
+      var eId = OCCURRENCE.equals(child.name()) ? child.attribute(E_ID) : null;
       if (eId != null && eId.equals(first)) {
         now = Position.IN;
       }
@@ -106,7 +107,7 @@ public record Element(
 
   private static boolean contains(Element element, String eId) {
     for (var child : element.children()) {
-      if (eId.equals(child.attribute("eId")) || contains(child, eId)) {
+      if (eId.equals(child.attribute(E_ID)) || contains(child, eId)) {
         return true;
       }
     }

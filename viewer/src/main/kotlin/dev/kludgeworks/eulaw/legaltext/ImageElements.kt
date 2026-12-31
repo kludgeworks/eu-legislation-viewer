@@ -2,7 +2,12 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
+import dev.kludgeworks.eulaw.content.AttributeNames.CONTENT
+import dev.kludgeworks.eulaw.content.AttributeNames.SRC
+import dev.kludgeworks.eulaw.content.AttributeValues.ImageContent
 import dev.kludgeworks.eulaw.content.Element
+import dev.kludgeworks.eulaw.content.ElementNames.FIGURE
+import dev.kludgeworks.eulaw.content.ElementNames.IMG
 import dev.kludgeworks.eulaw.image.ImageUrls
 import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.attributes.AttrsScope
@@ -13,13 +18,13 @@ import org.jetbrains.compose.web.dom.TagElement
 /** The figure and inline image writers. */
 internal val imageElements: List<OwnElement> =
     listOf(
-        OwnElement("figure") { LegalFigure(it) },
-        OwnElement("img") { LegalImage(it) },
+        OwnElement(FIGURE) { LegalFigure(it) },
+        OwnElement(IMG) { LegalImage(it) },
     )
 
 @Composable
 private fun LegalFigure(element: Element) {
-    val preview = imagePreviewUrl(LocalImageBinding.current, element.attribute("src"))
+    val preview = imagePreviewUrl(LocalImageBinding.current, element.attribute(SRC))
     TagElement<HTMLElement>("figure", {
         classes("figure")
         imageData(element)
@@ -33,7 +38,7 @@ private fun LegalFigure(element: Element) {
 
 @Composable
 private fun LegalImage(element: Element) {
-    val preview = imagePreviewUrl(LocalImageBinding.current, element.attribute("src"))
+    val preview = imagePreviewUrl(LocalImageBinding.current, element.attribute(SRC))
     if (preview == null) {
         Span({
             classes("img")
@@ -49,8 +54,8 @@ private fun LegalImage(element: Element) {
 }
 
 private fun AttrsScope<*>.imageData(element: Element) {
-    element.attribute("src")?.let { attr("data-src", it) }
-    element.attribute("content")?.let { attr("data-content", it) }
+    element.attribute(SRC)?.let { attr("data-src", it) }
+    element.attribute(CONTENT)?.let { attr("data-content", it) }
 }
 
 private fun AttrsScope<*>.previewAttributes(element: Element) {
@@ -77,11 +82,11 @@ private fun imagePreviewUrl(
 }
 
 private fun imageKind(element: Element): String =
-    when (element.attribute("content")) {
-        "character" -> "image.character"
-        "form" -> "image.form"
-        "formula" -> "image.formula"
-        "signature" -> "image.signature"
-        "techDesign" -> "image.techDesign"
-        else -> if (element.name() == "figure") "image.figure" else "image.image"
+    when (element.attribute(CONTENT)) {
+        ImageContent.CHARACTER -> "image.character"
+        ImageContent.FORM -> "image.form"
+        ImageContent.FORMULA -> "image.formula"
+        ImageContent.SIGNATURE -> "image.signature"
+        ImageContent.TECH_DESIGN -> "image.techDesign"
+        else -> if (element.name() == FIGURE) "image.figure" else "image.image"
     }

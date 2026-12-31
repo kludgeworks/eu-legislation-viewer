@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.SRC;
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.IMG;
+import static dev.kludgeworks.eulaw.content.ElementNames.MATH;
+
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.rules.Rule;
 import java.util.Optional;
@@ -47,8 +52,8 @@ final class TokenOfAnElement {
 
     @Override
     public Optional<Token.Piece> answer() {
-      return "img".equals(element.name())
-          ? Optional.of(Token.Piece.image(element.attribute("src")))
+      return IMG.equals(element.name())
+          ? Optional.of(Token.Piece.image(element.attribute(SRC)))
           : Optional.empty();
     }
   }
@@ -67,7 +72,7 @@ final class TokenOfAnElement {
     /** Returns the one token that the formula is: the text of its MathML elements, joined. */
     @Override
     public Optional<Token.Piece> answer() {
-      if (!"math".equals(element.name())) {
+      if (!MATH.equals(element.name())) {
         return Optional.empty();
       }
       var out = new StringBuilder();
@@ -87,7 +92,7 @@ final class TokenOfAnElement {
    * }
    */
   record KeptDeletionIsNotWords(Element element) implements Rule<Optional<Token.NotWords>> {
-    private static final Set<String> KEPT_DELETIONS = Set.of("deleted");
+    private static final Set<String> KEPT_DELETIONS = Set.of(DELETED);
 
     @Override
     public Optional<Token.NotWords> answer() {

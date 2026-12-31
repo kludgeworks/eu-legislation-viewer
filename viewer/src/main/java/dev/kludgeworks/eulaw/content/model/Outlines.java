@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeNames.RANK;
+import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementNames.LONG_TITLE;
+import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementNames.P;
+import static dev.kludgeworks.eulaw.content.ElementNames.TR;
+
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Outline;
 import java.util.ArrayDeque;
@@ -37,8 +49,7 @@ public final class Outlines {
    * The blocks: what a reader reads and what an amendment replaces. They are not containers, and
    * the outline does not look into them.
    */
-  private static final Set<String> BLOCKS =
-      Set.of("p", "heading", "tr", "footnote", "longTitle", "num", "docTitle");
+  private static final Set<String> BLOCKS = Set.of(P, HEADING, TR, FOOTNOTE, LONG_TITLE, NUM);
 
   private final List<Occurrence> outermost = new ArrayList<>();
   private final List<String> eIds = new ArrayList<>();
@@ -64,20 +75,20 @@ public final class Outlines {
    * deletion and in it. The walk adds these eIds only to the list of all eIds.
    */
   private void walk(Element container, boolean deleted) {
-    var eId = container.attribute("eId");
+    var eId = container.attribute(E_ID);
     if (eId != null) {
       eIds.add(eId);
       if (!deleted) {
         live.add(eId);
       }
     }
-    var rank = container.attribute("rank");
-    if (!deleted && rank != null && "occurrence".equals(container.name())) {
+    var rank = container.attribute(RANK);
+    if (!deleted && rank != null && OCCURRENCE.equals(container.name())) {
       add(container, Integer.parseInt(rank));
     }
     for (var child : container.children()) {
       if (!BLOCKS.contains(child.name())) {
-        walk(child, deleted || "deleted".equals(child.name()));
+        walk(child, deleted || DELETED.equals(child.name()));
       }
     }
   }
@@ -86,10 +97,10 @@ public final class Outlines {
   private void add(Element element, int rank) {
     var occurrence =
         new Occurrence(
-            element.attributes().getOrDefault("eId", ""),
-            Objects.requireNonNullElse(element.attribute("kind"), ""),
-            title(element, "num"),
-            title(element, "heading"),
+            element.attributes().getOrDefault(E_ID, ""),
+            Objects.requireNonNullElse(element.attribute(KIND), ""),
+            title(element, NUM),
+            title(element, HEADING),
             rank);
     while (!open.isEmpty() && open.peekFirst().rank >= rank) {
       open.removeFirst();

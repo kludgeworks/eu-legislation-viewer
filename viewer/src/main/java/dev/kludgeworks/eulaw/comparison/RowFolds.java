@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.COLSPAN;
+import static dev.kludgeworks.eulaw.content.AttributeNames.HEADER;
+import static dev.kludgeworks.eulaw.content.AttributeNames.ROWSPAN;
 import static dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP;
 import static dev.kludgeworks.eulaw.content.ElementNames.TR;
 
@@ -188,7 +191,7 @@ public final class RowFolds {
       for (var b = 0; b < blocks.size(); b++) {
         for (var i = blocks.get(b).start(); i <= blocks.get(b).end(); i++) {
           var each = rows.get(i);
-          if ("true".equals(each.attribute("header")) || edited(each)) {
+          if ("true".equals(each.attribute(HEADER)) || edited(each)) {
             for (var near = Math.max(0, b - CONTEXT);
                 near <= Math.min(blocks.size() - 1, b + CONTEXT);
                 near++) {
@@ -261,7 +264,7 @@ public final class RowFolds {
     for (var row : rows) {
       var width = 0;
       for (var cell : row.children()) {
-        width += number(cell.attribute("colspan"));
+        width += number(cell.attribute(COLSPAN));
       }
       widest = Math.max(widest, width);
     }
@@ -272,7 +275,7 @@ public final class RowFolds {
   private static int span(Element row) {
     var most = 1;
     for (var cell : row.children()) {
-      most = Math.max(most, number(cell.attribute("rowspan")));
+      most = Math.max(most, number(cell.attribute(ROWSPAN)));
     }
     return most;
   }

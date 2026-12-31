@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+
 import dev.kludgeworks.eulaw.comparison.Replaced;
 import dev.kludgeworks.eulaw.comparison.model.HowTwoTextsPair.Pair;
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
+import dev.kludgeworks.eulaw.content.AttributeValues.ListKind;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.rules.Rule;
 import java.util.List;
 import java.util.Map;
@@ -172,7 +176,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
             && same.sameCitation()
             && (!is.num().isEmpty()
                 || (holderNum != null && holderNum.equals(is.holderNum()))
-                || "definition".equals(same.is().element().attribute("kind")))
+                || OccurrenceKind.DEFINITION.equals(same.is().element().attribute(KIND)))
             && same.sameKind()
         ? List.of(new Pair(same.was(), same.is()))
         : List.of();
@@ -194,8 +198,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
 
   /** Returns whether a list of letters became Roman numerals, and the item kept its position. */
   private static boolean keepsItsPosition(Moved.SameWords same) {
-    return "alpha".equals(same.wasAt().listKind())
-        && "roman".equals(same.isAt().listKind())
+    return ListKind.ALPHA.equals(same.wasAt().listKind())
+        && ListKind.ROMAN.equals(same.isAt().listKind())
         && same.holdersPair()
         && same.wasAt().position() >= 0
         && same.wasAt().position() == same.isAt().position();
@@ -213,7 +217,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
         return Optional.empty();
       }
       return Optional.of(
-          "level".equals(merged.kind()) && merged.num().isEmpty()
+          OccurrenceKind.LEVEL.equals(merged.kind()) && merged.num().isEmpty()
               ? HowTwoTextsPair.inOrder(merged.earlier(), merged.later())
               : List.of());
     }
