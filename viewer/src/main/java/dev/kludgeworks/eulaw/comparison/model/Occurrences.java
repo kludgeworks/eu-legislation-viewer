@@ -4,34 +4,16 @@ package dev.kludgeworks.eulaw.comparison.model;
 import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
 import static dev.kludgeworks.eulaw.content.AttributeName.HREF;
 import static dev.kludgeworks.eulaw.content.AttributeName.RANK;
-import static dev.kludgeworks.eulaw.content.ElementName.CHANGED;
-import static dev.kludgeworks.eulaw.content.ElementName.DATE;
 import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
-import static dev.kludgeworks.eulaw.content.ElementName.DOC_DATE;
-import static dev.kludgeworks.eulaw.content.ElementName.DOC_NUMBER;
-import static dev.kludgeworks.eulaw.content.ElementName.DOC_PURPOSE;
-import static dev.kludgeworks.eulaw.content.ElementName.DOC_TYPE;
-import static dev.kludgeworks.eulaw.content.ElementName.EMPHASIS;
-import static dev.kludgeworks.eulaw.content.ElementName.EOL;
 import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
 import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
 import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE_REF;
-import static dev.kludgeworks.eulaw.content.ElementName.IMG;
 import static dev.kludgeworks.eulaw.content.ElementName.LIST;
-import static dev.kludgeworks.eulaw.content.ElementName.MATH;
-import static dev.kludgeworks.eulaw.content.ElementName.NUM;
-import static dev.kludgeworks.eulaw.content.ElementName.NUMBER;
 import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
-import static dev.kludgeworks.eulaw.content.ElementName.P;
-import static dev.kludgeworks.eulaw.content.ElementName.QUOTE;
-import static dev.kludgeworks.eulaw.content.ElementName.REF;
-import static dev.kludgeworks.eulaw.content.ElementName.SPAN;
-import static dev.kludgeworks.eulaw.content.ElementName.T;
 import static dev.kludgeworks.eulaw.content.ElementName.TABLE;
 import static dev.kludgeworks.eulaw.content.ElementName.TAG;
 
 import dev.kludgeworks.eulaw.content.Element;
-import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.OccurrenceAround;
 import dev.kludgeworks.eulaw.content.Tagging;
 import java.util.ArrayDeque;
@@ -46,7 +28,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.SequencedMap;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
@@ -94,31 +75,6 @@ public record Occurrences(
   }
 
   /**
-   * The elements of legal-text that hold only running text or MathML: a paragraph, a num, a formula
-   * and the inline elements. Legal-text has no footnotes in them.
-   */
-  private static final Set<ElementName> RUNNING =
-      Set.of(
-          P,
-          NUM,
-          MATH,
-          T,
-          EMPHASIS,
-          DATE,
-          NUMBER,
-          QUOTE,
-          FOOTNOTE_REF,
-          REF,
-          EOL,
-          SPAN,
-          IMG,
-          CHANGED,
-          DOC_TYPE,
-          DOC_NUMBER,
-          DOC_DATE,
-          DOC_PURPOSE);
-
-  /**
    * Returns the occurrences of {@code text}.
    *
    * @param text the element of a text, {@code legalText}
@@ -155,14 +111,10 @@ public record Occurrences(
   /**
    * Adds the footnotes of each {@code footnotes} in {@code element} to {@code footnotes}. A text
    * has them at its end, at the end of an occurrence or a file of an annex, and under a table,
-   * wherever the table is. The search does not go into what holds only running text or MathML,
-   * which cannot have them.
+   * wherever the table is.
    */
   private static void collectFootnotes(Element element, Map<String, Element> footnotes) {
     for (var child : element.children()) {
-      if (RUNNING.contains(child.name())) {
-        continue;
-      }
       if (child.name() != FOOTNOTES) {
         collectFootnotes(child, footnotes);
         continue;
