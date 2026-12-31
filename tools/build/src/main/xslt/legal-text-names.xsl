@@ -60,7 +60,7 @@
     <xsl:call-template name="f:file">
       <xsl:with-param name="name" as="xs:string" select="'FlagName'"/>
       <xsl:with-param name="body" as="xs:string*">
-        <xsl:sequence select="'/** The name of an attribute of legal-text that is true or false. */'"/>
+        <xsl:sequence select="'/** The name of an attribute of legal-text whose value is a boolean. */'"/>
         <xsl:sequence select="'public enum FlagName implements AttributeKey {'"/>
         <xsl:sequence select="f:constants(.//xs:attribute[f:kind(.) eq 'flag'], '  ')"/>
         <xsl:sequence select="f:value('FlagName', '  ', true())"/>
