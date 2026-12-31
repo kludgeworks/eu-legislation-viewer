@@ -45,8 +45,8 @@ importers:
         specifier: 2.1.1
         version: 2.1.1(stylelint@18.3.0)
       stylelint-plugin-use-baseline:
-        specifier: 1.5.0
-        version: 1.5.0(stylelint@18.3.0)
+        specifier: 1.6.0
+        version: 1.6.0(stylelint@18.3.0)
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -994,8 +994,8 @@ packages:
     peerDependencies:
       stylelint: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0 || ^18.0.0
 
-  stylelint-plugin-use-baseline@1.5.0:
-    resolution: {integrity: sha512-MhSXAUrAuuaPYX0Vw0P8vyoFimje4inGiryzrU1IIP0a9rp1y72eKwDDlDUMePAZwtamS3KXPZ43THTnJQYy7w==}
+  stylelint-plugin-use-baseline@1.6.0:
+    resolution: {integrity: sha512-l7hhabDEil9NirphvdSpktExGYgiZn+8z6iT/YYz5p8nEImPUo0sNo5itS6NGgqopay5ZGhTSXSd1uom9/HZbg==}
     peerDependencies:
       stylelint: ^16.0.2 || ^17.0.0 || ^18.0.0
 
@@ -2093,7 +2093,7 @@ snapshots:
     dependencies:
       stylelint: 18.3.0
 
-  stylelint-plugin-use-baseline@1.5.0(stylelint@18.3.0):
+  stylelint-plugin-use-baseline@1.6.0(stylelint@18.3.0):
     dependencies:
       css-tree: 3.2.1
       is-plain-object: 5.1.0
