@@ -100,17 +100,13 @@ APPLICATION_RUNS = {
     "unit": {
         "classes": "Test",
         "data": [
-            ":legal-text-readers",
             ":viewer-all-test-classes",
             ":viewer-app",
-            "//libs/formex-converter:legal-text.xsd",
         ],
         "jvm_flags": [
             # ArchUnit holds all classes: about 1 GB after a collection.
             "-Xmx2g",
-            "-Dlegal-text.xsd=$(rlocationpath //libs/formex-converter:legal-text.xsd)",
             "-Dviewer.jar=$(rlocationpath :viewer-app)",
-            "-Dviewer.legal-text-readers='$(rlocationpaths :legal-text-readers)'",
             "-Dviewer.test-classes='$(rlocationpaths :viewer-all-test-classes)'",
         ],
         "size": "medium",

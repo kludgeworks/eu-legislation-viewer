@@ -2,7 +2,28 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
+import dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT
+import dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION
 import dev.kludgeworks.eulaw.content.Element
+import dev.kludgeworks.eulaw.content.ElementName.DELETED
+import dev.kludgeworks.eulaw.content.ElementName.FIGURE
+import dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE
+import dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES
+import dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE_REF
+import dev.kludgeworks.eulaw.content.ElementName.IMG
+import dev.kludgeworks.eulaw.content.ElementName.LEGAL_TEXT
+import dev.kludgeworks.eulaw.content.ElementName.LIST
+import dev.kludgeworks.eulaw.content.ElementName.NUM
+import dev.kludgeworks.eulaw.content.ElementName.NUMBER
+import dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE
+import dev.kludgeworks.eulaw.content.ElementName.QUOTE
+import dev.kludgeworks.eulaw.content.ElementName.ROW_GROUP
+import dev.kludgeworks.eulaw.content.ElementName.TABLE
+import dev.kludgeworks.eulaw.content.ElementName.TAG
+import dev.kludgeworks.eulaw.content.ElementName.TD
+import dev.kludgeworks.eulaw.content.Mark
+import dev.kludgeworks.eulaw.content.Name
+import dev.kludgeworks.eulaw.legaltext.Rows.Place
 import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 
@@ -14,42 +35,59 @@ internal class ByRow(
     val row: Rows.Row,
 ) : How
 
-/**
- * Uses [content] to write the element at [path]. The path can be an element name such as
- * `list` or include a prefix or parent as in `diff/del` and `rowGroup/num`.
- */
+/** Uses [content] to write the element at [place]. */
 internal class OwnElement(
-    val path: String,
+    val place: Place,
     val content: @Composable (Element) -> Unit,
-) : How
+) : How {
+    constructor(name: Name, content: @Composable (Element) -> Unit) : this(Place(null, name), content)
+}
 
-/** Registers the composables by path and checks for conflicts when the registry initializes. */
-internal val ownElements: Map<String, OwnElement> =
+/** The elements that have logic, each with its composable. */
+internal val ownElements: Map<Place, OwnElement> =
     register(
-        textElements + imageElements + occurrenceElements + footnoteElements +
-            deletionElements + tableElements + diffElements + articleElements,
+        OwnElement(LEGAL_TEXT) { LegalArticle(it) },
+        // Occurrences and lists
+        OwnElement(OCCURRENCE) { Occurrence(it) },
+        OwnElement(LIST) { LegalList(it) },
+        // Running text
+        OwnElement(NUMBER) { LegalNumber(it) },
+        OwnElement(QUOTE) { LegalQuote(it) },
+        OwnElement(TAG) { AmendmentTag(it.attribute(AMENDING_ACT), it.attribute(MODIFICATION)) },
+        OwnElement(FOOTNOTE_REF) { FootnoteRef(it) },
+        OwnElement(FOOTNOTE) { Footnote(it) },
+        // Tables and images
+        OwnElement(TABLE) { LegalTable(it) },
+        OwnElement(TD) { TableCell(it) },
+        OwnElement(ROW_GROUP) { RowGroup(it) },
+        OwnElement(Place(ROW_GROUP, NUM)) { RowGroupNum(it) },
+        OwnElement(FIGURE) { LegalFigure(it) },
+        OwnElement(IMG) { LegalImage(it) },
+        // Deletions: what a consolidation keeps, and what a comparison shows
+        OwnElement(DELETED) { KeptDeletion(it) },
+        OwnElement(Place(FOOTNOTES, DELETED)) { DeletedFootnotes(it) },
+        OwnElement(Mark.DEL) { DiffDeletion(it) },
     )
 
-private fun register(elements: List<OwnElement>): Map<String, OwnElement> =
+/** Registers the composables by place and checks for conflicts when the registry initializes. */
+private fun register(vararg elements: OwnElement): Map<Place, OwnElement> =
     buildMap {
         for (element in elements) {
-            check(Rows.of(element.path) == null) { "A row and a composable for ${element.path}" }
-            check(put(element.path, element) == null) { "Two composables for ${element.path}" }
+            check(Rows.of(element.place) == null) { "A row and a composable for ${element.place}" }
+            check(put(element.place, element) == null) { "Two composables for ${element.place}" }
         }
     }
 
-private val chosen = ConcurrentHashMap<Pair<String?, String>, Optional<How>>()
+private val chosen = ConcurrentHashMap<Place, Optional<How>>()
 
 /** Looks up [name] in [parent] first, then by name alone. Keeps the result, even if absent. */
 internal fun how(
-    parent: String?,
-    name: String,
+    parent: Name?,
+    name: Name,
 ): How? =
     chosen
-        .computeIfAbsent(parent to name) { (parent, name) ->
-            val path = name.replace(':', '/')
-            val inParent = parent?.let { "${it.replace(':', '/')}/$path" }
-            Optional.ofNullable(inParent?.let(::at) ?: at(path))
+        .computeIfAbsent(Place(parent, name)) { place ->
+            Optional.ofNullable(at(place) ?: at(Place(null, name)))
         }.orElse(null)
 
-private fun at(path: String): How? = Rows.of(path)?.let(::ByRow) ?: ownElements[path]
+private fun at(place: Place): How? = Rows.of(place)?.let(::ByRow) ?: ownElements[place]

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
-import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
-import static dev.kludgeworks.eulaw.content.AttributeNames.V;
-import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
-import static dev.kludgeworks.eulaw.content.ElementNames.T;
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.V;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
+import static dev.kludgeworks.eulaw.content.ElementName.T;
 
 import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
 import dev.kludgeworks.eulaw.comparison.Difference.Tag;
@@ -57,7 +57,7 @@ public final class NeighboursOfAText {
     var kind = occurrence.attribute(KIND);
     var num = new StringBuilder();
     for (var child : occurrence.children()) {
-      if (NUM.equals(child.name())) {
+      if (child.name() == NUM) {
         said(child, num);
       }
     }
@@ -66,7 +66,7 @@ public final class NeighboursOfAText {
 
   private static void said(Element element, StringBuilder out) {
     var words = element.attribute(V);
-    if (words != null && T.equals(element.name())) {
+    if (words != null && element.name() == T) {
       out.append(words);
     }
     element.children().forEach(child -> said(child, out));

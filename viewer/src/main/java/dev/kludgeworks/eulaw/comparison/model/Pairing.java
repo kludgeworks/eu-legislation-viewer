@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
-import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
 
 import dev.kludgeworks.eulaw.comparison.Replaced;
 import dev.kludgeworks.eulaw.comparison.model.HowTwoTextsPair.Pair;
@@ -366,7 +366,7 @@ final class Pairing {
         occurrence,
         each ->
             each.blocks().stream()
-                .filter(block -> NUM.equals(block.name()))
+                .filter(block -> block.name() == NUM)
                 .findFirst()
                 .map(rules::num)
                 .orElse(""));
@@ -508,7 +508,7 @@ final class Pairing {
    */
   private boolean sameCitation(
       Occurrences before, Occurrences after, Occurrence was, Occurrence is, String num) {
-    var definition = OccurrenceKind.DEFINITION.equals(is.element().attribute(KIND));
+    var definition = OccurrenceKind.DEFINITION.is(is.element().attribute(KIND));
     return rules.sameCitation(num, definition, () -> around(before, after, was, is));
   }
 

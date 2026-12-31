@@ -6,7 +6,10 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.networknt.schema.Error;
 import com.networknt.schema.Schema;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.PublicText;
 import dev.kludgeworks.eulaw.content.PublicText.Block;
 import dev.kludgeworks.eulaw.content.PublicText.Figure;
@@ -245,7 +248,7 @@ class PublicTextsTest {
   }
 
   private static Element element(String name, Map<String, String> attributes, Element... children) {
-    return new Element(name, attributes, List.of(children), "");
+    return Elements.element(name, attributes, List.of(children), "");
   }
 
   private static Element t(String text) {
@@ -287,8 +290,8 @@ class PublicTextsTest {
 
   /** Adds the eIds of the occurrences of a stored text, wherever they are. */
   private static List<String> occurrences(Element element, List<String> eIds) {
-    if (OCCURRENCE.equals(element.name())) {
-      eIds.add(Objects.requireNonNull(element.attribute("eId")));
+    if (element.name() == ElementName.OCCURRENCE) {
+      eIds.add(Objects.requireNonNull(element.attribute(AttributeName.E_ID)));
     }
     element.children().forEach(child -> occurrences(child, eIds));
     return eIds;

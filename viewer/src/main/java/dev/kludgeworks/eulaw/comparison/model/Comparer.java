@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
-import static dev.kludgeworks.eulaw.content.AttributeNames.RANK;
-import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.RANK;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
 
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
@@ -308,7 +308,7 @@ record Comparer(
   static Sibling sibling(Wording wording, Occurrence occurrence) {
     var num =
         occurrence.blocks().stream()
-            .filter(block -> NUM.equals(block.name()))
+            .filter(block -> block.name() == NUM)
             .findFirst()
             .map(wording::joined)
             .orElse("");

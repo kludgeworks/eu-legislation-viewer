@@ -1,15 +1,18 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
-import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.Difference;
-import dev.kludgeworks.eulaw.comparison.RowFolds;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -47,7 +50,7 @@ class FootnotesInPositionTest {
     var differences = differences(earlier, later).stream().map(Difference::kept).toList();
     assertThat(differences.get(6).eId()).isEqualTo("anx/anx_I/pnt_2.4.1");
     assertThat(elements(differences.get(6).shown()))
-        .anyMatch(element -> RowFolds.FOLD.equals(element.name()));
+        .anyMatch(element -> element.name() == Mark.ROWS);
     var tree = IN_POSITION.of(earlier, later, differences);
 
     var point = shown(tree, "anx/anx_I/pnt_2.4.1");
@@ -75,7 +78,7 @@ class FootnotesInPositionTest {
         .extracting(FootnotesInPositionTest::target)
         .containsExactly("#note_12", "#note_14");
     // The words before each inserted reference are inserted.
-    assertThat(beforeInsertedReferences(point)).hasSize(2).containsOnly(Edits.INSERTED);
+    assertThat(beforeInsertedReferences(point)).hasSize(2).containsOnly(Mark.INS.value());
   }
 
   /**
@@ -93,7 +96,7 @@ class FootnotesInPositionTest {
         shown(
             tree,
             "anx/anx_I/app_4/anx_Addendum-to-EC-type-approval-certificate-No/pnt_2/pnt_2.1/level_1");
-    assertThat(point.attribute("changeKind")).isEqualTo("changed");
+    assertThat(point.attribute(MarkAttribute.CHANGE_KIND)).isEqualTo("changed");
     assertThat(said(shown(tree, "note_40")))
         .isEqualTo(said(shown(tree, "note_33")))
         .startsWith("Delete where not applicable");
@@ -136,8 +139,9 @@ class FootnotesInPositionTest {
     assertThat(edits(footnote)).isEmpty();
     assertThat(footnotes(tree, words)).hasSameSizeAs(footnotes(later, words));
     var provision = shown(tree, eId);
-    assertThat("inserted".equals(provision.attribute("changeKind"))).isEqualTo(inserted);
-    assertThat(provision.attribute("changeKind")).isNotEqualTo("changed");
+    assertThat("inserted".equals(provision.attribute(MarkAttribute.CHANGE_KIND)))
+        .isEqualTo(inserted);
+    assertThat(provision.attribute(MarkAttribute.CHANGE_KIND)).isNotEqualTo("changed");
     assertThat(references(provision))
         .filteredOn(reference -> target(reference).equals("#" + note))
         .isNotEmpty()
@@ -166,7 +170,7 @@ class FootnotesInPositionTest {
     assertThat(copies(tree)).isEmpty();
     var removed =
         elements(tree)
-            .filter(element -> "deleted".equals(element.attribute("changeKind")))
+            .filter(element -> "deleted".equals(element.attribute(MarkAttribute.CHANGE_KIND)))
             .flatMap(deletion -> references(deletion).stream())
             .toList();
     assertThat(removed).isNotEmpty();
@@ -207,7 +211,7 @@ class FootnotesInPositionTest {
     var earlierWords = new HashSet<String>();
     liveFootnotes(earlier).forEach(note -> earlierWords.add(WORDING.matched(note)));
     for (var note : liveFootnotes(later)) {
-      var eId = Objects.requireNonNull(note.attribute("eId"));
+      var eId = Objects.requireNonNull(note.attribute(AttributeName.E_ID));
       var placed = Objects.requireNonNull(anchors.get(eId));
       boolean had = earlierWords.contains(WORDING.matched(note));
       assertThat(inserted(placed) && had)
@@ -251,7 +255,7 @@ class FootnotesInPositionTest {
     var tree = IN_POSITION.of(earlier, later, differences(earlier, later));
 
     var footnote = shown(tree, note);
-    assertThat(footnote.name()).isEqualTo("footnote");
+    assertThat(footnote.name()).isEqualTo(FOOTNOTE);
     assertThat(inserted(footnote)).isTrue();
     var words = said(footnote);
     assertThat(words).isNotBlank();
@@ -273,8 +277,8 @@ class FootnotesInPositionTest {
    */
   private static Element shown(Element tree, String eId) {
     return later(tree)
-        .filter(element -> element.attribute("diff:note-id") == null)
-        .filter(element -> eId.equals(element.attribute("eId")))
+        .filter(element -> element.attribute(MarkAttribute.NOTE_ID) == null)
+        .filter(element -> eId.equals(element.attribute(AttributeName.E_ID)))
         .findFirst()
         .orElseThrow();
   }
@@ -290,8 +294,8 @@ class FootnotesInPositionTest {
 
   /** The page gives no element in these pieces the id of its eId. */
   private static boolean omitsIds(Element element) {
-    return element.attribute(ShownOccurrence.EARLIER) != null
-        || element.attribute(ShownOccurrence.NOTES) != null;
+    return element.attribute(MarkAttribute.EARLIER) != null
+        || element.attribute(MarkAttribute.NOTES) != null;
   }
 
   /** Returns the ids that the page gives the footnotes of {@code tree}, in order. */
@@ -303,10 +307,10 @@ class FootnotesInPositionTest {
 
   private static void collectIds(Element element, boolean omitted, List<String> ids) {
     var omit = omitted || omitsIds(element);
-    if (FOOTNOTE.equals(element.name())) {
-      var id = element.attribute("diff:note-id");
+    if (element.name() == FOOTNOTE) {
+      var id = element.attribute(MarkAttribute.NOTE_ID);
       if (id == null && !omit) {
-        id = element.attribute("eId");
+        id = element.attribute(AttributeName.E_ID);
       }
       if (id != null) {
         ids.add(id);
@@ -319,7 +323,7 @@ class FootnotesInPositionTest {
   private static Map<String, Element> anchors(Element tree) {
     var anchors = new TreeMap<String, Element>();
     later(tree)
-        .filter(element -> FOOTNOTE.equals(element.name()))
+        .filter(element -> element.name() == FOOTNOTE)
         .forEach(note -> anchors.putIfAbsent(anchor(note), note));
     elements(tree)
         .filter(FootnotesInPositionTest::copy)
@@ -329,11 +333,12 @@ class FootnotesInPositionTest {
 
   private static String anchor(Element footnote) {
     return Objects.requireNonNullElse(
-        footnote.attribute("diff:note-id"), Objects.requireNonNull(footnote.attribute("eId")));
+        footnote.attribute(MarkAttribute.NOTE_ID),
+        Objects.requireNonNull(footnote.attribute(AttributeName.E_ID)));
   }
 
   private static List<Element> footnotes(Element element) {
-    return elements(element).filter(child -> FOOTNOTE.equals(child.name())).toList();
+    return elements(element).filter(child -> child.name() == FOOTNOTE).toList();
   }
 
   private static List<Element> footnotes(Element element, String words) {
@@ -348,10 +353,10 @@ class FootnotesInPositionTest {
   }
 
   private static void collectLive(Element element, List<Element> found) {
-    if (DELETED.equals(element.name())) {
+    if (element.name() == DELETED) {
       return;
     }
-    if (FOOTNOTE.equals(element.name()) && element.attribute("eId") != null) {
+    if (element.name() == FOOTNOTE && element.attribute(AttributeName.E_ID) != null) {
       found.add(element);
     }
     element.children().forEach(child -> collectLive(child, found));
@@ -362,44 +367,44 @@ class FootnotesInPositionTest {
   }
 
   private static boolean copy(Element footnote) {
-    var id = footnote.attribute("diff:note-id");
+    var id = footnote.attribute(MarkAttribute.NOTE_ID);
     return id != null && id.startsWith(COPY);
   }
 
   private static List<Element> references(Element element) {
-    return elements(element).filter(child -> "footnoteRef".equals(child.name())).toList();
+    return elements(element).filter(child -> child.name() == ElementName.FOOTNOTE_REF).toList();
   }
 
   /** Returns where the page links {@code reference}. */
   private static String target(Element reference) {
     return Objects.requireNonNullElse(
-        reference.attribute("diff:note-href"), Objects.requireNonNull(reference.attribute("href")));
+        reference.attribute(MarkAttribute.NOTE_HREF),
+        Objects.requireNonNull(reference.attribute(AttributeName.HREF)));
   }
 
   private static boolean inserted(Element footnoteOrReference) {
-    return "ins".equals(footnoteOrReference.attribute(Edits.ONLY));
+    return "ins".equals(footnoteOrReference.attribute(MarkAttribute.ONLY));
   }
 
   private static Stream<Element> edits(Element element) {
-    return elements(element)
-        .filter(child -> Edits.INSERTED.equals(child.name()) || Edits.DELETED.equals(child.name()));
+    return elements(element).filter(child -> child.name() == Mark.INS || child.name() == Mark.DEL);
   }
 
   /** Returns what a footnote says, without removed words. */
   private static String said(Element footnote) {
-    return WORDING.joined(without(footnote, Edits.DELETED));
+    return WORDING.joined(without(footnote, Mark.DEL));
   }
 
   /** Returns what a removed footnote said, without inserted words. */
   private static String removedWords(Element footnote) {
-    return WORDING.joined(without(footnote, Edits.INSERTED));
+    return WORDING.joined(without(footnote, Mark.INS));
   }
 
-  private static Element without(Element element, String name) {
+  private static Element without(Element element, Mark name) {
     return Differ.copy(
         element,
         element.children().stream()
-            .filter(child -> !child.name().equals(name))
+            .filter(child -> child.name() != name)
             .map(child -> without(child, name))
             .toList());
   }
@@ -415,8 +420,8 @@ class FootnotesInPositionTest {
     var children = element.children();
     for (int i = 0; i < children.size(); i++) {
       var child = children.get(i);
-      if ("footnoteRef".equals(child.name()) && inserted(child)) {
-        names.add(i == 0 ? "" : children.get(i - 1).name());
+      if (child.name() == ElementName.FOOTNOTE_REF && inserted(child)) {
+        names.add(i == 0 ? "" : children.get(i - 1).name().value());
       }
       names.addAll(beforeInsertedReferences(child));
     }

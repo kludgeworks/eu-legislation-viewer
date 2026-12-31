@@ -8,7 +8,10 @@ import dev.kludgeworks.eulaw.catalogue.Place;
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.Replaced;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.Tag;
 import io.cucumber.java.en.Given;
@@ -214,10 +217,10 @@ public class PairingSteps {
     var shown = Objects.requireNonNull(difference, "no difference given").shown();
     var pieces = new ArrayList<Element>();
     if (ROWS.equals(what)) {
-      collect(shown, "tr", pieces);
+      collect(shown, ElementName.TR, pieces);
     } else {
       for (var block : shown.children()) {
-        if (!Set.of("occurrence", "num", "heading", "subheading").contains(block.name())) {
+        if (block.name() != ElementName.OCCURRENCE && !Element.TITLES.contains(block.name())) {
           pieces.add(block);
         }
       }
@@ -238,8 +241,8 @@ public class PairingSteps {
   private static String shows(Element piece) {
     var words = new ArrayList<String>();
     marks(piece, "plain", words);
-    var inserted = words.contains(Edits.INSERTED);
-    var deleted = words.contains(Edits.DELETED);
+    var inserted = words.contains(Mark.INS.value());
+    var deleted = words.contains(Mark.DEL.value());
     if (!inserted && !deleted) {
       return "the same";
     }
@@ -256,18 +259,16 @@ public class PairingSteps {
   /** Adds to {@code found} how each word of {@code element} shows: plain, inserted or deleted. */
   private static void marks(Element element, String mark, List<String> found) {
     var at =
-        Edits.INSERTED.equals(element.name()) || Edits.DELETED.equals(element.name())
-            ? element.name()
-            : mark;
-    var words = element.attribute("v");
+        element.name() == Mark.INS || element.name() == Mark.DEL ? element.name().value() : mark;
+    var words = element.attribute(AttributeName.V);
     if (words != null && !words.isBlank()) {
       found.add(at);
     }
     element.children().forEach(child -> marks(child, at, found));
   }
 
-  private static void collect(Element element, String name, List<Element> found) {
-    if (element.name().equals(name)) {
+  private static void collect(Element element, ElementName name, List<Element> found) {
+    if (element.name() == name) {
       found.add(element);
       return;
     }

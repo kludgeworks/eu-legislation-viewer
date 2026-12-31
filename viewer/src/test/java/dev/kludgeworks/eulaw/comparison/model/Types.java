@@ -13,7 +13,7 @@ import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
 import dev.kludgeworks.eulaw.comparison.DifferenceBuilder;
 import dev.kludgeworks.eulaw.comparison.MadeBy;
 import dev.kludgeworks.eulaw.comparison.attribution.WhoMadeIt;
-import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Modification;
 import io.cucumber.java.DataTableType;
 import io.cucumber.java.ParameterType;
@@ -168,7 +168,7 @@ public class Types {
         .eId("art_1")
         .kind(kind)
         .occurrence(new Sibling("art_1", "article", "Article 1"))
-        .shown(new Element("occurrence", Map.of("eId", "art_1"), List.of(), ""))
+        .shown(Elements.element("occurrence", Map.of("eId", "art_1"), List.of(), ""))
         .inserted(inserted)
         .deleted(deleted)
         .where(Difference.Where.outermost())

@@ -3,7 +3,11 @@ package dev.kludgeworks.eulaw.comparison.model;
 
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.Difference;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Elements;
+import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,10 +39,11 @@ final class BuiltTexts {
   static Element point(String eId, String words, String act, Element... occurrences) {
     var children = new ArrayList<Element>();
     children.add(
-        new Element("tag", Map.of("amendingAct", act, "modification", "replaced"), List.of(), ""));
+        Elements.element(
+            "tag", Map.of("amendingAct", act, "modification", "replaced"), List.of(), ""));
     children.add(block("p", words));
     children.addAll(List.of(occurrences));
-    return new Element("occurrence", Map.of("eId", eId, "kind", "point"), children, "");
+    return Elements.element("occurrence", Map.of("eId", eId, "kind", "point"), children, "");
   }
 
   /**
@@ -76,7 +81,7 @@ final class BuiltTexts {
       if (!tagId.isEmpty()) {
         attrs.put("tagId", tagId);
       }
-      children.add(new Element("tag", attrs, List.of(), ""));
+      children.add(Elements.element("tag", attrs, List.of(), ""));
     }
     Element numBlock;
     if (RENUMBERED.equals(modification)) {
@@ -87,16 +92,19 @@ final class BuiltTexts {
         attrs.put("tagId", tagId);
       }
       var changed =
-          new Element(
-              "changed", attrs, List.of(new Element("t", Map.of("v", num), List.of(), "")), "");
-      numBlock = new Element("num", Map.of(), List.of(changed), "");
+          Elements.element(
+              "changed",
+              attrs,
+              List.of(Elements.element("t", Map.of("v", num), List.of(), "")),
+              "");
+      numBlock = Elements.element("num", Map.of(), List.of(changed), "");
     } else {
       numBlock = block("num", num);
     }
     children.add(numBlock);
     children.add(block("p", words));
     children.addAll(List.of(occurrences));
-    return new Element("occurrence", Map.of("eId", eId, "kind", "point"), children, "");
+    return Elements.element("occurrence", Map.of("eId", eId, "kind", "point"), children, "");
   }
 
   /** An article with replaced tag and renumbered num. */
@@ -110,7 +118,7 @@ final class BuiltTexts {
     var children = new ArrayList<Element>();
     if (!replacedAct.isEmpty()) {
       children.add(
-          new Element(
+          Elements.element(
               "tag",
               Map.of("amendingAct", replacedAct, "modification", "replaced"),
               List.of(),
@@ -121,19 +129,19 @@ final class BuiltTexts {
       numBlock = block("num", num);
     } else {
       var changed =
-          new Element(
+          Elements.element(
               "changed",
               Map.of("modification", RENUMBERED, "amendingAct", renumberedAct),
-              List.of(new Element("t", Map.of("v", num), List.of(), "")),
+              List.of(Elements.element("t", Map.of("v", num), List.of(), "")),
               "");
-      numBlock = new Element("num", Map.of(), List.of(changed), "");
+      numBlock = Elements.element("num", Map.of(), List.of(changed), "");
     }
     children.add(numBlock);
     if (!words.isEmpty()) {
       children.add(block("p", words));
     }
     children.addAll(List.of(occurrences));
-    return new Element("occurrence", Map.of("eId", eId, "kind", "article"), children, "");
+    return Elements.element("occurrence", Map.of("eId", eId, "kind", "article"), children, "");
   }
 
   /** A paragraph {@code eId} with number {@code num} and words {@code words}. */
@@ -144,16 +152,16 @@ final class BuiltTexts {
       children.add(block("p", words));
     }
     children.addAll(List.of(occurrences));
-    return new Element("occurrence", Map.of("eId", eId, "kind", "paragraph"), children, "");
+    return Elements.element("occurrence", Map.of("eId", eId, "kind", "paragraph"), children, "");
   }
 
   static Element block(String name, String words) {
-    return new Element(
-        name, Map.of(), List.of(new Element("t", Map.of("v", words), List.of(), "")), "");
+    return Elements.element(
+        name, Map.of(), List.of(Elements.element("t", Map.of("v", words), List.of(), "")), "");
   }
 
   static Element text(Element... occurrences) {
-    return new Element("body", Map.of(), List.of(occurrences), "");
+    return Elements.element("body", Map.of(), List.of(occurrences), "");
   }
 
   static Element text(String celex) {
@@ -216,7 +224,7 @@ final class BuiltTexts {
   }
 
   static Element footnote(String eId, String words) {
-    return new Element(
+    return Elements.element(
         "footnote",
         Map.of("eId", eId, "marker", eId.substring(eId.indexOf('_') + 1), "kind", "footnote"),
         List.of(block("p", words)),
@@ -224,19 +232,20 @@ final class BuiltTexts {
   }
 
   static Element occurrence(String eId, Element... blocks) {
-    return new Element("occurrence", Map.of("eId", eId, "kind", "article"), List.of(blocks), "");
+    return Elements.element(
+        "occurrence", Map.of("eId", eId, "kind", "article"), List.of(blocks), "");
   }
 
   static Element table(Element... rows) {
-    return new Element("table", Map.of(), List.of(rows), "");
+    return Elements.element("table", Map.of(), List.of(rows), "");
   }
 
   static Element row(String... cells) {
     var tds = new ArrayList<Element>();
     for (var cell : cells) {
-      tds.add(new Element("td", Map.of(), List.of(block("p", cell)), ""));
+      tds.add(Elements.element("td", Map.of(), List.of(block("p", cell)), ""));
     }
-    return new Element("tr", Map.of(), tds, "");
+    return Elements.element("tr", Map.of(), tds, "");
   }
 
   static Difference find(List<Difference> differences, String eId) {
@@ -260,13 +269,13 @@ final class BuiltTexts {
 
   private static void say(Element element, StringBuilder out) {
     switch (element.name()) {
-      case "t" -> out.append(element.attribute("v"));
-      case "diff:ins" -> {
+      case ElementName.T -> out.append(element.attribute(AttributeName.V));
+      case Mark.INS -> {
         out.append("[+");
         element.children().forEach(child -> say(child, out));
         out.append(']');
       }
-      case "diff:del" -> {
+      case Mark.DEL -> {
         out.append("[-");
         element.children().forEach(child -> say(child, out));
         out.append(']');

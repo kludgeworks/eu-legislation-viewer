@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
-import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
-import static dev.kludgeworks.eulaw.content.AttributeNames.RANK;
-import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
-import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
-import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
-import static dev.kludgeworks.eulaw.content.ElementNames.LONG_TITLE;
-import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
-import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
-import static dev.kludgeworks.eulaw.content.ElementNames.P;
-import static dev.kludgeworks.eulaw.content.ElementNames.TR;
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.RANK;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementName.LONG_TITLE;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
+import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementName.P;
+import static dev.kludgeworks.eulaw.content.ElementName.TR;
 
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Outline;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -49,7 +50,8 @@ public final class Outlines {
    * The blocks: what a reader reads and what an amendment replaces. They are not containers, and
    * the outline does not look into them.
    */
-  private static final Set<String> BLOCKS = Set.of(P, HEADING, TR, FOOTNOTE, LONG_TITLE, NUM);
+  private static final Set<ElementName> NOT_WALKED =
+      Set.of(P, HEADING, TR, FOOTNOTE, LONG_TITLE, NUM);
 
   private final List<Occurrence> outermost = new ArrayList<>();
   private final List<String> eIds = new ArrayList<>();
@@ -83,12 +85,12 @@ public final class Outlines {
       }
     }
     var rank = container.attribute(RANK);
-    if (!deleted && rank != null && OCCURRENCE.equals(container.name())) {
+    if (!deleted && rank != null && container.name() == OCCURRENCE) {
       add(container, Integer.parseInt(rank));
     }
     for (var child : container.children()) {
-      if (!BLOCKS.contains(child.name())) {
-        walk(child, deleted || DELETED.equals(child.name()));
+      if (!NOT_WALKED.contains(child.name())) {
+        walk(child, deleted || child.name() == DELETED);
       }
     }
   }
@@ -113,7 +115,7 @@ public final class Outlines {
    * Returns the plain text of the child {@code name} of the occurrence, for example its num or its
    * heading, on one line. Returns an empty string if the occurrence has no such child.
    */
-  private static String title(Element occurrence, String name) {
+  private static String title(Element occurrence, ElementName name) {
     return LegalText.child(occurrence, name)
         .map(child -> RunningText.text(child.children()).replaceAll("\\s+", " ").strip())
         .orElse("");

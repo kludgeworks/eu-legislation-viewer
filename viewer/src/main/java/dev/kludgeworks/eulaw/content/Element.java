@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
-import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
-import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.HEADING;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
+import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementName.SUBHEADING;
+import static dev.kludgeworks.eulaw.content.ElementName.TAG;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
@@ -27,10 +32,13 @@ import org.jspecify.annotations.Nullable;
  */
 @ValueObject
 public record Element(
-    String name, Map<String, String> attributes, List<Element> children, String text) {
+    Name name, Map<AttributeKey, String> attributes, List<Element> children, String text) {
 
-  /** A MathML formula, by its prefixed name. */
-  public static final String PREFIXED_MATH = "m:math";
+  /** The elements that say which provision an occurrence is: its label and its titles. */
+  public static final Set<ElementName> TITLES = Set.of(NUM, HEADING, SUBHEADING);
+
+  /** What an occurrence or a file of an annex holds before its content: its tag and its titles. */
+  public static final Set<ElementName> OPENING = Set.of(TAG, NUM, HEADING, SUBHEADING);
 
   public Element {
     attributes = Map.copyOf(attributes);
@@ -44,7 +52,7 @@ public record Element(
    * Returns its attribute {@code name}. Returns null if it has none, so that a view leaves out the
    * HTML attribute.
    */
-  public @Nullable String attribute(String name) {
+  public @Nullable String attribute(AttributeKey name) {
     return attributes.get(name);
   }
 
@@ -86,10 +94,10 @@ public record Element(
         return now;
       }
       // A consolidation keeps its kept deletions here. They are not part of the text.
-      if (DELETED.equals(child.name())) {
+      if (child.name() == DELETED) {
         continue;
       }
-      var eId = OCCURRENCE.equals(child.name()) ? child.attribute(E_ID) : null;
+      var eId = child.name() == OCCURRENCE ? child.attribute(E_ID) : null;
       if (eId != null && eId.equals(first)) {
         now = Position.IN;
       }

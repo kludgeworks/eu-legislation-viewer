@@ -3,7 +3,12 @@ package dev.kludgeworks.eulaw.comparison;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Elements;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +37,8 @@ class RowFoldsTest {
 
   @Test
   void keepsTheHeaderRows() {
-    var header = new Element("tr", Map.of("header", "true"), List.of(cell("head", Map.of())), "");
+    var header =
+        Elements.element("tr", Map.of("header", "true"), List.of(cell("head", Map.of())), "");
     var table = table(List.of(header), rows("r", 0, 9), edited("r10"));
 
     assertThat(shown(RowFolds.of(table)))
@@ -42,7 +48,8 @@ class RowFoldsTest {
   @Test
   void foldsTheRowsThatACellSpansTogether() {
     // r7's cell spans r7 and r8, so r8 is context with it
-    var spanning = new Element("tr", Map.of(), List.of(cell("r7", Map.of("rowspan", "2"))), "");
+    var spanning =
+        Elements.element("tr", Map.of(), List.of(cell("r7", Map.of("rowspan", "2"))), "");
     var table = table(rows("r", 0, 6), List.of(spanning), rows("r", 8, 8), edited("r9"));
 
     assertThat(shown(RowFolds.of(table))).containsExactly("7 rows from 0 to 6", "r7", "r8", "r9");
@@ -50,9 +57,9 @@ class RowFoldsTest {
 
   @Test
   void foldsEachRowGroupOnItsOwn() {
-    var first = new Element("rowGroup", Map.of(), flat(rows("a", 0, 4)), "");
-    var second = new Element("rowGroup", Map.of(), flat(rows("b", 0, 3), edited("b4")), "");
-    var table = new Element("table", Map.of(), List.of(first, second), "");
+    var first = Elements.element("rowGroup", Map.of(), flat(rows("a", 0, 4)), "");
+    var second = Elements.element("rowGroup", Map.of(), flat(rows("b", 0, 3), edited("b4")), "");
+    var table = Elements.element("table", Map.of(), List.of(first, second), "");
 
     assertThat(shown(RowFolds.of(table)))
         .containsExactly("5 rows from 0 to 4", "3 rows from 5 to 7", "b3", "b4");
@@ -61,7 +68,7 @@ class RowFoldsTest {
   @Test
   void namesTheTableAndTheRowsOfAFold() {
     var occurrence =
-        new Element(
+        Elements.element(
             "occurrence",
             Map.of(),
             List.of(table(edited("x0")), table(rows("r", 0, 9), edited("r10"))),
@@ -70,10 +77,10 @@ class RowFoldsTest {
     var fold = folds(RowFolds.of(occurrence)).getFirst();
 
     assertThat(fold.attributes())
-        .containsEntry(RowFolds.TABLE, "1")
-        .containsEntry(RowFolds.FIRST, "0")
-        .containsEntry(RowFolds.LAST, "8")
-        .containsEntry("columns", "1");
+        .containsEntry(MarkAttribute.TABLE, "1")
+        .containsEntry(MarkAttribute.FIRST, "0")
+        .containsEntry(MarkAttribute.LAST, "8")
+        .containsEntry(AttributeName.COLUMNS, "1");
     assertThat(RowFolds.rows(occurrence, 1, 0, 8))
         .extracting(RowFoldsTest::text)
         .containsExactly("r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8");
@@ -83,9 +90,10 @@ class RowFoldsTest {
   void numbersTheTablesWithATableInACell() {
     var inner = table(rows("i", 0, 9));
     var holder =
-        new Element("tr", Map.of(), List.of(new Element("td", Map.of(), List.of(inner), "")), "");
+        Elements.element(
+            "tr", Map.of(), List.of(Elements.element("td", Map.of(), List.of(inner), "")), "");
     var occurrence =
-        new Element(
+        Elements.element(
             "occurrence",
             Map.of(),
             List.of(table(List.of(holder), edited("x0")), table(rows("r", 0, 9), edited("r10"))),
@@ -93,7 +101,7 @@ class RowFoldsTest {
 
     var fold = folds(RowFolds.of(occurrence)).getFirst();
 
-    assertThat(fold.attribute(RowFolds.TABLE)).isEqualTo("1");
+    assertThat(fold.attribute(MarkAttribute.TABLE)).isEqualTo("1");
     assertThat(RowFolds.rows(occurrence, 1, 0, 0))
         .extracting(RowFoldsTest::text)
         .containsExactly("r0");
@@ -102,7 +110,7 @@ class RowFoldsTest {
   @Test
   void leavesATableThatHasFoldsAsItIs() {
     var occurrence =
-        new Element(
+        Elements.element(
             "occurrence",
             Map.of(),
             List.of(table(rows("a", 0, 9), edited("a10")), table(edited("b0"), rows("b", 1, 9))),
@@ -125,7 +133,7 @@ class RowFoldsTest {
 
   @SafeVarargs
   private static Element table(List<Element>... rows) {
-    return new Element("table", Map.of(), flat(rows), "");
+    return Elements.element("table", Map.of(), flat(rows), "");
   }
 
   @SafeVarargs
@@ -143,7 +151,7 @@ class RowFoldsTest {
   private static List<Element> rows(String name, int from, int to) {
     var rows = new ArrayList<Element>();
     for (var i = from; i <= to; i++) {
-      rows.add(new Element("tr", Map.of(), List.of(cell(name + i, Map.of())), ""));
+      rows.add(Elements.element("tr", Map.of(), List.of(cell(name + i, Map.of())), ""));
     }
     return rows;
   }
@@ -151,26 +159,28 @@ class RowFoldsTest {
   /** Returns a row named {@code name} with a word shown inserted. */
   private static List<Element> edited(String name) {
     var inserted =
-        new Element(
-            "diff:ins", Map.of(), List.of(new Element("t", Map.of("v", "new"), List.of(), "")), "");
+        Elements.element(
+            "diff:ins",
+            Map.of(),
+            List.of(Elements.element("t", Map.of("v", "new"), List.of(), "")),
+            "");
     var p =
-        new Element(
+        Elements.element(
             "p",
             Map.of(),
-            List.of(new Element("t", Map.of("v", name), List.of(), ""), inserted),
+            List.of(Elements.element("t", Map.of("v", name), List.of(), ""), inserted),
             "");
     return List.of(
-        new Element("tr", Map.of(), List.of(new Element("td", Map.of(), List.of(p), "")), ""));
+        Elements.element(
+            "tr", Map.of(), List.of(Elements.element("td", Map.of(), List.of(p), "")), ""));
   }
 
   private static Element cell(String text, Map<String, String> attributes) {
     var p =
-        new Element("p", Map.of(), List.of(new Element("t", Map.of("v", text), List.of(), "")), "");
-    return new Element("td", attributes, List.of(p), "");
+        Elements.element(
+            "p", Map.of(), List.of(Elements.element("t", Map.of("v", text), List.of(), "")), "");
+    return Elements.element("td", attributes, List.of(p), "");
   }
-
-  private static final String ROW = "tr";
-  private static final String TEXT = "t";
 
   /** Returns each row as it shows: its text, or a fold as its count and rows. */
   private static List<String> shown(Element element) {
@@ -181,15 +191,15 @@ class RowFoldsTest {
 
   private static void collect(Element element, List<String> shown) {
     for (var child : element.children()) {
-      if (ROW.equals(child.name())) {
+      if (child.name() == ElementName.TR) {
         shown.add(text(child));
-      } else if (RowFolds.FOLD.equals(child.name())) {
+      } else if (child.name() == Mark.ROWS) {
         shown.add(
-            child.attribute("rows")
+            child.attribute(MarkAttribute.ROWS)
                 + " rows from "
-                + child.attribute(RowFolds.FIRST)
+                + child.attribute(MarkAttribute.FIRST)
                 + " to "
-                + child.attribute(RowFolds.LAST));
+                + child.attribute(MarkAttribute.LAST));
       } else {
         collect(child, shown);
       }
@@ -198,7 +208,7 @@ class RowFoldsTest {
 
   private static List<Element> folds(Element element) {
     var folds = new ArrayList<Element>();
-    if (RowFolds.FOLD.equals(element.name())) {
+    if (element.name() == Mark.ROWS) {
       folds.add(element);
     }
     element.children().forEach(child -> folds.addAll(folds(child)));
@@ -207,8 +217,8 @@ class RowFoldsTest {
 
   /** Returns the first word of {@code row}: its name. */
   private static @Nullable String text(Element row) {
-    if (TEXT.equals(row.name())) {
-      return row.attribute("v");
+    if (row.name() == ElementName.T) {
+      return row.attribute(AttributeName.V);
     }
     for (var child : row.children()) {
       var text = text(child);

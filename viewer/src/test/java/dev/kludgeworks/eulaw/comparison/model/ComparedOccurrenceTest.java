@@ -13,7 +13,9 @@ import static dev.kludgeworks.eulaw.comparison.model.BuiltTexts.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -43,8 +45,8 @@ class ComparedOccurrenceTest {
     assertThat(RULES.sameActsOneDifference(one)).isTrue();
     var shown = ShownOccurrence.of(one, true);
     assertThat(descendants(shown))
-        .filteredOn(each -> "occurrence".equals(each.name()))
-        .extracting(each -> each.attribute("eId"))
+        .filteredOn(each -> each.name() == ElementName.OCCURRENCE)
+        .extracting(each -> each.attribute(AttributeName.E_ID))
         .containsExactly("1/a", "1/b");
     assertThat(said(shown)).contains("[+New]", "[+new]", "[-old]").containsPattern("\\[-[^]]*gone");
     // The deleted words are Old, old and the words of point (b).

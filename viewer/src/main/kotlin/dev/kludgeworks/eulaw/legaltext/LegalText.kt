@@ -2,12 +2,13 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
-import dev.kludgeworks.eulaw.content.AttributeNames.E_ID
+import dev.kludgeworks.eulaw.content.AttributeName.E_ID
 import dev.kludgeworks.eulaw.content.Element
-import dev.kludgeworks.eulaw.content.ElementNames.LONG_TITLE
-import dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE
-import dev.kludgeworks.eulaw.content.ElementNames.PREFACE
-import dev.kludgeworks.eulaw.content.ElementNames.TAG
+import dev.kludgeworks.eulaw.content.ElementName.LONG_TITLE
+import dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE
+import dev.kludgeworks.eulaw.content.ElementName.PREFACE
+import dev.kludgeworks.eulaw.content.ElementName.TAG
+import dev.kludgeworks.eulaw.content.Name
 
 /**
  * Writes [element] and its content using a row or a composable.
@@ -40,7 +41,7 @@ internal fun LegalChildren(
 @Composable
 internal fun Dispatched(
     element: Element,
-    parent: String?,
+    parent: Name?,
     asItself: Boolean = false,
 ) {
     val eId = if (asItself || element.name() != OCCURRENCE) null else element.attribute(E_ID)
@@ -58,8 +59,8 @@ internal fun Dispatched(
 
 /** The dispatch could find neither a row nor a composable. */
 internal class UnknownLegalElement(
-    name: String,
-    parent: String?,
+    name: Name,
+    parent: Name?,
 ) : IllegalArgumentException(
         "No row or composable for the legal-text element $name in ${parent ?: "no parent"}",
     )

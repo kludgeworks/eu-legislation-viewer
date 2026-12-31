@@ -28,6 +28,13 @@ COMPARISON_PACKAGES = [
     "rules",
 ]
 
+# The names of legal-text, which legal_text_names makes from its schema
+LEGAL_TEXT_NAMES = [
+    JAVA + "content/AttributeName.java",
+    JAVA + "content/AttributeValues.java",
+    JAVA + "content/ElementName.java",
+]
+
 npm_link_all_packages(name = "node_modules")
 
 # Bazel reads the modules, and which module uses which, from the code. Each module is a target, for
@@ -39,11 +46,8 @@ modulith_app(
         name = "jooq",
         java = JAVA,
         migrations = "src/main/resources/db/migration",
-    ) + [
+    ) + LEGAL_TEXT_NAMES + [
         JAVA + "comparison/model/DifferVersion.java",
-        JAVA + "content/AttributeNames.java",
-        JAVA + "content/AttributeValues.java",
-        JAVA + "content/ElementNames.java",
         JAVA + "content/model/OutlinesVersion.java",
         JAVA + "image/model/RecipeVersion.java",
     ],
@@ -175,17 +179,13 @@ alias(
     actual = ":viewer-app",
 )
 
-# The names and the values of legal-text as constants, from its schema. Code that uses a name that the
+# The names and the values of legal-text as enums, from its schema. Code that uses a name that the
 # schema does not have does not compile.
 genrule(
     name = "legal_text_names",
     srcs = ["//libs/formex-converter:legal-text.xsd"],
-    outs = [JAVA + "content/%s.java" % name for name in [
-        "AttributeNames",
-        "AttributeValues",
-        "ElementNames",
-    ]],
-    cmd = "$(execpath //tools/build:saxon) -s:$< -xsl:$(execpath //tools/build:schema_names) -o:$(RULEDIR)/" + JAVA + "content/ElementNames.java package=dev.kludgeworks.eulaw.content",
+    outs = LEGAL_TEXT_NAMES,
+    cmd = "$(execpath //tools/build:saxon) -s:$< -xsl:$(execpath //tools/build:schema_names) -o:$(RULEDIR)/" + JAVA + "content/ElementName.java package=dev.kludgeworks.eulaw.content",
     tools = [
         "//tools/build:saxon",
         "//tools/build:schema_names",
@@ -286,17 +286,6 @@ js_library(
 # The tests: tests.bzl says how they run.
 
 TEST = "src/test/java/dev/kludgeworks/eulaw/"
-
-# The code that reads legal texts. LegalTextNamesTest finds the names that it writes as strings.
-filegroup(
-    name = "legal-text-readers",
-    testonly = True,
-    srcs = glob([
-        JAVA + "%s/*.java" % package
-        for package in COMPARISON_PACKAGES + ["legaltext"]
-        if not package.endswith("infra") and package != "rules"
-    ]) + glob(["src/main/kotlin/dev/kludgeworks/eulaw/legaltext/*.kt"]),
-)
 
 # The libraries that each test can use, in addition to those of the application.
 java_library(

@@ -4,6 +4,7 @@ package dev.kludgeworks.eulaw.legaltext;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.TextId;
 import java.util.List;
 import java.util.Map;
@@ -66,29 +67,30 @@ class LegalTextImageTest {
 
   private static Element legalTextWithFigureAndInlineImages() {
     var registeredFigure =
-        new Element(
+        Elements.element(
             "figure",
             Map.of("src", "L_2009330EN.01008102.tif", "content", "form"),
             List.of(
-                new Element(
+                Elements.element(
                     "caption",
                     Map.of(),
-                    List.of(new Element("p", Map.of(), List.of(t("Form 1")), "")),
+                    List.of(Elements.element("p", Map.of(), List.of(t("Form 1")), "")),
                     "")),
             "");
     var unregisteredFigure =
-        new Element("figure", Map.of("src", "unregistered.tif", "content", "other"), List.of(), "");
+        Elements.element(
+            "figure", Map.of("src", "unregistered.tif", "content", "other"), List.of(), "");
     var inline =
-        new Element(
+        Elements.element(
             "p",
             Map.of(),
             List.of(
-                new Element(
+                Elements.element(
                     "img", Map.of("src", "sym_1.tif", "content", "character"), List.of(), ""),
-                new Element(
+                Elements.element(
                     "img", Map.of("src", "missing.tif", "content", "other"), List.of(), "")),
             "");
-    return new Element(
+    return Elements.element(
         "legalText",
         Map.of("kind", "act", "xml:lang", "en"),
         List.of(registeredFigure, unregisteredFigure, inline),
@@ -97,16 +99,17 @@ class LegalTextImageTest {
 
   private static Element legalTextWithADeletedAndAnInsertedFigure() {
     var oldFigure =
-        new Element("figure", Map.of("src", "old.tif", "content", "other"), List.of(), "");
+        Elements.element("figure", Map.of("src", "old.tif", "content", "other"), List.of(), "");
     var newFigure =
-        new Element("figure", Map.of("src", "new.tif", "content", "techDesign"), List.of(), "");
-    var del = new Element("diff:del", Map.of(), List.of(oldFigure), "");
-    var ins = new Element("diff:ins", Map.of(), List.of(newFigure), "");
-    return new Element(
+        Elements.element(
+            "figure", Map.of("src", "new.tif", "content", "techDesign"), List.of(), "");
+    var del = Elements.element("diff:del", Map.of(), List.of(oldFigure), "");
+    var ins = Elements.element("diff:ins", Map.of(), List.of(newFigure), "");
+    return Elements.element(
         "legalText", Map.of("kind", "consolidated", "xml:lang", "en"), List.of(del, ins), "");
   }
 
   private static Element t(String v) {
-    return new Element("t", Map.of("v", v), List.of(), "");
+    return Elements.element("t", Map.of("v", v), List.of(), "");
   }
 }

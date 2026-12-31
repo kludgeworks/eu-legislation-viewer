@@ -10,6 +10,7 @@ import dev.kludgeworks.eulaw.comparison.ActPage.Citation;
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -73,8 +74,8 @@ class DifferReadsOneProvisionTest {
   @Test
   void givesTheTitleInBothTexts() {
     var titles = DIFFER.titles(MARCH, OCTOBER);
-    assertThat(titles.before()).extracting(Element::name).isEqualTo("longTitle");
-    assertThat(titles.after()).extracting(Element::name).isEqualTo("longTitle");
+    assertThat(titles.before()).extracting(Element::name).isEqualTo(ElementName.LONG_TITLE);
+    assertThat(titles.after()).extracting(Element::name).isEqualTo(ElementName.LONG_TITLE);
   }
 
   @Test

@@ -1,22 +1,19 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.END_QUOTE;
-import static dev.kludgeworks.eulaw.content.AttributeNames.START_QUOTE;
-import static dev.kludgeworks.eulaw.content.AttributeNames.V;
-import static dev.kludgeworks.eulaw.content.ElementNames.EOL;
-import static dev.kludgeworks.eulaw.content.ElementNames.FIGURE;
-import static dev.kludgeworks.eulaw.content.ElementNames.IMG;
-import static dev.kludgeworks.eulaw.content.ElementNames.NUMBER;
-import static dev.kludgeworks.eulaw.content.ElementNames.P;
-import static dev.kludgeworks.eulaw.content.ElementNames.QUOTE;
-import static dev.kludgeworks.eulaw.content.ElementNames.T;
-import static dev.kludgeworks.eulaw.content.ElementNames.TD;
+import static dev.kludgeworks.eulaw.content.AttributeName.END_QUOTE;
+import static dev.kludgeworks.eulaw.content.AttributeName.START_QUOTE;
+import static dev.kludgeworks.eulaw.content.AttributeName.V;
+import static dev.kludgeworks.eulaw.content.ElementName.IMG;
+import static dev.kludgeworks.eulaw.content.ElementName.P;
+import static dev.kludgeworks.eulaw.content.ElementName.QUOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.TD;
 
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.Token;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.FormOfApostrophesAndQuotes;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Read;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,7 +54,7 @@ public final class Wording {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
 
   /** The elements whose words are apart from the words next to them: a cell and a paragraph. */
-  private static final Set<String> APART = Set.of(TD, P);
+  private static final Set<ElementName> APART = Set.of(TD, P);
 
   private final WordsOfAText words;
 
@@ -149,10 +146,10 @@ public final class Wording {
   List<Element> walk(Element element, Sink sink) {
     var v = element.attributes().getOrDefault(V, "");
     return switch (element.name()) {
-      case T -> sink.words(element, words(v));
-      case NUMBER -> sink.token(element, v, true);
-      case EOL -> sink.token(element, " ", false);
-      case FIGURE -> sink.figure(element);
+      case ElementName.T -> sink.words(element, words(v));
+      case ElementName.NUMBER -> sink.token(element, v, true);
+      case ElementName.EOL -> sink.token(element, " ", false);
+      case ElementName.FIGURE -> sink.figure(element);
       default ->
           switch (words.token(element)) {
             case Token.Piece(var text) -> sink.token(element, text, true);
@@ -164,7 +161,7 @@ public final class Wording {
 
   /** Returns {@code element}, which gives no token of its own rule, as {@code sink} rebuilds it. */
   private List<Element> inside(Element element, Sink sink) {
-    if (QUOTE.equals(element.name())) {
+    if (element.name() == QUOTE) {
       return quote(element, sink);
     }
     var apart = APART.contains(element.name());
@@ -300,7 +297,7 @@ public final class Wording {
 
     @Override
     public List<Element> token(Element element, String said, boolean editable) {
-      if (IMG.equals(element.name())) {
+      if (element.name() == IMG) {
         out.append(' ').append(said).append(' ');
       } else {
         out.append(said);

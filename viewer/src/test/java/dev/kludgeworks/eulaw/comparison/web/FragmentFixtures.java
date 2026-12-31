@@ -7,7 +7,7 @@ import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
 import dev.kludgeworks.eulaw.comparison.Difference.Tag;
-import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Modification;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +25,7 @@ final class FragmentFixtures {
 
   /** A change of point 1.2 of the annex, as the act of the comparison tests has it. */
   static Difference difference() {
-    var occurrence = new Element("occurrence", Map.of("eId", "anx/pnt_1.2"), List.of(), "");
+    var occurrence = Elements.element("occurrence", Map.of("eId", "anx/pnt_1.2"), List.of(), "");
     return new Difference(
         "anx/pnt_1.2",
         Kind.CHANGED,

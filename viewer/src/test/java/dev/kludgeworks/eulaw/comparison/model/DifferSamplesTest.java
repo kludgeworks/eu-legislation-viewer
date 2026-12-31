@@ -7,7 +7,11 @@ import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Elements;
+import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -119,14 +123,12 @@ class DifferSamplesTest {
       } else if (difference.kind() == Kind.CHANGED) {
         saidBefore(before, was, difference, earlier);
       }
-      if (!read(difference.shown(), Edits.DELETED).equals(later)) {
-        wrong.add(
-            footnote(pair, difference, "later", read(difference.shown(), Edits.DELETED), later));
+      if (!read(difference.shown(), Mark.DEL).equals(later)) {
+        wrong.add(footnote(pair, difference, "later", read(difference.shown(), Mark.DEL), later));
       }
-      if (!read(difference.shown(), Edits.INSERTED).equals(earlier)) {
+      if (!read(difference.shown(), Mark.INS).equals(earlier)) {
         wrong.add(
-            footnote(
-                pair, difference, "earlier", read(difference.shown(), Edits.INSERTED), earlier));
+            footnote(pair, difference, "earlier", read(difference.shown(), Mark.INS), earlier));
       }
     }
     return wrong;
@@ -199,8 +201,7 @@ class DifferSamplesTest {
    * Returns the earlier occurrence {@code eId}, if {@code shown} shows every word of it deleted.
    */
   private static Optional<Occurrence> deleted(Element shown, String eId, Occurrences before) {
-    var later =
-        find(shown, eId).map(occurrence -> read(occurrence, Edits.DELETED)).orElseGet(Map::of);
+    var later = find(shown, eId).map(occurrence -> read(occurrence, Mark.DEL)).orElseGet(Map::of);
     return later.containsKey(eId) ? Optional.empty() : Optional.ofNullable(before.get(eId));
   }
 
@@ -232,7 +233,7 @@ class DifferSamplesTest {
    * Returns what each occurrence in {@code shown} says in its own blocks, by its eId, read without
    * what is in the edit element {@code without}. An occurrence that then says nothing is left out.
    */
-  private static Map<String, String> read(Element shown, String without) {
+  private static Map<String, String> read(Element shown, Mark without) {
     var said = new TreeMap<String, StringBuilder>();
     read(shown, without, "", said);
     var read = new TreeMap<String, String>();
@@ -245,10 +246,10 @@ class DifferSamplesTest {
   }
 
   private static void read(
-      Element element, String without, String occurrence, Map<String, StringBuilder> said) {
+      Element element, Mark without, String occurrence, Map<String, StringBuilder> said) {
     var name = element.name();
-    if (name.equals(without)
-        || "footnotes".equals(name)
+    if (name == without
+        || name == ElementName.FOOTNOTES
         || ComparisonServices.get(WordsOfAText.class).keptDeletion(element)) {
       return;
     }
@@ -260,17 +261,17 @@ class DifferSamplesTest {
       return;
     }
     // Wording reads a quote as its opening mark, what is in it, and its closing mark.
-    var quote = "quote".equals(name);
-    words.append(quote ? mark(element, "startQuote") : WORDING.matched(leaf(element)));
+    var quote = name == ElementName.QUOTE;
+    words.append(quote ? mark(element, AttributeName.START_QUOTE) : WORDING.matched(leaf(element)));
     element.children().forEach(child -> read(child, without, in, said));
     if (quote) {
-      words.append(mark(element, "endQuote"));
+      words.append(mark(element, AttributeName.END_QUOTE));
     }
   }
 
-  private static String mark(Element quote, String attribute) {
+  private static String mark(Element quote, AttributeName attribute) {
     return WORDING.matched(
-        new Element(
+        Elements.element(
             "t", Map.of("v", quote.attributes().getOrDefault(attribute, "")), List.of(), ""));
   }
 
@@ -280,10 +281,10 @@ class DifferSamplesTest {
   }
 
   /** Returns {@code element} without what is in the edit element {@code without}. */
-  private static Element without(Element element, String without) {
+  private static Element without(Element element, Mark without) {
     var children =
         element.children().stream()
-            .filter(child -> !child.name().equals(without))
+            .filter(child -> child.name() != without)
             .map(child -> without(child, without))
             .toList();
     return new Element(element.name(), element.attributes(), children, element.text());

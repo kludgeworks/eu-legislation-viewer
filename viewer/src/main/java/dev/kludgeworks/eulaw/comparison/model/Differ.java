@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
-import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
-import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
-import static dev.kludgeworks.eulaw.content.ElementNames.LONG_TITLE;
-import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
-import static dev.kludgeworks.eulaw.content.ElementNames.PREAMBLE;
-import static dev.kludgeworks.eulaw.content.ElementNames.PREFACE;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementName.LONG_TITLE;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
+import static dev.kludgeworks.eulaw.content.ElementName.PREAMBLE;
+import static dev.kludgeworks.eulaw.content.ElementName.PREFACE;
 
 import dev.kludgeworks.eulaw.comparison.ActPage.Citation;
 import dev.kludgeworks.eulaw.comparison.Comparison.Side;
@@ -15,6 +15,7 @@ import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Context;
 import dev.kludgeworks.eulaw.comparison.Replaced;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.Tagging;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +47,7 @@ import org.springframework.stereotype.Service;
  * order, and each deleted occurrence after the occurrence that it stood after.
  *
  * <p>The footnotes that an occurrence refers to are compared as part of it. A footnote that only
- * one text has, and each reference to it, says so ({@link Edits#ONLY}).
+ * one text has, and each reference to it, says so ({@link MarkAttribute#ONLY}).
  *
  * <p>The own blocks of a changed occurrence are matched by what they say ({@link Pieces}). {@link
  * Edits} shows the edits of a changed block word by word.
@@ -141,11 +142,11 @@ public final class Differ {
    * preface and its body, so the search stops there.
    */
   private static boolean preamble(Element text) {
-    if (PREAMBLE.equals(text.name())) {
+    if (text.name() == PREAMBLE) {
       return Occurrences.holdsOccurrences(text);
     }
     for (var child : text.children()) {
-      if (PREAMBLE.equals(child.name()) && Occurrences.holdsOccurrences(child)) {
+      if (child.name() == PREAMBLE && Occurrences.holdsOccurrences(child)) {
         return true;
       }
     }
@@ -156,7 +157,7 @@ public final class Differ {
   private static Element withoutPreamble(Element element) {
     var children = new ArrayList<Element>();
     for (var child : element.children()) {
-      if (!PREAMBLE.equals(child.name())) {
+      if (child.name() != PREAMBLE) {
         children.add(withoutPreamble(child));
       }
     }
@@ -171,7 +172,7 @@ public final class Differ {
    * Returns {@code footnotes} as the footnotes of an occurrence, under its blocks and occurrences.
    */
   static Element footnotes(List<Element> footnotes) {
-    return new Element(FOOTNOTES, Map.of(ShownOccurrence.NOTES, "true"), footnotes, "");
+    return new Element(FOOTNOTES, Map.of(MarkAttribute.NOTES, "true"), footnotes, "");
   }
 
   /**
@@ -186,7 +187,7 @@ public final class Differ {
             var kind = element.attribute(KIND);
             var num =
                 element.children().stream()
-                    .filter(child -> NUM.equals(child.name()))
+                    .filter(child -> child.name() == NUM)
                     .findFirst()
                     .map(wording::joined)
                     .orElse("");
@@ -205,7 +206,7 @@ public final class Differ {
 
   /** Returns the occurrence {@code eId} in a kept deletion of {@code element}. */
   private static Optional<Element> keptDeletion(Element element, String eId, boolean inDeletion) {
-    var deletion = inDeletion || DELETED.equals(element.name());
+    var deletion = inDeletion || element.name() == DELETED;
     if (deletion && eId.equals(Occurrences.eId(element))) {
       return Optional.of(element);
     }
@@ -319,9 +320,9 @@ public final class Differ {
 
   private static @Nullable Element longTitle(Element text) {
     return text.children().stream()
-        .filter(child -> PREFACE.equals(child.name()))
+        .filter(child -> child.name() == PREFACE)
         .flatMap(preface -> preface.children().stream())
-        .filter(child -> LONG_TITLE.equals(child.name()))
+        .filter(child -> child.name() == LONG_TITLE)
         .findFirst()
         .orElse(null);
   }

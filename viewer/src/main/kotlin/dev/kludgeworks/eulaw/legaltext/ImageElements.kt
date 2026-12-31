@@ -2,12 +2,11 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
-import dev.kludgeworks.eulaw.content.AttributeNames.CONTENT
-import dev.kludgeworks.eulaw.content.AttributeNames.SRC
+import dev.kludgeworks.eulaw.content.AttributeName.CONTENT
+import dev.kludgeworks.eulaw.content.AttributeName.SRC
 import dev.kludgeworks.eulaw.content.AttributeValues.ImageContent
 import dev.kludgeworks.eulaw.content.Element
-import dev.kludgeworks.eulaw.content.ElementNames.FIGURE
-import dev.kludgeworks.eulaw.content.ElementNames.IMG
+import dev.kludgeworks.eulaw.content.ElementName.FIGURE
 import dev.kludgeworks.eulaw.image.ImageUrls
 import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.attributes.AttrsScope
@@ -15,15 +14,8 @@ import org.jetbrains.compose.web.dom.Img
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.TagElement
 
-/** The figure and inline image writers. */
-internal val imageElements: List<OwnElement> =
-    listOf(
-        OwnElement(FIGURE) { LegalFigure(it) },
-        OwnElement(IMG) { LegalImage(it) },
-    )
-
 @Composable
-private fun LegalFigure(element: Element) {
+internal fun LegalFigure(element: Element) {
     val preview = imagePreviewUrl(LocalImageBinding.current, element.attribute(SRC))
     TagElement<HTMLElement>("figure", {
         classes("figure")
@@ -37,7 +29,7 @@ private fun LegalFigure(element: Element) {
 }
 
 @Composable
-private fun LegalImage(element: Element) {
+internal fun LegalImage(element: Element) {
     val preview = imagePreviewUrl(LocalImageBinding.current, element.attribute(SRC))
     if (preview == null) {
         Span({
@@ -82,7 +74,7 @@ private fun imagePreviewUrl(
 }
 
 private fun imageKind(element: Element): String =
-    when (element.attribute(CONTENT)) {
+    when (element.attribute(CONTENT)?.let(ImageContent::of)) {
         ImageContent.CHARACTER -> "image.character"
         ImageContent.FORM -> "image.form"
         ImageContent.FORMULA -> "image.formula"

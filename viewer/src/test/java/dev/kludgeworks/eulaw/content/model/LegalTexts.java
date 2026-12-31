@@ -5,6 +5,7 @@ import com.google.devtools.build.runfiles.AutoBazelRepository;
 import com.google.devtools.build.runfiles.Runfiles;
 import dev.kludgeworks.eulaw.content.ContentServices;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Outline;
 import dev.kludgeworks.eulaw.content.Tagging;
 import java.io.IOException;
@@ -155,7 +156,7 @@ public final class LegalTexts {
     } else {
       text = el.getStringValue();
     }
-    return new Element(LegalText.elementName(el.getNodeName()), attributes, children, text);
+    return Elements.element(LegalText.elementName(el.getNodeName()), attributes, children, text);
   }
 
   /**
@@ -170,8 +171,8 @@ public final class LegalTexts {
 
   private static void canonical(Element element, int depth, StringBuilder out) {
     var attrs = new TreeMap<String, String>();
-    element.attributes().forEach((name, value) -> attrs.put(clark(name, ""), value));
-    out.repeat("  ", depth).append(clark(element.name(), LegalText.NAMESPACE)).append(' ');
+    element.attributes().forEach((name, value) -> attrs.put(clark(name.value(), ""), value));
+    out.repeat("  ", depth).append(clark(element.name().value(), LegalText.NAMESPACE)).append(' ');
     out.append(attrs).append('\n');
     element.children().forEach(child -> canonical(child, depth + 1, out));
     if (!element.text().isEmpty()) {

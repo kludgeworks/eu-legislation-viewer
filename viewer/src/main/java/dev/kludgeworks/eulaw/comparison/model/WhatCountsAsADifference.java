@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.SRC;
-import static dev.kludgeworks.eulaw.content.ElementNames.FIGURE;
+import static dev.kludgeworks.eulaw.content.AttributeName.SRC;
+import static dev.kludgeworks.eulaw.content.ElementName.FIGURE;
 
 import com.github.difflib.DiffUtils;
 import com.github.difflib.algorithm.myers.MyersDiffWithLinearSpace;
@@ -15,6 +15,7 @@ import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.DifferenceBuilder;
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Name;
 import dev.kludgeworks.eulaw.rules.Rule;
 import java.util.HashSet;
 import java.util.List;
@@ -76,7 +77,7 @@ final class WhatCountsAsADifference {
   }
 
   @ValueObject
-  record WordsOfBlock(String kind, String words) {}
+  record WordsOfBlock(Name kind, String words) {}
 
   @ValueObject
   record Insertion(
@@ -389,7 +390,7 @@ final class WhatCountsAsADifference {
     public FigureComparison answer() {
       var was = elements.was();
       var is = elements.is();
-      if (!FIGURE.equals(was.name()) || !FIGURE.equals(is.name())) {
+      if (was.name() != FIGURE || is.name() != FIGURE) {
         return FigureComparison.NOT_FIGURES;
       }
       return Objects.equals(was.attribute(SRC), is.attribute(SRC))
@@ -411,15 +412,15 @@ final class WhatCountsAsADifference {
     public Boolean answer() {
       var was = elements.was();
       var is = elements.is();
-      return !FIGURE.equals(was.name())
-          && !FIGURE.equals(is.name())
+      return was.name() != FIGURE
+          && is.name() != FIGURE
           && was.name().equals(is.name())
           && (holdsFigure(was) || holdsFigure(is));
     }
 
     private static boolean holdsFigure(Element element) {
       return element.children().stream()
-          .anyMatch(child -> FIGURE.equals(child.name()) || holdsFigure(child));
+          .anyMatch(child -> child.name() == FIGURE || holdsFigure(child));
     }
   }
 }

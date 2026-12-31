@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.V;
-import static dev.kludgeworks.eulaw.content.ElementNames.T;
+import static dev.kludgeworks.eulaw.content.AttributeName.V;
+import static dev.kludgeworks.eulaw.content.ElementName.T;
 
+import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Mark;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,12 +22,12 @@ import org.jspecify.annotations.Nullable;
  */
 final class Runs implements Wording.Sink {
   private final Wording wording;
-  private final String edit;
+  private final Mark edit;
   private final boolean[] edited;
   private final Map<Integer, List<Element>> deletedAt;
   private int next;
 
-  Runs(Wording wording, String edit, boolean[] edited, Map<Integer, List<Element>> deletedAt) {
+  Runs(Wording wording, Mark edit, boolean[] edited, Map<Integer, List<Element>> deletedAt) {
     this.wording = wording;
     this.edit = edit;
     this.edited = edited.clone();
@@ -47,7 +49,7 @@ final class Runs implements Wording.Sink {
         runEdited = edited[next];
       }
       if (deleted != null) {
-        out.add(wrap(Edits.DELETED, deleted));
+        out.add(wrap(Mark.DEL, deleted));
       }
       run.append(word);
       next++;
@@ -86,14 +88,14 @@ final class Runs implements Wording.Sink {
   /** Returns the words deleted after the last token. They go at the end of the edited element. */
   List<Element> deleted() {
     var deleted = deletedAt.get(next);
-    return deleted == null ? List.of() : List.of(wrap(Edits.DELETED, deleted));
+    return deleted == null ? List.of() : List.of(wrap(Mark.DEL, deleted));
   }
 
   private List<Element> deletedBefore() {
     var out = new ArrayList<Element>();
     var deleted = deletedAt.get(next);
     if (deleted != null) {
-      out.add(wrap(Edits.DELETED, deleted));
+      out.add(wrap(Mark.DEL, deleted));
     }
     return out;
   }
@@ -112,12 +114,12 @@ final class Runs implements Wording.Sink {
    * like} is null, it has no other attributes.
    */
   static Element text(@Nullable Element like, String v) {
-    var attributes = new HashMap<String, String>(like == null ? Map.of() : like.attributes());
+    var attributes = new HashMap<AttributeKey, String>(like == null ? Map.of() : like.attributes());
     attributes.put(V, v);
     return new Element(T, attributes, List.of(), "");
   }
 
-  static Element wrap(String edit, Element element) {
+  static Element wrap(Mark edit, Element element) {
     return new Element(edit, Map.of(), List.of(element), "");
   }
 
@@ -125,13 +127,13 @@ final class Runs implements Wording.Sink {
    * Returns {@code pieces} in {@code edit}. The words of a run of {@code t} with the same other
    * attributes join into one {@code t}.
    */
-  private static Element wrap(String edit, List<Element> pieces) {
+  private static Element wrap(Mark edit, List<Element> pieces) {
     var joined = new ArrayList<Element>();
     for (var piece : pieces) {
       var last = joined.isEmpty() ? null : joined.getLast();
       if (last != null
-          && T.equals(last.name())
-          && T.equals(piece.name())
+          && last.name() == T
+          && piece.name() == T
           && others(last).equals(others(piece))) {
         joined.set(joined.size() - 1, text(last, last.attribute(V) + piece.attribute(V)));
       } else {
@@ -142,7 +144,7 @@ final class Runs implements Wording.Sink {
   }
 
   /** Returns the attributes of {@code t} other than its words. */
-  private static Map<String, String> others(Element t) {
+  private static Map<AttributeKey, String> others(Element t) {
     var others = new HashMap<>(t.attributes());
     others.remove(V);
     return others;

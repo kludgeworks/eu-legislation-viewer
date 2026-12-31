@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.SRC;
+import static dev.kludgeworks.eulaw.content.AttributeName.SRC;
 
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.FormulaIsOnePiece;
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.ImageIsOnePiece;

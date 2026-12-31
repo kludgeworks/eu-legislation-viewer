@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.catalogue.application;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.ACT;
-import static dev.kludgeworks.eulaw.content.AttributeNames.TYPE;
-import static dev.kludgeworks.eulaw.content.ElementNames.LIFECYCLE;
+import static dev.kludgeworks.eulaw.content.AttributeName.ACT;
+import static dev.kludgeworks.eulaw.content.AttributeName.TYPE;
+import static dev.kludgeworks.eulaw.content.ElementName.LIFECYCLE;
 
 import dev.kludgeworks.eulaw.catalogue.Act;
 import dev.kludgeworks.eulaw.catalogue.ActIdentifier;
@@ -205,9 +205,9 @@ public class ReadService implements Readings {
   private List<ActIdentifier> listed(TextId text) {
     return content.read(text).stream()
         .flatMap(element -> element.children().stream())
-        .filter(child -> LIFECYCLE.equals(child.name()))
+        .filter(child -> child.name() == LIFECYCLE)
         .flatMap(lifecycle -> lifecycle.children().stream())
-        .filter(event -> EventType.AMENDMENT.equals(event.attribute(TYPE)))
+        .filter(event -> EventType.AMENDMENT.is(event.attribute(TYPE)))
         .map(event -> event.attribute(ACT))
         .filter(Objects::nonNull)
         .filter(ActIdentifier::isCelex)

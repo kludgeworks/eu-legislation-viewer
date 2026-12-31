@@ -8,6 +8,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Mark;
 import java.util.Objects;
 import org.junit.jupiter.api.Test;
 
@@ -22,20 +24,20 @@ class RunsTest {
   void keepsTheTextsStructureAroundItsEdits() {
     var edited = ComparisonServices.get(Edits.class).compared(p(MARCH), p(OCTOBER)).element();
 
-    assertThat(edited.name()).isEqualTo("p");
-    assertThat(edited.children()).extracting(Element::name).contains("t", "diff:ins");
+    assertThat(edited.name()).isEqualTo(ElementName.P);
+    assertThat(edited.children()).extracting(Element::name).contains(ElementName.T, Mark.INS);
     assertThat(descendants(edited))
-        .filteredOn(element -> element.name().startsWith("diff:"))
+        .filteredOn(element -> element.name() instanceof Mark)
         .isNotEmpty()
-        .allSatisfy(
-            edit -> assertThat(edit.children()).extracting(Element::name).containsOnly("t"));
+        .allSatisfy(edit ->
+            assertThat(edit.children()).extracting(Element::name).containsOnly(ElementName.T));
   }
 
   private static Element p(Element text) {
     return Objects.requireNonNull(Comparing.occurrences(text).get("anx/pnt_8.1.2.3/pnt_c"))
         .blocks()
         .stream()
-        .filter(block -> "p".equals(block.name()))
+        .filter(block -> block.name() == ElementName.P)
         .findFirst()
         .orElseThrow();
   }

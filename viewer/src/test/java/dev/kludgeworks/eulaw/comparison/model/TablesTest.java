@@ -13,7 +13,12 @@ import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.CellChange;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Elements;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.Modification;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -65,8 +70,8 @@ class TablesTest {
     var kept = difference.kept();
     var stampedCells =
         descendants(kept.shown()).stream()
-            .filter(el -> "td".equals(el.name()) && el.attribute("cell") != null)
-            .map(el -> el.attribute("cell"))
+            .filter(el -> el.name() == ElementName.TD && el.attribute(MarkAttribute.CELL) != null)
+            .map(el -> el.attribute(MarkAttribute.CELL))
             .toList();
     assertThat(stampedCells).contains("t0-r4-c1");
     assertThat(stampedCells).contains("t0-r2-c0", "t0-r2-c1", "t0-r2-c2");
@@ -79,7 +84,7 @@ class TablesTest {
             headerRow(headerCell("Commodity", 1, 2), headerCell("Maximum limits", 2, 1)),
             headerRow(headerCell("Ethephon", 1, 1), headerCell("Metalaxyl", 1, 1)));
     var beforeTable =
-        new Element(
+        Elements.element(
             "table",
             Map.of(),
             List.of(
@@ -89,7 +94,7 @@ class TablesTest {
                 row("Pears", "0,5", "1,0")),
             "");
     var afterTable =
-        new Element(
+        Elements.element(
             "table",
             Map.of(),
             List.of(
@@ -168,8 +173,10 @@ class TablesTest {
   @Test
   void aSpanWiderThanTheNumberOfCellsKeepsItsColumns() {
     var header = headerRow(headerCell("A", 8, 1), headerCell("B", 1, 1));
-    var before = new Element("tr", Map.of(), List.of(wide("x", 4), wide("y", 4), cell("1")), "");
-    var after = new Element("tr", Map.of(), List.of(wide("x", 4), wide("y", 4), cell("2")), "");
+    var before =
+        Elements.element("tr", Map.of(), List.of(wide("x", 4), wide("y", 4), cell("1")), "");
+    var after =
+        Elements.element("tr", Map.of(), List.of(wide("x", 4), wide("y", 4), cell("2")), "");
 
     var difference =
         Comparing.differences(
@@ -200,11 +207,11 @@ class TablesTest {
     assertThat(cell.change()).isEqualTo(CellChange.CELL);
     var inner =
         descendants(diffed.edited().element()).stream()
-            .filter(element -> "table".equals(element.name()))
+            .filter(element -> element.name() == ElementName.TABLE)
             .toList();
     assertThat(inner).hasSize(1);
     assertThat(descendants(inner.getFirst()))
-        .filteredOn(element -> element.name().startsWith("diff:"))
+        .filteredOn(element -> element.name() instanceof Mark)
         .extracting(edit -> edit.name() + " " + WORDING.joined(edit))
         .containsExactly(
             "diff:del point (f) of",
@@ -221,46 +228,47 @@ class TablesTest {
   private static Element annexTable(Element text) {
     var point =
         descendants(text).stream()
-            .filter(element -> "anx_I/level_1/pnt_3".equals(element.attribute("eId")))
+            .filter(element -> "anx_I/level_1/pnt_3".equals(element.attribute(AttributeName.E_ID)))
             .findFirst()
             .orElseThrow();
     return point.children().stream()
-        .filter(element -> "table".equals(element.name()))
-        .filter(table -> descendants(table).stream().anyMatch(each -> "table".equals(each.name())))
+        .filter(element -> element.name() == ElementName.TABLE)
+        .filter(
+            table -> descendants(table).stream().anyMatch(each -> each.name() == ElementName.TABLE))
         .findFirst()
         .orElseThrow();
   }
 
   private static Element wide(String text, int colspan) {
-    return new Element(
+    return Elements.element(
         "td", Map.of("colspan", Integer.toString(colspan)), List.of(block("p", text)), "");
   }
 
   private static Element caption(Element... blocks) {
-    return new Element("caption", Map.of(), List.of(blocks), "");
+    return Elements.element("caption", Map.of(), List.of(blocks), "");
   }
 
   private static Element taggedBlock(String text, String act) {
-    return new Element(
+    return Elements.element(
         "p",
         Map.of(),
         List.of(
-            new Element(
+            Elements.element(
                 "tag", Map.of("amendingAct", act, "modification", "replaced"), List.of(), ""),
-            new Element("t", Map.of("v", text), List.of(), "")),
+            Elements.element("t", Map.of("v", text), List.of(), "")),
         "");
   }
 
   private static Element legalText(Element... occurrences) {
-    return new Element(
+    return Elements.element(
         "legalText",
         Map.of(),
-        List.of(new Element("body", Map.of(), List.of(occurrences), "")),
+        List.of(Elements.element("body", Map.of(), List.of(occurrences), "")),
         "");
   }
 
   private static Element headerRow(Element... cells) {
-    return new Element("tr", Map.of("header", "true"), List.of(cells), "");
+    return Elements.element("tr", Map.of("header", "true"), List.of(cells), "");
   }
 
   private static Element headerCell(String text, int colspan, int rowspan) {
@@ -272,30 +280,30 @@ class TablesTest {
     if (rowspan > 1) {
       attrs.put("rowspan", Integer.toString(rowspan));
     }
-    return new Element("td", attrs, List.of(block("p", text)), "");
+    return Elements.element("td", attrs, List.of(block("p", text)), "");
   }
 
   private static Element cell(String text) {
-    return new Element("td", Map.of(), List.of(block("p", text)), "");
+    return Elements.element("td", Map.of(), List.of(block("p", text)), "");
   }
 
   private static Element taggedCell(String text, String act, String mod) {
-    return new Element(
+    return Elements.element(
         "td",
         Map.of(),
         List.of(
-            new Element(
+            Elements.element(
                 "p",
                 Map.of(),
                 List.of(
-                    new Element(
+                    Elements.element(
                         "tag", Map.of("amendingAct", act, "modification", mod), List.of(), ""),
-                    new Element("t", Map.of("v", text), List.of(), "")),
+                    Elements.element("t", Map.of("v", text), List.of(), "")),
                 "")),
         "");
   }
 
   private static Element taggedCellRow(String firstText, Element second, Element third) {
-    return new Element("tr", Map.of(), List.of(cell(firstText), second, third), "");
+    return Elements.element("tr", Map.of(), List.of(cell(firstText), second, third), "");
   }
 }

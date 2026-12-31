@@ -2,33 +2,19 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
-import dev.kludgeworks.eulaw.content.AttributeNames.AMENDING_ACT
-import dev.kludgeworks.eulaw.content.AttributeNames.END_QUOTE
-import dev.kludgeworks.eulaw.content.AttributeNames.HREF
-import dev.kludgeworks.eulaw.content.AttributeNames.MARKER
-import dev.kludgeworks.eulaw.content.AttributeNames.MODIFICATION
-import dev.kludgeworks.eulaw.content.AttributeNames.START_QUOTE
-import dev.kludgeworks.eulaw.content.AttributeNames.V
+import dev.kludgeworks.eulaw.content.AttributeName.END_QUOTE
+import dev.kludgeworks.eulaw.content.AttributeName.HREF
+import dev.kludgeworks.eulaw.content.AttributeName.MARKER
+import dev.kludgeworks.eulaw.content.AttributeName.START_QUOTE
+import dev.kludgeworks.eulaw.content.AttributeName.V
 import dev.kludgeworks.eulaw.content.Element
-import dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE_REF
-import dev.kludgeworks.eulaw.content.ElementNames.NUMBER
-import dev.kludgeworks.eulaw.content.ElementNames.QUOTE
-import dev.kludgeworks.eulaw.content.ElementNames.TAG
+import dev.kludgeworks.eulaw.content.MarkAttribute
 import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Sup
 import org.jetbrains.compose.web.dom.TagElement
 import org.jetbrains.compose.web.dom.Text
-
-/** The elements of running text that need their own writer. */
-internal val textElements: List<OwnElement> =
-    listOf(
-        OwnElement(NUMBER) { Text(thousands(requireNotNull(it.attribute(V)))) },
-        OwnElement(QUOTE) { LegalQuote(it) },
-        OwnElement(TAG) { AmendmentTag(it.attribute(AMENDING_ACT), it.attribute(MODIFICATION)) },
-        OwnElement(FOOTNOTE_REF) { FootnoteRef(it) },
-    )
 
 private val whole = Regex("[1-9][0-9]{3,}")
 private const val THOUSANDS_GROUP_SIZE = 3
@@ -46,7 +32,12 @@ internal fun thousands(number: String): String =
     }
 
 @Composable
-private fun LegalQuote(element: Element) {
+internal fun LegalNumber(element: Element) {
+    Text(thousands(requireNotNull(element.attribute(V))))
+}
+
+@Composable
+internal fun LegalQuote(element: Element) {
     Span({ classes("quote") }) {
         element.attribute(START_QUOTE)?.let { Text(it) }
         LegalChildren(element)
@@ -74,12 +65,12 @@ internal fun AmendmentTag(
 }
 
 @Composable
-private fun FootnoteRef(element: Element) {
+internal fun FootnoteRef(element: Element) {
     Text(" ")
     A(attrs = {
         classes("footnote-ref")
-        element.attribute("diff")?.let { classes("footnote-$it") }
-        (element.attribute("diff:note-href") ?: element.attribute(HREF))?.let { address("href", it) }
+        element.attribute(MarkAttribute.ONLY)?.let { classes("footnote-$it") }
+        (element.attribute(MarkAttribute.NOTE_HREF) ?: element.attribute(HREF))?.let { address("href", it) }
     }) {
         Text("(")
         Sup { element.attribute(MARKER)?.let { Text(it) } }

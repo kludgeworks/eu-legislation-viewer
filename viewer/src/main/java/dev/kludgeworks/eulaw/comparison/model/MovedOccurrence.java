@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 
 import dev.kludgeworks.eulaw.comparison.Replaced;
 import dev.kludgeworks.eulaw.comparison.model.HowTwoTextsPair.Pair;
@@ -176,7 +176,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
             && same.sameCitation()
             && (!is.num().isEmpty()
                 || (holderNum != null && holderNum.equals(is.holderNum()))
-                || OccurrenceKind.DEFINITION.equals(same.is().element().attribute(KIND)))
+                || OccurrenceKind.DEFINITION.is(same.is().element().attribute(KIND)))
             && same.sameKind()
         ? List.of(new Pair(same.was(), same.is()))
         : List.of();
@@ -198,8 +198,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
 
   /** Returns whether a list of letters became Roman numerals, and the item kept its position. */
   private static boolean keepsItsPosition(Moved.SameWords same) {
-    return ListKind.ALPHA.equals(same.wasAt().listKind())
-        && ListKind.ROMAN.equals(same.isAt().listKind())
+    return ListKind.ALPHA.is(same.wasAt().listKind())
+        && ListKind.ROMAN.is(same.isAt().listKind())
         && same.holdersPair()
         && same.wasAt().position() >= 0
         && same.wasAt().position() == same.isAt().position();
@@ -217,7 +217,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
         return Optional.empty();
       }
       return Optional.of(
-          OccurrenceKind.LEVEL.equals(merged.kind()) && merged.num().isEmpty()
+          OccurrenceKind.LEVEL.is(merged.kind()) && merged.num().isEmpty()
               ? HowTwoTextsPair.inOrder(merged.earlier(), merged.later())
               : List.of());
     }

@@ -3,35 +3,28 @@ package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import dev.kludgeworks.eulaw.content.AttributeNames.AMENDING_ACT
-import dev.kludgeworks.eulaw.content.AttributeNames.E_ID
-import dev.kludgeworks.eulaw.content.AttributeNames.MODIFICATION
-import dev.kludgeworks.eulaw.content.AttributeNames.V
+import dev.kludgeworks.eulaw.content.AttributeName
+import dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT
+import dev.kludgeworks.eulaw.content.AttributeName.E_ID
+import dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION
+import dev.kludgeworks.eulaw.content.AttributeName.V
 import dev.kludgeworks.eulaw.content.Element
-import dev.kludgeworks.eulaw.content.ElementNames.DELETED
-import dev.kludgeworks.eulaw.content.ElementNames.HEADING
-import dev.kludgeworks.eulaw.content.ElementNames.NUM
-import dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE
-import dev.kludgeworks.eulaw.content.ElementNames.P
-import dev.kludgeworks.eulaw.content.ElementNames.T
-import dev.kludgeworks.eulaw.content.ElementNames.TAG
+import dev.kludgeworks.eulaw.content.ElementName.HEADING
+import dev.kludgeworks.eulaw.content.ElementName.NUM
+import dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE
+import dev.kludgeworks.eulaw.content.ElementName.P
+import dev.kludgeworks.eulaw.content.ElementName.T
+import dev.kludgeworks.eulaw.content.ElementName.TAG
 import org.jetbrains.compose.web.dom.Div
 import org.jetbrains.compose.web.dom.Span
 import org.jetbrains.compose.web.dom.Text
-
-/** The writers for kept deletions and their footnotes. */
-internal val deletionElements: List<OwnElement> =
-    listOf(
-        OwnElement(DELETED) { KeptDeletion(it) },
-        OwnElement("footnotes/deleted") { DeletedFootnotes(it) },
-    )
 
 /**
  * Writes a kept deletion. The text of the deletion does not show, so the control of the history of
  * each deleted provision is in the flow of the deletion, beside the name of that provision.
  */
 @Composable
-private fun KeptDeletion(element: Element) {
+internal fun KeptDeletion(element: Element) {
     if (element.children().any { it.name() == TAG }) {
         val occurrences = buildList { collectOutermostOccurrences(element, this) }
         val historyTag = LocalHistoryTag.current
@@ -43,7 +36,7 @@ private fun KeptDeletion(element: Element) {
         }) {
             CompositionLocalProvider(LocalHistoryTag provides historyTag?.let { { _: String -> null } }) {
                 occurrences.forEach { occurrence ->
-                    historyTag?.invoke("deleted/${occurrence.attribute("eId")}")?.let { control ->
+                    historyTag?.invoke("deleted/${occurrence.attribute(AttributeName.E_ID)}")?.let { control ->
                         Span({ classes("deleted-provision") }) {
                             control()
                             Span({ classes("deleted-name") }) { Text(name(occurrence)) }
@@ -71,7 +64,7 @@ private fun words(element: Element): String =
     if (element.name() == T) element.attribute(V).orEmpty() else element.children().joinToString("") { words(it) }
 
 @Composable
-private fun DeletedFootnotes(element: Element) {
+internal fun DeletedFootnotes(element: Element) {
     Div({ classes("deleted-footnotes") }) {
         LegalChildren(element) { it.name() != TAG }
     }

@@ -123,7 +123,7 @@ record Ordering(List<Difference> placed, List<Context> closing) {
     var opening = new ArrayList<Element>();
     for (var block : occurrence.blocks()) {
       opening.add(block);
-      if (!HowTwoTextsPair.TITLES.contains(block.name())) {
+      if (!Element.TITLES.contains(block.name())) {
         break;
       }
     }

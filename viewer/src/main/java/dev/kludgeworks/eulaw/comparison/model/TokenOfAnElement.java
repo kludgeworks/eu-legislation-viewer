@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.SRC;
-import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
-import static dev.kludgeworks.eulaw.content.ElementNames.IMG;
-import static dev.kludgeworks.eulaw.content.ElementNames.MATH;
+import static dev.kludgeworks.eulaw.content.AttributeName.SRC;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.IMG;
+import static dev.kludgeworks.eulaw.content.ElementName.MATH;
 
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.rules.Rule;
 import java.util.Optional;
 import java.util.Set;
@@ -52,7 +53,7 @@ final class TokenOfAnElement {
 
     @Override
     public Optional<Token.Piece> answer() {
-      return IMG.equals(element.name())
+      return element.name() == IMG
           ? Optional.of(Token.Piece.image(element.attribute(SRC)))
           : Optional.empty();
     }
@@ -72,7 +73,7 @@ final class TokenOfAnElement {
     /** Returns the one token that the formula is: the text of its MathML elements, joined. */
     @Override
     public Optional<Token.Piece> answer() {
-      if (!MATH.equals(element.name())) {
+      if (element.name() != MATH) {
         return Optional.empty();
       }
       var out = new StringBuilder();
@@ -92,7 +93,7 @@ final class TokenOfAnElement {
    * }
    */
   record KeptDeletionIsNotWords(Element element) implements Rule<Optional<Token.NotWords>> {
-    private static final Set<String> KEPT_DELETIONS = Set.of(DELETED);
+    private static final Set<ElementName> KEPT_DELETIONS = Set.of(DELETED);
 
     @Override
     public Optional<Token.NotWords> answer() {

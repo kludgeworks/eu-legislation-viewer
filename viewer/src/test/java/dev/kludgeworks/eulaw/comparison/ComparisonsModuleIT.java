@@ -18,6 +18,7 @@ import dev.kludgeworks.eulaw.catalogue.infra.RecordedActs;
 import dev.kludgeworks.eulaw.comparison.model.DifferVersion;
 import dev.kludgeworks.eulaw.content.Content;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.TextId;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import dev.kludgeworks.eulaw.language.Language;
@@ -133,11 +134,13 @@ class ComparisonsModuleIT {
 
     // The kept comparison has its opening and size, and the annex is compared again
     assertThat(annex.annexInserted()).isTrue();
-    assertThat(annex.shown().children()).extracting(Element::name).doesNotContain("occurrence");
+    assertThat(annex.shown().children())
+        .extracting(Element::name)
+        .doesNotContain(ElementName.OCCURRENCE);
     assertThat(annex.whole()).isEqualTo(Difference.Whole.of(whole.shown()));
     assertThat(annex.size().words()).isPositive();
     assertThat(whole.whole()).isNull();
-    assertThat(whole.shown().children()).extracting(Element::name).contains("occurrence");
+    assertThat(whole.shown().children()).extracting(Element::name).contains(ElementName.OCCURRENCE);
     assertThat(comparisons.difference(from, to, new DifferenceId(false, "art_1"))).isEmpty();
   }
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.ingest.infra;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
-import static dev.kludgeworks.eulaw.content.AttributeNames.VERSION;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.VERSION;
 import static net.sf.saxon.s9api.streams.Predicates.isElement;
 import static net.sf.saxon.s9api.streams.Steps.child;
 
@@ -75,10 +75,10 @@ class FormexConversion implements Conversions {
         Duration.ofNanos(fetched - started).toMillis(),
         Duration.ofNanos(System.nanoTime() - fetched).toMillis());
     var text = xml.select(child(isElement())).asNode();
-    var kind = Objects.requireNonNull(text.attribute(KIND), "legalText/@kind");
-    var version = text.attribute(VERSION);
+    var kind = Objects.requireNonNull(text.attribute(KIND.value()), "legalText/@kind");
+    var version = text.attribute(VERSION.value());
     var starts = version == null ? null : LocalDate.parse(version);
-    if (new TheFormexOfADifferentDocument(celex, DocumentKind.CONSOLIDATED.equals(kind), starts)
+    if (new TheFormexOfADifferentDocument(celex, DocumentKind.CONSOLIDATED.is(kind), starts)
         .answer()) {
       throw new MisfiledFormexException(
           "Cellar files under "

@@ -1,53 +1,33 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeNames.AMENDING_ACT;
-import static dev.kludgeworks.eulaw.content.AttributeNames.COLSPAN;
-import static dev.kludgeworks.eulaw.content.AttributeNames.COLUMNS;
-import static dev.kludgeworks.eulaw.content.AttributeNames.E_ID;
-import static dev.kludgeworks.eulaw.content.AttributeNames.HEADER;
-import static dev.kludgeworks.eulaw.content.AttributeNames.HREF;
-import static dev.kludgeworks.eulaw.content.AttributeNames.KIND;
-import static dev.kludgeworks.eulaw.content.AttributeNames.MARKER;
-import static dev.kludgeworks.eulaw.content.AttributeNames.MODIFICATION;
-import static dev.kludgeworks.eulaw.content.AttributeNames.ROWSPAN;
-import static dev.kludgeworks.eulaw.content.AttributeNames.SRC;
-import static dev.kludgeworks.eulaw.content.ElementNames.ANNEXES;
-import static dev.kludgeworks.eulaw.content.ElementNames.ANNOTATION;
-import static dev.kludgeworks.eulaw.content.ElementNames.BODY;
-import static dev.kludgeworks.eulaw.content.ElementNames.CAPTION;
-import static dev.kludgeworks.eulaw.content.ElementNames.CONCLUSIONS;
-import static dev.kludgeworks.eulaw.content.ElementNames.CONTENT;
-import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
-import static dev.kludgeworks.eulaw.content.ElementNames.DESCRIPTION;
-import static dev.kludgeworks.eulaw.content.ElementNames.FIGURE;
-import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE;
-import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
-import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTE_REF;
-import static dev.kludgeworks.eulaw.content.ElementNames.HEADING;
-import static dev.kludgeworks.eulaw.content.ElementNames.LONG_TITLE;
-import static dev.kludgeworks.eulaw.content.ElementNames.MATH;
-import static dev.kludgeworks.eulaw.content.ElementNames.NUM;
-import static dev.kludgeworks.eulaw.content.ElementNames.OCCURRENCE;
-import static dev.kludgeworks.eulaw.content.ElementNames.P;
-import static dev.kludgeworks.eulaw.content.ElementNames.PLACE_AND_DATE;
-import static dev.kludgeworks.eulaw.content.ElementNames.PREAMBLE;
-import static dev.kludgeworks.eulaw.content.ElementNames.PREFACE;
-import static dev.kludgeworks.eulaw.content.ElementNames.QUOTED_STRUCTURE;
-import static dev.kludgeworks.eulaw.content.ElementNames.ROW_GROUP;
-import static dev.kludgeworks.eulaw.content.ElementNames.SIGNATURE;
-import static dev.kludgeworks.eulaw.content.ElementNames.SUBHEADING;
-import static dev.kludgeworks.eulaw.content.ElementNames.TABLE;
-import static dev.kludgeworks.eulaw.content.ElementNames.TABLE_GROUP;
-import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
-import static dev.kludgeworks.eulaw.content.ElementNames.TD;
-import static dev.kludgeworks.eulaw.content.ElementNames.TR;
+import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
+import static dev.kludgeworks.eulaw.content.AttributeName.COLSPAN;
+import static dev.kludgeworks.eulaw.content.AttributeName.COLUMNS;
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.HEADER;
+import static dev.kludgeworks.eulaw.content.AttributeName.HREF;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.MARKER;
+import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
+import static dev.kludgeworks.eulaw.content.AttributeName.ROWSPAN;
+import static dev.kludgeworks.eulaw.content.AttributeName.SRC;
+import static dev.kludgeworks.eulaw.content.ElementName.CONTENT;
+import static dev.kludgeworks.eulaw.content.ElementName.DESCRIPTION;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE_REF;
+import static dev.kludgeworks.eulaw.content.ElementName.LONG_TITLE;
+import static dev.kludgeworks.eulaw.content.ElementName.PLACE_AND_DATE;
+import static dev.kludgeworks.eulaw.content.ElementName.SIGNATURE;
+import static dev.kludgeworks.eulaw.content.ElementName.TD;
 import static dev.kludgeworks.eulaw.content.model.LegalText.attribute;
 import static dev.kludgeworks.eulaw.content.model.LegalText.child;
 import static dev.kludgeworks.eulaw.content.model.LegalText.content;
 
-import dev.kludgeworks.eulaw.content.AttributeNames;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.PublicText;
 import dev.kludgeworks.eulaw.content.PublicText.Block;
 import dev.kludgeworks.eulaw.content.PublicText.Cell;
@@ -113,12 +93,13 @@ public final class PublicTexts {
     var footnotes = new ArrayList<Footnote>();
     for (var part : legalText.children()) {
       switch (part.name()) {
-        case PREFACE -> title = child(part, LONG_TITLE).map(PublicTexts::lines).orElse(null);
-        case PREAMBLE -> preamble = texts.preamble(part);
-        case BODY -> body = texts.blocks(part.children());
-        case CONCLUSIONS -> conclusions = texts.conclusions(part);
-        case ANNEXES -> annexes = texts.blocks(part.children());
-        case FOOTNOTES -> footnotes.addAll(texts.footnotes(part));
+        case ElementName.PREFACE ->
+            title = child(part, LONG_TITLE).map(PublicTexts::lines).orElse(null);
+        case ElementName.PREAMBLE -> preamble = texts.preamble(part);
+        case ElementName.BODY -> body = texts.blocks(part.children());
+        case ElementName.CONCLUSIONS -> conclusions = texts.conclusions(part);
+        case ElementName.ANNEXES -> annexes = texts.blocks(part.children());
+        case ElementName.FOOTNOTES -> footnotes.addAll(texts.footnotes(part));
         default -> {
           // The source and the lifecycle are the version's, which the API gives elsewhere
         }
@@ -181,9 +162,9 @@ public final class PublicTexts {
   private List<Block> conclusions(Element conclusions) {
     var blocks = new ArrayList<Block>();
     for (var child : conclusions.children()) {
-      if (SIGNATURE.equals(child.name())) {
+      if (child.name() == SIGNATURE) {
         for (var line : child.children()) {
-          if (PLACE_AND_DATE.equals(line.name())) {
+          if (line.name() == PLACE_AND_DATE) {
             blocks.add(RunningText.text(line.children(), List.of()));
           } else {
             line.children().stream()
@@ -201,14 +182,14 @@ public final class PublicTexts {
   private List<Footnote> footnotes(Element footnotes) {
     var found = new ArrayList<Footnote>();
     for (var child : footnotes.children()) {
-      if (FOOTNOTE.equals(child.name())) {
+      if (child.name() == FOOTNOTE) {
         found.add(footnote(child, List.of()));
       } else {
         // The footnotes of the text that an amendment deleted, under the tags of the acts that
         // deleted them
         var deletedBy = tags(child);
         child.children().stream()
-            .filter(footnote -> FOOTNOTE.equals(footnote.name()))
+            .filter(footnote -> footnote.name() == FOOTNOTE)
             .forEach(footnote -> found.add(footnote(footnote, deletedBy)));
       }
     }
@@ -229,27 +210,33 @@ public final class PublicTexts {
     var blocks = new ArrayList<Block>();
     for (var element : elements) {
       switch (element.name()) {
-        case P -> blocks.add(RunningText.text(element.children(), tags(element)));
-        case OCCURRENCE -> blocks.add(toOccurrence(element));
-        case TABLE -> blocks.add(table(element));
-        case FIGURE -> blocks.add(figure(element));
-        case QUOTED_STRUCTURE ->
+        case ElementName.P -> blocks.add(RunningText.text(element.children(), tags(element)));
+        case ElementName.OCCURRENCE -> blocks.add(toOccurrence(element));
+        case ElementName.TABLE -> blocks.add(table(element));
+        case ElementName.FIGURE -> blocks.add(figure(element));
+        case ElementName.QUOTED_STRUCTURE ->
             blocks.add(new Quotation(attribute(element, E_ID), blocks(element.children())));
-        case DELETED -> blocks.add(new KeptDeletion(tags(element), blocks(withoutTags(element))));
-        case MATH -> blocks.add(RunningText.formula(element, tags(element)));
-        case ANNOTATION -> {
-          child(element, HEADING)
+        case ElementName.DELETED ->
+            blocks.add(new KeptDeletion(tags(element), blocks(withoutTags(element))));
+        case ElementName.MATH -> blocks.add(RunningText.formula(element, tags(element)));
+        case ElementName.ANNOTATION -> {
+          child(element, ElementName.HEADING)
               .map(PublicTexts::lines)
               .ifPresent(
                   heading -> blocks.add(new Text(heading.text(), heading.html(), List.of())));
           blocks.addAll(blocks(withoutParts(element)));
         }
-        case TABLE_GROUP -> {
-          child(element, CAPTION).ifPresent(caption -> blocks.addAll(blocks(caption.children())));
+        case ElementName.TABLE_GROUP -> {
+          child(element, ElementName.CAPTION)
+              .ifPresent(caption -> blocks.addAll(blocks(caption.children())));
           blocks.addAll(blocks(withoutParts(element)));
         }
-        case FOOTNOTES -> footnotes.addAll(footnotes(element));
-        case TAG, NUM, HEADING, SUBHEADING, CAPTION -> {
+        case ElementName.FOOTNOTES -> footnotes.addAll(footnotes(element));
+        case ElementName.TAG,
+            ElementName.NUM,
+            ElementName.HEADING,
+            ElementName.SUBHEADING,
+            ElementName.CAPTION -> {
           // The block around them gives them
         }
         default ->
@@ -265,9 +252,11 @@ public final class PublicTexts {
     return new Occurrence(
         attribute(occurrence, E_ID),
         attribute(occurrence, KIND),
-        child(occurrence, NUM).map(num -> RunningText.text(num.children())).orElse(null),
-        child(occurrence, HEADING).map(PublicTexts::lines).orElse(null),
-        child(occurrence, SUBHEADING).map(PublicTexts::lines).orElse(null),
+        child(occurrence, ElementName.NUM)
+            .map(num -> RunningText.text(num.children()))
+            .orElse(null),
+        child(occurrence, ElementName.HEADING).map(PublicTexts::lines).orElse(null),
+        child(occurrence, ElementName.SUBHEADING).map(PublicTexts::lines).orElse(null),
         tags(occurrence),
         blocks(content(occurrence)));
   }
@@ -276,9 +265,9 @@ public final class PublicTexts {
     var rows = new ArrayList<Row>();
     rows(table.children(), rows);
     return new Table(
-        blocksOf(table, CAPTION),
+        blocksOf(table, ElementName.CAPTION),
         rows,
-        child(table, FOOTNOTES).map(this::footnotes).orElseGet(List::of),
+        child(table, ElementName.FOOTNOTES).map(this::footnotes).orElseGet(List::of),
         tags(table));
   }
 
@@ -286,23 +275,24 @@ public final class PublicTexts {
   private void rows(List<Element> elements, List<Row> rows) {
     for (var element : elements) {
       switch (element.name()) {
-        case TR ->
+        case ElementName.TR ->
             rows.add(
                 new Row(
                     "true".equals(element.attribute(HEADER)),
                     element.children().stream()
-                        .filter(cell -> TD.equals(cell.name()))
+                        .filter(cell -> cell.name() == TD)
                         .map(this::cell)
                         .toList(),
-                    element.attribute("cell")));
-        case ROW_GROUP -> {
+                    element.attribute(MarkAttribute.CELL)));
+        case ElementName.ROW_GROUP -> {
           var columns = Integer.parseInt(attribute(element, COLUMNS));
-          var num = child(element, NUM).map(n -> RunningText.text(n.children())).orElse(null);
-          var heading = child(element, HEADING).map(PublicTexts::lines).orElse(null);
+          var num =
+              child(element, ElementName.NUM).map(n -> RunningText.text(n.children())).orElse(null);
+          var heading = child(element, ElementName.HEADING).map(PublicTexts::lines).orElse(null);
           if (num != null || heading != null) {
             rows.add(headingRow(columns, title(num, heading)));
           }
-          child(element, SUBHEADING)
+          child(element, ElementName.SUBHEADING)
               .map(PublicTexts::lines)
               .ifPresent(subheading -> rows.add(headingRow(columns, subheading)));
           rows(element.children(), rows);
@@ -341,7 +331,7 @@ public final class PublicTexts {
         span(cell.attribute(COLSPAN)),
         span(cell.attribute(ROWSPAN)),
         blocks(cell.children()),
-        cell.attribute("cell"));
+        cell.attribute(MarkAttribute.CELL));
   }
 
   private static @Nullable Integer span(@Nullable String span) {
@@ -351,8 +341,8 @@ public final class PublicTexts {
   private Figure figure(Element figure) {
     return new Figure(
         attribute(figure, SRC),
-        figure.attribute(AttributeNames.CONTENT),
-        blocksOf(figure, CAPTION),
+        figure.attribute(AttributeName.CONTENT),
+        blocksOf(figure, ElementName.CAPTION),
         blocksOf(figure, DESCRIPTION),
         tags(figure));
   }
@@ -363,7 +353,7 @@ public final class PublicTexts {
    */
   private static Inline lines(Element lines) {
     var children = child(lines, CONTENT).map(Element::children).orElseGet(lines::children);
-    if (children.stream().noneMatch(child -> P.equals(child.name()))) {
+    if (children.stream().noneMatch(child -> child.name() == ElementName.P)) {
       return RunningText.inline(children);
     }
     var texts =
@@ -381,33 +371,33 @@ public final class PublicTexts {
 
   private static List<Tag> tags(Element element) {
     return element.children().stream()
-        .filter(child -> TAG.equals(child.name()))
+        .filter(child -> child.name() == ElementName.TAG)
         .map(tag -> new Tag(attribute(tag, AMENDING_ACT), attribute(tag, MODIFICATION)))
         .toList();
   }
 
   private static List<Element> withoutTags(Element element) {
-    return element.children().stream().filter(child -> !TAG.equals(child.name())).toList();
+    return element.children().stream().filter(child -> child.name() != ElementName.TAG).toList();
   }
 
   /** Returns the blocks of an element, without its tag, heading and caption. */
   private static List<Element> withoutParts(Element element) {
     return element.children().stream()
         .filter(child ->
-            !TAG.equals(child.name())
-                && !HEADING.equals(child.name())
-                && !CAPTION.equals(child.name()))
+            child.name() != ElementName.TAG
+                && child.name() != ElementName.HEADING
+                && child.name() != ElementName.CAPTION)
         .toList();
   }
 
   /** Returns the blocks of the child {@code name} of {@code element}, or none if it has none. */
-  private List<Block> blocksOf(Element element, String name) {
+  private List<Block> blocksOf(Element element, ElementName name) {
     return child(element, name).map(part -> blocks(part.children())).orElseGet(List::of);
   }
 
   /** Adds the eIds of the footnotes that {@code element} refers to, in order. */
   private static void references(Element element, Set<String> eIds) {
-    if (FOOTNOTE_REF.equals(element.name())) {
+    if (element.name() == FOOTNOTE_REF) {
       eIds.add(attribute(element, HREF).substring(1));
     }
     element.children().forEach(child -> references(child, eIds));
@@ -418,11 +408,11 @@ public final class PublicTexts {
    * group gets the tags of the acts that deleted it.
    */
   private void allFootnotes(Element element, List<Tag> deletedBy, Map<String, Footnote> footnotes) {
-    if (FOOTNOTE.equals(element.name())) {
+    if (element.name() == FOOTNOTE) {
       footnotes.put(attribute(element, E_ID), footnote(element, deletedBy));
       return;
     }
-    var inside = DELETED.equals(element.name()) ? tags(element) : deletedBy;
+    var inside = element.name() == ElementName.DELETED ? tags(element) : deletedBy;
     element.children().forEach(child -> allFootnotes(child, inside, footnotes));
   }
 }

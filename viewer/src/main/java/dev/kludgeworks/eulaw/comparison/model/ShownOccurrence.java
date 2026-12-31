@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.ElementNames.DELETED;
-import static dev.kludgeworks.eulaw.content.ElementNames.FOOTNOTES;
-import static dev.kludgeworks.eulaw.content.ElementNames.LIST;
-import static dev.kludgeworks.eulaw.content.ElementNames.TAG;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementName.LIST;
+import static dev.kludgeworks.eulaw.content.ElementName.TAG;
 
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -29,21 +30,6 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  */
 final class ShownOccurrence {
-  /** Marks an occurrence: "whole" if the occurrences in it show too, else "own". */
-  static final String CONTENT = "diff:content";
-
-  /** Marks a container of occurrences with its position among the children of its parent. */
-  static final String CONTAINER = "diff:container";
-
-  /** Marks what only the earlier text has: a deleted piece, occurrence or list. */
-  static final String EARLIER = "diff:earlier";
-
-  /** Marks a deleted block with its position among the own blocks of the earlier occurrence. */
-  static final String WAS = "diff:was";
-
-  /** Marks the footnotes that the comparison of an occurrence shows under it. */
-  static final String NOTES = "diff:notes";
-
   private final boolean withOccurrences;
   private final Pieces.Shown blocks;
   private final int count;
@@ -115,14 +101,14 @@ final class ShownOccurrence {
     for (int i = 0; i < element.children().size(); i++) {
       var child = element.children().get(i);
       var eId = Occurrences.eId(child);
-      if (DELETED.equals(child.name())) {
+      if (child.name() == DELETED) {
         continue;
       }
       if (eId != null) {
         if (withOccurrences) {
           out.addAll(occurrence(eId, child));
         }
-      } else if (TAG.equals(child.name()) || FOOTNOTES.equals(child.name())) {
+      } else if (child.name() == TAG || child.name() == FOOTNOTES) {
         // The footnotes at the end of an annex are not its blocks. See Occurrences.
         out.add(child);
       } else if (Occurrences.holdsOccurrences(child)) {
@@ -181,27 +167,27 @@ final class ShownOccurrence {
       }
     }
     return out.stream()
-        .map(element -> LIST.equals(element.name()) ? earlier(element) : element)
+        .map(element -> element.name() == LIST ? earlier(element) : element)
         .toList();
   }
 
   static Element content(Element element, boolean whole) {
-    return marked(element, CONTENT, whole ? "whole" : "own");
+    return marked(element, MarkAttribute.CONTENT, whole ? "whole" : "own");
   }
 
   static Element container(Element element, int index) {
-    return marked(element, CONTAINER, Integer.toString(index));
+    return marked(element, MarkAttribute.CONTAINER, Integer.toString(index));
   }
 
   static Element earlier(Element element) {
-    return marked(element, EARLIER, "true");
+    return marked(element, MarkAttribute.EARLIER, "true");
   }
 
   static Element was(Element element, int position) {
-    return marked(element, WAS, Integer.toString(position));
+    return marked(element, MarkAttribute.WAS, Integer.toString(position));
   }
 
-  private static Element marked(Element element, String mark, String value) {
+  private static Element marked(Element element, MarkAttribute mark, String value) {
     var attributes = new HashMap<>(element.attributes());
     attributes.put(mark, value);
     return new Element(element.name(), attributes, element.children(), element.text());

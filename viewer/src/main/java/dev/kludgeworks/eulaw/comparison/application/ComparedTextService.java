@@ -26,6 +26,7 @@ import dev.kludgeworks.eulaw.comparison.Versions;
 import dev.kludgeworks.eulaw.comparison.attribution.TheChangesOfAnAct;
 import dev.kludgeworks.eulaw.comparison.attribution.WhenItApplies;
 import dev.kludgeworks.eulaw.comparison.model.NeighboursOfAText;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Content;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Tagging;
@@ -237,7 +238,7 @@ public class ComparedTextService implements ComparedTexts {
         .map(later -> {
           var eIds = new ArrayList<String>();
           for (var occurrence : later.text().occurrences(first, last)) {
-            eIds.add(Objects.requireNonNull(occurrence.attribute("eId")));
+            eIds.add(Objects.requireNonNull(occurrence.attribute(AttributeName.E_ID)));
           }
           return new Fold(unchanged(ends, later, eIds), eIds.size());
         });
