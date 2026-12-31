@@ -4,9 +4,7 @@
      timestamptz -> Instant.
      - Identifiers are the value objects of the module. Each column of the domain act_identifier is
        an ActIdentifier.
-     - The kind of a version is Version.Kind.
-     - The kind and anchor of an act date are ActDate.Kind and ActDate.Anchor.
-     - The location, place and role of an amendment are Location, Place and Amendment.Role.
+     - The ELI of a catalogued act is an Eli.
      - Each column of the domain language_code is a Language.
      - Every tsvector column is a TsVector of the library libs/jooq-extension. -->
 <configuration xmlns="http://www.jooq.org/xsd/jooq-codegen-3.21.0.xsd">
@@ -27,56 +25,7 @@
             <from>dev.kludgeworks.eulaw.catalogue.Eli::new</from>
             <to>dev.kludgeworks.eulaw.catalogue.Eli::path</to>
           </lambdaConverter>
-          <includeExpression>act\.eli|act_publication\.eli|catalogued_act\.eli</includeExpression>
-        </forcedType>
-        <forcedType>
-          <userType>dev.kludgeworks.eulaw.catalogue.ResourceType</userType>
-          <lambdaConverter>
-            <from>dev.kludgeworks.eulaw.catalogue.ResourceType::new</from>
-            <to>dev.kludgeworks.eulaw.catalogue.ResourceType::code</to>
-          </lambdaConverter>
-          <includeExpression>act\.resource_type</includeExpression>
-        </forcedType>
-        <forcedType>
-          <userType>dev.kludgeworks.eulaw.catalogue.Version.Kind</userType>
-          <enumConverter>true</enumConverter>
-          <includeExpression>version\.kind</includeExpression>
-        </forcedType>
-        <forcedType>
-          <userType>dev.kludgeworks.eulaw.catalogue.ActDate.Kind</userType>
-          <enumConverter>true</enumConverter>
-          <includeExpression>act_date\.kind</includeExpression>
-        </forcedType>
-        <forcedType>
-          <userType>dev.kludgeworks.eulaw.catalogue.Location</userType>
-          <lambdaConverter>
-            <from>dev.kludgeworks.eulaw.catalogue.Location::new</from>
-            <to>dev.kludgeworks.eulaw.catalogue.Location::code</to>
-          </lambdaConverter>
-          <includeExpression>act_amendment\.cellar_location</includeExpression>
-        </forcedType>
-        <forcedType>
-          <userType>dev.kludgeworks.eulaw.catalogue.Place</userType>
-          <lambdaConverter>
-            <from>dev.kludgeworks.eulaw.catalogue.Place::new</from>
-            <to>dev.kludgeworks.eulaw.catalogue.Place::words</to>
-          </lambdaConverter>
-          <includeExpression>act_amendment\.place</includeExpression>
-        </forcedType>
-        <forcedType>
-          <userType>dev.kludgeworks.eulaw.catalogue.Amendment.Role</userType>
-          <enumConverter>true</enumConverter>
-          <includeExpression>act_amendment\.kind</includeExpression>
-        </forcedType>
-        <forcedType>
-          <userType>dev.kludgeworks.eulaw.catalogue.ActDate.Anchor</userType>
-          <enumConverter>true</enumConverter>
-          <includeExpression>act_date\.anchor</includeExpression>
-        </forcedType>
-        <forcedType>
-          <userType>dev.kludgeworks.eulaw.catalogue.ActDate.Source</userType>
-          <enumConverter>true</enumConverter>
-          <includeExpression>act_date\.source</includeExpression>
+          <includeExpression>catalogued_act\.eli</includeExpression>
         </forcedType>
         <forcedType>
           <userType>dev.kludgeworks.eulaw.language.Language</userType>

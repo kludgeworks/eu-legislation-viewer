@@ -16,16 +16,9 @@ viewpoints:
   - id: catalogue
     name: catalogue
     desc: >-
-      The acts, their versions and dates, and their texts' preparation in each language; the
-      changes Cellar reports for them.
+      The acts, each with its versions, dates and the change that waits to be read, and the index
+      that finds them.
     tables:
-      - act
-      - act_amendment
-      - act_change
-      - act_date
-      - act_publication
-      - act_publication_title
-      - act_title
       - catalogue_search_amendment
       - catalogue_search_expression
       - catalogue_search_extract_amendment
@@ -43,17 +36,6 @@ viewpoints:
       - catalogue_search_work
       - catalogued_act
       - change_scan
-      - preparation
-      - preparation_entry
-      - text_progress
-      - version
-      - version_formex
-  - id: comparison
-    name: comparison
-    desc: The comparisons of two texts, kept by their identities in the content module.
-    tables:
-      - text_comparison
-      - text_comparison_whole
   - id: content
     name: content
     desc: The texts themselves, one row each, with its outline.
