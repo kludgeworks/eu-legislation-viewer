@@ -20,6 +20,7 @@ import dev.kludgeworks.eulaw.comparison.model.InPosition;
 import dev.kludgeworks.eulaw.comparison.web.ActDetail;
 import dev.kludgeworks.eulaw.comparison.web.ActDetailAddress;
 import dev.kludgeworks.eulaw.comparison.web.ReadyText;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.TextId;
@@ -337,7 +338,7 @@ class TheActViewTest {
         new ActPage.History(
             TAGGED,
             ready().later(),
-            new ActPage.Citation("point", "6.6.1.1"),
+            new ActPage.Citation(OccurrenceKind.POINT, "6.6.1.1"),
             List.of(
                 new ActPage.HistoryEntry(
                     SEPTEMBER_2025,
@@ -376,14 +377,14 @@ class TheActViewTest {
         new ActPage.History(
             DIRECT_TAG,
             ready().later(),
-            new ActPage.Citation("level", "1.2.3.1"),
+            new ActPage.Citation(OccurrenceKind.LEVEL, "1.2.3.1"),
             List.of(
                 new ActPage.HistoryEntry(FEBRUARY_2026, List.of(Modification.REPLACED), null, null),
                 new ActPage.HistoryEntry(
                     replacing,
                     List.of(Modification.REPLACED),
                     null,
-                    new ActPage.Citation("level", "1.2.3"))));
+                    new ActPage.Citation(OccurrenceKind.LEVEL, "1.2.3"))));
     var detail =
         new ActDetail.History(new ActDetailAddress(AFTER, null, DIRECT_TAG, null), history);
 
@@ -518,13 +519,14 @@ class TheActViewTest {
         List.of(
             new ActPage.Section(
                 "anx",
-                "annex",
+                OccurrenceKind.ANNEX,
                 "ANNEX",
                 "",
                 false,
                 true,
                 List.of(
-                    new ActPage.Section("anx/pnt_6", "point", "6.", "", true, false, List.of())))),
+                    new ActPage.Section(
+                        "anx/pnt_6", OccurrenceKind.POINT, "6.", "", true, false, List.of())))),
         List.of(
             TAGGED,
             TAG_IN_PARAGRAPH,

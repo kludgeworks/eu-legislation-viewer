@@ -18,6 +18,7 @@ import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.OnlyIn;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -49,10 +50,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 final class Edits {
-  /** The value of {@link MarkAttribute#ONLY} for what only the later text has. */
-  static final String ONLY_INSERTED = "ins";
-
+  /** The value of {@link OnlyIn} for what only the later text has. */
   private final Wording wording;
+
   private final WordsOfAText words;
   private final ObjectProvider<Tables> tables;
   private final EditsOfAnOccurrence rules;
@@ -345,7 +345,7 @@ final class Edits {
     var pieces = new ArrayList<Element>();
     wording.collect(element, tokens, pieces);
     var words = words(wording.said(tokens), pieces, 0, tokens.size());
-    var marker = edit == Mark.INS ? ONLY_INSERTED : "del";
+    var marker = edit == Mark.INS ? OnlyIn.LATER : OnlyIn.EARLIER;
     if (element.name() == FIGURE) {
       var wrapped = Runs.wrap(edit, only(element, marker));
       return edit == Mark.INS ? new Edited(wrapped, words, 0) : new Edited(wrapped, 0, words);
@@ -358,12 +358,12 @@ final class Edits {
 
   /**
    * Returns {@code element} with each footnote and each reference to a footnote in it set {@link
-   * MarkAttribute#ONLY}.
+   * OnlyIn}.
    */
-  private static Element only(Element element, String value) {
+  private static Element only(Element element, OnlyIn value) {
     if (element.name() == FOOTNOTE || element.name() == FOOTNOTE_REF) {
       var attributes = new HashMap<>(element.attributes());
-      attributes.put(MarkAttribute.ONLY, value);
+      OnlyIn.KEY.put(attributes, value);
       return new Element(element.name(), attributes, element.children(), element.text());
     }
     return Differ.copy(
@@ -372,10 +372,9 @@ final class Edits {
 
   /**
    * Returns {@code element} with each reference to a footnote that its occurrence did not refer to
-   * before set {@link MarkAttribute#ONLY}: the words around the reference can be the same. Each
-   * occurrence uses the footnotes under it ({@link MarkAttribute#NOTES}); an occurrence in a cell
-   * of a table uses those of the occurrence that holds the table, whose pieces compare the
-   * footnotes of the table.
+   * before set {@link OnlyIn}: the words around the reference can be the same. Each occurrence uses
+   * the footnotes under it ({@link MarkAttribute#NOTES}); an occurrence in a cell of a table uses
+   * those of the occurrence that holds the table, whose pieces compare the footnotes of the table.
    */
   Element referring(Element element) {
     return referring(element, Set.of(), false);
@@ -383,9 +382,8 @@ final class Edits {
 
   private Element referring(Element element, Set<String> enclosing, boolean inTable) {
     if (element.name() == FOOTNOTE_REF) {
-      return element.attribute(MarkAttribute.ONLY) == null
-              && enclosing.contains(element.attribute(HREF))
-          ? only(element, ONLY_INSERTED)
+      return element.attribute(OnlyIn.KEY) == null && enclosing.contains(element.attribute(HREF))
+          ? only(element, OnlyIn.LATER)
           : element;
     }
     if (element.name() == FOOTNOTES || element.name() == ElementName.DELETED) {
@@ -425,7 +423,7 @@ final class Edits {
         if (footnote.name() != FOOTNOTE || eId == null) {
           continue;
         }
-        if (ONLY_INSERTED.equals(footnote.attribute(MarkAttribute.ONLY))) {
+        if (footnote.attribute(OnlyIn.KEY) == OnlyIn.LATER) {
           inserted.put("#" + eId, wording.matched(footnote));
         } else {
           before.add(wording.matched(footnote));

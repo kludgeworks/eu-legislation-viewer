@@ -2,13 +2,13 @@
 package dev.kludgeworks.eulaw.comparison.model;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 import static dev.kludgeworks.eulaw.content.AttributeName.V;
 import static dev.kludgeworks.eulaw.content.ElementName.NUM;
 import static dev.kludgeworks.eulaw.content.ElementName.T;
 
 import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
 import dev.kludgeworks.eulaw.comparison.Difference.Tag;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Tagging;
 import java.util.HashMap;
@@ -54,14 +54,14 @@ public final class NeighboursOfAText {
   /** Returns {@code occurrence} as a row cites it: its eId, kind and num. */
   public Sibling sibling(Element occurrence) {
     var eId = occurrence.attribute(E_ID);
-    var kind = occurrence.attribute(KIND);
+    var kind = occurrence.attribute(OccurrenceKind.KIND_KEY);
     var num = new StringBuilder();
     for (var child : occurrence.children()) {
       if (child.name() == NUM) {
         said(child, num);
       }
     }
-    return new Sibling(eId == null ? "" : eId, kind == null ? "" : kind, num.toString().strip());
+    return new Sibling(eId == null ? "" : eId, kind, num.toString().strip());
   }
 
   private static void said(Element element, StringBuilder out) {

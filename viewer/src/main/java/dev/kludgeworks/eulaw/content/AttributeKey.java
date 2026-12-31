@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonKey;
  * The name of an attribute. The attributes of legal-text are in {@link AttributeName}, which comes
  * from the schema, so a name that legal-text does not have does not compile.
  */
-public sealed interface AttributeKey permits AttributeName, MarkAttribute, ForeignAttribute {
+public sealed interface AttributeKey permits TextKey, ChoiceName, FlagName, MarkChoice {
 
   /** Returns the name as the legal-text JSON has it, for example {@code eId}. */
   @JsonKey

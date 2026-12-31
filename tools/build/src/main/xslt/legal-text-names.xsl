@@ -41,16 +41,36 @@
       <xsl:with-param name="name" as="xs:string" select="'AttributeName'"/>
       <xsl:with-param name="body" as="xs:string*">
         <xsl:sequence select="'/** The name of an attribute of legal-text, from {@code ' || $schema || '}. */'"/>
-        <xsl:sequence select="'public enum AttributeName implements AttributeKey {'"/>
-        <xsl:sequence select="f:constants(.//xs:attribute, '  ')"/>
+        <xsl:sequence select="'public enum AttributeName implements TextKey {'"/>
+        <xsl:sequence select="f:constants(.//xs:attribute[f:kind(.) eq 'text'], '  ')"/>
         <xsl:sequence select="f:value('AttributeName', '  ', true())"/>
+        <xsl:sequence select="'}'"/>
+      </xsl:with-param>
+    </xsl:call-template>
+    <xsl:call-template name="f:file">
+      <xsl:with-param name="name" as="xs:string" select="'ChoiceName'"/>
+      <xsl:with-param name="body" as="xs:string*">
+        <xsl:sequence select="'/** The name of an attribute of legal-text whose value is one of a fixed list. */'"/>
+        <xsl:sequence select="'public enum ChoiceName implements AttributeKey {'"/>
+        <xsl:sequence select="f:constants(.//xs:attribute[f:kind(.) eq 'choice'], '  ')"/>
+        <xsl:sequence select="f:value('ChoiceName', '  ', true())"/>
+        <xsl:sequence select="'}'"/>
+      </xsl:with-param>
+    </xsl:call-template>
+    <xsl:call-template name="f:file">
+      <xsl:with-param name="name" as="xs:string" select="'FlagName'"/>
+      <xsl:with-param name="body" as="xs:string*">
+        <xsl:sequence select="'/** The name of an attribute of legal-text that is true or false. */'"/>
+        <xsl:sequence select="'public enum FlagName implements AttributeKey {'"/>
+        <xsl:sequence select="f:constants(.//xs:attribute[f:kind(.) eq 'flag'], '  ')"/>
+        <xsl:sequence select="f:value('FlagName', '  ', true())"/>
         <xsl:sequence select="'}'"/>
       </xsl:with-param>
     </xsl:call-template>
     <xsl:call-template name="f:file">
       <xsl:with-param name="name" as="xs:string" select="'AttributeValues'"/>
       <xsl:with-param name="body" as="xs:string*">
-        <xsl:sequence select="'import org.jspecify.annotations.Nullable;'"/>
+        <xsl:sequence select="'import com.fasterxml.jackson.annotation.JsonValue;'"/>
         <xsl:sequence select="''"/>
         <xsl:sequence select="'/** The values of the enumerations of legal-text, from {@code ' || $schema || '}. */'"/>
         <xsl:sequence select="'public final class AttributeValues {'"/>
@@ -83,15 +103,14 @@
     <xsl:variable name="name" as="xs:string" select="string($type/@name)"/>
     <xsl:sequence select="''"/>
     <xsl:sequence select="f:javadoc($type, '  ')"/>
-    <xsl:sequence select="'  public enum ' || $name || ' {'"/>
+    <xsl:sequence select="'  public enum ' || $name || ' implements Coded {'"/>
     <xsl:sequence select="f:constants($type//xs:enumeration, '    ')"/>
+    <xsl:for-each select="distinct-values(root($type)//xs:attribute[f:kind(.) eq 'choice'][@type eq $name]/@name)">
+      <xsl:sequence select="'', '    /** The attribute {@code ' || . || '} that has it. */',
+        '    public static final Choice&lt;' || $name || '> ' || f:constant(.) || '_KEY = new Choice&lt;>(ChoiceName.' || f:constant(.) || ', ' || $name || '::of);'"/>
+    </xsl:for-each>
     <xsl:sequence select="f:value($name, '    ', false())"/>
     <xsl:sequence select="
-      '',
-      '    /** Returns whether {@code text}, the value of an attribute, is this value. */',
-      '    public boolean is(@Nullable String text) {',
-      '      return value.equals(text);',
-      '    }',
       '',
       '    /**',
       '     * Returns the value that legal-text writes as {@code text}.',
@@ -100,13 +119,25 @@
       '     */',
       '    public static ' || $name || ' of(String text) {',
       '      for (var each : values()) {',
-      '        if (each.is(text)) {',
+      '        if (each.value.equals(text)) {',
       '          return each;',
       '        }',
       '      }',
       '      throw new IllegalArgumentException(&quot;Legal-text has no ' || $name || ' &quot; + text);',
       '    }'"/>
     <xsl:sequence select="'  }'"/>
+  </xsl:function>
+
+  <!-- what the values of an attribute are, over all its declarations: choice, flag or text -->
+  <xsl:function name="f:kind" as="xs:string">
+    <xsl:param name="attribute" as="element(xs:attribute)"/>
+    <xsl:variable name="types" as="xs:string*" select="
+      root($attribute)//xs:attribute[f:name(.) eq f:name($attribute)]/string(@type)"/>
+    <xsl:variable name="enums" as="xs:string*"
+        select="root($attribute)//xs:simpleType[.//xs:enumeration]/@name/string()"/>
+    <xsl:sequence select="
+      if (every $type in $types satisfies $type = $enums) then 'choice'
+      else if (every $type in $types satisfies $type eq 'xs:boolean') then 'flag' else 'text'"/>
   </xsl:function>
 
   <!-- the text of each constant of an enum: how legal-text writes it -->
@@ -122,7 +153,7 @@
       '  this.value = value;',
       '}',
       '',
-      if ($overrides) then '@Override' else '/** Returns the value as legal-text writes it. */',
+      '@Override', if ($overrides) then () else '@JsonValue',
       'public String value() {',
       '  return value;',
       '}',

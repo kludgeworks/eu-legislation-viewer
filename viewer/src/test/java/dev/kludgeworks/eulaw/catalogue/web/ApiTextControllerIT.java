@@ -14,6 +14,7 @@ import dev.kludgeworks.eulaw.catalogue.Preparation;
 import dev.kludgeworks.eulaw.catalogue.Text;
 import dev.kludgeworks.eulaw.catalogue.Texts;
 import dev.kludgeworks.eulaw.catalogue.Version;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Content;
 import dev.kludgeworks.eulaw.content.Outline;
 import dev.kludgeworks.eulaw.content.PublicText;
@@ -59,7 +60,7 @@ class ApiTextControllerIT {
   private static final PublicText.Occurrence OCCURRENCE =
       new PublicText.Occurrence(
           "anx/pnt_1.2",
-          "point",
+          OccurrenceKind.POINT,
           "1.2.",
           null,
           null,
@@ -92,12 +93,16 @@ class ApiTextControllerIT {
                     List.of(
                         new Outline.Entry(
                             "anx",
-                            "annex",
+                            OccurrenceKind.ANNEX,
                             "ANNEX",
                             "",
                             List.of(
                                 new Outline.Entry(
-                                    "anx/pnt_1", "level", "1.", "AIRPORT SECURITY", List.of())))),
+                                    "anx/pnt_1",
+                                    OccurrenceKind.LEVEL,
+                                    "1.",
+                                    "AIRPORT SECURITY",
+                                    List.of())))),
                     List.of("anx", "anx/pnt_1"),
                     Set.of("anx", "anx/pnt_1"))));
   }
@@ -241,7 +246,7 @@ class ApiTextControllerIT {
         new PublicText.Figure("L_2009330EN.01008102.tif", "form", List.of(), List.of(), List.of());
     var figOccurrence =
         new PublicText.Occurrence(
-            "anx/fig_1", "point", null, null, null, List.of(), List.of(figure));
+            "anx/fig_1", OccurrenceKind.POINT, null, null, null, List.of(), List.of(figure));
     when(content.publicOccurrence(STORED, "anx/fig_1"))
         .thenReturn(Optional.of(new PublicText.OccurrenceWithFootnotes(figOccurrence, List.of())));
     when(images.sourceUris(STORED))

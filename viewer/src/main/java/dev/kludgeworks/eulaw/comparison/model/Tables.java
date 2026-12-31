@@ -3,8 +3,6 @@ package dev.kludgeworks.eulaw.comparison.model;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
 import static dev.kludgeworks.eulaw.content.AttributeName.COLSPAN;
-import static dev.kludgeworks.eulaw.content.AttributeName.HEADER;
-import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
 import static dev.kludgeworks.eulaw.content.AttributeName.ROWSPAN;
 import static dev.kludgeworks.eulaw.content.ElementName.CHANGED;
 import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
@@ -25,8 +23,10 @@ import dev.kludgeworks.eulaw.comparison.model.Edits.Edited;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.ACellGetsOrLosesItsValue;
 import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.FlagName;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.Modification;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -580,7 +580,7 @@ final class Tables {
 
   private static Element withAttr(Element element, AttributeKey key, String value) {
     var attrs = new LinkedHashMap<>(element.attributes());
-    attrs.put(key, value);
+    attrs.put(key, new Written(value));
     return new Element(element.name(), attrs, element.children(), element.text());
   }
 
@@ -636,9 +636,9 @@ final class Tables {
 
   private static void addTagElement(Element el, List<Tag> tags) {
     var act = el.attribute(AMENDING_ACT);
-    var mod = el.attribute(MODIFICATION);
+    var mod = el.attribute(Modification.KEY);
     if (act != null && mod != null) {
-      tags.add(new Tag(act, Modification.of(mod), null));
+      tags.add(new Tag(act, mod, null));
     }
   }
 
@@ -669,7 +669,7 @@ final class Tables {
 
       for (int r = 0; r < trs.size(); r++) {
         var tr = trs.get(r);
-        boolean isHeaderRow = "true".equals(tr.attribute(HEADER));
+        boolean isHeaderRow = tr.is(FlagName.HEADER);
         if (isHeaderRow && !inHeaderBand) {
           headers.clear();
         }

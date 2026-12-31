@@ -9,6 +9,7 @@ import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.OnlyIn;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  *       earlier text that has other words, the footnote shows with the edits of its words.
  *   <li>If not, and the earlier text has a footnote with the same words ({@link Wording#matched}),
  *       the footnote has no mark. The eId and the place of that footnote are not important.
- *   <li>If not, the footnote is inserted ({@link MarkAttribute#ONLY}).
+ *   <li>If not, the footnote is inserted ({@link dev.kludgeworks.eulaw.content.OnlyIn}).
  * </ul>
  *
  * <p>The mark of a provision that refers to a footnote is not the mark of the footnote. For
@@ -92,7 +93,7 @@ final class LaterNotes {
     if (!notes.containsKey(eId)) {
       return false;
     }
-    if (note.attribute(MarkAttribute.ONLY) == null && hasEdits(note)) {
+    if (note.attribute(OnlyIn.KEY) == null && hasEdits(note)) {
       edited.putIfAbsent(eId, note);
     }
     return true;

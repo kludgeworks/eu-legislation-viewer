@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
 import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
 import static dev.kludgeworks.eulaw.content.ElementName.LONG_TITLE;
@@ -14,9 +13,11 @@ import dev.kludgeworks.eulaw.comparison.Comparison.Side;
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Context;
 import dev.kludgeworks.eulaw.comparison.Replaced;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.Tagging;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -47,7 +48,7 @@ import org.springframework.stereotype.Service;
  * order, and each deleted occurrence after the occurrence that it stood after.
  *
  * <p>The footnotes that an occurrence refers to are compared as part of it. A footnote that only
- * one text has, and each reference to it, says so ({@link MarkAttribute#ONLY}).
+ * one text has, and each reference to it, says so ({@link dev.kludgeworks.eulaw.content.OnlyIn}).
  *
  * <p>The own blocks of a changed occurrence are matched by what they say ({@link Pieces}). {@link
  * Edits} shows the edits of a changed block word by word.
@@ -172,7 +173,7 @@ public final class Differ {
    * Returns {@code footnotes} as the footnotes of an occurrence, under its blocks and occurrences.
    */
   static Element footnotes(List<Element> footnotes) {
-    return new Element(FOOTNOTES, Map.of(MarkAttribute.NOTES, "true"), footnotes, "");
+    return new Element(FOOTNOTES, Map.of(MarkAttribute.NOTES, new Written("true")), footnotes, "");
   }
 
   /**
@@ -184,14 +185,14 @@ public final class Differ {
     if (deleted) {
       return keptDeletion(text, eId, false)
           .map(element -> {
-            var kind = element.attribute(KIND);
+            var kind = element.attribute(OccurrenceKind.KIND_KEY);
             var num =
                 element.children().stream()
                     .filter(child -> child.name() == NUM)
                     .findFirst()
                     .map(wording::joined)
                     .orElse("");
-            return citation(kind == null ? "" : kind, num);
+            return citation(kind, num);
           });
     }
     return Optional.ofNullable(Occurrences.of(text, tags).get(eId))
@@ -200,7 +201,7 @@ public final class Differ {
   }
 
   /** Returns how a text cites an occurrence of {@code kind} whose num says {@code num}. */
-  public Citation citation(String kind, String num) {
+  public Citation citation(@Nullable OccurrenceKind kind, String num) {
     return new Citation(kind, words.num(num.strip()));
   }
 

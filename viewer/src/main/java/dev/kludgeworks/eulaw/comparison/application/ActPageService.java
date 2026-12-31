@@ -643,7 +643,7 @@ class ActPageService implements ActPages {
 
   private ActPage.Citation citation(ActPage page, ActPage.StoredText later, ProvisionId provision) {
     if (provision instanceof ProvisionId.Title) {
-      return new ActPage.Citation("title", "");
+      return ActPage.Citation.title();
     }
     var difference = DifferenceId.ofPath(provision.path());
     for (var change : page.changes()) {
@@ -656,7 +656,7 @@ class ActPageService implements ActPages {
         .read(later.id())
         .flatMap(element ->
             differ.citation(element, tags(later), difference.eId(), difference.deleted()))
-        .orElseGet(() -> new ActPage.Citation("", ""));
+        .orElseGet(() -> new ActPage.Citation(null, ""));
   }
 
   @Override

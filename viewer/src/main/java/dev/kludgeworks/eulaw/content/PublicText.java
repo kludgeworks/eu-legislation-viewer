@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -113,7 +114,7 @@ public record PublicText(
   @JsonInclude(JsonInclude.Include.NON_EMPTY)
   public record Occurrence(
       String eId,
-      String kind,
+      OccurrenceKind kind,
       @Nullable String num,
       @Nullable Inline heading,
       @Nullable Inline subheading,

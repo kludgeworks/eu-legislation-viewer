@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 import static dev.kludgeworks.eulaw.content.AttributeName.RANK;
 import static dev.kludgeworks.eulaw.content.ElementName.NUM;
 
@@ -16,6 +15,7 @@ import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Insertion;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Opening;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.ReadOccurrence;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.WordsOfBlock;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import java.util.ArrayList;
 import java.util.List;
@@ -312,7 +312,7 @@ record Comparer(
             .findFirst()
             .map(wording::joined)
             .orElse("");
-    var kind = occurrence.element().attribute(KIND);
-    return new Sibling(occurrence.eId(), kind == null ? "" : kind, num);
+    var kind = occurrence.element().attribute(OccurrenceKind.KIND_KEY);
+    return new Sibling(occurrence.eId(), kind, num);
   }
 }

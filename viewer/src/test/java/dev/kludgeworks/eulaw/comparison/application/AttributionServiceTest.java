@@ -30,6 +30,7 @@ import dev.kludgeworks.eulaw.comparison.Difference.Tag;
 import dev.kludgeworks.eulaw.comparison.DifferenceId;
 import dev.kludgeworks.eulaw.comparison.Versions;
 import dev.kludgeworks.eulaw.comparison.attribution.WhoMadeIt;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.TextId;
@@ -144,7 +145,7 @@ class AttributionServiceTest {
     return new Difference(
         eId,
         kind,
-        new Sibling(eId, "point", ""),
+        new Sibling(eId, OccurrenceKind.POINT, ""),
         Elements.element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
         0,

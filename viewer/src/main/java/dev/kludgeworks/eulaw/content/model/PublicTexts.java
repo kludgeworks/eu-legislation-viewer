@@ -5,11 +5,8 @@ import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
 import static dev.kludgeworks.eulaw.content.AttributeName.COLSPAN;
 import static dev.kludgeworks.eulaw.content.AttributeName.COLUMNS;
 import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
-import static dev.kludgeworks.eulaw.content.AttributeName.HEADER;
 import static dev.kludgeworks.eulaw.content.AttributeName.HREF;
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 import static dev.kludgeworks.eulaw.content.AttributeName.MARKER;
-import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
 import static dev.kludgeworks.eulaw.content.AttributeName.ROWSPAN;
 import static dev.kludgeworks.eulaw.content.AttributeName.SRC;
 import static dev.kludgeworks.eulaw.content.ElementName.CONTENT;
@@ -24,10 +21,13 @@ import static dev.kludgeworks.eulaw.content.model.LegalText.attribute;
 import static dev.kludgeworks.eulaw.content.model.LegalText.child;
 import static dev.kludgeworks.eulaw.content.model.LegalText.content;
 
-import dev.kludgeworks.eulaw.content.AttributeName;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
+import dev.kludgeworks.eulaw.content.ChoiceName;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.FlagName;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.PublicText;
 import dev.kludgeworks.eulaw.content.PublicText.Block;
 import dev.kludgeworks.eulaw.content.PublicText.Cell;
@@ -251,7 +251,7 @@ public final class PublicTexts {
   private Occurrence toOccurrence(Element occurrence) {
     return new Occurrence(
         attribute(occurrence, E_ID),
-        attribute(occurrence, KIND),
+        Objects.requireNonNull(occurrence.attribute(OccurrenceKind.KIND_KEY)),
         child(occurrence, ElementName.NUM)
             .map(num -> RunningText.text(num.children()))
             .orElse(null),
@@ -278,7 +278,7 @@ public final class PublicTexts {
         case ElementName.TR ->
             rows.add(
                 new Row(
-                    "true".equals(element.attribute(HEADER)),
+                    element.is(FlagName.HEADER),
                     element.children().stream()
                         .filter(cell -> cell.name() == TD)
                         .map(this::cell)
@@ -327,7 +327,7 @@ public final class PublicTexts {
 
   private Cell cell(Element cell) {
     return new Cell(
-        "true".equals(cell.attribute(HEADER)),
+        cell.is(FlagName.HEADER),
         span(cell.attribute(COLSPAN)),
         span(cell.attribute(ROWSPAN)),
         blocks(cell.children()),
@@ -339,9 +339,10 @@ public final class PublicTexts {
   }
 
   private Figure figure(Element figure) {
+    var content = figure.written(ChoiceName.CONTENT);
     return new Figure(
         attribute(figure, SRC),
-        figure.attribute(AttributeName.CONTENT),
+        content == null ? null : content.value(),
         blocksOf(figure, ElementName.CAPTION),
         blocksOf(figure, DESCRIPTION),
         tags(figure));
@@ -372,7 +373,10 @@ public final class PublicTexts {
   private static List<Tag> tags(Element element) {
     return element.children().stream()
         .filter(child -> child.name() == ElementName.TAG)
-        .map(tag -> new Tag(attribute(tag, AMENDING_ACT), attribute(tag, MODIFICATION)))
+        .map(tag ->
+            new Tag(
+                attribute(tag, AMENDING_ACT),
+                Objects.requireNonNull(tag.attribute(Modification.KEY)).word()))
         .toList();
   }
 

@@ -25,6 +25,7 @@ import dev.kludgeworks.eulaw.comparison.ActPage;
 import dev.kludgeworks.eulaw.comparison.ActPages;
 import dev.kludgeworks.eulaw.comparison.ActPages.Selection;
 import dev.kludgeworks.eulaw.comparison.DifferenceId;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.TextId;
 import dev.kludgeworks.eulaw.ingest.Failure;
@@ -348,7 +349,7 @@ class ActControllerIT {
     return new ActPage.History(
         PROVISION,
         new ActPage.StoredText(versions.getLast(), new TextId(2)),
-        new ActPage.Citation("point", "1.2.2.2"),
+        new ActPage.Citation(OccurrenceKind.POINT, "1.2.2.2"),
         List.of(new ActPage.HistoryEntry(amending, List.of(Modification.REPLACED), null, null)));
   }
 

@@ -4,9 +4,7 @@ package dev.kludgeworks.eulaw.content.model;
 import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
 import static dev.kludgeworks.eulaw.content.AttributeName.END_QUOTE;
 import static dev.kludgeworks.eulaw.content.AttributeName.HREF;
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 import static dev.kludgeworks.eulaw.content.AttributeName.MARKER;
-import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
 import static dev.kludgeworks.eulaw.content.AttributeName.SRC;
 import static dev.kludgeworks.eulaw.content.AttributeName.START_QUOTE;
 import static dev.kludgeworks.eulaw.content.AttributeName.V;
@@ -26,6 +24,7 @@ import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.ForeignAttribute;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MathName;
+import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.PublicText.Edited;
 import dev.kludgeworks.eulaw.content.PublicText.Inline;
 import dev.kludgeworks.eulaw.content.PublicText.Run;
@@ -35,6 +34,7 @@ import dev.kludgeworks.eulaw.content.PublicText.Text;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -64,8 +64,6 @@ final class RunningText {
   private static final String MATHML = "http://www.w3.org/1998/Math/MathML";
 
   /** Whether a formula stands on a line of its own. */
-  private static final ForeignAttribute DISPLAY = new ForeignAttribute("display");
-
   private RunningText() {}
 
   /**
@@ -242,7 +240,7 @@ final class RunningText {
         case ElementName.T, ElementName.NUMBER -> html.append(escape(attribute(element, V)));
         case ElementName.EOL -> html.append("<br>");
         case ElementName.EMPHASIS -> {
-          var kind = EmphasisKind.of(attribute(element, KIND));
+          var kind = Objects.requireNonNull(element.attribute(EmphasisKind.KIND_KEY));
           var typeface = typeface(kind);
           wrap(
               element,
@@ -267,7 +265,7 @@ final class RunningText {
                 .append("</a></sup>");
         case ElementName.REF -> {
           var href = element.attribute(HREF);
-          if (href != null && RefKind.URI.is(element.attribute(KIND))) {
+          if (href != null && element.attribute(RefKind.KIND_KEY) == RefKind.URI) {
             wrap(element, html, "a", " href=\"" + escape(href) + "\"");
           } else {
             wrap(element, html, "cite", "");
@@ -321,7 +319,7 @@ final class RunningText {
     return " data-act=\""
         + escape(attribute(element, AMENDING_ACT))
         + "\" data-modification=\""
-        + escape(attribute(element, MODIFICATION))
+        + escape(Objects.requireNonNull(element.attribute(Modification.KEY)).word())
         + "\"";
   }
 
@@ -337,7 +335,7 @@ final class RunningText {
     html.append('<').append(name);
     if (MathName.MATH.equals(element.name())) {
       html.append(" xmlns=\"").append(MATHML).append('"');
-      if (block && !element.attributes().containsKey(DISPLAY)) {
+      if (block && !element.attributes().containsKey(ForeignAttribute.DISPLAY)) {
         html.append(" display=\"block\"");
       }
     }
@@ -347,7 +345,7 @@ final class RunningText {
             html.append(' ')
                 .append(attribute.getKey())
                 .append("=\"")
-                .append(escape(attribute.getValue()))
+                .append(escape(attribute.getValue().value()))
                 .append('"'));
     html.append('>').append(escape(element.text()));
     element.children().forEach(child -> mathml(child, html, block));

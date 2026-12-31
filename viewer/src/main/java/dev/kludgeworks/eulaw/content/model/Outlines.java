@@ -2,7 +2,6 @@
 package dev.kludgeworks.eulaw.content.model;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 import static dev.kludgeworks.eulaw.content.AttributeName.RANK;
 import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
 import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
@@ -13,6 +12,7 @@ import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
 import static dev.kludgeworks.eulaw.content.ElementName.P;
 import static dev.kludgeworks.eulaw.content.ElementName.TR;
 
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Outline;
@@ -23,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Makes the outline of a text, when the text is stored.
@@ -99,8 +100,8 @@ public final class Outlines {
   private void add(Element element, int rank) {
     var occurrence =
         new Occurrence(
-            element.attributes().getOrDefault(E_ID, ""),
-            Objects.requireNonNullElse(element.attribute(KIND), ""),
+            Objects.requireNonNullElse(element.attribute(E_ID), ""),
+            element.attribute(OccurrenceKind.KIND_KEY),
             title(element, NUM),
             title(element, HEADING),
             rank);
@@ -126,13 +127,13 @@ public final class Outlines {
    */
   private static final class Occurrence {
     final String eId;
-    final String kind;
+    final @Nullable OccurrenceKind kind;
     final String num;
     final String heading;
     final int rank;
     final List<Occurrence> under = new ArrayList<>();
 
-    Occurrence(String eId, String kind, String num, String heading, int rank) {
+    Occurrence(String eId, @Nullable OccurrenceKind kind, String num, String heading, int rank) {
       this.eId = eId;
       this.kind = kind;
       this.num = num;

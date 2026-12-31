@@ -8,6 +8,7 @@ import dev.kludgeworks.eulaw.catalogue.ActDate
 import dev.kludgeworks.eulaw.catalogue.Applying
 import dev.kludgeworks.eulaw.comparison.ActPage
 import dev.kludgeworks.eulaw.comparison.Applicability
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind
 import dev.kludgeworks.eulaw.content.Modification
 import dev.kludgeworks.eulaw.legaltext.LegalExcerpt
 import dev.kludgeworks.eulaw.site.Alternatives
@@ -129,7 +130,7 @@ private fun ChangeSummary(
 @Composable
 internal fun cited(citation: ActPage.Citation): String =
     when {
-        citation.kind() == "title" -> {
+        citation.ofTheAct() -> {
             said("act.citation.title")
         }
 
@@ -137,15 +138,15 @@ internal fun cited(citation: ActPage.Citation): String =
             said("act.citation.provision")
         }
 
-        citation.kind() == "point" -> {
+        citation.kind() == OccurrenceKind.POINT -> {
             said(Message.of("act.citation.point").with("number", citation.number()))
         }
 
-        citation.kind() == "paragraph" -> {
+        citation.kind() == OccurrenceKind.PARAGRAPH -> {
             said(Message.of("act.citation.paragraph").with("number", citation.number()))
         }
 
-        citation.kind() == "subparagraph" -> {
+        citation.kind() == OccurrenceKind.SUBPARAGRAPH -> {
             said(Message.of("act.citation.subparagraph").with("number", citation.number()))
         }
 

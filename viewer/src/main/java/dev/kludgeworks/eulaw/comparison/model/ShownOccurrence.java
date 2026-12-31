@@ -8,6 +8,8 @@ import static dev.kludgeworks.eulaw.content.ElementName.TAG;
 
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.Marked;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -172,7 +174,9 @@ final class ShownOccurrence {
   }
 
   static Element content(Element element, boolean whole) {
-    return marked(element, MarkAttribute.CONTENT, whole ? "whole" : "own");
+    var attributes = new HashMap<>(element.attributes());
+    Marked.KEY.put(attributes, whole ? Marked.WHOLE : Marked.OWN);
+    return new Element(element.name(), attributes, element.children(), element.text());
   }
 
   static Element container(Element element, int index) {
@@ -189,7 +193,7 @@ final class ShownOccurrence {
 
   private static Element marked(Element element, MarkAttribute mark, String value) {
     var attributes = new HashMap<>(element.attributes());
-    attributes.put(mark, value);
+    attributes.put(mark, new Written(value));
     return new Element(element.name(), attributes, element.children(), element.text());
   }
 }

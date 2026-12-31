@@ -12,6 +12,8 @@ import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.OnlyIn;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -113,7 +115,7 @@ final class ChangeFootnotes {
         earlier
             || element.attribute(MarkAttribute.EARLIER) != null
             || element.name() == Mark.DEL
-            || "del".equals(element.attribute(MarkAttribute.ONLY));
+            || element.attribute(OnlyIn.KEY) == OnlyIn.EARLIER;
     var local = localReferences(element, removed, enclosing);
     var link = element.name() == FOOTNOTE_REF ? element.attribute(HREF) : null;
     if (link != null) {
@@ -169,7 +171,7 @@ final class ChangeFootnotes {
             earlier
                 || child.attribute(MarkAttribute.EARLIER) != null
                 || note.attribute(MarkAttribute.EARLIER) != null
-                || "del".equals(note.attribute(MarkAttribute.ONLY));
+                || note.attribute(OnlyIn.KEY) == OnlyIn.EARLIER;
         if (copied && !removed && later.receive(eId, note)) {
           moved.add(note);
           continue;
@@ -196,7 +198,7 @@ final class ChangeFootnotes {
       return element;
     }
     var attributes = new HashMap<>(element.attributes());
-    attributes.put(name, value);
+    attributes.put(name, new Written(value));
     return new Element(element.name(), attributes, element.children(), element.text());
   }
 }

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import dev.kludgeworks.eulaw.content.AttributeValues.EmphasisKind;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -54,8 +55,6 @@ class NameTest {
   @Test
   void readsTheValueOfAnAttribute() {
     assertThat(EmphasisKind.of("strike")).isEqualTo(EmphasisKind.STRIKE);
-    assertThat(EmphasisKind.STRIKE.is("strike")).isTrue();
-    assertThat(EmphasisKind.STRIKE.is(null)).isFalse();
     assertThatIllegalArgumentException().isThrownBy(() -> EmphasisKind.of("blink"));
   }
 
@@ -69,5 +68,28 @@ class NameTest {
 
     var written = json.writeValueAsString(occurrence);
     assertThat(json.readValue(written, Element.class)).isEqualTo(occurrence);
+  }
+
+  @Test
+  void givesTheValueOfAnAttributeAsItsType() {
+    var article = Elements.element("occurrence", Map.of("kind", "article"), List.of(), "");
+    assertThat(article.attribute(OccurrenceKind.KIND_KEY)).isEqualTo(OccurrenceKind.ARTICLE);
+
+    var paragraph = Elements.element("p", Map.of(), List.of(), "");
+    assertThat(paragraph.attribute(OccurrenceKind.KIND_KEY)).isNull();
+  }
+
+  @Test
+  void refusesAValueOfAnotherType() {
+    var list = Elements.element("list", Map.of("kind", "alpha"), List.of(), "");
+    assertThatIllegalArgumentException().isThrownBy(() -> list.attribute(OccurrenceKind.KIND_KEY));
+  }
+
+  @Test
+  void tellsWhetherAnAttributeIsTrue() {
+    var heading = Elements.element("tr", Map.of("header", "true"), List.of(), "");
+    var row = Elements.element("tr", Map.of(), List.of(), "");
+    assertThat(heading.is(FlagName.HEADER)).isTrue();
+    assertThat(row.is(FlagName.HEADER)).isFalse();
   }
 }

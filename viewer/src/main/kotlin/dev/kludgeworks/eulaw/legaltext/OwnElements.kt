@@ -3,7 +3,7 @@ package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
 import dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT
-import dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION
+import dev.kludgeworks.eulaw.content.ChoiceName
 import dev.kludgeworks.eulaw.content.Element
 import dev.kludgeworks.eulaw.content.ElementName.DELETED
 import dev.kludgeworks.eulaw.content.ElementName.FIGURE
@@ -53,7 +53,7 @@ internal val ownElements: Map<Place, OwnElement> =
         // Running text
         OwnElement(NUMBER) { LegalNumber(it) },
         OwnElement(QUOTE) { LegalQuote(it) },
-        OwnElement(TAG) { AmendmentTag(it.attribute(AMENDING_ACT), it.attribute(MODIFICATION)) },
+        OwnElement(TAG) { AmendmentTag(it.attribute(AMENDING_ACT), it.written(ChoiceName.MODIFICATION)?.value()) },
         OwnElement(FOOTNOTE_REF) { FootnoteRef(it) },
         OwnElement(FOOTNOTE) { Footnote(it) },
         // Tables and images

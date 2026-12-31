@@ -171,7 +171,9 @@ public final class LegalTexts {
 
   private static void canonical(Element element, int depth, StringBuilder out) {
     var attrs = new TreeMap<String, String>();
-    element.attributes().forEach((name, value) -> attrs.put(clark(name.value(), ""), value));
+    element
+        .attributes()
+        .forEach((name, value) -> attrs.put(clark(name.value(), ""), value.value()));
     out.repeat("  ", depth).append(clark(element.name().value(), LegalText.NAMESPACE)).append(' ');
     out.append(attrs).append('\n');
     element.children().forEach(child -> canonical(child, depth + 1, out));

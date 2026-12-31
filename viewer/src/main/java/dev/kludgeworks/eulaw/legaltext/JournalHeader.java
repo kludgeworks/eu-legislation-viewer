@@ -2,7 +2,6 @@
 package dev.kludgeworks.eulaw.legaltext;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.DOCUMENT;
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 import static dev.kludgeworks.eulaw.content.AttributeName.NUMBER;
 import static dev.kludgeworks.eulaw.content.AttributeName.PAGE;
 import static dev.kludgeworks.eulaw.content.AttributeName.SERIES;
@@ -66,7 +65,9 @@ public record JournalHeader(String date, String language, String journal, String
   public static @Nullable JournalHeader of(Element text) {
     var publication = child(child(text, SOURCE), PUBLICATION);
     var lang = text.attribute(XML_LANG);
-    if (publication == null || lang == null || !DocumentKind.ORIGINAL.is(text.attribute(KIND))) {
+    if (publication == null
+        || lang == null
+        || text.attribute(DocumentKind.KIND_KEY) != DocumentKind.ORIGINAL) {
       return null;
     }
     var series = publication.attribute(SERIES);

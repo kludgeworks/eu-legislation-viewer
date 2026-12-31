@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.kludgeworks.eulaw.comparison.ActPage.Citation;
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.Difference;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
@@ -27,7 +28,7 @@ class DifferReadsOneProvisionTest {
   void citesAKeptDeletionByItsOwnNum() {
     // The text keeps point 6.8.5.5 only as a deletion.
     assertThat(DIFFER.citation(OCTOBER, LegalTexts.tagging(OCTOBER), "anx/pnt_6.8.5.5", true))
-        .hasValue(new Citation("level", "6.8.5.5"));
+        .hasValue(new Citation(OccurrenceKind.LEVEL, "6.8.5.5"));
     assertThat(DIFFER.citation(OCTOBER, LegalTexts.tagging(OCTOBER), "anx/pnt_6.8.5.5", false))
         .isEmpty();
   }
@@ -35,15 +36,16 @@ class DifferReadsOneProvisionTest {
   @Test
   void citesALiveProvision() {
     assertThat(DIFFER.citation(OCTOBER, LegalTexts.tagging(OCTOBER), POINT_C, false))
-        .hasValue(new Citation("point", "(c)"));
+        .hasValue(new Citation(OccurrenceKind.POINT, "(c)"));
   }
 
   @Test
   void citesANumWithoutItsFullStop() {
     var text = BuiltTexts.text("05.20", "02008R0692-20110619");
     assertThat(DIFFER.citation(text, LegalTexts.tagging(text), "anx/anx_IX/pnt_B", false))
-        .hasValue(new Citation("level", "B"));
-    assertThat(DIFFER.citation("level", " B. ")).isEqualTo(new Citation("level", "B"));
+        .hasValue(new Citation(OccurrenceKind.LEVEL, "B"));
+    assertThat(DIFFER.citation(OccurrenceKind.LEVEL, " B. "))
+        .isEqualTo(new Citation(OccurrenceKind.LEVEL, "B"));
   }
 
   @Test

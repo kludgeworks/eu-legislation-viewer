@@ -12,6 +12,7 @@ import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.Written;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -21,6 +22,7 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
@@ -272,7 +274,10 @@ class DifferSamplesTest {
   private static String mark(Element quote, AttributeName attribute) {
     return WORDING.matched(
         Elements.element(
-            "t", Map.of("v", quote.attributes().getOrDefault(attribute, "")), List.of(), ""));
+            "t",
+            Map.of("v", Objects.requireNonNullElse(quote.attribute(attribute), "")),
+            List.of(),
+            ""));
   }
 
   /** Returns {@code element} without its children: only what it says itself. */
@@ -310,6 +315,7 @@ class DifferSamplesTest {
   private static void write(Object value, StringBuilder out) {
     switch (value) {
       case null -> out.append("null");
+      case Written text -> out.append(text.value());
       case Record record -> {
         out.append(record.getClass().getSimpleName()).append('(');
         for (var component : record.getClass().getRecordComponents()) {

@@ -9,6 +9,7 @@ import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -77,10 +78,10 @@ class RowFoldsTest {
     var fold = folds(RowFolds.of(occurrence)).getFirst();
 
     assertThat(fold.attributes())
-        .containsEntry(MarkAttribute.TABLE, "1")
-        .containsEntry(MarkAttribute.FIRST, "0")
-        .containsEntry(MarkAttribute.LAST, "8")
-        .containsEntry(AttributeName.COLUMNS, "1");
+        .containsEntry(MarkAttribute.TABLE, new Written("1"))
+        .containsEntry(MarkAttribute.FIRST, new Written("0"))
+        .containsEntry(MarkAttribute.LAST, new Written("8"))
+        .containsEntry(AttributeName.COLUMNS, new Written("1"));
     assertThat(RowFolds.rows(occurrence, 1, 0, 8))
         .extracting(RowFoldsTest::text)
         .containsExactly("r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8");

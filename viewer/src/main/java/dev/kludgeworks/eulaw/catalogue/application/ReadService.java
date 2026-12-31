@@ -2,7 +2,6 @@
 package dev.kludgeworks.eulaw.catalogue.application;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.ACT;
-import static dev.kludgeworks.eulaw.content.AttributeName.TYPE;
 import static dev.kludgeworks.eulaw.content.ElementName.LIFECYCLE;
 
 import dev.kludgeworks.eulaw.catalogue.Act;
@@ -207,7 +206,7 @@ public class ReadService implements Readings {
         .flatMap(element -> element.children().stream())
         .filter(child -> child.name() == LIFECYCLE)
         .flatMap(lifecycle -> lifecycle.children().stream())
-        .filter(event -> EventType.AMENDMENT.is(event.attribute(TYPE)))
+        .filter(event -> event.attribute(EventType.TYPE_KEY) == EventType.AMENDMENT)
         .map(event -> event.attribute(ACT))
         .filter(Objects::nonNull)
         .filter(ActIdentifier::isCelex)

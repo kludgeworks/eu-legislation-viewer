@@ -19,6 +19,7 @@ import dev.kludgeworks.eulaw.comparison.ActPages.Selection;
 import dev.kludgeworks.eulaw.comparison.ActText;
 import dev.kludgeworks.eulaw.comparison.Applicability;
 import dev.kludgeworks.eulaw.comparison.DifferenceId;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Content;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.ingest.infra.FormexFixturesConfiguration;
@@ -178,7 +179,7 @@ class ActPageModuleIT {
     var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
 
     var opened = pages.change(page, POINT_C).orElseThrow();
-    assertThat(opened.citation()).isEqualTo(new ActPage.Citation("point", "(c)"));
+    assertThat(opened.citation()).isEqualTo(new ActPage.Citation(OccurrenceKind.POINT, "(c)"));
     assertThat(opened.provision()).isEqualTo(new ProvisionId.Occurrence(POINT_C.eId()));
     assertThat(opened.before()).isNotNull().isNotEqualTo(opened.after());
     assertThat(opened.after()).isNotNull();
@@ -347,7 +348,8 @@ class ActPageModuleIT {
     var deleted = new ProvisionId.Deleted("anx/pnt_6.8.5.5");
     assertThat(pages.history(page, deleted))
         .hasValueSatisfying(history ->
-            assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "6.8.5.5")));
+            assertThat(history.citation())
+                .isEqualTo(new ActPage.Citation(OccurrenceKind.LEVEL, "6.8.5.5")));
     assertThat(pages.hasAHistory(page, deleted)).isTrue();
     assertThat(pages.hasAHistory(page, new ProvisionId.Occurrence(POINT_C.eId()))).isTrue();
     assertThat(pages.hasAHistory(page, new ProvisionId.Deleted(POINT_C.eId()))).isFalse();
@@ -361,9 +363,10 @@ class ActPageModuleIT {
 
     assertThat(pages.history(page, point))
         .hasValueSatisfying(history -> {
-          assertThat(history.citation()).isEqualTo(new ActPage.Citation("level", "1.2.3.1"));
+          assertThat(history.citation())
+              .isEqualTo(new ActPage.Citation(OccurrenceKind.LEVEL, "1.2.3.1"));
           assertThat(entryOf(history, REPLACING).holder())
-              .isEqualTo(new ActPage.Citation("level", "1.2.3"));
+              .isEqualTo(new ActPage.Citation(OccurrenceKind.LEVEL, "1.2.3"));
           assertThat(entryOf(history, REPLACING).modifications())
               .containsExactly(Modification.REPLACED);
         });

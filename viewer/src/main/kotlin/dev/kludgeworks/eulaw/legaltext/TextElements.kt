@@ -9,6 +9,7 @@ import dev.kludgeworks.eulaw.content.AttributeName.START_QUOTE
 import dev.kludgeworks.eulaw.content.AttributeName.V
 import dev.kludgeworks.eulaw.content.Element
 import dev.kludgeworks.eulaw.content.MarkAttribute
+import dev.kludgeworks.eulaw.content.MarkChoice
 import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.dom.A
 import org.jetbrains.compose.web.dom.Span
@@ -69,7 +70,7 @@ internal fun FootnoteRef(element: Element) {
     Text(" ")
     A(attrs = {
         classes("footnote-ref")
-        element.attribute(MarkAttribute.ONLY)?.let { classes("footnote-$it") }
+        element.written(MarkChoice.ONLY)?.let { classes("footnote-${it.value()}") }
         (element.attribute(MarkAttribute.NOTE_HREF) ?: element.attribute(HREF))?.let { address("href", it) }
     }) {
         Text("(")

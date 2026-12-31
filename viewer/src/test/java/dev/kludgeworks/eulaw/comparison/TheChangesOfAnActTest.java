@@ -7,6 +7,7 @@ import dev.kludgeworks.eulaw.catalogue.ActIdentifier;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
 import dev.kludgeworks.eulaw.comparison.attribution.TheChangesOfAnAct;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Elements;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +75,7 @@ class TheChangesOfAnActTest {
     return new Difference(
         eId,
         kind,
-        new Sibling(eId, "level", ""),
+        new Sibling(eId, OccurrenceKind.LEVEL, ""),
         Elements.element("occurrence", Map.of("eId", eId), List.of(), ""),
         1,
         0,

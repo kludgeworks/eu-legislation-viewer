@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content;
 
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import java.util.List;
 import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The outline of a text.
@@ -58,7 +60,8 @@ public record Outline(List<Entry> entries, List<String> eIds, Set<String> live) 
    * @param entries the occurrences ranked below it, in order
    */
   @ValueObject
-  public record Entry(String eId, String kind, String num, String heading, List<Entry> entries) {
+  public record Entry(
+      String eId, @Nullable OccurrenceKind kind, String num, String heading, List<Entry> entries) {
 
     public Entry {
       entries = List.copyOf(entries);

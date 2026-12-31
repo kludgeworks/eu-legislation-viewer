@@ -14,12 +14,14 @@ import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.FormOfApos
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Read;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Written;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -144,7 +146,7 @@ public final class Wording {
    * example, a {@code t} that is split at its edits gives several elements.
    */
   List<Element> walk(Element element, Sink sink) {
-    var v = element.attributes().getOrDefault(V, "");
+    var v = Objects.requireNonNullElse(element.attribute(V), "");
     return switch (element.name()) {
       case ElementName.T -> sink.words(element, words(v));
       case ElementName.NUMBER -> sink.token(element, v, true);
@@ -186,20 +188,21 @@ public final class Wording {
    */
   private List<Element> quote(Element element, Sink sink) {
     var attributes = new HashMap<>(element.attributes());
-    var opening = sink.quotationMark(attributes.getOrDefault(START_QUOTE, ""));
+    var opening =
+        sink.quotationMark(Objects.requireNonNullElse(element.attribute(START_QUOTE), ""));
     var children = new ArrayList<Element>();
     if (opening.edited() != null) {
       children.add(opening.edited());
-      attributes.put(START_QUOTE, "");
+      attributes.put(START_QUOTE, new Written(""));
     }
     for (var child : element.children()) {
       children.addAll(walk(child, sink));
     }
-    var closing = sink.quotationMark(attributes.getOrDefault(END_QUOTE, ""));
+    var closing = sink.quotationMark(Objects.requireNonNullElse(element.attribute(END_QUOTE), ""));
     children.addAll(closing.before());
     if (closing.edited() != null) {
       children.add(closing.edited());
-      attributes.put(END_QUOTE, "");
+      attributes.put(END_QUOTE, new Written(""));
     }
     // What was deleted before the opening quotation mark goes before the quote.
     var out = new ArrayList<>(opening.before());

@@ -155,7 +155,7 @@ public record Difference(
    * one annex can be tens of MB.
    */
   public boolean annexInserted() {
-    return kind == Kind.INSERTED && OccurrenceKind.ANNEX.is(occurrence.kind());
+    return kind == Kind.INSERTED && occurrence.kind() == OccurrenceKind.ANNEX;
   }
 
   /**
@@ -302,7 +302,7 @@ public record Difference(
    *     without one.
    */
   @ValueObject
-  public record Sibling(String eId, String kind, String num) {}
+  public record Sibling(String eId, @Nullable OccurrenceKind kind, String num) {}
 
   /**
    * A tag on the content of an occurrence, as the consolidation has it. For example, ▼M20. The

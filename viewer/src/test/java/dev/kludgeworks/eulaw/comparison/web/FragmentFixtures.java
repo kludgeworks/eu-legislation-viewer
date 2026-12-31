@@ -7,6 +7,7 @@ import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
 import dev.kludgeworks.eulaw.comparison.Difference.Tag;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Modification;
 import java.util.List;
@@ -29,7 +30,7 @@ final class FragmentFixtures {
     return new Difference(
         "anx/pnt_1.2",
         Kind.CHANGED,
-        new Sibling("anx/pnt_1.2", "level", "1.2"),
+        new Sibling("anx/pnt_1.2", OccurrenceKind.LEVEL, "1.2"),
         occurrence,
         3,
         1,

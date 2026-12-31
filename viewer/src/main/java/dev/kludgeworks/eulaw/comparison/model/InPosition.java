@@ -9,7 +9,10 @@ import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.MarkChoice;
+import dev.kludgeworks.eulaw.content.Marked;
 import dev.kludgeworks.eulaw.content.Tagging;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -65,8 +68,10 @@ public class InPosition {
   private record Change(int number, Difference difference) {
     Element mark(Element element) {
       var attributes = new HashMap<>(element.attributes());
-      attributes.put(MarkAttribute.CHANGE, Integer.toString(number));
-      attributes.put(MarkAttribute.CHANGE_KIND, difference.kind().name().toLowerCase(Locale.ROOT));
+      attributes.put(MarkAttribute.CHANGE, new Written(Integer.toString(number)));
+      attributes.put(
+          MarkAttribute.CHANGE_KIND,
+          new Written(difference.kind().name().toLowerCase(Locale.ROOT)));
       return new Element(element.name(), attributes, element.children(), element.text());
     }
   }
@@ -132,9 +137,9 @@ public class InPosition {
             change.difference().whole() != null
                 ? insertedWhole(element)
                 : change.difference().shown();
-        boolean whole = !"own".equals(raw.attribute(MarkAttribute.CONTENT));
+        boolean whole = raw.attribute(Marked.KEY) != Marked.OWN;
         shown =
-            raw.attribute(MarkAttribute.CONTENT) != null
+            raw.attribute(Marked.KEY) != null
                 ? restoreChildren(element, raw, whole, whole || eId == null ? null : earlier(eId))
                 : unfold(element, raw);
         if (hasFold(raw)) {
@@ -283,7 +288,7 @@ public class InPosition {
       deleted.clear();
       var matched = edits.removeFirst();
       children.add(
-          container || matched.attribute(MarkAttribute.CONTENT) != null
+          container || matched.attribute(Marked.KEY) != null
               ? restoreChildren(child, matched, whole, container ? earlier : null)
               : unfold(child, matched));
     }
@@ -291,7 +296,7 @@ public class InPosition {
     children.addAll(edits);
     children.replaceAll(InPosition::withoutPosition);
     var attributes = new HashMap<>(shown.attributes());
-    attributes.remove(MarkAttribute.CONTENT);
+    attributes.remove(MarkChoice.CONTENT);
     attributes.remove(MarkAttribute.CONTAINER);
     return new Element(shown.name(), attributes, children, shown.text());
   }
