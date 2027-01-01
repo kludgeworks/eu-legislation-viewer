@@ -47,9 +47,9 @@ node = "24"
 prettier = "3.10.3"
 # the page scripts' linter (hk ox_lint): its JSDoc, unicorn, import and Vitest rules are built in
 oxlint = "1.100.0"
-# pnpm: the version that Bazel runs (aspect_rules_js). It installs the packages of viewer/package.json
-# into viewer/node_modules, for the linters that have plugins (stylelint)
-pnpm = "12.31.0"
+# aube installs the packages of viewer/package.json into viewer/node_modules, for the linters that
+# have plugins (stylelint). Bazel installs its own copy with aspect_rules_js
+aube = "2.14.0"
 shfmt = "3.15.0"
 bats = "1.14.0"
 usage = "7.8.0"
@@ -157,7 +157,11 @@ minimum_release_age = "3d"
 breaking = "separate"
 
 # viewer/node_modules for the linters, installed when a mise command finds it stale
-[deps.pnpm]
+# The lockfile stays pnpm's, because Bazel reads it. mise's own aube provider needs aube-lock.yaml,
+# so this is a custom one.
+[deps.node-modules]
 auto = true
 dir = "viewer"
-run = "pnpm install --frozen-lockfile >&2"
+sources = ["package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"]
+outputs = ["node_modules"]
+run = "aube install --frozen-lockfile >&2"

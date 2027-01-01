@@ -123,8 +123,8 @@ function M.plan(ctx, given)
   return { { path = PACKAGE, name = NAME, from = from, to = to, breaking = false, published_at = date } }
 end
 
--- mise runs the hook in a copy of the project. mise x would first run [deps.pnpm], and its frozen
--- install refuses the changed package.json, so pnpm runs from its path.
+-- mise runs the hook in a copy of the project. mise x would first run [deps.node-modules], and its
+-- frozen install refuses the changed package.json, so aube runs from its path.
 function M.apply(ctx, given)
   local e = effects(given)
   local text = e.read(PACKAGE)
@@ -136,9 +136,9 @@ function M.apply(ctx, given)
     end
   end
   e.write(PACKAGE, text)
-  local pnpm = trim(e.exec(("mise -C %s which pnpm"):format(quote(e.root()))))
+  local aube = trim(e.exec(("mise -C %s which aube"):format(quote(e.root()))))
   local dir = trim(e.exec("pwd -P")) .. "/viewer"
-  e.exec(("%s install --lockfile-only --dir %s >&2"):format(quote(pnpm), quote(dir)))
+  e.exec(("%s install --lockfile-only --dir %s >&2"):format(quote(aube), quote(dir)))
   return true
 end
 

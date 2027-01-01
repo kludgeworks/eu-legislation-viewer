@@ -80,7 +80,7 @@ local ok = types_node.apply(
     end,
     exec = function(command)
       commands[#commands + 1] = command
-      return command == "pwd -P" and "/tmp/copy\n" or "/opt/pnpm/bin/pnpm\n"
+      return command == "pwd -P" and "/tmp/copy\n" or "/opt/aube/bin/aube\n"
     end,
     root = function()
       return "/home/it's"
@@ -92,7 +92,7 @@ check("apply writes the pin", written["viewer/package.json"], package("24.19.5")
 check(
   "apply commands",
   table.concat(commands, "\n"),
-  "mise -C '/home/it'\\''s' which pnpm\npwd -P\n'/opt/pnpm/bin/pnpm' install --lockfile-only --dir '/tmp/copy/viewer' >&2"
+  "mise -C '/home/it'\\''s' which aube\npwd -P\n'/opt/aube/bin/aube' install --lockfile-only --dir '/tmp/copy/viewer' >&2"
 )
 local function never(name)
   return function()
