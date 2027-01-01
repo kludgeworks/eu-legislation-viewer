@@ -13,7 +13,7 @@ inputs:
 outputs:
   disk-cache-key:
     description: The key to save the job's disk cache under
-    value: ${{ inputs.disk-cache == 'docker' && steps.docker.outputs.cache-primary-key || steps.tests.outputs.cache-primary-key }}
+    value: ${{ github.event_name == 'pull_request' && steps.pull-request.outputs.cache-primary-key || inputs.disk-cache == 'docker' && steps.docker.outputs.cache-primary-key || steps.tests.outputs.cache-primary-key }}
   disk-cache-hit:
     description: "'true' if a disk cache with exactly that key was restored"
     # cache-hit is empty when no cache was found: compared, so that one job never gets the other's
@@ -43,6 +43,24 @@ runs:
         path: ~/.cache/bazel-disk
         key: bazel-disk-docker-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
         restore-keys: bazel-disk-docker-${{ runner.os }}-${{ runner.arch }}-
+
+    # A pull request has a disk cache of its own beside main's: what its last run made. Without it,
+    # each push builds again all that the pull request changes. GitHub gives it only to the runs of
+    # the same pull request, so main and a release never read it. Over the limit of 10 GB, GitHub deletes
+    # the caches first that no run read for the longest time: those of old pushes.
+    - if: github.event_name == 'pull_request' && inputs.disk-cache != ''
+      shell: bash
+      run: |
+        mkdir -p ~/.cache/bazel-disk
+        cd ~/.cache/bazel-disk
+        find . -type f | sort > "$RUNNER_TEMP/bazel-disk-of-main"
+    - if: github.event_name == 'pull_request' && inputs.disk-cache != ''
+      id: pull-request
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-disk
+        key: bazel-disk-pr-${{ inputs.disk-cache }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: bazel-disk-pr-${{ inputs.disk-cache }}-${{ runner.os }}-${{ runner.arch }}-
 
     # Bazel renews the time of each entry it uses: CI saves only those newer than this marker
     - shell: bash

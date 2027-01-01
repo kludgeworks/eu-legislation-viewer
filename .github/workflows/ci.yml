@@ -61,7 +61,11 @@ jobs:
         run: bazel test //... --test_tag_filters=-requires-docker
 
       - name: Save the disk cache
-        if: github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+        # On a pull request also when a test fails or a new push cancels the run: the next run then
+        # builds only the rest
+        if: >-
+          success() && github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+          || always() && github.event_name == 'pull_request' && steps.bazel.outcome == 'success'
         uses: ./.github/actions/save-disk-cache
         with:
           key: ${{ steps.bazel.outputs.disk-cache-key }}
@@ -130,7 +134,9 @@ jobs:
         run: bazel test //... --test_tag_filters=requires-docker --build_tests_only
       - run: bazel build //viewer:jar
       - name: Save the disk cache
-        if: github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+        if: >-
+          success() && github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+          || always() && github.event_name == 'pull_request' && steps.bazel.outcome == 'success'
         uses: ./.github/actions/save-disk-cache
         with:
           key: ${{ steps.bazel.outputs.disk-cache-key }}
