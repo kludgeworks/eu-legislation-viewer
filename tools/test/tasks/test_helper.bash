@@ -7,7 +7,7 @@
 project=$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)
 
 # jq from Bazel, not the machine's, so that a new jq runs the tests again.
-: "${JQ:?is not set: give the bats_test env = JQ_ENV (tools/test/tasks/BUILD.bazel)}"
+: "${JQ:?is not set: declare the test with task_test (tools/test/tasks/task_test.bzl)}"
 PATH="$project/$(dirname "$JQ"):$PATH"
 
 make_repo() {
@@ -59,6 +59,26 @@ stub() {
 	printf '%s\n' "$*" >"$BATS_TEST_TMPDIR/bin/$name.body"
 	ln -sf "$project/tools/test/tasks/stub.bash" "$BATS_TEST_TMPDIR/bin/$name"
 	PATH="$BATS_TEST_TMPDIR/bin:$PATH"
+}
+
+# Stubs gh with the case branches on stdin; logs calls to gh.calls.
+fake_gh() {
+	stub gh
+	{
+		printf 'dir=%q\n' "$BATS_TEST_TMPDIR"
+		cat <<'GH'
+printf '%s\n' "$*" | head -1 >>"$dir/gh.calls"
+filter=. previous=
+for arg in "$@"; do [[ $previous != --jq ]] || filter=$arg; previous=$arg; done
+answer() { jq -r "$filter"; }
+case "$*" in
+GH
+		cat
+		cat <<'GH'
+*) echo "unexpected: gh $*" >&2; exit 1 ;;
+esac
+GH
+	} >"$BATS_TEST_TMPDIR/bin/gh.body"
 }
 
 # git tag -s signs with a stub of gpg: a signed tag, without a key.

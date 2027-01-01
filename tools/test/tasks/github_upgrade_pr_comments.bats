@@ -35,24 +35,15 @@ comments() {
 	done | jq -s . >"$answers/comments-$number.json"
 }
 
-# Fake gh: logs calls to gh.calls, edits to edit-<id>.
+# Fake gh: edits go to edit-<id>.
 github() {
-	stub gh
-	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
-dir="$BATS_TEST_TMPDIR" answers="$answers"
-printf '%s\n' "\$*" | head -1 >>"\$dir/gh.calls"
-filter=. previous=
-for arg in "\$@"; do [[ \$previous != --jq ]] || filter=\$arg; previous=\$arg; done
-answer() { jq -r "\$filter"; }
-case "\$*" in
-"api --paginate repos/kludgeworks/viewer/pulls?"*) answer <"\$answers/pulls.json" ;;
+	fake_gh <<GH
+"api --paginate repos/kludgeworks/viewer/pulls?"*) answer <"$answers/pulls.json" ;;
 "api --paginate repos/kludgeworks/viewer/issues/"*"/comments?"*)
-	n=\${3#repos/kludgeworks/viewer/issues/}; cat "\$answers/comments-\${n%%/*}.json" ;;
+	n=\${3#repos/kludgeworks/viewer/issues/}; cat "$answers/comments-\${n%%/*}.json" ;;
 "api -X POST repos/kludgeworks/viewer/issues/comments/"*"/reactions -f content=+1 --silent") ;;
 "api -X PATCH repos/kludgeworks/viewer/issues/comments/"*" --input - --silent")
 	id=\${4##*/}; cat >"\$dir/edit-\$id" ;;
-*) echo "unexpected: gh \$*" >&2; exit 1 ;;
-esac
 GH
 }
 

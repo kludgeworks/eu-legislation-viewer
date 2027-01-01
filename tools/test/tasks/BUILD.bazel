@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-load("@bazel_lib//lib:bats.bzl", "bats_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load(":task_test.bzl", "task_test")
 
 # The task scripts' tests: each runs its script in a throwaway git repository in its own
 # BATS_TEST_TMPDIR, with the tools the script calls (bazel, gh, pack, osv-scanner, taplo) replaced
@@ -8,66 +8,93 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 # macOS: git, awk, find, grep, sed, perl, shasum, install, base64 (Bazel gives jq). Here, not
 # beside the scripts: mise takes any executable file below tools/tasks for a task.
 
-JQ = "@multitool//tools/jq"
+task_test(
+    name = "github_apply_rulesets",
+    scripts = ["//tools/tasks:github/apply-rulesets.bash"],
+)
 
-# test_helper.bash puts this jq on PATH.
-JQ_ENV = {"JQ": "$(rootpath %s)" % JQ}
+task_test(
+    name = "github_sign_upgrade_commits",
+    scripts = ["//tools/tasks:github/sign-upgrade-commits.bash"],
+)
 
-# test_helper.bash, and the files that it uses
-HELPERS = [
-    "stub.bash",
-    "test_helper.bash",
-    JQ,
-]
+task_test(
+    name = "github_upgrade_pr_comments",
+    scripts = ["//tools/tasks:github/upgrade-pr-comments.bash"],
+)
 
-# The test of each script, and the files that the script reads
-[
-    bats_test(
-        name = name,
-        size = "small",
-        srcs = [name + ".bats"],
-        args = ["--print-output-on-failure"],
-        data = HELPERS + ["//tools/lib:ui.bash"] + files,
-        env = JQ_ENV,
-    )
-    for name, files in {
-        "github_apply_rulesets": ["//tools/tasks:github/apply-rulesets.bash"],
-        "github_sign_upgrade_commits": ["//tools/tasks:github/sign-upgrade-commits.bash"],
-        "github_upgrade_pr_comments": ["//tools/tasks:github/upgrade-pr-comments.bash"],
-        "lint_db_migrations": ["//tools/tasks:lint/db-migrations.bash"],
-        "lint_deps": [
-            "//tools/tasks:lint/deps.bash",
-            "//tools/tasks:lint/maven-sbom.jq",
-        ],
-        "lint_signed": ["//tools/tasks:lint/signed.bash"],
-        "osv_scan": ["//tools/build:osv-scan.bash"],
-        "release": [
-            "//tools/tasks:release.bash",
-            "//tools/tasks:release/notes.bash",
-            "//tools/tasks:release/prepare.bash",
-        ],
-        "release_artifact": ["//tools/tasks:release/artifact.bash"],
-        "release_discard": ["//tools/tasks:release/discard.bash"],
-        "release_image": ["//tools/tasks:release/image.bash"],
-        "release_notes": ["//tools/tasks:release/notes.bash"],
-        "release_prepare": [
-            "//tools/tasks:release/notes.bash",
-            "//tools/tasks:release/prepare.bash",
-        ],
-        "release_publish": ["//tools/tasks:release/publish.bash"],
-    }.items()
-]
+task_test(
+    name = "lint_db_migrations",
+    scripts = ["//tools/tasks:lint/db-migrations.bash"],
+)
 
-bats_test(
+task_test(
+    name = "lint_deps",
+    scripts = [
+        "//tools/tasks:lint/deps.bash",
+        "//tools/tasks:lint/maven-sbom.jq",
+    ],
+)
+
+task_test(
+    name = "lint_signed",
+    scripts = ["//tools/tasks:lint/signed.bash"],
+)
+
+task_test(
+    name = "osv_scan",
+    scripts = ["//tools/build:osv-scan.bash"],
+)
+
+task_test(
+    name = "release",
+    scripts = [
+        "//tools/tasks:release.bash",
+        "//tools/tasks:release/notes.bash",
+        "//tools/tasks:release/prepare.bash",
+    ],
+)
+
+task_test(
+    name = "release_artifact",
+    scripts = ["//tools/tasks:release/artifact.bash"],
+)
+
+task_test(
+    name = "release_discard",
+    scripts = ["//tools/tasks:release/discard.bash"],
+)
+
+task_test(
+    name = "release_image",
+    scripts = ["//tools/tasks:release/image.bash"],
+)
+
+task_test(
+    name = "release_notes",
+    scripts = ["//tools/tasks:release/notes.bash"],
+)
+
+task_test(
+    name = "release_prepare",
+    scripts = [
+        "//tools/tasks:release/notes.bash",
+        "//tools/tasks:release/prepare.bash",
+    ],
+)
+
+task_test(
+    name = "release_publish",
+    scripts = ["//tools/tasks:release/publish.bash"],
+)
+
+task_test(
     name = "bazel_deps",
-    size = "small",
-    srcs = ["bazel_deps.bats"],
-    args = ["--print-output-on-failure"],
-    data = HELPERS + [
+    data = [
         "//tools/mise-plugins/bazel-deps:plugin",
         "@luajit//:bin/luajit",
     ],
-    env = JQ_ENV | {"LUAJIT": "$(rootpath @luajit//:bin/luajit)"},
+    env = {"LUAJIT": "$(rootpath @luajit//:bin/luajit)"},
 )
 
 # The nutest suite of the lint:idea functions, on copies of its declared files.
