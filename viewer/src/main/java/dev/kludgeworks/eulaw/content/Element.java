@@ -158,4 +158,7 @@ public record Element(
     }
     return false;
   }
+
+  /** A constant of the spike on the cache of a pull request. */
+  public static final int SPIKE = 1;
 }
