@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   # not on main: a second merge would cancel the first one's save of the disk cache
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
@@ -18,6 +18,7 @@ jobs:
   # The checks, and every test that needs no Docker. The build runs the linters SpotBugs and PMD.
   # It runs beside integration, from the start.
   fast-checks:
+    name: Check and test without Docker
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -31,7 +32,8 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
@@ -43,21 +45,22 @@ jobs:
           disk-cache: tests
           cache-save: ${{ github.event_name != 'pull_request' }}
 
-      - env:
+      - name: Run the checks
+        env:
           PINACT_GITHUB_TOKEN: ${{ github.token }}
         run: mise run check
       # Bazel rewrites a stale MODULE.bazel.lock on any module command: this fails if it is stale
-      - name: Lock file is up to date
+      - name: Check that the Bazel lock file is up to date
         run: bazel mod graph --lockfile_mode=error > /dev/null
-      - name: Dependency exemptions check
+      - name: Check the exemptions from advisories
         if: github.event_name == 'pull_request'
         run: mise run lint:deps -- --exemptions-only
-      - name: Dependency vulnerability check
+      - name: Scan for advisories
         if: github.event_name != 'pull_request'
         run: mise run lint:deps
       # the build's checks too: Error Prone and NullAway in the compile, and Refaster, PMD and
       # SpotBugs beside it
-      - name: Build and test, without Docker
+      - name: Build, and test without Docker
         run: bazel test //... --test_tag_filters=-requires-docker
 
       - name: Save the disk cache
@@ -69,7 +72,7 @@ jobs:
   # Main's disk caches from before this commit's. A job of its own, without a checkout: the jobs
   # that run a pull request's code never hold actions: write.
   old-disk-caches:
-    name: Delete the older disk caches
+    name: Delete old disk caches
     needs: [fast-checks, integration]
     # Also when one of the two fails: the other one's older caches go
     if: github.event_name == 'push' && !cancelled()
@@ -78,7 +81,8 @@ jobs:
     permissions:
       actions: write
     steps:
-      - env:
+      - name: Delete the caches from before this commit's
+        env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TESTS: ${{ needs.fast-checks.outputs.disk-cache-key }}
@@ -100,6 +104,7 @@ jobs:
 
   # The tests that start Postgres and Valkey in Docker (Testcontainers), and the app's JAR.
   integration:
+    name: Test with Docker
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
@@ -113,7 +118,8 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
@@ -126,9 +132,10 @@ jobs:
           # fast-checks saves these caches: one job saves them, so the two don't race
           cache-save: false
 
-      - name: Test, with Docker
+      - name: Test with Docker
         run: bazel test //... --test_tag_filters=requires-docker --build_tests_only
-      - run: bazel build //viewer:jar
+      - name: Build the JAR
+        run: bazel build //viewer:jar
       - name: Save the disk cache
         if: github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
         uses: ./.github/actions/save-disk-cache
@@ -138,7 +145,7 @@ jobs:
   # It compares the pull request with its base and fails only on an advisory that the pull request
   # introduces. The CI of main and the daily scan check the whole tree.
   advisories:
-    name: Advisories this pull request introduces
+    name: Check for new advisories
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -150,7 +157,8 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
@@ -209,7 +217,8 @@ jobs:
 
   # The one check that main's ruleset requires: every job that judges the change passed. always(),
   # because GitHub counts a required check that is skipped as passed. old-disk-caches is not in
-  # needs: it only cleans up after the run, and does not judge the change.
+  # needs: it only cleans up after the run, and does not judge the change. No name: the ruleset knows
+  # the check by the job's id.
   ci:
     if: always()
     needs: [fast-checks, integration, advisories]
@@ -217,7 +226,7 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Every job passed
+      - name: Check that every job passed
         env:
           EVENT: ${{ github.event_name }}
           NEEDS: ${{ toJSON(needs) }}

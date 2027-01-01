@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-name: Rulesets
+name: Apply rulesets
 
 # Makes the repository's rulesets on GitHub those of .github/rulesets (mise run github:apply-rulesets). A
 # ruleset changes as every file does: in a pull request, where hk checks it against GitHub's schema
@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths:
       - '.github/rulesets/**'
-      - '.github/workflows/rulesets.yml'
+      - '.github/workflows/apply-rulesets.yml'
       - 'tools/tasks/github/apply-rulesets.*'
   workflow_dispatch:
 
@@ -18,11 +18,12 @@ permissions: {}
 
 # One run at a time, each to its end: a run that is cancelled could leave some rulesets applied
 concurrency:
-  group: rulesets
+  group: apply-rulesets
   cancel-in-progress: false
 
 jobs:
   apply:
+    name: Apply the rulesets
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -36,7 +37,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
@@ -44,7 +46,7 @@ jobs:
           install: false
           cache: false
 
-      - name: Mint Kludgeodian token to administer the repository's rulesets
+      - name: Mint a kludgeodian token to change the rulesets
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
@@ -54,7 +56,8 @@ jobs:
           # Omit owner and repositories to scope the token to this repository.
           permission-administration: write
 
-      - env:
+      - name: Apply the rulesets
+        env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"

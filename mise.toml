@@ -79,7 +79,7 @@ nushell = "0.118.0"
 # A CI runner needs no git hooks: hk's pre-push check would refuse the unsigned commits of an upgrade job.
 postinstall = "[ -n \"${CI:-}\" ] || hk install --mise"
 
-# Upgrade pull requests: .github/workflows/mise-upgrade.yml runs these groups with jdx/mise-action/upgrade.
+# Upgrade pull requests: .github/workflows/upgrade-dependencies.yml runs these groups with jdx/mise-action/upgrade.
 # Every group waits 3 days after a release (minimum_release_age).
 [upgrade_prs]
 commit_message = "chore(deps): {{ summary }}"

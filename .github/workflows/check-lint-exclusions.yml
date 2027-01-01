@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT
+name: Check lint exclusions
+
+# An exclusion of PMD or SpotBugs that hides nothing only hides the next finding.
+on:
+  schedule:
+    - cron: '27 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-lint-exclusions
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check that each exclusion hides a finding
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Read the mise version
+        id: mise-version
+        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
+
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          version: ${{ steps.mise-version.outputs.version }}
+
+      - uses: ./.github/actions/bazel
+        with:
+          disk-cache: tests
+          cache-save: "false"
+
+      - name: Count what each exclusion hides
+        run: mise run lint:exclusions

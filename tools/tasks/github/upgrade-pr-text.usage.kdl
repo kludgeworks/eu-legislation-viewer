@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 long_about """
-    Change mise's text on its open upgrade pull requests. The mise upgrade workflow runs it.
+    Change mise's text on its open upgrade pull requests. The Upgrade dependencies workflow runs it.
 
     It:
 
