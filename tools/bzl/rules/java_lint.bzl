@@ -46,9 +46,13 @@ def _spotbugs(ctx, name, java):
     args.add_all(["-textui", "-effort:default", "-exclude", ctx.file._spotbugs_exclude])
     args.add_joined("-pluginList", ctx.files._spotbugs_plugins, join_with = ":")
     listed = ctx.actions.declare_file(name + ".spotbugs-classpath")
+
+    # Of the dependencies only the interfaces, so that a change inside a method does not analyse again
+    # all that depends on it. PMD needs the full jars: the interface jars do not show that a class is a
+    # record, and PMD then fails on a record pattern.
     classpath = ctx.actions.args()
     classpath.set_param_file_format("multiline")
-    classpath.add_all(java.transitive_runtime_jars)
+    classpath.add_all(java.transitive_compile_time_jars)
     ctx.actions.write(listed, classpath)
     args.add("-auxclasspathFromFile", listed)
     args.add_all(_own_jars(java))
@@ -58,7 +62,7 @@ def _spotbugs(ctx, name, java):
         arguments = [ctx.executable._spotbugs.path, args],
         inputs = depset(
             _own_jars(java) + [listed, ctx.file._spotbugs_exclude] + ctx.files._spotbugs_plugins,
-            transitive = [java.transitive_runtime_jars],
+            transitive = [java.transitive_compile_time_jars],
         ),
         tools = [ctx.attr._spotbugs[DefaultInfo].files_to_run],
         outputs = [report],
