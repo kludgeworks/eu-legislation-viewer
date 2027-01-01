@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison;
 
+// A later push of the spike on the cache
 import static dev.kludgeworks.eulaw.content.AttributeName.COLSPAN;
 import static dev.kludgeworks.eulaw.content.AttributeName.ROWSPAN;
 import static dev.kludgeworks.eulaw.content.ElementName.ROW_GROUP;
