@@ -120,10 +120,10 @@ jobs:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: mise run --no-deps github:upgrade-pr-text --repo "$GITHUB_REPOSITORY"
       - name: Show the result of the redo
-        if: always() && github.event_name == 'issue_comment' && steps.sign-token.outcome == 'success'
+        if: always() && github.event_name == 'issue_comment' && (steps.sign-token.outcome == 'success' || steps.react-token.outcome == 'success')
         continue-on-error: true
         env:
-          GH_TOKEN: ${{ steps.sign-token.outputs.token }}
+          GH_TOKEN: ${{ steps.sign-token.outputs.token || steps.react-token.outputs.token }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
           COMMENT_ID: ${{ github.event.comment.id }}
           REACTION: ${{ job.status == 'success' && '+1' || '-1' }}
