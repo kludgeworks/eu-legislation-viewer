@@ -362,8 +362,8 @@ java_binary(
     deps = [":package_info"],
 )
 
-# Saxon's command line. The names of an XML schema are Java constants, which this stylesheet writes, for
-# example //viewer:legal_text_names.
+# Saxon's command line. With the stylesheet :schema_names it writes the names of an XML schema as Java
+# enums, for example //viewer:legal_text_names.
 java_binary(
     name = "saxon",
     main_class = "net.sf.saxon.Transform",

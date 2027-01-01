@@ -2,10 +2,12 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!--
   Writes the names of an XML schema as Java enums, so that code cannot use a name that the schema does
-  not have. The source document is the schema. The results are three files, beside the principal output:
+  not have. The source document is the schema. The results are five files:
 
   - ElementName: the names of the elements;
-  - AttributeName: the names of the attributes;
+  - AttributeName: the names of the attributes whose value is any other text;
+  - ChoiceName: the names of the attributes whose value is one of an enumeration;
+  - FlagName: the names of the attributes whose value is a boolean;
   - AttributeValues: the values of the enumerations, with an enum for each simple type.
 
   A constant is the name in capitals: footnoteRef is FOOTNOTE_REF. Its Javadoc is the documentation of
