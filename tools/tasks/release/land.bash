@@ -63,6 +63,12 @@ main() {
 	[[ "$prepared" = "$tree" ]] ||
 		die "the staged tree is not the one release:prepare wrote" staged "$prepared" prepared "$tree"
 
+	if git diff --cached --quiet "$base"; then
+		info "Nothing to commit: the release is the base" commit "$base"
+		emit commit "$base"
+		return 0
+	fi
+
 	commit=$(commit_on_main "$repo" "$base" "chore(release): prepare $tag") ||
 		die "could not commit the release to main: main may have moved since the release began" base "$base"
 	[[ -n "$commit" ]] || die "GitHub returned no commit for the release"

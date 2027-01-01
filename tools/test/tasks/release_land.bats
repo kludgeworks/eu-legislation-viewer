@@ -63,6 +63,18 @@ decoded() {
 	[ "$(cat "$BATS_TEST_TMPDIR/output")" = "commit=1111111111111111111111111111111111111111" ]
 }
 
+@test "commits nothing, and writes the base as the release's commit, when nothing is staged" {
+	git -C "$repo" mv viewer/src/main/resources/db/migration/ingest/V2026_11_0_001__ingest_job.sql \
+		viewer/src/main/resources/db/migration/ingest/NEXT_001__ingest_job.sql
+	usage_tree=$(git -C "$repo" write-tree)
+
+	usage_output="$BATS_TEST_TMPDIR/output" run main
+
+	[ "$status" -eq 0 ]
+	[ "$(cat "$BATS_TEST_TMPDIR/output")" = "commit=$base" ]
+	[ ! -f "$BATS_TEST_TMPDIR/gh.calls" ]
+}
+
 @test "does not commit a tree that is not the one release:prepare wrote" {
 	write README.md "not prepared\n"
 	git -C "$repo" add README.md
