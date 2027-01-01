@@ -100,6 +100,15 @@ jobs:
             # GitHub may have evicted it since the list
             gh cache delete "$id" || echo "::warning::Could not delete cache $id"
           done
+      - name: Delete the older caches of Bazel's downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          old=$(gh cache list --ref refs/heads/main --key bazel-downloads- --sort created_at --order desc --limit 100 --json id --jq '.[1:][].id')
+          for id in $old; do
+            gh cache delete "$id" || echo "::warning::Could not delete cache $id"
+          done
 
   # The tests that start Postgres and Valkey in Docker (Testcontainers), and the app's JAR.
   integration:

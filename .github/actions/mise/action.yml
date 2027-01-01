@@ -30,3 +30,8 @@ runs:
         install: ${{ inputs.install }}
         install_args: ${{ inputs.tools }}
         cache: ${{ inputs.cache }}
+        # The lock files, and not the default, which is a hash of mise.toml: a new comment there made a
+        # new copy of 0.9 GB. Only main saves one, because a pull request can read main's, and no other
+        # pull request can read a pull request's.
+        cache_key: "mise-v2-{{platform}}-{{version}}-{{install_args_hash}}-{{cache_period}}-${{ hashFiles('mise.lock', '.mise/locks/**') }}"
+        cache_save: ${{ github.event_name != 'pull_request' }}
