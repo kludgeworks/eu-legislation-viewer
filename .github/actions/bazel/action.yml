@@ -27,7 +27,6 @@ runs:
     # valid cache. A release is cut from main, so it finds main's actions.
     # Not setup-bazel's: its key holds no source file, so a push that changes only sources saves
     # nothing. With the commit in the key, CI saves one on every push to main.
-    # Before setup-bazel: GitHub evicts by last access, so the cache of the downloads outlives an old one.
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       id: tests
       with:
@@ -69,8 +68,7 @@ runs:
     - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
         bazelisk-cache: true
-        # It restores the cache of an older MODULE.bazel and saves it again with the new downloads, so
-        # that cache only grows
+        # setup-bazel's only grows: it adds the new downloads to the old ones
         repository-cache: false
         cache-save: ${{ inputs.cache-save }}
 
@@ -79,8 +77,7 @@ runs:
     - shell: bash
       run: echo >>~/.bazelrc
 
-    # What Bazel downloads. The job that saves it starts without an older one, so that it holds only
-    # what this commit uses. The other jobs take the newest of main until main has one for their files.
+    # No restore-keys where it is saved, so that it holds only what this commit downloads
     - if: inputs.cache-save == 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
@@ -93,7 +90,7 @@ runs:
         key: bazel-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion', 'MODULE.bazel', 'MODULE.bazel.lock', 'tools/build/*.json', 'viewer/pnpm-lock.yaml') }}
         restore-keys: bazel-downloads-${{ runner.os }}-${{ runner.arch }}-
 
-    # No repo contents cache: by default Bazel keeps each download there a second time, unpacked
+    # The repo contents cache would hold each download a second time, unpacked
     - shell: bash
       run: |
         {
