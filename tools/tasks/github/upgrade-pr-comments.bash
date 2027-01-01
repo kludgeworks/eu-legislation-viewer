@@ -10,20 +10,17 @@ ui_prefix=github:upgrade-pr-comments
 # shellcheck source=tools/lib/ui.bash
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/ui.bash"
 
-# mise matches this marker, so it stays.
 marker='<!-- mise rebase -->'
-# mise writes this note at the end of its rebase box. This repository has that workflow.
 # shellcheck disable=SC2016 # the backticks are Markdown
 suffix=' (needs the workflow `mise generate github-action --upgrade-pr` writes)'
 
-# The open pull requests from mise/upgrade* branches of the repository, one a line: number, author.
+# One line each: number, author.
 upgrade_pulls() {
 	gh api --paginate "repos/$1/pulls?state=open&per_page=100" --jq \
 		".[] | select(.head.repo.full_name == \"$1\" and (.head.ref | startswith(\"mise/upgrade\"))) | \"\(.number) \(.user.login)\""
 }
 
-# The author's comments on the pull request that have the rebase box and the note, one a line as JSON:
-# id and the body without the note.
+# One JSON line each: id, body without the note.
 noted_comments() {
 	local repo=$1 number=$2 author=$3
 	gh api --paginate "repos/$repo/issues/$number/comments?per_page=100" |

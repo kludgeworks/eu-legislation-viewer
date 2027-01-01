@@ -9,7 +9,7 @@ setup() {
 	export usage_repo=kludgeworks/viewer
 	answers="$BATS_TEST_TMPDIR/answers"
 	mkdir -p "$answers"
-	# mise's comment on its upgrade pull requests, as mise 2026.12.22 writes it.
+	# As mise 2026.12.22 writes it.
 	box='- [ ] <!-- mise rebase --> Tick to have mise redo this pull request from the latest `main`, replacing any commits pushed to its branch'
 	noted="$box"' (needs the workflow `mise generate github-action --upgrade-pr` writes)'
 	pulls 217 mise/upgrade-maven
@@ -17,7 +17,7 @@ setup() {
 	github
 }
 
-# The open pull requests, as pairs of number and head branch, all from kludgeworks/viewer by kludgebot[bot].
+# Arguments: pairs of number and head branch.
 pulls() {
 	while (($# >= 2)); do
 		jq -n --argjson n "$1" --arg ref "$2" \
@@ -26,7 +26,7 @@ pulls() {
 	done | jq -s . >"$answers/pulls.json"
 }
 
-# The comments of the pull request $1, each as id:author:body.
+# $1: pull request; then id:author:body.
 comments() {
 	local number=$1
 	shift
@@ -35,8 +35,7 @@ comments() {
 	done | jq -s . >"$answers/comments-$number.json"
 }
 
-# gh as GitHub's API answers it, with the answers in $answers. It applies --jq as gh does. Each call
-# goes to gh.calls; each comment edit to edit-<id>.
+# Fake gh: logs calls to gh.calls, edits to edit-<id>.
 github() {
 	stub gh
 	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH

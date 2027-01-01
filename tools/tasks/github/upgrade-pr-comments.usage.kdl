@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: MIT
-// upgrade-pr-comments.bash's arguments and help (mise run github:upgrade-pr-comments --help). mise
-// rewraps the help to the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
 
 long_about """
     Change mise's comments on its open upgrade pull requests. The mise upgrade workflow runs it.
