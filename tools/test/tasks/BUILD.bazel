@@ -8,6 +8,15 @@ load(":task_test.bzl", "task_test")
 # macOS: git, awk, find, grep, sed, perl, shasum, install, base64 (Bazel gives jq). Here, not
 # beside the scripts: mise takes any executable file below tools/tasks for a task.
 
+# task_test is a symbolic macro, which sees only the source files that the package declares.
+exports_files(
+    glob(["*.bats"]) + [
+        "stub.bash",
+        "test_helper.bash",
+    ],
+    visibility = ["//visibility:private"],
+)
+
 task_test(
     name = "github_apply_rulesets",
     scripts = ["//tools/tasks:github/apply-rulesets.bash"],
