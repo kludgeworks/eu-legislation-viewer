@@ -2,7 +2,7 @@
 # Opens and updates mise's upgrade pull requests as kludgebot, one per group of [upgrade_prs] in mise.toml.
 # Then it makes the commits of each open mise/upgrade* pull request again as kludgebot, so that GitHub signs them
 # (mise run github:sign-upgrade-commits).
-# A tick in mise's rebase box redoes that upgrade pull request.
+# A tick in mise's rebase box redoes that upgrade pull request, and a reaction to the comment shows the state of the redo.
 name: mise upgrade
 
 on:
@@ -72,14 +72,14 @@ jobs:
           client-id: ${{ vars.KLUDGEBOT_CLIENT_ID }}
           private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
           permission-pull-requests: write
-      - name: React to the ticked rebase box
+      - name: Show that the redo started
         if: github.event_name == 'issue_comment'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.react-token.outputs.token }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
           COMMENT_ID: ${{ github.event.comment.id }}
-        run: mise run --no-deps github:upgrade-pr-comments --repo "$GITHUB_REPOSITORY" --react "$COMMENT_ID"
+        run: mise run --no-deps github:upgrade-pr-text --repo "$GITHUB_REPOSITORY" --react "$COMMENT_ID" --reaction eyes
       - name: Link the plugins of mise deps upgrade
         run: |
           mise plugins link --force bazel-deps "$GITHUB_WORKSPACE/tools/mise-plugins/bazel-deps"
@@ -113,9 +113,18 @@ jobs:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         # --no-deps: [deps.pnpm] of mise.toml runs pnpm before every task. The task needs only the runner's gh and jq.
         run: mise run --no-deps github:sign-upgrade-commits
-      - name: Remove the needless note from mise's comments
+      - name: Correct the text of mise's pull requests
         if: always() && steps.sign-token.outcome == 'success'
         env:
           GH_TOKEN: ${{ steps.sign-token.outputs.token }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
-        run: mise run --no-deps github:upgrade-pr-comments --repo "$GITHUB_REPOSITORY"
+        run: mise run --no-deps github:upgrade-pr-text --repo "$GITHUB_REPOSITORY"
+      - name: Show the result of the redo
+        if: always() && github.event_name == 'issue_comment' && (steps.sign-token.outcome == 'success' || steps.react-token.outcome == 'success')
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.sign-token.outputs.token || steps.react-token.outputs.token }}
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+          COMMENT_ID: ${{ github.event.comment.id }}
+          REACTION: ${{ job.status == 'success' && '+1' || '-1' }}
+        run: mise run --no-deps github:upgrade-pr-text --repo "$GITHUB_REPOSITORY" --react "$COMMENT_ID" --reaction "$REACTION"
