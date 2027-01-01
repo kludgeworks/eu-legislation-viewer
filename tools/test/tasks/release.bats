@@ -25,23 +25,18 @@ setup() {
 # is $run_state ("completed success" when it is not set). It keeps each call.
 github() {
 	printf '100\n' >"$BATS_TEST_TMPDIR/runs"
-	stub gh
-	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
-printf '%s\n' "\$*" >>"$BATS_TEST_TMPDIR/gh.calls"
-case "\$1 \$2" in
-"run list") [[ "\$*" = *databaseId,status* ]] && { cat "$BATS_TEST_TMPDIR/running" 2>/dev/null; exit 0; }
+	fake_gh <<GH
+"run list"*) [[ "\$*" = *databaseId,status* ]] && { cat "$BATS_TEST_TMPDIR/running" 2>/dev/null; exit 0; }
 	tac "$BATS_TEST_TMPDIR/runs" 2>/dev/null || tail -r "$BATS_TEST_TMPDIR/runs" ;;
-"workflow run") printf '200\n' >>"$BATS_TEST_TMPDIR/runs" ;;
-"run watch") broken=\$(cat "$BATS_TEST_TMPDIR/broken" 2>/dev/null || echo 0)
+"workflow run"*) printf '200\n' >>"$BATS_TEST_TMPDIR/runs" ;;
+"run watch"*) broken=\$(cat "$BATS_TEST_TMPDIR/broken" 2>/dev/null || echo 0)
 	if ((broken < \${watch_breaks:-0})); then
 		echo \$((broken + 1)) >"$BATS_TEST_TMPDIR/broken"
 		echo "failed to get annotations: HTTP 401: Bad credentials" >&2
 		exit 1
 	fi
 	[[ -z "\${run_fails:-}" ]] ;;
-"run view") if [[ -n "\${run_fails:-}" ]]; then echo "completed failure"; else echo "\${run_state:-completed success}"; fi ;;
-*) echo "unexpected: gh \$*" >&2; exit 1 ;;
-esac
+"run view"*) if [[ -n "\${run_fails:-}" ]]; then echo "completed failure"; else echo "\${run_state:-completed success}"; fi ;;
 GH
 }
 
@@ -101,7 +96,7 @@ GH
 }
 
 stub_dispatch_without_run() {
-	sed -i.bak 's/^"workflow run").*/"workflow run") ;;/' "$BATS_TEST_TMPDIR/bin/gh.body"
+	sed -i.bak 's/^"workflow run"\*).*/"workflow run"*) ;;/' "$BATS_TEST_TMPDIR/bin/gh.body"
 }
 
 @test "shows what the workflow would release from origin's main in a dry run, starting nothing" {

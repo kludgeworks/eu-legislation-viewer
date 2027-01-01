@@ -16,10 +16,7 @@ package=/orgs/kludgeworks/packages/container/eu-legislation-viewer
 # the image of the release (1), of each of its architectures (2, 3), of an earlier release (4),
 # and an untagged one (5). $delete_fails makes a deletion fail, as without the Admin role.
 github() {
-	stub gh
-	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
-printf '%s\n' "\$*" >>"$BATS_TEST_TMPDIR/gh.calls"
-case "\$*" in
+	fake_gh <<GH
 "api repos/kludgeworks/viewer/git/matching-refs/tags/"*)
 	for tag in \${tags:-}; do [[ "\$*" = *"tags/\$tag --jq"* ]] && echo "refs/tags/\$tag"; done; true ;;
 "api --paginate $package/versions")
@@ -30,8 +27,6 @@ case "\$*" in
 		{"id":5,"metadata":{"container":{"tags":[]}}}]' ;;
 "api -X DELETE $package/versions/"*)
 	[[ -z "\${delete_fails:-}" ]] || { echo "HTTP 403" >&2; exit 1; } ;;
-*) echo "unexpected: gh \$*" >&2; exit 1 ;;
-esac
 GH
 }
 

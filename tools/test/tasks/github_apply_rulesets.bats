@@ -17,17 +17,12 @@ setup() {
 # and nothing for a ruleset that it takes. It keeps each call, and the file a call sent, in
 # $BATS_TEST_TMPDIR. $refused is the name of a file that GitHub does not take.
 github() {
-	stub gh
-	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
-printf '%s\n' "\$*" >>"$BATS_TEST_TMPDIR/gh.calls"
-case "\$*" in
+	fake_gh <<GH
 "api --paginate repos/kludgeworks/viewer/rulesets?includes_parents=false"*)
 	[[ -z "\${list_fails:-}" ]] || { echo "HTTP 403" >&2; exit 1; }
 	printf '%s' "\${rulesets:-}" ;;
 "api -X PUT repos/kludgeworks/viewer/rulesets/"* | "api -X POST repos/kludgeworks/viewer/rulesets --input"*)
 	[[ "\$*" != *"\${refused:-no file}" ]] || { echo "HTTP 422: Invalid rule" >&2; exit 1; } ;;
-*) echo "unexpected: gh \$*" >&2; exit 1 ;;
-esac
 GH
 }
 

@@ -25,10 +25,7 @@ setup() {
 # tested tree), and the tag object's sha. It keeps what each call was sent in $BATS_TEST_TMPDIR.
 # $commit_fails makes the commit fail, as when main moved.
 github() {
-	stub gh
-	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
-printf '%s\n' "\$*" >>"$BATS_TEST_TMPDIR/gh.calls"
-case "\$*" in
+	fake_gh <<GH
 "api graphql --input -"*)
 	cat >"$BATS_TEST_TMPDIR/commit.json"
 	[[ -z "\${commit_fails:-}" ]] || { echo "Expected branch to point to $base" >&2; exit 1; }
@@ -38,8 +35,6 @@ case "\$*" in
 "api repos/kludgeworks/viewer/git/tags"*)
 	echo 2222222222222222222222222222222222222222 ;;
 "api repos/kludgeworks/viewer/git/refs"*) ;;
-*) echo "unexpected: gh \$*" >&2; exit 1 ;;
-esac
 GH
 }
 

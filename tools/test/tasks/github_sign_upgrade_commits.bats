@@ -41,19 +41,12 @@ pulls() {
 # $refused is a branch whose update GitHub refuses, $post_fails a tree that it does not take, and
 # $list_fails makes the list of pull requests fail.
 github() {
-	stub gh
-	cat >"$BATS_TEST_TMPDIR/bin/gh.body" <<GH
-dir="$BATS_TEST_TMPDIR" answers="$answers"
-printf '%s\n' "\$*" | head -1 >>"\$dir/gh.calls"
-filter=. previous=
-for arg in "\$@"; do [[ \$previous != --jq ]] || filter=\$arg; previous=\$arg; done
-answer() { jq -r "\$filter"; }
-case "\$*" in
+	fake_gh <<GH
 "api repos/kludgeworks/viewer --jq"*) echo '{"node_id": "R_viewer"}' | answer ;;
 "api --paginate repos/kludgeworks/viewer/pulls?"*)
 	[[ -z "\${list_fails:-}" ]] || { echo "HTTP 502" >&2; exit 1; }
-	answer <"\$answers/pulls.json" ;;
-"api repos/kludgeworks/viewer/compare/"*) answer <"\$answers/compare-\${2##*...}.json" ;;
+	answer <"$answers/pulls.json" ;;
+"api repos/kludgeworks/viewer/compare/"*) answer <"$answers/compare-\${2##*...}.json" ;;
 "api repos/kludgeworks/viewer/git/commits --input - "*)
 	n=\$(( \$(ls "\$dir" | grep -c '^commit-') + 1 ))
 	cat >"\$dir/commit-\$n"
@@ -62,8 +55,6 @@ case "\$*" in
 "api graphql --input - --silent")
 	request=\$(cat); echo "\$request" >>"\$dir/graphql.json"
 	[[ \$request != *"refs/heads/\${refused:-none}\""* ]] || { echo "GraphQL: Expected the ref to be at 8d2e125d" >&2; exit 1; } ;;
-*) echo "unexpected: gh \$*" >&2; exit 1 ;;
-esac
 GH
 }
 

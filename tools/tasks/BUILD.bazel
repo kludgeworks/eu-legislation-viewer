@@ -2,22 +2,12 @@
 load("@rules_python//python:defs.bzl", "py_test")
 
 # The task scripts, for their tests (tools/test/tasks)
-exports_files(
-    [
-        "github/apply-rulesets.bash",
-        "github/sign-upgrade-commits.bash",
-        "lint/db-migrations.bash",
-        "lint/deps.bash",
-        "lint/maven-sbom.jq",
-        "lint/signed.bash",
-        "release.bash",
-        "release/artifact.bash",
-        "release/discard.bash",
-        "release/image.bash",
-        "release/notes.bash",
-        "release/prepare.bash",
-        "release/publish.bash",
-    ],
+filegroup(
+    name = "scripts",
+    srcs = glob([
+        "**/*.bash",
+        "**/*.jq",
+    ]),
     visibility = ["//tools/test/tasks:__pkg__"],
 )
 
