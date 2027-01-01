@@ -75,9 +75,16 @@ class ActController {
   /** After how many seconds a reader can try again when the Publications Office did not answer. */
   private static final String RETRY_AFTER = "2";
 
-  private static final Pattern DETAIL = Pattern.compile("^(.+?)/(changes|history)/(.*)$");
+  private static final Pattern DETAIL =
+      Pattern.compile(
+          "^(.+?)/(" + ActDetailAddress.CHANGES + "|" + ActDetailAddress.HISTORY + ")/(.*)$");
 
   private static final Pattern DAY = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
+
+  /** The segments of the addresses of the pages before The act. */
+  private static final String OLD_COMPARE = "compare";
+
+  private static final String OLD_HISTORY = "history";
 
   /** How long the stream of a page that waits for its texts lasts. */
   private static final Duration LASTS = Duration.ofMinutes(10);
@@ -119,12 +126,12 @@ class ActController {
    * accepts server-sent events and not HTML gets {@link #preparation}.
    */
   @GetMapping(
-      path = "/eli/**",
+      path = ActAddress.PATHS,
       produces = {MediaType.TEXT_HTML_VALUE, MediaType.ALL_VALUE})
   CompletableFuture<ResponseEntity<ComposeHtml>> act(
       HttpServletRequest request,
-      @RequestParam(name = "with", required = false) @Nullable String with,
-      @RequestParam(name = "changes", required = false) @Nullable String changes,
+      @RequestParam(name = ActAddress.WITH, required = false) @Nullable String with,
+      @RequestParam(name = ActAddress.CHANGES, required = false) @Nullable String changes,
       Frame frame) {
     var path = ServletRequestPathUtils.getParsedRequestPath(request).pathWithinApplication();
     if (isGone(path.value())) {
@@ -139,22 +146,23 @@ class ActController {
     var address = parsed.orElseThrow();
     ActDetailAddress detail;
     try {
-      var amendment = request.getParameter("amendment");
+      var amendment = request.getParameter(ActDetailAddress.AMENDMENT);
       if (fragment) {
         var key = UriUtils.decode(detailPath.group(3), StandardCharsets.UTF_8);
         if (key.isEmpty()) {
           return CompletableFuture.completedFuture(noPage(frame));
         }
         detail =
-            "changes".equals(detailPath.group(2))
+            ActDetailAddress.CHANGES.equals(detailPath.group(2))
                 ? detailAddress(address, key, null, amendment)
-                : detailAddress(address, request.getParameter("change"), key, amendment);
+                : detailAddress(
+                    address, request.getParameter(ActDetailAddress.CHANGE), key, amendment);
       } else {
         detail =
             detailAddress(
                 address,
-                request.getParameter("change"),
-                request.getParameter("history"),
+                request.getParameter(ActDetailAddress.CHANGE),
+                request.getParameter(ActDetailAddress.HISTORY),
                 amendment);
       }
     } catch (IllegalArgumentException e) {
@@ -202,11 +210,11 @@ class ActController {
    * ELI, or if the act has no version in its language. Answers 503 if the Publications Office did
    * not answer in time.
    */
-  @GetMapping(path = "/eli/**", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  @GetMapping(path = ActAddress.PATHS, produces = MediaType.TEXT_EVENT_STREAM_VALUE)
   SseEmitter preparation(
       HttpServletRequest request,
-      @RequestParam(name = "with", required = false) @Nullable String with,
-      @RequestParam(name = "changes", required = false) @Nullable String changes,
+      @RequestParam(name = ActAddress.WITH, required = false) @Nullable String with,
+      @RequestParam(name = ActAddress.CHANGES, required = false) @Nullable String changes,
       Frame frame) {
     var address = addressOf(request, with, changes);
     var act = found(address);
@@ -219,11 +227,11 @@ class ActController {
    * trying again may help, and sends the reader back to the page with 303. Answers 404 as {@link
    * #preparation} does.
    */
-  @PostMapping(path = "/eli/**")
+  @PostMapping(path = ActAddress.PATHS)
   ResponseEntity<Void> retry(
       HttpServletRequest request,
-      @RequestParam(name = "with", required = false) @Nullable String with,
-      @RequestParam(name = "changes", required = false) @Nullable String changes) {
+      @RequestParam(name = ActAddress.WITH, required = false) @Nullable String with,
+      @RequestParam(name = ActAddress.CHANGES, required = false) @Nullable String changes) {
     var address = addressOf(request, with, changes);
     var act = found(address);
     var language = address.language();
@@ -460,11 +468,11 @@ class ActController {
     return IntStream.range(0, segments.size())
             .anyMatch(index ->
                 DAY.matcher(segments.get(index)).matches()
-                    && (index == 0 || !"corrigendum".equals(segments.get(index - 1))))
-        || segments.contains("compare")
-        || "history".equals(last)
+                    && (index == 0 || !ActAddress.CORRIGENDUM.equals(segments.get(index - 1))))
+        || segments.contains(OLD_COMPARE)
+        || OLD_HISTORY.equals(last)
         || (segments.size() > 1
-            && "history".equals(segments.get(segments.size() - 2))
+            && OLD_HISTORY.equals(segments.get(segments.size() - 2))
             && isAmendingAct(last));
   }
 

@@ -31,12 +31,15 @@ private fun Char.isSchemeCharacter(): Boolean =
     isAsciiLetter() ||
         this in '0'..'9' || this == '+' || this == '-' || this == '.'
 
+/** The attributes of HTML that hold an address. */
+private val ADDRESSES = setOf("href", "src")
+
 /** Writes the attribute [name] with [value]; an `href` or a `src` only with a permitted address. */
 internal fun AttrsScope<*>.address(
     name: String,
     value: String,
 ) {
-    if (name != "href" && name != "src") {
+    if (name !in ADDRESSES) {
         attr(name, value)
     } else {
         legalAddress(value).ifEmpty { null }?.let { attr(name, it) }

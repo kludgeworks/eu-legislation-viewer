@@ -50,7 +50,7 @@ public fun LegalTextWithChanges(
     element: Element,
     images: ImageBinding?,
     deletedImages: ImageBinding?,
-    historyTag: ((String) -> (@Composable () -> Unit)?)? = null,
+    historyTag: ((Provision) -> (@Composable () -> Unit)?)? = null,
     changeSign: @Composable (Int) -> Unit,
 ) {
     CompositionLocalProvider(

@@ -33,8 +33,9 @@ public fun withChangesHtml(
     images: ImageBindings,
     history: Set<String>,
 ): String {
-    val historyTag: (String) -> (@Composable () -> Unit)? = { eId ->
-        if (eId in history) {
+    val historyTag: (Provision) -> (@Composable () -> Unit)? = { provision ->
+        val eId = (provision as? Provision.Live)?.eId
+        if (eId != null && eId in history) {
             { Button({ classes("history") }) { Text(eId) } }
         } else {
             null

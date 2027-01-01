@@ -39,12 +39,24 @@ public record ActAddress(
     Eli eli, Language language, Text text, @Nullable ActIdentifier with, boolean changesHidden) {
 
   private static final String ROOT = "eli";
+
+  /** The pattern of the path of every address. */
+  public static final String PATHS = "/" + ROOT + "/**";
+
   private static final String ADOPTED = "adopted";
   private static final String AFTER = "after";
-  private static final String WITH = "with";
-  private static final String CHANGES = "changes";
-  private static final String HIDDEN = "hidden";
-  private static final String CORRIGENDUM = "corrigendum";
+
+  /** The parameter with the amending act that the text is compared with. */
+  public static final String WITH = "with";
+
+  /** The parameter that shows the text without the changes, and its one value. */
+  public static final String CHANGES = "changes";
+
+  public static final String HIDDEN = "hidden";
+
+  /** The segment of an ELI before the day of a corrigendum. */
+  public static final String CORRIGENDUM = "corrigendum";
+
   private static final Pattern DAY = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
 
   /** The text of an act that a page shows. */

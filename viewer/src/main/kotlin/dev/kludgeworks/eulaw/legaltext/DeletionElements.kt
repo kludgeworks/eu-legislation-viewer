@@ -3,7 +3,6 @@ package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import dev.kludgeworks.eulaw.content.AttributeName
 import dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT
 import dev.kludgeworks.eulaw.content.AttributeName.E_ID
 import dev.kludgeworks.eulaw.content.AttributeName.V
@@ -34,9 +33,10 @@ internal fun KeptDeletion(element: Element) {
                 attr("data-deleted", occurrences.joinToString(" ") { it.attribute(E_ID).orEmpty() })
             }
         }) {
-            CompositionLocalProvider(LocalHistoryTag provides historyTag?.let { { _: String -> null } }) {
+            CompositionLocalProvider(LocalHistoryTag provides historyTag?.let { { _: Provision -> null } }) {
                 occurrences.forEach { occurrence ->
-                    historyTag?.invoke("deleted/${occurrence.attribute(AttributeName.E_ID)}")?.let { control ->
+                    val deleted = occurrence.attribute(E_ID)?.let { Provision.Deleted(it) }
+                    deleted?.let { historyTag?.invoke(it) }?.let { control ->
                         Span({ classes("deleted-provision") }) {
                             control()
                             Span({ classes("deleted-name") }) { Text(name(occurrence)) }

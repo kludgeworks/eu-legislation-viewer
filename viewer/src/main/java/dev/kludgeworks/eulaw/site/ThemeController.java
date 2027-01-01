@@ -32,6 +32,11 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @Controller
 class ThemeController {
+  /** The header that says how a browser makes a request, and its value for a navigation. */
+  private static final String FETCH_MODE = "Sec-Fetch-Mode";
+
+  private static final String NAVIGATION = "navigate";
+
   /** The longest time that browsers keep a cookie: 400 days, as RFC 6265bis sets. */
   private static final Duration KEPT = Duration.ofDays(400);
 
@@ -47,7 +52,7 @@ class ThemeController {
   ResponseEntity<Void> choose(
       @RequestParam String set,
       @RequestParam String back,
-      @RequestHeader(name = "Sec-Fetch-Mode", required = false) @Nullable String mode,
+      @RequestHeader(name = FETCH_MODE, required = false) @Nullable String mode,
       HttpServletRequest request) {
     var theme =
         Theme.ofCode(set).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST));
@@ -59,7 +64,7 @@ class ThemeController {
             .secure(request.isSecure())
             .sameSite("Lax")
             .build();
-    if (mode != null && !"navigate".equals(mode)) {
+    if (mode != null && !NAVIGATION.equals(mode)) {
       return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie.toString()).build();
     }
     return ResponseEntity.status(HttpStatus.SEE_OTHER)

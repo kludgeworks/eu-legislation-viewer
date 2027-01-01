@@ -12,7 +12,6 @@ import dev.kludgeworks.eulaw.site.Requests;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
-import java.util.Locale;
 import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.CacheControl;
@@ -50,8 +49,8 @@ class ImageController {
   ResponseEntity<byte[]> image(
       @PathVariable TextId id,
       @PathVariable String file,
-      @RequestParam(defaultValue = "preview") String variant,
-      @RequestParam(required = false) @Nullable String v,
+      @RequestParam(name = ImageUrls.VARIANT, required = false) @Nullable String variant,
+      @RequestParam(name = ImageUrls.VERSION, required = false) @Nullable String v,
       HttpServletRequest request,
       HttpServletResponse response) {
     if (file.isEmpty()
@@ -98,12 +97,10 @@ class ImageController {
     return ResponseEntity.status(status).cacheControl(NO_STORE).build();
   }
 
-  private static Images.Variant parseVariant(String variant) {
-    return switch (variant.toLowerCase(Locale.ROOT)) {
-      case "preview" -> Images.Variant.PREVIEW;
-      case "original" -> Images.Variant.ORIGINAL;
-      default -> throw Requests.notFound();
-    };
+  private static Images.Variant parseVariant(@Nullable String variant) {
+    return variant == null || variant.isEmpty()
+        ? Images.Variant.PREVIEW
+        : Images.Variant.of(variant).orElseThrow(Requests::notFound);
   }
 
   private static String etag(String recipe, String sourceSha256) {

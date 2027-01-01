@@ -11,6 +11,7 @@ import dev.kludgeworks.eulaw.catalogue.ProvisionId
 import dev.kludgeworks.eulaw.comparison.ActPage
 import dev.kludgeworks.eulaw.comparison.DifferenceId
 import dev.kludgeworks.eulaw.legaltext.ImageBinding
+import dev.kludgeworks.eulaw.legaltext.Provision
 import dev.kludgeworks.eulaw.site.Frame
 import dev.kludgeworks.eulaw.site.Swap
 import dev.kludgeworks.eulaw.site.hxGet
@@ -33,7 +34,7 @@ public data class ActDetailAddress(
 ) {
     internal val slot: String
         get() {
-            val kind = if (difference == null) "history" else "wording"
+            val kind = if (difference == null) HISTORY else WORDING
             val path = difference?.path() ?: requireNotNull(provision).path()
             val key = Base64.getUrlEncoder().withoutPadding().encodeToString(path.toByteArray(UTF_8))
             return "$kind-$key"
@@ -50,9 +51,9 @@ public data class ActDetailAddress(
     internal fun fragment(): String {
         val history = provision
         val path = history?.path() ?: requireNotNull(difference).path()
-        val kind = if (history == null) "changes" else "history"
+        val kind = if (history == null) CHANGES else HISTORY
         val encoded = path.split("/").joinToString("/") { encode(it) }
-        val with = page.with()?.let { "?with=${encode(it.celex())}" }.orEmpty()
+        val with = page.with()?.let { "?${ActAddress.WITH}=${encode(it.celex())}" }.orEmpty()
         return "${page.path()}/$kind/$encoded$with" +
             parameters(if (with.isEmpty()) "?" else "&", includeDetail = false)
     }
@@ -63,12 +64,28 @@ public data class ActDetailAddress(
     ): String {
         val parts =
             buildList {
-                difference?.takeIf { includeDetail || provision != null }?.let { add("change=${encode(it.path())}") }
-                if (includeDetail) provision?.let { add("history=${encode(it.path())}") }
-                amendment?.let { add("amendment=${encode(it.celex())}") }
-                if (!includeDetail && page.changesHidden()) add("changes=hidden")
+                difference?.takeIf { includeDetail || provision != null }?.let { add("$CHANGE=${encode(it.path())}") }
+                if (includeDetail) provision?.let { add("$HISTORY=${encode(it.path())}") }
+                amendment?.let { add("$AMENDMENT=${encode(it.celex())}") }
+                if (!includeDetail && page.changesHidden()) add("${ActAddress.CHANGES}=${ActAddress.HIDDEN}")
             }
         return if (parts.isEmpty()) "" else parts.joinToString("&", prefix = start)
+    }
+
+    public companion object {
+        /** The segment before a difference in the path of a fragment. */
+        public const val CHANGES: String = "changes"
+
+        /** The parameter with a difference. */
+        public const val CHANGE: String = "change"
+
+        /** The segment before a provision in the path of a fragment, and the parameter with one. */
+        public const val HISTORY: String = "history"
+
+        /** The parameter with the amending act that a history opens at. */
+        public const val AMENDMENT: String = "amendment"
+
+        private const val WORDING = "wording"
     }
 }
 
@@ -140,3 +157,11 @@ internal fun AttrsScope<*>.opens(address: ActDetailAddress) {
     hxTarget("#${address.slot}")
     hxSwap(Swap.InnerHtml)
 }
+
+/** Returns the identity of [provision], which the legal text asks a control for. */
+internal fun identity(provision: Provision): ProvisionId =
+    when (provision) {
+        is Provision.Title -> ProvisionId.Title()
+        is Provision.Live -> ProvisionId.Occurrence(provision.eId)
+        is Provision.Deleted -> ProvisionId.Deleted(provision.eId)
+    }
