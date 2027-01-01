@@ -6,6 +6,7 @@ on:
     branches:
       - main
     paths:
+      - '.github/actions/mise/**'
       - '.github/workflows/scan-for-advisories.yml'
       - '.mise/locks/**'
       - 'mise.lock'
@@ -48,15 +49,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Read the mise version
-        id: mise-version
-        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
-
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: ./.github/actions/mise
         with:
-          version: ${{ steps.mise-version.outputs.version }}
-          install_args: osv-scanner taplo
-          cache_key_prefix: mise-scan
+          tools: osv-scanner taplo
 
       - name: Write the SBOMs of the Maven locks
         run: |
