@@ -11,13 +11,19 @@ runs:
   using: composite
   steps:
     # The entries this job did not use, so that the cache does not grow with every save. The other
-    # job's go too: that job saves them.
+    # job's go too: that job saves them. A pull request saves only what main's caches do not have.
     - shell: bash
+      id: prune
       run: |
         du -sh ~/.cache/bazel-disk
         find ~/.cache/bazel-disk -type f ! -newer "$RUNNER_TEMP/bazel-disk-marker" -delete
+        if [ -f "$RUNNER_TEMP/bazel-disk-of-main" ]; then
+          (cd ~/.cache/bazel-disk && xargs -d '\n' rm -f < "$RUNNER_TEMP/bazel-disk-of-main")
+        fi
         du -sh ~/.cache/bazel-disk
-    - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        echo "entries=$(find ~/.cache/bazel-disk -type f | wc -l)" >> "$GITHUB_OUTPUT"
+    - if: steps.prune.outputs.entries != '0'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/bazel-disk
         key: ${{ inputs.key }}
