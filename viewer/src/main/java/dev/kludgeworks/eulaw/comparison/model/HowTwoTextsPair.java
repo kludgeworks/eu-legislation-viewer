@@ -1,10 +1,29 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
+import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
+import static dev.kludgeworks.eulaw.content.AttributeName.TAG_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.V;
+import static dev.kludgeworks.eulaw.content.ElementName.CAPTION;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementName.LIST;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
+import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementName.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementName.T;
+import static dev.kludgeworks.eulaw.content.ElementName.TABLE;
+import static dev.kludgeworks.eulaw.content.ElementName.TAG;
+import static dev.kludgeworks.eulaw.content.ElementName.TD;
+import static dev.kludgeworks.eulaw.content.ElementName.TR;
+
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.TwoElements;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Modification;
+import dev.kludgeworks.eulaw.content.Name;
 import dev.kludgeworks.eulaw.rules.Rule;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,8 +44,6 @@ import org.jspecify.annotations.Nullable;
  * rules of {@link MovedOccurrence}.
  */
 final class HowTwoTextsPair {
-  private static final Set<String> TITLES = Set.of("num", "heading", "subheading");
-
   private HowTwoTextsPair() {}
 
   /** Two occurrences that are one occurrence. */
@@ -227,7 +244,7 @@ final class HowTwoTextsPair {
    * @param words how often each word occurs in what it says
    */
   @ValueObject
-  record ReadBlock(String name, Map<String, Integer> words) {
+  record ReadBlock(Name name, Map<String, Integer> words) {
     ReadBlock {
       words = Map.copyOf(words);
     }
@@ -279,17 +296,8 @@ final class HowTwoTextsPair {
      * are a table and what is in it: its caption, its rows and groups of rows, its cells, and the
      * lists, occurrences and footnotes in a cell.
      */
-    private static final Set<String> PIECES =
-        Set.of(
-            "table",
-            "caption",
-            "rowGroup",
-            "tr",
-            "td",
-            "list",
-            "occurrence",
-            "footnotes",
-            "footnote");
+    private static final Set<ElementName> PIECES =
+        Set.of(TABLE, CAPTION, ROW_GROUP, TR, TD, LIST, OCCURRENCE, FOOTNOTES, FOOTNOTE);
 
     @Override
     public Boolean answer() {
@@ -304,8 +312,8 @@ final class HowTwoTextsPair {
    */
   static MovedOccurrence.Words words(
       Occurrence earlier, Occurrence later, Function<String, Map<String, Integer>> counted) {
-    var was = said(earlier, Set.of("num"));
-    var is = said(later, Set.of("num"));
+    var was = said(earlier, Set.of(NUM));
+    var is = said(later, Set.of(NUM));
     return new MovedOccurrence.Words(
         was.equals(is), Likeness.of(counted.apply(was), counted.apply(is)));
   }
@@ -358,12 +366,12 @@ final class HowTwoTextsPair {
   private static Set<Renumbering> renumberings(Occurrence occurrence) {
     var found = new HashSet<Renumbering>();
     for (var child : occurrence.element().children()) {
-      if (Element.TAG.equals(child.name())) {
+      if (child.name() == TAG) {
         add(child, found);
       }
     }
     for (var block : occurrence.blocks()) {
-      if (Element.NUMBER.equals(block.name())) {
+      if (block.name() == NUM) {
         renumberings(block, found);
       }
     }
@@ -380,8 +388,8 @@ final class HowTwoTextsPair {
   }
 
   private static void add(Element element, Set<Renumbering> found) {
-    if (Modification.RENUMBERED.word().equals(element.attribute("modification"))) {
-      found.add(new Renumbering(element.attribute("amendingAct"), element.attribute("tagId")));
+    if (Modification.RENUMBERED.word().equals(element.attribute(MODIFICATION))) {
+      found.add(new Renumbering(element.attribute(AMENDING_ACT), element.attribute(TAG_ID)));
     }
   }
 
@@ -390,14 +398,14 @@ final class HowTwoTextsPair {
    * case. A renumbering changes the num, so two occurrences are alike by the rest.
    */
   static String substantive(Occurrence occurrence) {
-    return said(occurrence, TITLES);
+    return said(occurrence, Element.TITLES);
   }
 
   /**
    * Returns what {@code occurrence} says in its own blocks, without the blocks named {@code
    * without}, in lower case.
    */
-  private static String said(Occurrence occurrence, Set<String> without) {
+  private static String said(Occurrence occurrence, Set<ElementName> without) {
     var said = new StringBuilder();
     for (var block : occurrence.blocks()) {
       if (!without.contains(block.name())) {
@@ -408,8 +416,8 @@ final class HowTwoTextsPair {
   }
 
   private static void said(Element element, StringBuilder said) {
-    if (Element.TEXT_RUN.equals(element.name())) {
-      var value = element.attribute("v");
+    if (element.name() == T) {
+      var value = element.attribute(V);
       if (value != null && !value.isBlank()) {
         said.append(said.isEmpty() ? "" : " ").append(value);
       }

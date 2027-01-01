@@ -1,11 +1,23 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.HREF;
+import static dev.kludgeworks.eulaw.content.ElementName.FIGURE;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE_REF;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
+import static dev.kludgeworks.eulaw.content.ElementName.TABLE;
+
 import dev.kludgeworks.eulaw.comparison.Difference.Table;
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.FigureComparison;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Read;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -37,18 +49,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 final class Edits {
-  static final String INSERTED = "diff:ins";
-  static final String DELETED = "diff:del";
-
-  /**
-   * The attribute of a footnote, or of a reference to a footnote, that only one of the two texts
-   * has. Its value is "ins" or "del". The marker of a footnote and a reference to a footnote are
-   * not words, so no edit is around them. With the attribute, a page can show them only with the
-   * text that has them.
-   */
-  static final String ONLY = "diff";
-
-  /** The value of {@link #ONLY} for what only the later text has. */
+  /** The value of {@link MarkAttribute#ONLY} for what only the later text has. */
   static final String ONLY_INSERTED = "ins";
 
   private final Wording wording;
@@ -108,7 +109,7 @@ final class Edits {
     for (int a = 0; a <= after.size(); a++) {
       for (var _ : deletes.getOrDefault(a, List.of())) {
         var was = before.get(b++);
-        if (Element.TABLE.equals(was.name())) {
+        if (was.name() == TABLE) {
           var diffed = editor.deleted(earlierTable++, laterTable, was);
           blocks.delete(a, diffed.edited(), b - 1);
           tables.add(diffed.table());
@@ -123,7 +124,7 @@ final class Edits {
       var ch = changes.get(a);
       var ins = inserts.get(a);
       if (ins != null) {
-        if (Element.TABLE.equals(is.name())) {
+        if (is.name() == TABLE) {
           var diffed = editor.inserted(laterTable++, is);
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
@@ -132,7 +133,7 @@ final class Edits {
         }
       } else if (ch != null) {
         var was = before.get(b++);
-        if (Element.TABLE.equals(was.name()) && Element.TABLE.equals(is.name())) {
+        if (was.name() == TABLE && is.name() == TABLE) {
           var diffed = editor.diff(laterTable++, earlierTable++, was, is);
           blocks.replace(a, diffed.edited());
           tables.add(diffed.table());
@@ -141,10 +142,10 @@ final class Edits {
         }
       } else {
         var was = before.get(b++);
-        if (Element.TABLE.equals(was.name())) {
+        if (was.name() == TABLE) {
           earlierTable++;
         }
-        if (Element.TABLE.equals(is.name())) {
+        if (is.name() == TABLE) {
           laterTable++;
         }
       }
@@ -189,7 +190,7 @@ final class Edits {
     var said = new ArrayList<String>();
     for (var block : occurrence.blocks()) {
       var matched = wording.matched(block);
-      said.add(Element.NUMBER.equals(block.name()) ? words.num(matched) : matched);
+      said.add(block.name() == NUM ? words.num(matched) : matched);
     }
     occurrence.footnotes().forEach(footnote -> said.add("footnote:" + wording.matched(footnote)));
     return said;
@@ -203,8 +204,8 @@ final class Edits {
    */
   Edited shown(@Nullable Element was, @Nullable Element is) {
     return switch (rules.shown(was != null, is != null)) {
-      case ALL_INSERTED -> whole(Objects.requireNonNull(is), INSERTED);
-      case ALL_DELETED -> whole(Objects.requireNonNull(was), DELETED);
+      case ALL_INSERTED -> whole(Objects.requireNonNull(is), Mark.INS);
+      case ALL_DELETED -> whole(Objects.requireNonNull(was), Mark.DEL);
       case EDITS_BETWEEN -> compared(Objects.requireNonNull(was), Objects.requireNonNull(is));
     };
   }
@@ -236,7 +237,7 @@ final class Edits {
    * </ul>
    */
   private Edited pieces(Element from, Element to) {
-    if (Element.TABLE.equals(from.name()) && Element.TABLE.equals(to.name())) {
+    if (from.name() == TABLE && to.name() == TABLE) {
       // The editor of tables also uses this editor: get it here, not in the constructor.
       return tables.getObject().diff(0, 0, from, to).edited();
     }
@@ -315,7 +316,7 @@ final class Edits {
                 source.getPosition() + source.size());
       }
     }
-    return new Edited(new Runs(wording, INSERTED, edited, deletedAt).shown(to), inserted, deleted);
+    return new Edited(new Runs(wording, Mark.INS, edited, deletedAt).shown(to), inserted, deleted);
   }
 
   /** Returns how many words {@code tokens[from..to)} hold, counting each figure by its rule. */
@@ -323,7 +324,7 @@ final class Edits {
     var count = 0;
     for (var i = from; i < to; i++) {
       var piece = pieces.get(i);
-      if (Element.FIGURE.equals(piece.name())) {
+      if (piece.name() == FIGURE) {
         count +=
             words.wordsOfAFigure(
                 WhatCountsAsADifference.figureHasFile(piece),
@@ -336,34 +337,33 @@ final class Edits {
   }
 
   /**
-   * Returns {@code element} with every word in it edited {@code edit}, which is {@link #INSERTED}
-   * or {@link #DELETED}.
+   * Returns {@code element} with every word in it edited {@code edit}, which is {@link Mark#INS} or
+   * {@link Mark#DEL}.
    */
-  Edited whole(Element element, String edit) {
+  Edited whole(Element element, Mark edit) {
     var tokens = new ArrayList<String>();
     var pieces = new ArrayList<Element>();
     wording.collect(element, tokens, pieces);
     var words = words(wording.said(tokens), pieces, 0, tokens.size());
-    var marker = INSERTED.equals(edit) ? ONLY_INSERTED : "del";
-    if (Element.FIGURE.equals(element.name())) {
+    var marker = edit == Mark.INS ? ONLY_INSERTED : "del";
+    if (element.name() == FIGURE) {
       var wrapped = Runs.wrap(edit, only(element, marker));
-      return INSERTED.equals(edit) ? new Edited(wrapped, words, 0) : new Edited(wrapped, 0, words);
+      return edit == Mark.INS ? new Edited(wrapped, words, 0) : new Edited(wrapped, 0, words);
     }
     var edited = new boolean[tokens.size()];
     Arrays.fill(edited, true);
     var shown = only(new Runs(wording, edit, edited, Map.of()).shown(element), marker);
-    return INSERTED.equals(edit) ? new Edited(shown, words, 0) : new Edited(shown, 0, words);
+    return edit == Mark.INS ? new Edited(shown, words, 0) : new Edited(shown, 0, words);
   }
 
   /**
    * Returns {@code element} with each footnote and each reference to a footnote in it set {@link
-   * #ONLY}.
+   * MarkAttribute#ONLY}.
    */
   private static Element only(Element element, String value) {
-    if (Element.FOOTNOTE.equals(element.name())
-        || Element.FOOTNOTE_REFERENCE.equals(element.name())) {
+    if (element.name() == FOOTNOTE || element.name() == FOOTNOTE_REF) {
       var attributes = new HashMap<>(element.attributes());
-      attributes.put(ONLY, value);
+      attributes.put(MarkAttribute.ONLY, value);
       return new Element(element.name(), attributes, element.children(), element.text());
     }
     return Differ.copy(
@@ -372,21 +372,23 @@ final class Edits {
 
   /**
    * Returns {@code element} with each reference to a footnote that its occurrence did not refer to
-   * before set {@link #ONLY}: the words around the reference can be the same. Each occurrence uses
-   * the footnotes under it ({@link ShownOccurrence#NOTES}); an occurrence in a cell of a table uses
-   * those of the occurrence that holds the table, whose pieces compare the footnotes of the table.
+   * before set {@link MarkAttribute#ONLY}: the words around the reference can be the same. Each
+   * occurrence uses the footnotes under it ({@link MarkAttribute#NOTES}); an occurrence in a cell
+   * of a table uses those of the occurrence that holds the table, whose pieces compare the
+   * footnotes of the table.
    */
   Element referring(Element element) {
     return referring(element, Set.of(), false);
   }
 
   private Element referring(Element element, Set<String> enclosing, boolean inTable) {
-    if (Element.FOOTNOTE_REFERENCE.equals(element.name())) {
-      return element.attribute(ONLY) == null && enclosing.contains(element.attribute("href"))
+    if (element.name() == FOOTNOTE_REF) {
+      return element.attribute(MarkAttribute.ONLY) == null
+              && enclosing.contains(element.attribute(HREF))
           ? only(element, ONLY_INSERTED)
           : element;
     }
-    if (Element.FOOTNOTES.equals(element.name()) || Element.KEPT_DELETIONS.equals(element.name())) {
+    if (element.name() == FOOTNOTES || element.name() == ElementName.DELETED) {
       return element;
     }
     var inserted =
@@ -415,15 +417,15 @@ final class Edits {
     var inserted = new HashMap<String, String>();
     var before = new HashSet<String>();
     for (var child : occurrence.children()) {
-      if (child.attribute(ShownOccurrence.NOTES) == null) {
+      if (child.attribute(MarkAttribute.NOTES) == null) {
         continue;
       }
       for (var footnote : child.children()) {
-        var eId = footnote.attribute("eId");
-        if (!Element.FOOTNOTE.equals(footnote.name()) || eId == null) {
+        var eId = footnote.attribute(E_ID);
+        if (footnote.name() != FOOTNOTE || eId == null) {
           continue;
         }
-        if (ONLY_INSERTED.equals(footnote.attribute(ONLY))) {
+        if (ONLY_INSERTED.equals(footnote.attribute(MarkAttribute.ONLY))) {
           inserted.put("#" + eId, wording.matched(footnote));
         } else {
           before.add(wording.matched(footnote));

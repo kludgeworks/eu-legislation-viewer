@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.RANK;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
+
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
@@ -139,7 +143,7 @@ record Comparer(
    * earlier text.
    */
   private @Nullable String deletedSection(Occurrence occurrence, @Nullable Occurrence in) {
-    if (occurrence.element().attribute("rank") == null
+    if (occurrence.element().attribute(RANK) == null
         || !after.tags().deletedOccurrences().containsKey(occurrence.eId())) {
       return occurrence.section();
     }
@@ -304,11 +308,11 @@ record Comparer(
   static Sibling sibling(Wording wording, Occurrence occurrence) {
     var num =
         occurrence.blocks().stream()
-            .filter(block -> "num".equals(block.name()))
+            .filter(block -> block.name() == NUM)
             .findFirst()
             .map(wording::joined)
             .orElse("");
-    var kind = occurrence.element().attribute("kind");
+    var kind = occurrence.element().attribute(KIND);
     return new Sibling(occurrence.eId(), kind == null ? "" : kind, num);
   }
 }

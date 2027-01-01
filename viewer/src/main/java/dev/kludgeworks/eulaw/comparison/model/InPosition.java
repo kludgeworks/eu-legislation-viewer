@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
+
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
-import dev.kludgeworks.eulaw.comparison.RowFolds;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.Tagging;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -61,8 +65,8 @@ public class InPosition {
   private record Change(int number, Difference difference) {
     Element mark(Element element) {
       var attributes = new HashMap<>(element.attributes());
-      attributes.put("change", Integer.toString(number));
-      attributes.put("changeKind", difference.kind().name().toLowerCase(Locale.ROOT));
+      attributes.put(MarkAttribute.CHANGE, Integer.toString(number));
+      attributes.put(MarkAttribute.CHANGE_KIND, difference.kind().name().toLowerCase(Locale.ROOT));
       return new Element(element.name(), attributes, element.children(), element.text());
     }
   }
@@ -128,9 +132,9 @@ public class InPosition {
             change.difference().whole() != null
                 ? insertedWhole(element)
                 : change.difference().shown();
-        boolean whole = !"own".equals(raw.attribute(ShownOccurrence.CONTENT));
+        boolean whole = !"own".equals(raw.attribute(MarkAttribute.CONTENT));
         shown =
-            raw.attribute(ShownOccurrence.CONTENT) != null
+            raw.attribute(MarkAttribute.CONTENT) != null
                 ? restoreChildren(element, raw, whole, whole || eId == null ? null : earlier(eId))
                 : unfold(element, raw);
         if (hasFold(raw)) {
@@ -147,9 +151,9 @@ public class InPosition {
       }
       var children = new ArrayList<Element>();
       for (var child : shown.children()) {
-        if (Element.KEPT_DELETIONS.equals(child.name())
-            || child.attribute(ShownOccurrence.EARLIER) != null
-            || child.attribute(ShownOccurrence.NOTES) != null
+        if (child.name() == DELETED
+            || child.attribute(MarkAttribute.EARLIER) != null
+            || child.attribute(MarkAttribute.NOTES) != null
             || Occurrences.block(child)) {
           children.add(child);
           continue;
@@ -199,7 +203,7 @@ public class InPosition {
         return;
       }
       int at = children.size();
-      while (at > 0 && Element.FOOTNOTES.equals(children.get(at - 1).name())) {
+      while (at > 0 && children.get(at - 1).name() == FOOTNOTES) {
         at--;
       }
       var added = new ArrayList<Element>();
@@ -249,11 +253,11 @@ public class InPosition {
       var child = original.next();
       var occurrence = Occurrences.eId(child) != null;
       var edited = edits.peekFirst();
-      while (edited != null && edited.attribute(ShownOccurrence.EARLIER) != null) {
+      while (edited != null && edited.attribute(MarkAttribute.EARLIER) != null) {
         deleted.add(edits.removeFirst());
         edited = edits.peekFirst();
       }
-      if (Element.KEPT_DELETIONS.equals(child.name())) {
+      if (child.name() == DELETED) {
         children.add(child);
         continue;
       }
@@ -271,7 +275,7 @@ public class InPosition {
       var container = !occurrence && Occurrences.holdsOccurrences(child);
       if (container
           && (edited == null
-              || !Integer.toString(index).equals(edited.attribute(ShownOccurrence.CONTAINER)))) {
+              || !Integer.toString(index).equals(edited.attribute(MarkAttribute.CONTAINER)))) {
         children.add(child);
         continue;
       }
@@ -279,7 +283,7 @@ public class InPosition {
       deleted.clear();
       var matched = edits.removeFirst();
       children.add(
-          container || matched.attribute(ShownOccurrence.CONTENT) != null
+          container || matched.attribute(MarkAttribute.CONTENT) != null
               ? restoreChildren(child, matched, whole, container ? earlier : null)
               : unfold(child, matched));
     }
@@ -287,8 +291,8 @@ public class InPosition {
     children.addAll(edits);
     children.replaceAll(InPosition::withoutPosition);
     var attributes = new HashMap<>(shown.attributes());
-    attributes.remove(ShownOccurrence.CONTENT);
-    attributes.remove(ShownOccurrence.CONTAINER);
+    attributes.remove(MarkAttribute.CONTENT);
+    attributes.remove(MarkAttribute.CONTAINER);
     return new Element(shown.name(), attributes, children, shown.text());
   }
 
@@ -298,22 +302,21 @@ public class InPosition {
    * before it.
    */
   private static boolean standsBefore(Element block, OptionalInt standing) {
-    var was = block.attribute(ShownOccurrence.WAS);
+    var was = block.attribute(MarkAttribute.WAS);
     return was == null || standing.isEmpty() || Integer.parseInt(was) < standing.getAsInt();
   }
 
   private static Element withoutPosition(Element element) {
-    if (element.attribute(ShownOccurrence.WAS) == null) {
+    if (element.attribute(MarkAttribute.WAS) == null) {
       return element;
     }
     var attributes = new HashMap<>(element.attributes());
-    attributes.remove(ShownOccurrence.WAS);
+    attributes.remove(MarkAttribute.WAS);
     return new Element(element.name(), attributes, element.children(), element.text());
   }
 
   /**
-   * Replaces any {@link RowFolds#FOLD} elements in {@code shown} with their rows from {@code
-   * later}.
+   * Replaces any {@link Mark#ROWS} elements in {@code shown} with their rows from {@code later}.
    */
   private static Element unfold(Element later, Element shown) {
     if (!hasFold(shown)) {
@@ -322,13 +325,13 @@ public class InPosition {
     var children = new ArrayList<Element>();
     Iterator<Element> original = later.children().iterator();
     for (var child : shown.children()) {
-      if (child.attribute(ShownOccurrence.EARLIER) != null
-          || child.attribute(ShownOccurrence.NOTES) != null) {
+      if (child.attribute(MarkAttribute.EARLIER) != null
+          || child.attribute(MarkAttribute.NOTES) != null) {
         children.add(child);
         continue;
       }
-      if (RowFolds.FOLD.equals(child.name())) {
-        int count = Integer.parseInt(Objects.requireNonNull(child.attribute("rows")));
+      if (child.name() == Mark.ROWS) {
+        int count = Integer.parseInt(Objects.requireNonNull(child.attribute(MarkAttribute.ROWS)));
         for (int i = 0; i < count; i++) {
           var row = original.next();
           children.add(row);
@@ -347,7 +350,7 @@ public class InPosition {
   }
 
   private static boolean hasFold(Element element) {
-    if (RowFolds.FOLD.equals(element.name())) {
+    if (element.name() == Mark.ROWS) {
       return true;
     }
     for (var child : element.children()) {

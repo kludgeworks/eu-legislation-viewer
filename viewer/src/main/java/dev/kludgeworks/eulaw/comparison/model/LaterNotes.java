@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
+
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -21,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  *       earlier text that has other words, the footnote shows with the edits of its words.
  *   <li>If not, and the earlier text has a footnote with the same words ({@link Wording#matched}),
  *       the footnote has no mark. The eId and the place of that footnote are not important.
- *   <li>If not, the footnote is inserted ({@link Edits#ONLY}).
+ *   <li>If not, the footnote is inserted ({@link MarkAttribute#ONLY}).
  * </ul>
  *
  * <p>The mark of a provision that refers to a footnote is not the mark of the footnote. For
@@ -59,10 +66,10 @@ final class LaterNotes {
     if (outside(element)) {
       return;
     }
-    if (Element.FOOTNOTES.equals(element.name())) {
+    if (element.name() == FOOTNOTES) {
       for (var note : element.children()) {
-        var eId = note.attribute("eId");
-        if (eId != null && Element.FOOTNOTE.equals(note.name())) {
+        var eId = note.attribute(E_ID);
+        if (eId != null && note.name() == FOOTNOTE) {
           found.putIfAbsent(eId, note);
         }
       }
@@ -85,7 +92,7 @@ final class LaterNotes {
     if (!notes.containsKey(eId)) {
       return false;
     }
-    if (note.attribute(Edits.ONLY) == null && hasEdits(note)) {
+    if (note.attribute(MarkAttribute.ONLY) == null && hasEdits(note)) {
       edited.putIfAbsent(eId, note);
     }
     return true;
@@ -111,17 +118,15 @@ final class LaterNotes {
     if (outside(tree)) {
       return tree;
     }
-    var footnotes = Element.FOOTNOTES.equals(tree.name());
+    var footnotes = tree.name() == FOOTNOTES;
     var children = new ArrayList<Element>(tree.children().size());
     var changed = false;
     for (var child : tree.children()) {
-      var eId = child.attribute("eId");
+      var eId = child.attribute(E_ID);
       Element placed;
       if (footnotes) {
         placed =
-            Element.FOOTNOTE.equals(child.name()) && eId != null && notes.containsKey(eId)
-                ? shown(eId)
-                : child;
+            child.name() == FOOTNOTE && eId != null && notes.containsKey(eId) ? shown(eId) : child;
       } else {
         placed = in(child);
       }
@@ -141,16 +146,12 @@ final class LaterNotes {
       return pair;
     }
     var note = Objects.requireNonNull(notes.get(eId));
-    return earlierWords.contains(wordsOf(eId, note))
-        ? note
-        : edits.whole(note, Edits.INSERTED).element();
+    return earlierWords.contains(wordsOf(eId, note)) ? note : edits.whole(note, Mark.INS).element();
   }
 
   private static boolean hasEdits(Element element) {
     for (var child : element.children()) {
-      if (Edits.INSERTED.equals(child.name())
-          || Edits.DELETED.equals(child.name())
-          || hasEdits(child)) {
+      if (child.name() == Mark.INS || child.name() == Mark.DEL || hasEdits(child)) {
         return true;
       }
     }
@@ -161,10 +162,10 @@ final class LaterNotes {
   private static Element earlierWords(Element element) {
     var children = new ArrayList<Element>(element.children().size());
     for (var child : element.children()) {
-      if (Edits.INSERTED.equals(child.name())) {
+      if (child.name() == Mark.INS) {
         continue;
       }
-      if (Edits.DELETED.equals(child.name())) {
+      if (child.name() == Mark.DEL) {
         child.children().forEach(deleted -> children.add(earlierWords(deleted)));
         continue;
       }
@@ -174,9 +175,9 @@ final class LaterNotes {
   }
 
   private static boolean outside(Element element) {
-    return Element.KEPT_DELETIONS.equals(element.name())
-        || "diff:del".equals(element.name())
-        || element.attribute(ShownOccurrence.EARLIER) != null
-        || element.attribute(ShownOccurrence.NOTES) != null;
+    return element.name() == DELETED
+        || element.name() == Mark.DEL
+        || element.attribute(MarkAttribute.EARLIER) != null
+        || element.attribute(MarkAttribute.NOTES) != null;
   }
 }

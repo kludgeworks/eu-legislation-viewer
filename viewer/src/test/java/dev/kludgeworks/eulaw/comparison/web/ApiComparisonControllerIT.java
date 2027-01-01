@@ -36,6 +36,7 @@ import dev.kludgeworks.eulaw.comparison.attribution.WhoMadeIt;
 import dev.kludgeworks.eulaw.comparison.model.NeighboursOfAText;
 import dev.kludgeworks.eulaw.content.Content;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.Outline;
 import dev.kludgeworks.eulaw.content.PublicText;
@@ -438,7 +439,7 @@ class ApiComparisonControllerIT {
         eId,
         kind,
         new Sibling(eId, "point", "6.1.3"),
-        new Element("occurrence", Map.of("eId", eId), List.of(), ""),
+        Elements.element("occurrence", Map.of("eId", eId), List.of(), ""),
         kind == Difference.Kind.INSERTED ? 5 : 0,
         kind == Difference.Kind.DELETED ? 5 : 0,
         new Difference.Where("anx/pnt_6.1", null, "anx/pnt_6.1", null),

@@ -9,6 +9,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -55,11 +56,11 @@ class EditsTest {
     var edited = EDITS.compared(earlier, later).element();
     var changed =
         descendants(edited).stream()
-            .filter(each -> "tr".equals(each.name()) && said(each).contains(row))
+            .filter(each -> each.name() == ElementName.TR && said(each).contains(row))
             .findFirst()
             .orElseThrow();
     assertThat(changed.children())
-        .filteredOn(each -> "td".equals(each.name()))
+        .filteredOn(each -> each.name() == ElementName.TD)
         .extracting(BuiltTexts::said)
         .containsExactlyElementsOf(cells);
   }
@@ -100,7 +101,7 @@ class EditsTest {
   private static Element tableOf(Element text, String eId) {
     return Objects.requireNonNull(Comparing.occurrences(text).get(eId), eId).blocks().stream()
         .flatMap(block -> Stream.concat(Stream.of(block), descendants(block).stream()))
-        .filter(each -> "table".equals(each.name()))
+        .filter(each -> each.name() == ElementName.TABLE)
         .findFirst()
         .orElseThrow();
   }

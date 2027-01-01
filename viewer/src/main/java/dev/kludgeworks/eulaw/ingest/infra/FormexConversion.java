@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.ingest.infra;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.VERSION;
 import static net.sf.saxon.s9api.streams.Predicates.isElement;
 import static net.sf.saxon.s9api.streams.Steps.child;
 
+import dev.kludgeworks.eulaw.content.AttributeValues.DocumentKind;
 import dev.kludgeworks.eulaw.ingest.application.Conversions;
 import dev.kludgeworks.eulaw.ingest.model.MisfiledFormexException;
 import dev.kludgeworks.eulaw.ingest.model.TheFormexOfADifferentDocument;
@@ -33,9 +36,6 @@ import org.springframework.stereotype.Component;
 @Component
 class FormexConversion implements Conversions {
   private static final Logger LOG = LoggerFactory.getLogger(FormexConversion.class);
-
-  /** The kind of a consolidated text in the result of the converter: legalText/@kind. */
-  private static final String CONSOLIDATED = "consolidated";
 
   private final FormexSource source;
   private final FormexConverter converter;
@@ -75,10 +75,11 @@ class FormexConversion implements Conversions {
         Duration.ofNanos(fetched - started).toMillis(),
         Duration.ofNanos(System.nanoTime() - fetched).toMillis());
     var text = xml.select(child(isElement())).asNode();
-    var kind = Objects.requireNonNull(text.attribute("kind"), "legalText/@kind");
-    var version = text.attribute("version");
+    var kind = Objects.requireNonNull(text.attribute(KIND.value()), "legalText/@kind");
+    var version = text.attribute(VERSION.value());
     var starts = version == null ? null : LocalDate.parse(version);
-    if (new TheFormexOfADifferentDocument(celex, CONSOLIDATED.equals(kind), starts).answer()) {
+    if (new TheFormexOfADifferentDocument(celex, DocumentKind.CONSOLIDATED.is(kind), starts)
+        .answer()) {
       throw new MisfiledFormexException(
           "Cellar files under "
               + celex

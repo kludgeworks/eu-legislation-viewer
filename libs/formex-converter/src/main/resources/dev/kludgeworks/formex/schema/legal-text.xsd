@@ -1260,7 +1260,7 @@
         <xs:element name="t" type="Text"><xs:annotation><xs:documentation>Text.</xs:documentation></xs:annotation></xs:element>
         <xs:element name="emphasis" type="Emphasis"><xs:annotation><xs:documentation>Text in a typeface.</xs:documentation></xs:annotation></xs:element>
         <xs:element name="date" type="DateRef"><xs:annotation><xs:documentation>A date.</xs:documentation></xs:annotation></xs:element>
-        <xs:element name="number" type="Number"><xs:annotation><xs:documentation>A number.</xs:documentation></xs:annotation></xs:element>
+        <xs:element name="number" type="Number"><xs:annotation><xs:documentation>A number in the text, e.g. 6000. The label of a provision is a num.</xs:documentation></xs:annotation></xs:element>
         <xs:element name="quote" type="Quote"><xs:annotation><xs:documentation>Quoted text with its quotation marks.</xs:documentation></xs:annotation></xs:element>
         <xs:element name="footnoteRef" type="FootnoteRef"><xs:annotation><xs:documentation>A reference to a footnote.</xs:documentation></xs:annotation></xs:element>
         <xs:element name="ref" type="Ref"><xs:annotation><xs:documentation>A reference to an Official Journal publication or a URI.</xs:documentation></xs:annotation></xs:element>

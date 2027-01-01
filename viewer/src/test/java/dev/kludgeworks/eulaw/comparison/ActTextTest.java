@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.kludgeworks.eulaw.comparison.model.Differ;
 import dev.kludgeworks.eulaw.comparison.model.InPosition;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +78,7 @@ class ActTextTest {
 
   private static List<Integer> numbersInTheTree(Element element) {
     return elements(element)
-        .map(each -> each.attribute("change"))
+        .map(each -> each.attribute(MarkAttribute.CHANGE))
         .filter(Objects::nonNull)
         .map(Integer::parseInt)
         .toList();

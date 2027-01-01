@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.HREF;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE_REF;
+
+import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -63,12 +73,11 @@ final class ChangeFootnotes {
 
   /** Returns {@code element} without the local footnotes that no reference goes to. */
   private @Nullable Element withoutUnused(Element element) {
-    var id = element.attribute("diff:note-id");
+    var id = element.attribute(MarkAttribute.NOTE_ID);
     if (id != null && !used.contains("#" + id)) {
       return null;
     }
-    if (Element.KEPT_DELETIONS.equals(element.name())
-        || Element.FOOTNOTE_REFERENCE.equals(element.name())) {
+    if (element.name() == DELETED || element.name() == FOOTNOTE_REF) {
       return element;
     }
     var children = new ArrayList<Element>(element.children().size());
@@ -83,7 +92,7 @@ final class ChangeFootnotes {
     if (!changed) {
       return element;
     }
-    return Element.FOOTNOTES.equals(element.name()) && children.isEmpty()
+    return element.name() == FOOTNOTES && children.isEmpty()
         ? null
         : Differ.copy(element, children);
   }
@@ -91,22 +100,22 @@ final class ChangeFootnotes {
   /** Returns {@code element} with its footnotes put in place, or null if nothing of it stays. */
   private @Nullable Element in(
       Element element, boolean root, boolean earlier, Map<Reference, String> enclosing) {
-    if (Element.KEPT_DELETIONS.equals(element.name())) {
+    if (element.name() == DELETED) {
       return element;
     }
     if (!root
         && !whole
         && Occurrences.eId(element) != null
-        && element.attribute(ShownOccurrence.EARLIER) == null) {
+        && element.attribute(MarkAttribute.EARLIER) == null) {
       return element;
     }
     boolean removed =
         earlier
-            || element.attribute(ShownOccurrence.EARLIER) != null
-            || "diff:del".equals(element.name())
-            || "del".equals(element.attribute(Edits.ONLY));
+            || element.attribute(MarkAttribute.EARLIER) != null
+            || element.name() == Mark.DEL
+            || "del".equals(element.attribute(MarkAttribute.ONLY));
     var local = localReferences(element, removed, enclosing);
-    var link = Element.FOOTNOTE_REFERENCE.equals(element.name()) ? element.attribute("href") : null;
+    var link = element.name() == FOOTNOTE_REF ? element.attribute(HREF) : null;
     if (link != null) {
       var resolved = local.get(new Reference(link, removed));
       if (resolved == null && removed) {
@@ -115,12 +124,11 @@ final class ChangeFootnotes {
       if (resolved != null) {
         used.add(resolved);
       }
-      return withAttribute(element, "diff:note-href", resolved);
+      return withAttribute(element, MarkAttribute.NOTE_HREF, resolved);
     }
     // A footnote of the later text can be in a copy and in the text: only the copy moves.
     boolean copies =
-        Element.FOOTNOTES.equals(element.name())
-            && (removed || element.attribute(ShownOccurrence.NOTES) != null);
+        element.name() == FOOTNOTES && (removed || element.attribute(MarkAttribute.NOTES) != null);
     var children = new ArrayList<Element>(element.children().size());
     for (var child : element.children()) {
       if (copies && moved.contains(child)) {
@@ -131,37 +139,37 @@ final class ChangeFootnotes {
         children.add(placed);
       }
     }
-    if (Element.FOOTNOTES.equals(element.name())
+    if (element.name() == FOOTNOTES
         && children.isEmpty()
-        && (element.attribute(ShownOccurrence.NOTES) != null || !element.children().isEmpty())) {
+        && (element.attribute(MarkAttribute.NOTES) != null || !element.children().isEmpty())) {
       return null;
     }
     var scoped = children.equals(element.children()) ? element : Differ.copy(element, children);
-    return withAttribute(scoped, "diff:note-id", anchors.get(element));
+    return withAttribute(scoped, MarkAttribute.NOTE_ID, anchors.get(element));
   }
 
   private Map<Reference, String> localReferences(
       Element element, boolean earlier, Map<Reference, String> enclosing) {
     @Nullable Map<Reference, String> local = null;
     for (var child : element.children()) {
-      boolean copied = child.attribute(ShownOccurrence.NOTES) != null;
+      boolean copied = child.attribute(MarkAttribute.NOTES) != null;
       boolean scopedFootnotes =
           copied
-              || (Element.FOOTNOTES.equals(child.name())
-                  && (earlier || child.attribute(ShownOccurrence.EARLIER) != null));
+              || (child.name() == FOOTNOTES
+                  && (earlier || child.attribute(MarkAttribute.EARLIER) != null));
       if (!scopedFootnotes) {
         continue;
       }
       for (var note : child.children()) {
-        var eId = note.attribute("eId");
-        if (!Element.FOOTNOTE.equals(note.name()) || eId == null) {
+        var eId = note.attribute(E_ID);
+        if (note.name() != FOOTNOTE || eId == null) {
           continue;
         }
         var removed =
             earlier
-                || child.attribute(ShownOccurrence.EARLIER) != null
-                || note.attribute(ShownOccurrence.EARLIER) != null
-                || "del".equals(note.attribute(Edits.ONLY));
+                || child.attribute(MarkAttribute.EARLIER) != null
+                || note.attribute(MarkAttribute.EARLIER) != null
+                || "del".equals(note.attribute(MarkAttribute.ONLY));
         if (copied && !removed && later.receive(eId, note)) {
           moved.add(note);
           continue;
@@ -183,7 +191,7 @@ final class ChangeFootnotes {
     return local == null ? enclosing : local;
   }
 
-  private static Element withAttribute(Element element, String name, @Nullable String value) {
+  private static Element withAttribute(Element element, AttributeKey name, @Nullable String value) {
     if (value == null) {
       return element;
     }

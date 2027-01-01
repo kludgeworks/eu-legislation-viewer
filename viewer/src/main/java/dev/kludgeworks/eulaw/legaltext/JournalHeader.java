@@ -1,7 +1,19 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.legaltext;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.DOCUMENT;
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.AttributeName.NUMBER;
+import static dev.kludgeworks.eulaw.content.AttributeName.PAGE;
+import static dev.kludgeworks.eulaw.content.AttributeName.SERIES;
+import static dev.kludgeworks.eulaw.content.AttributeName.XML_LANG;
+import static dev.kludgeworks.eulaw.content.ElementName.PUBLICATION;
+import static dev.kludgeworks.eulaw.content.ElementName.SOURCE;
+
+import dev.kludgeworks.eulaw.content.AttributeName;
+import dev.kludgeworks.eulaw.content.AttributeValues.DocumentKind;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.language.Language;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -52,13 +64,13 @@ public record JournalHeader(String date, String language, String journal, String
    * </ul>
    */
   public static @Nullable JournalHeader of(Element text) {
-    var publication = child(child(text, "source"), "publication");
-    var lang = text.attribute("xml:lang");
-    if (publication == null || lang == null || !"original".equals(text.attribute("kind"))) {
+    var publication = child(child(text, SOURCE), PUBLICATION);
+    var lang = text.attribute(XML_LANG);
+    if (publication == null || lang == null || !DocumentKind.ORIGINAL.is(text.attribute(KIND))) {
       return null;
     }
-    var series = publication.attribute("series");
-    var date = publication.attribute("date");
+    var series = publication.attribute(SERIES);
+    var date = publication.attribute(AttributeName.DATE);
     if (series == null || date == null || LocalDate.parse(date).isBefore(NICE)) {
       return null;
     }
@@ -74,9 +86,9 @@ public record JournalHeader(String date, String language, String journal, String
   }
 
   private static @Nullable String reference(Element publication, String series, Language language) {
-    var number = publication.attribute("number");
-    var page = publication.attribute("page");
-    var document = publication.attribute("document");
+    var number = publication.attribute(NUMBER);
+    var page = publication.attribute(PAGE);
+    var document = publication.attribute(DOCUMENT);
     if (number != null) {
       return page == null ? null : series + " " + number + "/" + page;
     }
@@ -86,11 +98,11 @@ public record JournalHeader(String date, String language, String journal, String
     return language.series(series) + " " + ("C".equals(series) ? "C/" + document : document);
   }
 
-  private static @Nullable Element child(@Nullable Element element, String name) {
+  private static @Nullable Element child(@Nullable Element element, ElementName name) {
     return element == null
         ? null
         : element.children().stream()
-            .filter(child -> child.name().equals(name))
+            .filter(child -> child.name() == name)
             .findFirst()
             .orElse(null);
   }

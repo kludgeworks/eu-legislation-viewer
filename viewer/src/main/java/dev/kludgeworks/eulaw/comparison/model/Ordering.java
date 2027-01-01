@@ -10,7 +10,6 @@ import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
 import dev.kludgeworks.eulaw.content.Element;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
@@ -23,7 +22,6 @@ import org.jspecify.annotations.Nullable;
  */
 @ValueObject
 record Ordering(List<Difference> placed, List<Context> closing) {
-  private static final Set<String> TITLES = Set.of("num", "heading", "subheading");
 
   Ordering {
     placed = List.copyOf(placed);
@@ -125,7 +123,7 @@ record Ordering(List<Difference> placed, List<Context> closing) {
     var opening = new ArrayList<Element>();
     for (var block : occurrence.blocks()) {
       opening.add(block);
-      if (!TITLES.contains(block.name())) {
+      if (!Element.TITLES.contains(block.name())) {
         break;
       }
     }

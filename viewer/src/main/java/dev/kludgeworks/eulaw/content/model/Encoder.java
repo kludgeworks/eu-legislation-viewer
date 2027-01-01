@@ -3,6 +3,7 @@ package dev.kludgeworks.eulaw.content.model;
 
 import dev.kludgeworks.eulaw.content.Element;
 import java.io.ByteArrayOutputStream;
+import java.util.Comparator;
 import java.util.TreeMap;
 import net.sf.saxon.s9api.Axis;
 import net.sf.saxon.s9api.XdmNode;
@@ -59,12 +60,14 @@ public final class Encoder {
 
   private static void write(Element element, JsonGenerator json) {
     json.writeStartArray();
-    json.writeString(element.name());
+    json.writeString(element.name().value());
     json.writeStartObject();
-    for (var attribute : new TreeMap<>(element.attributes()).entrySet()) {
-      json.writeName(attribute.getKey());
-      json.writeString(attribute.getValue());
-    }
+    element.attributes().entrySet().stream()
+        .sorted(Comparator.comparing(attribute -> attribute.getKey().value()))
+        .forEach(attribute -> {
+          json.writeName(attribute.getKey().value());
+          json.writeString(attribute.getValue());
+        });
     json.writeEndObject();
     for (var child : element.children()) {
       write(child, json);

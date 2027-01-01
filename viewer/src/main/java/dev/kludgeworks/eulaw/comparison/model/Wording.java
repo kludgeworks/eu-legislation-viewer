@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.END_QUOTE;
+import static dev.kludgeworks.eulaw.content.AttributeName.START_QUOTE;
+import static dev.kludgeworks.eulaw.content.AttributeName.V;
+import static dev.kludgeworks.eulaw.content.ElementName.IMG;
+import static dev.kludgeworks.eulaw.content.ElementName.P;
+import static dev.kludgeworks.eulaw.content.ElementName.QUOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.TD;
+
 import dev.kludgeworks.eulaw.comparison.model.TokenOfAnElement.Token;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.FormOfApostrophesAndQuotes;
 import dev.kludgeworks.eulaw.comparison.model.WhatCountsAsADifference.Read;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,7 +54,7 @@ public final class Wording {
   private static final Pattern SPACE = Pattern.compile("[\\s\\u00A0]+");
 
   /** The elements whose words are apart from the words next to them: a cell and a paragraph. */
-  private static final Set<String> APART = Set.of("td", "th", "p");
+  private static final Set<ElementName> APART = Set.of(TD, P);
 
   private final WordsOfAText words;
 
@@ -135,12 +144,12 @@ public final class Wording {
    * example, a {@code t} that is split at its edits gives several elements.
    */
   List<Element> walk(Element element, Sink sink) {
-    var v = element.attributes().getOrDefault("v", "");
+    var v = element.attributes().getOrDefault(V, "");
     return switch (element.name()) {
-      case "t" -> sink.words(element, words(v));
-      case "number" -> sink.token(element, v, true);
-      case "eol" -> sink.token(element, " ", false);
-      case "figure" -> sink.figure(element);
+      case ElementName.T -> sink.words(element, words(v));
+      case ElementName.NUMBER -> sink.token(element, v, true);
+      case ElementName.EOL -> sink.token(element, " ", false);
+      case ElementName.FIGURE -> sink.figure(element);
       default ->
           switch (words.token(element)) {
             case Token.Piece(var text) -> sink.token(element, text, true);
@@ -152,7 +161,7 @@ public final class Wording {
 
   /** Returns {@code element}, which gives no token of its own rule, as {@code sink} rebuilds it. */
   private List<Element> inside(Element element, Sink sink) {
-    if (Element.QUOTATION.equals(element.name())) {
+    if (element.name() == QUOTE) {
       return quote(element, sink);
     }
     var apart = APART.contains(element.name());
@@ -177,20 +186,20 @@ public final class Wording {
    */
   private List<Element> quote(Element element, Sink sink) {
     var attributes = new HashMap<>(element.attributes());
-    var opening = sink.quotationMark(attributes.getOrDefault("startQuote", ""));
+    var opening = sink.quotationMark(attributes.getOrDefault(START_QUOTE, ""));
     var children = new ArrayList<Element>();
     if (opening.edited() != null) {
       children.add(opening.edited());
-      attributes.put("startQuote", "");
+      attributes.put(START_QUOTE, "");
     }
     for (var child : element.children()) {
       children.addAll(walk(child, sink));
     }
-    var closing = sink.quotationMark(attributes.getOrDefault("endQuote", ""));
+    var closing = sink.quotationMark(attributes.getOrDefault(END_QUOTE, ""));
     children.addAll(closing.before());
     if (closing.edited() != null) {
       children.add(closing.edited());
-      attributes.put("endQuote", "");
+      attributes.put(END_QUOTE, "");
     }
     // What was deleted before the opening quotation mark goes before the quote.
     var out = new ArrayList<>(opening.before());
@@ -288,7 +297,7 @@ public final class Wording {
 
     @Override
     public List<Element> token(Element element, String said, boolean editable) {
-      if (Element.IMAGE.equals(element.name())) {
+      if (element.name() == IMG) {
         out.append(' ').append(said).append(' ');
       } else {
         out.append(said);

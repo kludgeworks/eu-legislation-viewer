@@ -2,7 +2,13 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
+import dev.kludgeworks.eulaw.content.AttributeName.E_ID
 import dev.kludgeworks.eulaw.content.Element
+import dev.kludgeworks.eulaw.content.ElementName.LONG_TITLE
+import dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE
+import dev.kludgeworks.eulaw.content.ElementName.PREFACE
+import dev.kludgeworks.eulaw.content.ElementName.TAG
+import dev.kludgeworks.eulaw.content.Name
 
 /**
  * Writes [element] and its content using a row or a composable.
@@ -21,8 +27,8 @@ internal fun LegalChildren(
 ) {
     val parent = element.name()
     val historyTag = LocalHistoryTag.current
-    val provision = if (parent == "preface" || parent == "longTitle") "title" else null
-    val firstTag = element.children().firstOrNull { it.name() == "tag" }
+    val provision = if (parent == PREFACE || parent == LONG_TITLE) "title" else null
+    val firstTag = element.children().firstOrNull { it.name() == TAG }
     for (child in element.children()) {
         if (filter(child)) {
             val control = if (child === firstTag && provision != null) historyTag?.invoke(provision) else null
@@ -35,10 +41,10 @@ internal fun LegalChildren(
 @Composable
 internal fun Dispatched(
     element: Element,
-    parent: String?,
+    parent: Name?,
     asItself: Boolean = false,
 ) {
-    val eId = if (asItself || element.name() != "occurrence") null else element.attribute("eId")
+    val eId = if (asItself || element.name() != OCCURRENCE) null else element.attribute(E_ID)
     val instead = eId?.let { LocalInstead.current[it] }
     if (instead != null) return instead(element)
 
@@ -53,8 +59,8 @@ internal fun Dispatched(
 
 /** The dispatch could find neither a row nor a composable. */
 internal class UnknownLegalElement(
-    name: String,
-    parent: String?,
+    name: Name,
+    parent: Name?,
 ) : IllegalArgumentException(
         "No row or composable for the legal-text element $name in ${parent ?: "no parent"}",
     )

@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.catalogue.application;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.ACT;
+import static dev.kludgeworks.eulaw.content.AttributeName.TYPE;
+import static dev.kludgeworks.eulaw.content.ElementName.LIFECYCLE;
+
 import dev.kludgeworks.eulaw.catalogue.Act;
 import dev.kludgeworks.eulaw.catalogue.ActIdentifier;
 import dev.kludgeworks.eulaw.catalogue.CataloguedActs;
@@ -24,6 +28,7 @@ import dev.kludgeworks.eulaw.catalogue.Version;
 import dev.kludgeworks.eulaw.catalogue.model.PlacesOfAText;
 import dev.kludgeworks.eulaw.catalogue.model.TheLawOfAnAct;
 import dev.kludgeworks.eulaw.catalogue.model.TheVersions;
+import dev.kludgeworks.eulaw.content.AttributeValues.EventType;
 import dev.kludgeworks.eulaw.content.Content;
 import dev.kludgeworks.eulaw.content.Outline;
 import dev.kludgeworks.eulaw.content.TextId;
@@ -200,10 +205,10 @@ public class ReadService implements Readings {
   private List<ActIdentifier> listed(TextId text) {
     return content.read(text).stream()
         .flatMap(element -> element.children().stream())
-        .filter(child -> "lifecycle".equals(child.name()))
+        .filter(child -> child.name() == LIFECYCLE)
         .flatMap(lifecycle -> lifecycle.children().stream())
-        .filter(event -> "amendment".equals(event.attribute("type")))
-        .map(event -> event.attribute("act"))
+        .filter(event -> EventType.AMENDMENT.is(event.attribute(TYPE)))
+        .map(event -> event.attribute(ACT))
         .filter(Objects::nonNull)
         .filter(ActIdentifier::isCelex)
         .map(ActIdentifier::new)

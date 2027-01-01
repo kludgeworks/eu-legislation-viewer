@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,12 +80,12 @@ class JournalHeaderTest {
 
   private static Element text(String kind, Map<String, String> publication, String language) {
     var source =
-        new Element(
+        Elements.element(
             "source",
             Map.of(),
-            List.of(new Element("publication", publication, List.of(), "")),
+            List.of(Elements.element("publication", publication, List.of(), "")),
             "");
-    return new Element(
-        "legal-text", Map.of("kind", kind, "xml:lang", language), List.of(source), "");
+    return Elements.element(
+        "legalText", Map.of("kind", kind, "xml:lang", language), List.of(source), "");
   }
 }

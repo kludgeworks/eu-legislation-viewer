@@ -16,7 +16,7 @@ import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.Difference.Sibling;
-import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Modification;
 import java.util.List;
 import java.util.Map;
@@ -89,7 +89,7 @@ class WhoMadeItTest {
         eId,
         kind,
         new Sibling(eId, "article", ""),
-        new Element("occurrence", Map.of("eId", eId), List.of(), ""),
+        Elements.element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
         0,
         Difference.Where.outermost(),

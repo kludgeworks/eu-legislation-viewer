@@ -3,7 +3,10 @@ package dev.kludgeworks.eulaw.legaltext;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Name;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.io.File;
 import java.util.ArrayList;
@@ -25,13 +28,12 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 class LegalTextTest {
 
-  private static final String DELETED = "deleted";
-
   /**
    * The elements that hold running text. A reader reads each of them as one run, and the test
    * checks its text.
    */
-  private static final Set<String> RUNNING = Set.of("p", "num", "heading", "subheading");
+  private static final Set<ElementName> RUNNING =
+      Set.of(ElementName.P, ElementName.NUM, ElementName.HEADING, ElementName.SUBHEADING);
 
   /** A whole number of four digits or more. */
   private static final Pattern WHOLE = Pattern.compile("[1-9][0-9]{3,}");
@@ -54,7 +56,7 @@ class LegalTextTest {
     assertThat(names).hasSizeGreaterThan(40);
     assertThat(names)
         .allSatisfy(name ->
-            assertThat(LegalTextViews.renders(name))
+            assertThat(LegalTextViews.renders(Name.of(name)))
                 .as("a row or a composable for %s", name)
                 .isTrue());
   }
@@ -116,11 +118,11 @@ class LegalTextTest {
    * deleted, because the Read mode shows only its tag.
    */
   private static List<Element> runs(Element element, List<Element> out) {
-    if (DELETED.equals(element.name())) {
+    if (element.name() == ElementName.DELETED) {
       return out;
     }
     if (RUNNING.contains(element.name())
-        && element.children().stream().noneMatch(c -> "content".equals(c.name()))) {
+        && element.children().stream().noneMatch(c -> c.name() == ElementName.CONTENT)) {
       out.add(element);
     } else {
       element.children().forEach(child -> runs(child, out));
@@ -131,14 +133,17 @@ class LegalTextTest {
   /** What a reader reads in {@code element}. That is its text and what the page prints for it. */
   private static String plain(Element element) {
     return switch (element.name()) {
-      case "t" -> Objects.requireNonNull(element.attribute("v"));
-      case "number" -> grouped(Objects.requireNonNull(element.attribute("v")));
-      case "quote" ->
-          element.attribute("startQuote") + children(element) + element.attribute("endQuote");
-      case "footnoteRef" -> " (" + element.attribute("marker") + ")";
-      case "eol" -> " ";
+      case ElementName.T -> Objects.requireNonNull(element.attribute(AttributeName.V));
+      case ElementName.NUMBER ->
+          grouped(Objects.requireNonNull(element.attribute(AttributeName.V)));
+      case ElementName.QUOTE ->
+          element.attribute(AttributeName.START_QUOTE)
+              + children(element)
+              + element.attribute(AttributeName.END_QUOTE);
+      case ElementName.FOOTNOTE_REF -> " (" + element.attribute(AttributeName.MARKER) + ")";
+      case ElementName.EOL -> " ";
       // The page shows only the tag of a deletion, with no text.
-      case DELETED -> "";
+      case ElementName.DELETED -> "";
       default -> element.text() + children(element);
     };
   }

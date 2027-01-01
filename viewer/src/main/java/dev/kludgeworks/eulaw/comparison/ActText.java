@@ -2,6 +2,7 @@
 package dev.kludgeworks.eulaw.comparison;
 
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -96,7 +97,7 @@ public record ActText<C extends ActText.Counted>(Element element, List<Sign<C>> 
     stack.addFirst(root);
     while (!stack.isEmpty()) {
       var element = stack.removeFirst();
-      var number = element.attribute("change");
+      var number = element.attribute(MarkAttribute.CHANGE);
       if (number != null) {
         found.add(Integer.valueOf(number));
       }

@@ -8,7 +8,11 @@ import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.Difference.Standing;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -83,7 +87,8 @@ class InPositionTest {
             withChildren.name(),
             withChildren.attributes(),
             withChildren.children().stream()
-                .filter(child -> !"list".equals(child.name()) && !"occurrence".equals(child.name()))
+                .filter(child ->
+                    child.name() != ElementName.LIST && child.name() != ElementName.OCCURRENCE)
                 .toList(),
             withChildren.text());
     var from = new Element(later.name(), later.attributes(), List.of(withChildren), "");
@@ -114,7 +119,7 @@ class InPositionTest {
     var point = liveOccurrence(earlier, "anx/pnt_6.8.1.6");
     var preface =
         later.children().stream()
-            .filter(child -> "preface".equals(child.name()))
+            .filter(child -> child.name() == ElementName.PREFACE)
             .findFirst()
             .orElseThrow();
     var from = new Element(earlier.name(), earlier.attributes(), List.of(preface, point), "");
@@ -163,14 +168,14 @@ class InPositionTest {
     var differences = Comparing.differences(DIFFER, from, to).differences();
     var article =
         elements(IN_POSITION.of(from, to, differences))
-            .filter(element -> "art_1".equals(element.attribute("eId")))
+            .filter(element -> "art_1".equals(element.attribute(AttributeName.E_ID)))
             .findFirst()
             .orElseThrow();
     return article.children().stream()
         .map(child ->
-            "occurrence".equals(child.name())
+            child.name() == ElementName.OCCURRENCE
                 ? "occurrence"
-                : child.attribute(ShownOccurrence.EARLIER) != null ? "deleted" : child.name())
+                : child.attribute(MarkAttribute.EARLIER) != null ? "deleted" : child.name().value())
         .toList();
   }
 
@@ -179,7 +184,7 @@ class InPositionTest {
   void unfoldsAnAnnexInsertedWholeFromTheLaterText() {
     var later = LegalTexts.stored("02018R2019-20250623");
     var earlierChildren =
-        later.children().stream().filter(child -> !"annexes".equals(child.name())).toList();
+        later.children().stream().filter(child -> child.name() != ElementName.ANNEXES).toList();
     var earlier = new Element(later.name(), later.attributes(), earlierChildren, later.text());
     var differences = Comparing.differences(DIFFER, earlier, later).differences();
     var kept = differences.stream().map(Difference::kept).toList();
@@ -220,8 +225,10 @@ class InPositionTest {
             .toList();
     assertThat(movedAndChanged).isNotEmpty();
     for (var each : movedAndChanged) {
-      assertThat(marked(tree, differences, each).attribute("eId")).isEqualTo(each.eId());
-      assertThat(marked(tree, differences, each).attribute("changeKind")).isEqualTo("changed");
+      assertThat(marked(tree, differences, each).attribute(AttributeName.E_ID))
+          .isEqualTo(each.eId());
+      assertThat(marked(tree, differences, each).attribute(MarkAttribute.CHANGE_KIND))
+          .isEqualTo("changed");
     }
   }
 
@@ -283,31 +290,32 @@ class InPositionTest {
   private static Element marked(Element tree, List<Difference> differences, Difference difference) {
     var number = Integer.toString(differences.indexOf(difference) + 1);
     return elements(tree)
-        .filter(element -> number.equals(element.attribute("change")))
+        .filter(element -> number.equals(element.attribute(MarkAttribute.CHANGE)))
         .findFirst()
         .orElseThrow();
   }
 
   private static Element liveOccurrence(Element tree, String eId) {
     return laterElements(tree)
-        .filter(
-            element -> "occurrence".equals(element.name()) && eId.equals(element.attribute("eId")))
+        .filter(element ->
+            element.name() == ElementName.OCCURRENCE
+                && eId.equals(element.attribute(AttributeName.E_ID)))
         .findFirst()
         .orElseThrow();
   }
 
   private static List<String> laterIds(Element element) {
     return laterElements(element)
-        .filter(node -> "occurrence".equals(node.name()))
-        .map(node -> node.attribute("eId"))
+        .filter(node -> node.name() == ElementName.OCCURRENCE)
+        .map(node -> node.attribute(AttributeName.E_ID))
         .filter(Objects::nonNull)
         .toList();
   }
 
   private static Stream<Element> laterElements(Element element) {
-    if (element.attribute(ShownOccurrence.EARLIER) != null
-        || element.attribute(ShownOccurrence.NOTES) != null
-        || Edits.DELETED.equals(element.name())) {
+    if (element.attribute(MarkAttribute.EARLIER) != null
+        || element.attribute(MarkAttribute.NOTES) != null
+        || element.name() == Mark.DEL) {
       return Stream.empty();
     }
     return Stream.concat(

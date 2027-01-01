@@ -6,6 +6,7 @@ load("@rules_kotlin//kotlin:core.bzl", "define_kt_toolchain")
 load("@rules_kotlin//kotlin:jvm.bzl", "kt_jvm_library")
 load("//tools/bzl/rules:cpd_test.bzl", "cpd_test")
 load("//tools/bzl/rules:errorprone_checks.bzl", "ERROR_PRONE_CHECKS")
+load(":defs.bzl", "xslt_quality_test")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -359,6 +360,24 @@ java_binary(
     srcs = [MAIN + "SourceDigest.java"],
     main_class = "dev.kludgeworks.build.SourceDigest",
     deps = [":package_info"],
+)
+
+# Saxon's command line. The names of an XML schema are Java constants, which this stylesheet writes, for
+# example //viewer:legal_text_names.
+java_binary(
+    name = "saxon",
+    main_class = "net.sf.saxon.Transform",
+    runtime_deps = ["@maven//:net_sf_saxon_Saxon_HE"],
+)
+
+filegroup(
+    name = "schema_names",
+    srcs = ["src/main/xslt/legal-text-names.xsl"],
+)
+
+xslt_quality_test(
+    name = "xslt_quality",
+    srcs = [":schema_names"],
 )
 
 # The rule spring_boot_jar makes Spring Boot's executable jar from Bazel's jars with this tool.

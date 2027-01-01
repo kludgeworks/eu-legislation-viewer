@@ -16,7 +16,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
 import dev.kludgeworks.eulaw.comparison.Difference.Tag;
 import dev.kludgeworks.eulaw.comparison.DifferenceBuilder;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Modification;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -36,8 +38,8 @@ class ComparerTest {
   void keepsTheListAPointIsAnItemOfWithoutItsItems() {
     var c = difference(compared(MARCH, OCTOBER), "anx/pnt_8.1.2.3/pnt_c", false);
     var list = Objects.requireNonNull(c.where().list());
-    assertThat(list.name()).isEqualTo("list");
-    assertThat(list.attribute("kind")).isNotBlank();
+    assertThat(list.name()).isEqualTo(ElementName.LIST);
+    assertThat(list.attribute(AttributeName.KIND)).isNotBlank();
     assertThat(list.children()).isEmpty();
   }
 

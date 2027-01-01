@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
+import static dev.kludgeworks.eulaw.content.ElementName.NUM;
+
 import dev.kludgeworks.eulaw.comparison.Replaced;
 import dev.kludgeworks.eulaw.comparison.model.HowTwoTextsPair.Pair;
 import dev.kludgeworks.eulaw.comparison.model.HowTwoTextsPair.Siblings;
@@ -8,6 +11,7 @@ import dev.kludgeworks.eulaw.comparison.model.MovedOccurrence.LocalNumberRefersT
 import dev.kludgeworks.eulaw.comparison.model.MovedOccurrence.Moved;
 import dev.kludgeworks.eulaw.comparison.model.MovedOccurrence.ReadOccurrence;
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -316,7 +320,7 @@ final class Pairing {
     if (from.isEmpty() || to.isEmpty()) {
       return;
     }
-    var kind = candidate.element().attribute("kind");
+    var kind = candidate.element().attribute(KIND);
     rules
         .moved(
             new MovedOccurrence.MergedIntoTheOneBefore(
@@ -362,7 +366,7 @@ final class Pairing {
         occurrence,
         each ->
             each.blocks().stream()
-                .filter(block -> "num".equals(block.name()))
+                .filter(block -> block.name() == NUM)
                 .findFirst()
                 .map(rules::num)
                 .orElse(""));
@@ -475,8 +479,7 @@ final class Pairing {
                     pairing.place(is, isHolder),
                     wasHolder != null && isHolder != null && isHolder.equals(pairing.is(wasHolder)),
                     pairing.sameCitation(before, after, was, is, pairing.num(is)),
-                    Objects.equals(
-                        was.element().attribute("kind"), is.element().attribute("kind")))));
+                    Objects.equals(was.element().attribute(KIND), is.element().attribute(KIND)))));
       }
     });
     return pairs;
@@ -487,7 +490,7 @@ final class Pairing {
     var list = occurrence.list();
     return new Moved.Place(
         num(occurrence),
-        list == null ? null : list.attribute("kind"),
+        list == null ? null : list.attribute(KIND),
         holder == null ? null : num(holder),
         holder == null ? -1 : holder.occurrences().indexOf(occurrence.eId()));
   }
@@ -505,7 +508,7 @@ final class Pairing {
    */
   private boolean sameCitation(
       Occurrences before, Occurrences after, Occurrence was, Occurrence is, String num) {
-    var definition = "definition".equals(is.element().attribute("kind"));
+    var definition = OccurrenceKind.DEFINITION.is(is.element().attribute(KIND));
     return rules.sameCitation(num, definition, () -> around(before, after, was, is));
   }
 

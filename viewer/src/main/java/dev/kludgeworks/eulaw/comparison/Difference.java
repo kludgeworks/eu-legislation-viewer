@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.V;
+import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementName.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementName.T;
+import static dev.kludgeworks.eulaw.content.ElementName.TABLE;
+import static dev.kludgeworks.eulaw.content.ElementName.TR;
+
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.Modification;
 import io.soabase.recordbuilder.core.RecordBuilder;
 import java.util.List;
-import java.util.Set;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
 
@@ -52,9 +61,6 @@ public record Difference(
     Tags tags,
     @Nullable Whole whole,
     List<Table> tables) {
-
-  /** The children of an annex that are its opening, as {@link #kept} keeps them. */
-  private static final Set<String> OPENING = Set.of("tag", "num", "heading", "subheading");
 
   public Difference {
     tables = List.copyOf(tables);
@@ -149,7 +155,7 @@ public record Difference(
    * one annex can be tens of MB.
    */
   public boolean annexInserted() {
-    return kind == Kind.INSERTED && "annex".equals(occurrence.kind());
+    return kind == Kind.INSERTED && OccurrenceKind.ANNEX.is(occurrence.kind());
   }
 
   /**
@@ -173,7 +179,9 @@ public record Difference(
           new Element(
               shown.name(),
               shown.attributes(),
-              shown.children().stream().filter(child -> OPENING.contains(child.name())).toList(),
+              shown.children().stream()
+                  .filter(child -> Element.OPENING.contains(child.name()))
+                  .toList(),
               shown.text());
       return DifferenceBuilder.builder(this).shown(opening).whole(Whole.of(shown)).build();
     }
@@ -194,7 +202,7 @@ public record Difference(
 
   private static boolean has(Element element, String eId) {
     for (var child : element.children()) {
-      if (eId.equals(child.attribute("eId")) || has(child, eId)) {
+      if (eId.equals(child.attribute(E_ID)) || has(child, eId)) {
         return true;
       }
     }
@@ -225,13 +233,12 @@ public record Difference(
 
     private static long occurrences(Element element) {
       return element.children().stream()
-          .mapToLong(
-              child -> (Element.OCCURRENCE.equals(child.name()) ? 1 : 0) + occurrences(child))
+          .mapToLong(child -> (child.name() == OCCURRENCE ? 1 : 0) + occurrences(child))
           .sum();
     }
 
     private static long words(Element element) {
-      var text = Element.TEXT_RUN.equals(element.name()) ? element.attribute("v") : null;
+      var text = element.name() == T ? element.attribute(V) : null;
       var own = text == null || text.isBlank() ? 0 : text.strip().split("\\s+").length;
       return own + element.children().stream().mapToLong(Whole::words).sum();
     }
@@ -440,14 +447,14 @@ public record Difference(
   }
 
   private static boolean hasEditOutsideTable(Element element) {
-    if (Element.TABLE.equals(element.name())) {
+    if (element.name() == TABLE) {
       // The rows of a table have lines of their own. Its caption is words of the occurrence.
       return element.children().stream()
           .filter(child -> !isRows(child))
           .anyMatch(Difference::hasEditOutsideTable);
     }
     var name = element.name();
-    if ("diff:ins".equals(name) || "diff:del".equals(name)) {
+    if (name == Mark.INS || name == Mark.DEL) {
       return true;
     }
     for (var child : element.children()) {
@@ -460,6 +467,6 @@ public record Difference(
 
   /** Returns whether {@code element} is a row or a group of rows of a table. */
   public static boolean isRows(Element element) {
-    return Element.TABLE_ROW.equals(element.name()) || Element.ROW_GROUP.equals(element.name());
+    return element.name() == TR || element.name() == ROW_GROUP;
   }
 }

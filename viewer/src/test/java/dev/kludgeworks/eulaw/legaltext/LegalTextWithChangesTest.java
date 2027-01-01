@@ -4,6 +4,7 @@ package dev.kludgeworks.eulaw.legaltext;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.TextId;
 import java.util.List;
 import java.util.Map;
@@ -77,13 +78,13 @@ class LegalTextWithChangesTest {
   @Test
   void aCopiedFootnoteHasTheAnchorAndTheLinkOfItsCopy() {
     var note =
-        new Element(
+        Elements.element(
             "footnote",
             Map.of("eId", "fn_1", "marker", "1", "diff:note-id", "fn_1-copy"),
             List.of(p("A note.")),
             "");
     var ref =
-        new Element(
+        Elements.element(
             "footnoteRef",
             Map.of("marker", "1", "href", "#fn_1", "diff:note-href", "#fn_1-copy"),
             List.of(),
@@ -91,7 +92,7 @@ class LegalTextWithChangesTest {
     var copied =
         occurrence(
             Map.of("eId", "art_5", "kind", "article", "diff:notes", "true"),
-            new Element("p", Map.of(), List.of(t("Words"), ref), ""),
+            Elements.element("p", Map.of(), List.of(t("Words"), ref), ""),
             note);
 
     var doc = withChanges(text(copied), Set.of());
@@ -116,7 +117,7 @@ class LegalTextWithChangesTest {
   void aLinkKeepsOnlyAnAddressWithAPermittedScheme() {
     var refused = ref("javascript:alert(1)", "Refused");
     var urn = ref("urn:lex:eu:council:regulation", "Kept");
-    var paragraph = new Element("p", Map.of(), List.of(refused, urn), "");
+    var paragraph = Elements.element("p", Map.of(), List.of(refused, urn), "");
 
     var doc = Jsoup.parse(LegalTextApi.legalHtml(List.of(text(paragraph)), COMPARED, false));
 
@@ -131,31 +132,31 @@ class LegalTextWithChangesTest {
   }
 
   private static Element occurrence(Map<String, String> attributes, Element... children) {
-    return new Element("occurrence", attributes, List.of(children), "");
+    return Elements.element("occurrence", attributes, List.of(children), "");
   }
 
   private static Element ref(String href, String words) {
-    return new Element("ref", Map.of("href", href, "kind", "external"), List.of(t(words)), "");
+    return Elements.element("ref", Map.of("href", href, "kind", "external"), List.of(t(words)), "");
   }
 
   private static Element tag() {
-    return new Element("tag", Map.of("amendingAct", "32020R0001"), List.of(), "");
+    return Elements.element("tag", Map.of("amendingAct", "32020R0001"), List.of(), "");
   }
 
   private static Element p(String words) {
-    return new Element("p", Map.of(), List.of(t(words)), "");
+    return Elements.element("p", Map.of(), List.of(t(words)), "");
   }
 
   private static Element img(String src) {
-    return new Element("img", Map.of("src", src), List.of(), "");
+    return Elements.element("img", Map.of("src", src), List.of(), "");
   }
 
   private static Element t(String words) {
-    return new Element("t", Map.of("v", words), List.of(), "");
+    return Elements.element("t", Map.of("v", words), List.of(), "");
   }
 
   private static Element text(Element... children) {
-    return new Element(
+    return Elements.element(
         "legalText", Map.of("kind", "consolidated", "xml:lang", "en"), List.of(children), "");
   }
 }

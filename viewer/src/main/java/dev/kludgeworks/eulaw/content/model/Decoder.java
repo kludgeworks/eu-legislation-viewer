@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
+import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Name;
 import java.util.ArrayList;
 import java.util.HashMap;
 import tools.jackson.core.JsonParser;
@@ -38,13 +40,13 @@ public final class Decoder {
   /** Reads the element whose array has just started, up to the end of its array. */
   private Element element() {
     expect(json.nextToken(), JsonToken.VALUE_STRING);
-    var name = json.getString();
+    var name = Name.of(json.getString());
     expect(json.nextToken(), JsonToken.START_OBJECT);
-    var attributes = new HashMap<String, String>();
+    var attributes = new HashMap<AttributeKey, String>();
     while (json.nextToken() == JsonToken.PROPERTY_NAME) {
       var attribute = json.currentName();
       expect(json.nextToken(), JsonToken.VALUE_STRING);
-      attributes.put(attribute, json.getString());
+      attributes.put(AttributeKey.of(name, attribute), json.getString());
     }
     var children = new ArrayList<Element>();
     var text = "";

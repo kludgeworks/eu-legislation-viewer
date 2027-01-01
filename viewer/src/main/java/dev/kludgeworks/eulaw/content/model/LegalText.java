@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
+import static dev.kludgeworks.eulaw.content.ElementName.LEGAL_TEXT;
+
+import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import javax.xml.XMLConstants;
 import net.sf.saxon.s9api.QName;
 import net.sf.saxon.s9api.XdmNode;
@@ -39,19 +42,16 @@ final class LegalText {
 
   private LegalText() {}
 
-  /** What an occurrence holds before its content. */
-  private static final Set<String> OCCURRENCE_PARTS = Set.of("tag", "num", "heading", "subheading");
-
   /** Returns what an occurrence holds after its number, headings and tag. */
   static List<Element> content(Element occurrence) {
     return occurrence.children().stream()
-        .filter(child -> !OCCURRENCE_PARTS.contains(child.name()))
+        .filter(child -> !Element.OPENING.contains(child.name()))
         .toList();
   }
 
   /** Returns the first child {@code name} of {@code element}, or none if it has none. */
-  static Optional<Element> child(Element element, String name) {
-    return element.children().stream().filter(child -> child.name().equals(name)).findFirst();
+  static Optional<Element> child(Element element, ElementName name) {
+    return element.children().stream().filter(child -> child.name() == name).findFirst();
   }
 
   /**
@@ -59,7 +59,7 @@ final class LegalText {
    *
    * @throws IllegalArgumentException if it has none
    */
-  static String attribute(Element element, String name) {
+  static String attribute(Element element, AttributeKey name) {
     var value = element.attribute(name);
     if (value == null) {
       throw new IllegalArgumentException(element.name() + " has no " + name);
@@ -68,7 +68,7 @@ final class LegalText {
   }
 
   static boolean isRoot(XdmNode el) {
-    return new QName(NAMESPACE, "legalText").equals(el.getNodeName());
+    return new QName(NAMESPACE, LEGAL_TEXT.value()).equals(el.getNodeName());
   }
 
   /**

@@ -8,6 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.kludgeworks.eulaw.comparison.Comparison.Side;
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -50,12 +51,12 @@ class DifferTest {
    */
   private static Element withPreamble(Element text) {
     var recital =
-        new Element(
+        Elements.element(
             "occurrence",
             Map.of("eId", "pbl_1/rct_1", "kind", "recital"),
-            List.of(new Element("p", Map.of(), List.of(), "Whereas:")),
+            List.of(Elements.element("p", Map.of(), List.of(), "Whereas:")),
             "");
-    var preamble = new Element("preamble", Map.of("eId", "pbl_1"), List.of(recital), "");
+    var preamble = Elements.element("preamble", Map.of("eId", "pbl_1"), List.of(recital), "");
     var children = new ArrayList<Element>();
     children.add(preamble);
     children.addAll(text.children());

@@ -4,6 +4,7 @@ package dev.kludgeworks.eulaw.legaltext;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.TextId;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,8 @@ class LegalTextApiTest {
 
   @Test
   void anOccurrenceInInsteadInDeletedWordsHasTheImagesOfTheEarlierText() {
-    var block = text(img("new.tif"), new Element("diff:del", Map.of(), List.of(article()), ""));
+    var block =
+        text(img("new.tif"), Elements.element("diff:del", Map.of(), List.of(article()), ""));
     var calls = new AtomicInteger();
 
     var doc =
@@ -77,16 +79,16 @@ class LegalTextApiTest {
   }
 
   private static Element article() {
-    return new Element(
+    return Elements.element(
         "occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(img("old.tif")), "");
   }
 
   private static Element img(String src) {
-    return new Element("img", Map.of("src", src), List.of(), "");
+    return Elements.element("img", Map.of("src", src), List.of(), "");
   }
 
   private static Element text(Element... children) {
-    return new Element(
+    return Elements.element(
         "legalText", Map.of("kind", "consolidated", "xml:lang", "en"), List.of(children), "");
   }
 }

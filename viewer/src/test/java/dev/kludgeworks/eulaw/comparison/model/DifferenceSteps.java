@@ -8,7 +8,12 @@ import dev.kludgeworks.eulaw.catalogue.Place;
 import dev.kludgeworks.eulaw.comparison.Comparison.Side;
 import dev.kludgeworks.eulaw.comparison.Difference;
 import dev.kludgeworks.eulaw.comparison.Difference.Kind;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Elements;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -183,7 +188,7 @@ public class DifferenceSteps {
   public void footnotes() {
     var footnotes =
         difference().shown().children().stream()
-            .filter(child -> "footnotes".equals(child.name()))
+            .filter(child -> child.name() == ElementName.FOOTNOTES)
             .toList();
     assertThat(footnotes).as("the footnotes under it").hasSize(1);
     assertThat(runs(footnotes.getFirst()))
@@ -193,7 +198,7 @@ public class DifferenceSteps {
 
   @Then("it shows footnote {int} below it, {word} whole")
   public void footnoteWhole(int marker, String how) {
-    assertThat(footnote(marker).attribute("diff"))
+    assertThat(footnote(marker).attribute(MarkAttribute.ONLY))
         .as("footnote %d", marker)
         .isEqualTo("inserted".equals(how) ? "ins" : "del");
   }
@@ -201,26 +206,28 @@ public class DifferenceSteps {
   @Then("it shows footnote {int} below it with its edits, not inserted or deleted whole")
   public void footnoteEdited(int marker) {
     var footnote = footnote(marker);
-    assertThat(footnote.attribute("diff")).as("footnote %d", marker).isNull();
+    assertThat(footnote.attribute(MarkAttribute.ONLY)).as("footnote %d", marker).isNull();
     assertThat(runs(footnote)).as("its edits").anyMatch(run -> !run.mark().isEmpty());
   }
 
   @Then("it marks the reference to footnote {int} inserted")
   public void referenceInserted(int marker) {
-    assertThat(reference(marker).attribute("diff")).as("the reference").isEqualTo("ins");
+    assertThat(reference(marker).attribute(MarkAttribute.ONLY))
+        .as("the reference")
+        .isEqualTo("ins");
   }
 
   @Then("it does not mark the reference to footnote {int}")
   public void referenceNotMarked(int marker) {
-    assertThat(reference(marker).attribute("diff")).as("the reference").isNull();
+    assertThat(reference(marker).attribute(MarkAttribute.ONLY)).as("the reference").isNull();
   }
 
   /** Returns the footnote with {@code marker} that the difference shows below it. */
   private Element footnote(int marker) {
     return difference().shown().children().stream()
-        .filter(child -> "footnotes".equals(child.name()))
+        .filter(child -> child.name() == ElementName.FOOTNOTES)
         .flatMap(footnotes -> footnotes.children().stream())
-        .filter(child -> String.valueOf(marker).equals(child.attribute("marker")))
+        .filter(child -> String.valueOf(marker).equals(child.attribute(AttributeName.MARKER)))
         .findFirst()
         .orElseThrow(() -> new AssertionError("No footnote " + marker + " below it"));
   }
@@ -230,10 +237,10 @@ public class DifferenceSteps {
    */
   private Element reference(int marker) {
     return difference().shown().children().stream()
-        .filter(child -> !"footnotes".equals(child.name()))
+        .filter(child -> child.name() != ElementName.FOOTNOTES)
         .flatMap(child -> descendants(child).stream())
-        .filter(each -> "footnoteRef".equals(each.name()))
-        .filter(each -> String.valueOf(marker).equals(each.attribute("marker")))
+        .filter(each -> each.name() == ElementName.FOOTNOTE_REF)
+        .filter(each -> String.valueOf(marker).equals(each.attribute(AttributeName.MARKER)))
         .findFirst()
         .orElseThrow(() -> new AssertionError("No reference to footnote " + marker));
   }
@@ -515,14 +522,14 @@ public class DifferenceSteps {
 
   @Then("it deletes image {string}")
   public void deletesImage(String src) {
-    assertThat(editedImage(difference().shown(), Edits.DELETED, src))
+    assertThat(editedImage(difference().shown(), Mark.DEL, src))
         .as("deleted image %s", src)
         .isTrue();
   }
 
   @Then("it inserts image {string}")
   public void insertsImage(String src) {
-    assertThat(editedImage(difference().shown(), Edits.INSERTED, src))
+    assertThat(editedImage(difference().shown(), Mark.INS, src))
         .as("inserted image %s", src)
         .isTrue();
   }
@@ -551,74 +558,83 @@ public class DifferenceSteps {
 
   private static Element articleListItemText(String src, String words) {
     var item =
-        new Element(
+        Elements.element(
             "occurrence",
             Map.of("kind", "point"),
             List.of(paragraphElement(words), figureElement(src, "Diagram")),
             "");
-    var list = new Element("list", Map.of("kind", "alpha"), List.of(item), "");
+    var list = Elements.element("list", Map.of("kind", "alpha"), List.of(item), "");
     var article =
-        new Element("occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(list), "");
-    return new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
+        Elements.element(
+            "occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(list), "");
+    return Elements.element(
+        "legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
   }
 
   private static Element articleTableCellText(String src, String caption) {
-    var td = new Element("td", Map.of(), List.of(figureElement(src, caption)), "");
-    var tr = new Element("tr", Map.of(), List.of(td), "");
-    var table = new Element("table", Map.of("cols", "1"), List.of(tr), "");
+    var td = Elements.element("td", Map.of(), List.of(figureElement(src, caption)), "");
+    var tr = Elements.element("tr", Map.of(), List.of(td), "");
+    var table = Elements.element("table", Map.of("cols", "1"), List.of(tr), "");
     var article =
-        new Element("occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(table), "");
-    return new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
+        Elements.element(
+            "occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(table), "");
+    return Elements.element(
+        "legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
   }
 
   private static Element articleParagraphText(
       String words, @Nullable String src, @Nullable String caption, @Nullable String description) {
     var children = new ArrayList<Element>();
-    children.add(new Element("t", Map.of("v", words), List.of(), ""));
+    children.add(Elements.element("t", Map.of("v", words), List.of(), ""));
     if (src != null) {
       children.add(figureElement(src, Objects.requireNonNullElse(caption, "Diagram"), description));
     }
-    var paragraph = new Element("p", Map.of(), children, "");
+    var paragraph = Elements.element("p", Map.of(), children, "");
     var article =
-        new Element(
+        Elements.element(
             "occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(paragraph), "");
-    return new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
+    return Elements.element(
+        "legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
   }
 
   private static Element paragraphElement(String words) {
-    return new Element(
-        "p", Map.of(), List.of(new Element("t", Map.of("v", words), List.of(), "")), "");
+    return Elements.element(
+        "p", Map.of(), List.of(Elements.element("t", Map.of("v", words), List.of(), "")), "");
   }
 
   private static Element articleInlineText(@Nullable String words, String src) {
     var children = new ArrayList<Element>();
     if (words != null) {
-      children.add(new Element("t", Map.of("v", words + " "), List.of(), ""));
+      children.add(Elements.element("t", Map.of("v", words + " "), List.of(), ""));
     }
-    children.add(new Element("img", Map.of("src", src, "content", "other"), List.of(), ""));
-    var paragraph = new Element("p", Map.of(), children, "");
+    children.add(Elements.element("img", Map.of("src", src, "content", "other"), List.of(), ""));
+    var paragraph = Elements.element("p", Map.of(), children, "");
     var article =
-        new Element(
+        Elements.element(
             "occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(paragraph), "");
-    return new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
+    return Elements.element(
+        "legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
   }
 
   private static Element articleQuotedText(String src, String captionText) {
     var quoted =
-        new Element("quotedStructure", Map.of(), List.of(figureElement(src, captionText)), "");
+        Elements.element("quotedStructure", Map.of(), List.of(figureElement(src, captionText)), "");
     var article =
-        new Element("occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(quoted), "");
-    return new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
+        Elements.element(
+            "occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(quoted), "");
+    return Elements.element(
+        "legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
   }
 
   private static Element articleText(String src, String captionText) {
     var article =
-        new Element(
+        Elements.element(
             "occurrence",
             Map.of("eId", "art_1", "kind", "article"),
             List.of(figureElement(src, captionText)),
             "");
-    return new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
+    return Elements.element(
+        "legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(article), "");
   }
 
   private static Element figureElement(String src, String captionText) {
@@ -628,34 +644,16 @@ public class DifferenceSteps {
   private static Element figureElement(
       String src, String captionText, @Nullable String descriptionText) {
     var children = new ArrayList<Element>();
-    children.add(
-        new Element(
-            "caption",
-            Map.of(),
-            List.of(
-                new Element(
-                    "p",
-                    Map.of(),
-                    List.of(new Element("t", Map.of("v", captionText), List.of(), "")),
-                    "")),
-            ""));
+    children.add(Elements.element("caption", Map.of(), List.of(paragraphElement(captionText)), ""));
     if (descriptionText != null) {
       children.add(
-          new Element(
-              "description",
-              Map.of(),
-              List.of(
-                  new Element(
-                      "p",
-                      Map.of(),
-                      List.of(new Element("t", Map.of("v", descriptionText), List.of(), "")),
-                      "")),
-              ""));
+          Elements.element(
+              "description", Map.of(), List.of(paragraphElement(descriptionText)), ""));
     }
-    return new Element("figure", Map.of("src", src, "content", "techDesign"), children, "");
+    return Elements.element("figure", Map.of("src", src, "content", "techDesign"), children, "");
   }
 
-  private static boolean editedImage(Element element, String edit, String src) {
+  private static boolean editedImage(Element element, Mark edit, String src) {
     return isWholeEditedImage(element, edit, src)
         || element.children().stream().anyMatch(child -> editedImage(child, edit, src));
   }
@@ -664,8 +662,8 @@ public class DifferenceSteps {
       Element element, String deletedSrc, String insertedSrc) {
     var children = element.children();
     for (var i = 0; i + 1 < children.size(); i++) {
-      if (isWholeEditedImage(children.get(i), Edits.DELETED, deletedSrc)
-          && isWholeEditedImage(children.get(i + 1), Edits.INSERTED, insertedSrc)) {
+      if (isWholeEditedImage(children.get(i), Mark.DEL, deletedSrc)
+          && isWholeEditedImage(children.get(i + 1), Mark.INS, insertedSrc)) {
         return true;
       }
     }
@@ -673,21 +671,21 @@ public class DifferenceSteps {
         .anyMatch(child -> deletesBeforeInsertsImage(child, deletedSrc, insertedSrc));
   }
 
-  private static boolean isWholeEditedImage(Element element, String edit, String src) {
-    if (!element.name().equals(edit) || element.children().size() != 1) {
+  private static boolean isWholeEditedImage(Element element, Mark edit, String src) {
+    if (element.name() != edit || element.children().size() != 1) {
       return false;
     }
     var child = element.children().getFirst();
-    return ("figure".equals(child.name()) || "img".equals(child.name()))
-        && src.equals(child.attribute("src"));
+    return (child.name() == ElementName.FIGURE || child.name() == ElementName.IMG)
+        && src.equals(child.attribute(AttributeName.SRC));
   }
 
   private static boolean keptImage(Element element, String src) {
-    if (Edits.DELETED.equals(element.name()) || Edits.INSERTED.equals(element.name())) {
+    if (element.name() == Mark.DEL || element.name() == Mark.INS) {
       return false;
     }
-    return (("figure".equals(element.name()) || "img".equals(element.name()))
-            && src.equals(element.attribute("src")))
+    return ((element.name() == ElementName.FIGURE || element.name() == ElementName.IMG)
+            && src.equals(element.attribute(AttributeName.SRC)))
         || element.children().stream().anyMatch(child -> keptImage(child, src));
   }
 
@@ -758,20 +756,20 @@ public class DifferenceSteps {
 
   private static void walk(Element element, String mark, List<Run> runs) {
     var name = element.name();
-    var at = Edits.INSERTED.equals(name) ? INSERTED : Edits.DELETED.equals(name) ? DELETED : mark;
-    if ("footnotes".equals(name) && mark.isEmpty() && !runs.isEmpty()) {
+    var at = name == Mark.INS ? INSERTED : name == Mark.DEL ? DELETED : mark;
+    if (name == ElementName.FOOTNOTES && mark.isEmpty() && !runs.isEmpty()) {
       // The footnotes stand under the occurrence: their words are not next to its own words.
       runs.add(new Run("", "\n"));
     }
     switch (name) {
-      case "quote" -> {
-        add(runs, at, element.attributes().getOrDefault("startQuote", ""));
+      case ElementName.QUOTE -> {
+        add(runs, at, element.attributes().getOrDefault(AttributeName.START_QUOTE, ""));
         element.children().forEach(child -> walk(child, at, runs));
-        add(runs, at, element.attributes().getOrDefault("endQuote", ""));
+        add(runs, at, element.attributes().getOrDefault(AttributeName.END_QUOTE, ""));
       }
-      case "math" -> add(runs, at, "[formula]");
-      case "t", "number" -> {
-        add(runs, at, element.attributes().getOrDefault("v", ""));
+      case ElementName.MATH -> add(runs, at, "[formula]");
+      case ElementName.T, ElementName.NUMBER -> {
+        add(runs, at, element.attributes().getOrDefault(AttributeName.V, ""));
         element.children().forEach(child -> walk(child, at, runs));
       }
       default -> element.children().forEach(child -> walk(child, at, runs));
@@ -796,9 +794,9 @@ public class DifferenceSteps {
    */
   private static int wholeFormulas(Element element) {
     var found = 0;
-    if (Edits.INSERTED.equals(element.name())
+    if (element.name() == Mark.INS
         && element.children().size() == 1
-        && "math".equals(element.children().getFirst().name())) {
+        && element.children().getFirst().name() == ElementName.MATH) {
       found++;
     }
     for (var child : element.children()) {
@@ -814,7 +812,7 @@ public class DifferenceSteps {
   private static List<String> markers(Occurrences text, Place place) {
     var occurrence = Objects.requireNonNull(text.get(Comparing.eId(place, text)), place.words());
     return occurrence.footnotes().stream()
-        .map(footnote -> Objects.requireNonNullElse(footnote.attribute("marker"), ""))
+        .map(footnote -> Objects.requireNonNullElse(footnote.attribute(AttributeName.MARKER), ""))
         .toList();
   }
 

@@ -7,6 +7,8 @@ import static dev.kludgeworks.eulaw.comparison.model.BuiltTexts.descendants;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
+import dev.kludgeworks.eulaw.content.AttributeName;
+import dev.kludgeworks.eulaw.content.ElementName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -29,12 +31,13 @@ class WordingTest {
     // Point 1.2.4.1(c) of the annex to 2015/1998, text of 22 March 2026: "the word ‘crew’".
     var point =
         descendants(MARCH).stream()
-            .filter(element -> "anx/pnt_1.2.4.1/pnt_c".equals(element.attribute("eId")))
+            .filter(
+                element -> "anx/pnt_1.2.4.1/pnt_c".equals(element.attribute(AttributeName.E_ID)))
             .findFirst()
             .orElseThrow();
     var quote =
         descendants(point).stream()
-            .filter(element -> "quote".equals(element.name()))
+            .filter(element -> element.name() == ElementName.QUOTE)
             .findFirst()
             .orElseThrow();
 

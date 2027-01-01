@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.HREF;
+import static dev.kludgeworks.eulaw.content.AttributeName.RANK;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES;
+import static dev.kludgeworks.eulaw.content.ElementName.FOOTNOTE_REF;
+import static dev.kludgeworks.eulaw.content.ElementName.LIST;
+import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementName.TABLE;
+import static dev.kludgeworks.eulaw.content.ElementName.TAG;
+
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.OccurrenceAround;
 import dev.kludgeworks.eulaw.content.Tagging;
@@ -16,7 +28,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.SequencedMap;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.jspecify.annotations.Nullable;
@@ -64,31 +75,6 @@ public record Occurrences(
   }
 
   /**
-   * The elements of legal-text that hold only running text or MathML: a paragraph, a num, a formula
-   * and the inline elements. Legal-text has no footnotes in them.
-   */
-  private static final Set<String> RUNNING =
-      Set.of(
-          "p",
-          "num",
-          "math",
-          "t",
-          "emphasis",
-          "date",
-          "number",
-          "quote",
-          "footnoteRef",
-          "ref",
-          "eol",
-          "span",
-          "img",
-          "changed",
-          "docType",
-          "docNumber",
-          "docDate",
-          "docPurpose");
-
-  /**
    * Returns the occurrences of {@code text}.
    *
    * @param text the element of a text, {@code legalText}
@@ -125,21 +111,17 @@ public record Occurrences(
   /**
    * Adds the footnotes of each {@code footnotes} in {@code element} to {@code footnotes}. A text
    * has them at its end, at the end of an occurrence or a file of an annex, and under a table,
-   * wherever the table is. The search does not go into what holds only running text or MathML,
-   * which cannot have them.
+   * wherever the table is.
    */
   private static void collectFootnotes(Element element, Map<String, Element> footnotes) {
     for (var child : element.children()) {
-      if (RUNNING.contains(child.name())) {
-        continue;
-      }
-      if (!"footnotes".equals(child.name())) {
+      if (child.name() != FOOTNOTES) {
         collectFootnotes(child, footnotes);
         continue;
       }
       for (var footnote : child.children()) {
-        var eId = footnote.attribute("eId");
-        if (eId != null && Element.FOOTNOTE.equals(footnote.name())) {
+        var eId = footnote.attribute(E_ID);
+        if (eId != null && footnote.name() == FOOTNOTE) {
           footnotes.put(eId, footnote);
         }
       }
@@ -152,8 +134,8 @@ public record Occurrences(
    */
   private static void referred(
       Element element, Map<String, Element> footnotes, Map<String, Element> found) {
-    if (Element.FOOTNOTE_REFERENCE.equals(element.name())) {
-      var href = element.attribute("href");
+    if (element.name() == FOOTNOTE_REF) {
+      var href = element.attribute(HREF);
       var footnote =
           href == null || !href.startsWith("#") ? null : footnotes.get(href.substring(1));
       if (footnote != null) {
@@ -161,7 +143,7 @@ public record Occurrences(
       }
       return;
     }
-    if (Element.KEPT_DELETIONS.equals(element.name())) {
+    if (element.name() == DELETED) {
       return;
     }
     for (var child : element.children()) {
@@ -205,9 +187,7 @@ public record Occurrences(
       Map<String, Occurrence> occurrences,
       Deque<Ranked> ranked,
       Map<String, Element> footnotes) {
-    if (Element.KEPT_DELETIONS.equals(element.name())
-        || "footnotes".equals(element.name())
-        || block(element)) {
+    if (element.name() == DELETED || element.name() == FOOTNOTES || block(element)) {
       return;
     }
     var eId = eId(element);
@@ -251,7 +231,7 @@ public record Occurrences(
       @Nullable String parent,
       Map<String, Occurrence> occurrences,
       Deque<Ranked> ranked) {
-    var rank = element.attribute("rank");
+    var rank = element.attribute(RANK);
     if (rank != null) {
       var value = Integer.parseInt(rank);
       while (!ranked.isEmpty() && ranked.peekFirst().rank() >= value) {
@@ -274,7 +254,7 @@ public record Occurrences(
 
   /** Returns {@code container} without its items, if it is a list. Returns null if it is not. */
   private static @Nullable Element list(@Nullable Element container) {
-    return container == null || !"list".equals(container.name())
+    return container == null || container.name() != LIST
         ? null
         : new Element(container.name(), container.attributes(), List.of(), container.text());
   }
@@ -291,9 +271,9 @@ public record Occurrences(
   private static void own(Element element, List<Element> blocks) {
     for (var child : element.children()) {
       if (eId(child) != null
-          || Element.TAG.equals(child.name())
-          || Element.KEPT_DELETIONS.equals(child.name())
-          || "footnotes".equals(child.name())) {
+          || child.name() == TAG
+          || child.name() == DELETED
+          || child.name() == FOOTNOTES) {
         continue;
       }
       if (holdsOccurrences(child)) {
@@ -320,9 +300,9 @@ public record Occurrences(
         return true;
       }
       if (id != null
-          || "tag".equals(child.name())
-          || "deleted".equals(child.name())
-          || "footnotes".equals(child.name())) {
+          || child.name() == TAG
+          || child.name() == DELETED
+          || child.name() == FOOTNOTES) {
         continue;
       }
       if (holdsOccurrences(child)) {
@@ -343,7 +323,7 @@ public record Occurrences(
   static boolean holdsOccurrences(Element element) {
     return !block(element)
         && element.children().stream()
-            .filter(child -> !Element.KEPT_DELETIONS.equals(child.name()))
+            .filter(child -> child.name() != DELETED)
             .anyMatch(child -> eId(child) != null || holdsOccurrences(child));
   }
 
@@ -355,14 +335,14 @@ public record Occurrences(
    * and cells instead.
    */
   static boolean block(Element element) {
-    return Element.TABLE.equals(element.name());
+    return element.name() == TABLE;
   }
 
   /**
    * Returns the eId of an occurrence. Returns null for any other element, for example a footnote.
    */
   static @Nullable String eId(Element element) {
-    return Element.OCCURRENCE.equals(element.name()) ? element.attribute("eId") : null;
+    return element.name() == OCCURRENCE ? element.attribute(E_ID) : null;
   }
 
   /**

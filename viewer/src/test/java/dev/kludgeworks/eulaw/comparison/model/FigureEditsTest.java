@@ -6,7 +6,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.kludgeworks.eulaw.comparison.ComparisonServices;
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Elements;
+import dev.kludgeworks.eulaw.content.Mark;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -29,39 +33,41 @@ class FigureEditsTest {
     assertThat(edited).isNotNull();
     var rendered = edited.blocks().of(after.blocks());
     assertThat(rendered).hasSize(2);
-    assertThat(rendered.getFirst().name()).isEqualTo("diff:del");
-    assertThat(rendered.getFirst().children().getFirst().attribute("src")).isEqualTo("old.tif");
-    assertThat(rendered.get(1).name()).isEqualTo("diff:ins");
-    assertThat(rendered.get(1).children().getFirst().attribute("src")).isEqualTo("new.tif");
+    assertThat(rendered.getFirst().name()).isEqualTo(Mark.DEL);
+    assertThat(rendered.getFirst().children().getFirst().attribute(AttributeName.SRC))
+        .isEqualTo("old.tif");
+    assertThat(rendered.get(1).name()).isEqualTo(Mark.INS);
+    assertThat(rendered.get(1).children().getFirst().attribute(AttributeName.SRC))
+        .isEqualTo("new.tif");
   }
 
   @Test
   void replacedFigureWithChangedCaptionInQuotationDoesNotDropOrDuplicateCaption() {
     var before =
-        new Element("quotedStructure", Map.of(), List.of(figure("old.tif", "Diagram 1")), "");
+        Elements.element("quotedStructure", Map.of(), List.of(figure("old.tif", "Diagram 1")), "");
     var after =
-        new Element("quotedStructure", Map.of(), List.of(figure("new.tif", "Diagram 2")), "");
+        Elements.element("quotedStructure", Map.of(), List.of(figure("new.tif", "Diagram 2")), "");
 
     var edited = EDITS.compared(before, after).element();
 
     assertThat(edited.children()).hasSize(2);
-    assertThat(edited.children().getFirst().name()).isEqualTo("diff:del");
+    assertThat(edited.children().getFirst().name()).isEqualTo(Mark.DEL);
     assertThat(edited.children().getFirst().children()).hasSize(1);
     var delFigure = edited.children().getFirst().children().getFirst();
-    assertThat(delFigure.attribute("src")).isEqualTo("old.tif");
+    assertThat(delFigure.attribute(AttributeName.SRC)).isEqualTo("old.tif");
     assertThat(BuiltTexts.said(delFigure)).contains("Diagram 1");
     assertThat(
             descendants(delFigure).stream()
-                .filter(el -> "caption".equals(el.name()))
+                .filter(el -> el.name() == ElementName.CAPTION)
                 .map(BuiltTexts::said))
         .containsExactly("Diagram 1");
-    assertThat(edited.children().get(1).name()).isEqualTo("diff:ins");
+    assertThat(edited.children().get(1).name()).isEqualTo(Mark.INS);
     assertThat(edited.children().get(1).children()).hasSize(1);
     var insFigure = edited.children().get(1).children().getFirst();
-    assertThat(insFigure.attribute("src")).isEqualTo("new.tif");
+    assertThat(insFigure.attribute(AttributeName.SRC)).isEqualTo("new.tif");
     assertThat(
             descendants(insFigure).stream()
-                .filter(el -> "caption".equals(el.name()))
+                .filter(el -> el.name() == ElementName.CAPTION)
                 .map(BuiltTexts::said))
         .containsExactly("Diagram 2");
   }
@@ -75,8 +81,8 @@ class FigureEditsTest {
     // runs Edits.words with a figure token.
     var inParagraph =
         EDITS.compared(
-            new Element("p", Map.of(), List.of(before), ""),
-            new Element("div", Map.of(), List.of(after), ""));
+            Elements.element("p", Map.of(), List.of(before), ""),
+            Elements.element("content", Map.of(), List.of(after), ""));
     assertThat(inParagraph.deleted()).isEqualTo(6);
     assertThat(inParagraph.inserted()).isEqualTo(3);
   }
@@ -84,55 +90,58 @@ class FigureEditsTest {
   @Test
   void figureWithoutFileCountsOnlyCaptionWordsEvenWhenCaptionStartsWithImageMarker() {
     var figureWithoutSrc =
-        new Element(
+        Elements.element(
             "figure",
             Map.of(),
             List.of(
-                new Element(
+                Elements.element(
                     "caption",
                     Map.of(),
                     List.of(
-                        new Element(
+                        Elements.element(
                             "p",
                             Map.of(),
                             List.of(
-                                new Element("t", Map.of("v", "[image x] One two"), List.of(), "")),
+                                Elements.element(
+                                    "t", Map.of("v", "[image x] One two"), List.of(), "")),
                             "")),
                     "")),
             "");
-    assertThat(EDITS.whole(figureWithoutSrc, Edits.INSERTED).inserted()).isEqualTo(4);
+    assertThat(EDITS.whole(figureWithoutSrc, Mark.INS).inserted()).isEqualTo(4);
   }
 
   @Test
   void figureWithChangedCaptionInQuotationEditsOnlyCaptionWords() {
     var before =
-        new Element("quotedStructure", Map.of(), List.of(figure("same.tif", "Diagram 1")), "");
+        Elements.element("quotedStructure", Map.of(), List.of(figure("same.tif", "Diagram 1")), "");
     var after =
-        new Element("quotedStructure", Map.of(), List.of(figure("same.tif", "Diagram 2")), "");
+        Elements.element("quotedStructure", Map.of(), List.of(figure("same.tif", "Diagram 2")), "");
 
     var edited = EDITS.compared(before, after).element();
 
     assertThat(edited.children()).hasSize(1);
     var figure = edited.children().getFirst();
-    assertThat(figure.name()).isEqualTo("figure");
-    assertThat(figure.attribute("src")).isEqualTo("same.tif");
-    var dels = descendants(figure).stream().filter(el -> "diff:del".equals(el.name())).toList();
-    var inss = descendants(figure).stream().filter(el -> "diff:ins".equals(el.name())).toList();
+    assertThat(figure.name()).isEqualTo(ElementName.FIGURE);
+    assertThat(figure.attribute(AttributeName.SRC)).isEqualTo("same.tif");
+    var dels = descendants(figure).stream().filter(el -> el.name() == Mark.DEL).toList();
+    var inss = descendants(figure).stream().filter(el -> el.name() == Mark.INS).toList();
     assertThat(dels).hasSize(1);
     assertThat(inss).hasSize(1);
-    assertThat(dels.getFirst().children().getFirst().attribute("v")).isEqualTo("1");
-    assertThat(inss.getFirst().children().getFirst().attribute("v")).isEqualTo("2");
+    assertThat(dels.getFirst().children().getFirst().attribute(AttributeName.V)).isEqualTo("1");
+    assertThat(inss.getFirst().children().getFirst().attribute(AttributeName.V)).isEqualTo("2");
   }
 
   private static Occurrence occurrence(Element block) {
     var occ =
-        new Element("occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(block), "");
-    var root = new Element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(occ), "");
+        Elements.element(
+            "occurrence", Map.of("eId", "art_1", "kind", "article"), List.of(block), "");
+    var root =
+        Elements.element("legalText", Map.of("kind", "act", "xml:lang", "en"), List.of(occ), "");
     return Objects.requireNonNull(Comparing.occurrences(root).byEId().get("art_1"));
   }
 
   private static Element figure(String src, String captionText) {
-    return new Element(
+    return Elements.element(
         "figure",
         Map.of("src", src, "content", "techDesign"),
         List.of(section("caption", captionText)),
@@ -141,7 +150,7 @@ class FigureEditsTest {
 
   private static Element figureWithDescription(
       String src, String captionText, String descriptionText) {
-    return new Element(
+    return Elements.element(
         "figure",
         Map.of("src", src, "content", "techDesign"),
         List.of(section("caption", captionText), section("description", descriptionText)),
@@ -149,12 +158,15 @@ class FigureEditsTest {
   }
 
   private static Element section(String name, String text) {
-    return new Element(
+    return Elements.element(
         name,
         Map.of(),
         List.of(
-            new Element(
-                "p", Map.of(), List.of(new Element("t", Map.of("v", text), List.of(), "")), "")),
+            Elements.element(
+                "p",
+                Map.of(),
+                List.of(Elements.element("t", Map.of("v", text), List.of(), "")),
+                "")),
         "");
   }
 }

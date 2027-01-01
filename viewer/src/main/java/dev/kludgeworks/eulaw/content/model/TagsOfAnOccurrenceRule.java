@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.content.model;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
+import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
+import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
+import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
+import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
+import static dev.kludgeworks.eulaw.content.ElementName.PREFACE;
+import static dev.kludgeworks.eulaw.content.ElementName.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementName.TABLE;
+import static dev.kludgeworks.eulaw.content.ElementName.TAG;
+import static dev.kludgeworks.eulaw.content.ElementName.TR;
+
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.Tag;
@@ -118,7 +129,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
         boolean inTable) {
       var isOccurrence = occurrence != null && occurrence.equals(eId(element));
       for (var child : element.children()) {
-        if ("deleted".equals(child.name()) && holdsOccurrences(child)) {
+        if (child.name() == DELETED && holdsOccurrences(child)) {
           keptDeletion(child);
           continue;
         }
@@ -145,7 +156,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
             child,
             eId != null ? eId : occurrence,
             wholeAround,
-            inTitle || "preface".equals(child.name()),
+            inTitle || child.name() == PREFACE,
             eId == null && ofTheTable);
       }
     }
@@ -159,7 +170,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
     private static List<Tag> whole(Element occurrence) {
       var tags = new LinkedHashSet<Tag>();
       for (var child : occurrence.children()) {
-        var tag = "tag".equals(child.name()) ? tag(child, true, false) : null;
+        var tag = child.name() == TAG ? tag(child, true, false) : null;
         if (tag != null
             && (tag.modification() == Modification.REPLACED
                 || tag.modification() == Modification.INSERTED)) {
@@ -180,14 +191,14 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
         tags.add(own);
       }
       for (var child : deletion.children()) {
-        var tag = "tag".equals(child.name()) ? tag(child, true, false) : null;
+        var tag = child.name() == TAG ? tag(child, true, false) : null;
         if (tag != null) {
           tags.add(tag);
         }
       }
       var deleting = List.copyOf(tags);
       for (var child : deletion.children()) {
-        if (!"tag".equals(child.name())) {
+        if (child.name() != TAG) {
           deleted(child, deleting);
         }
       }
@@ -230,13 +241,13 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
      * true if {@code element} is in a table of the occurrence.
      */
     private static @Nullable Tag tag(Element element, boolean onAnOccurrence, boolean inATable) {
-      var act = element.attribute("amendingAct");
-      var modification = element.attribute("modification");
+      var act = element.attribute(AMENDING_ACT);
+      var modification = element.attribute(MODIFICATION);
       if (act == null || modification == null) {
         return null;
       }
       var on =
-          onAnOccurrence && "tag".equals(element.name())
+          onAnOccurrence && element.name() == TAG
               ? Tag.On.WHOLE
               : inATable ? Tag.On.TABLE : Tag.On.PART;
       return new Tag(act, Modification.of(modification), on);
@@ -247,8 +258,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
      * of rows or a row of the table. A caption is not.
      */
     private static boolean ofATable(Element element, Element child) {
-      return "table".equals(element.name())
-          && Set.of("tag", "rowGroup", "tr").contains(child.name());
+      return element.name() == TABLE && Set.of(TAG, ROW_GROUP, TR).contains(child.name());
     }
 
     /** Returns whether {@code element} holds an occurrence with an eId, at any depth. */
@@ -259,7 +269,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
 
     /** Returns the eId of an occurrence. Returns null for any other element. */
     private static @Nullable String eId(Element element) {
-      return "occurrence".equals(element.name()) ? element.attribute("eId") : null;
+      return element.name() == OCCURRENCE ? element.attribute(E_ID) : null;
     }
   }
 }

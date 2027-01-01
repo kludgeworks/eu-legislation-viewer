@@ -1,7 +1,18 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison;
 
+import static dev.kludgeworks.eulaw.content.AttributeName.COLSPAN;
+import static dev.kludgeworks.eulaw.content.AttributeName.HEADER;
+import static dev.kludgeworks.eulaw.content.AttributeName.ROWSPAN;
+import static dev.kludgeworks.eulaw.content.ElementName.ROW_GROUP;
+import static dev.kludgeworks.eulaw.content.ElementName.TR;
+
+import dev.kludgeworks.eulaw.content.AttributeKey;
+import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
+import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.MarkAttribute;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,25 +44,13 @@ import org.jspecify.annotations.Nullable;
  */
 public final class RowFolds {
 
-  /** The name of a fold of rows. */
-  public static final String FOLD = "diff:rows";
-
-  /** The attribute of a fold with the number of its table in the occurrence. */
-  public static final String TABLE = "table";
-
-  /** The attribute of a fold with the number of its first row in its table. */
-  public static final String FIRST = "first";
-
-  /** The attribute of a fold with the number of its last row in its table. */
-  public static final String LAST = "last";
-
   /** The rows kept on each side of a row with an edit. */
   static final int CONTEXT = 1;
 
   /** The fewest rows that are folded. Fewer rows show as they are. */
   static final int LEAST = 3;
 
-  private static final Set<String> EDITS = Set.of("diff:ins", "diff:del");
+  private static final Set<Mark> EDITS = Set.of(Mark.INS, Mark.DEL);
 
   private RowFolds() {}
 
@@ -83,9 +82,9 @@ public final class RowFolds {
   /** Adds the rows of {@code element}, through its row groups, to {@code rows}. */
   private static void rows(Element element, List<Element> rows) {
     for (var child : element.children()) {
-      if (Element.TABLE_ROW.equals(child.name())) {
+      if (child.name() == TR) {
         rows.add(child);
-      } else if (Element.ROW_GROUP.equals(child.name())) {
+      } else if (child.name() == ROW_GROUP) {
         rows(child, rows);
       }
     }
@@ -100,10 +99,10 @@ public final class RowFolds {
 
   /** Adds the tables in {@code element} to {@code tables}, in order, but not those in a row. */
   private static void tables(Element element, List<Element> tables) {
-    if (Element.TABLE_ROW.equals(element.name())) {
+    if (element.name() == TR) {
       return;
     }
-    if (Element.TABLE.equals(element.name())) {
+    if (element.name() == ElementName.TABLE) {
       tables.add(element);
     }
     element.children().forEach(child -> tables(child, tables));
@@ -121,7 +120,7 @@ public final class RowFolds {
     private int row;
 
     Element occurrence(Element element) {
-      if (Element.TABLE.equals(element.name())) {
+      if (element.name() == ElementName.TABLE) {
         var number = tables++;
         if (hasFolds(element)) {
           return element;
@@ -145,13 +144,13 @@ public final class RowFolds {
       var children = new ArrayList<Element>();
       var rows = new ArrayList<Element>();
       for (var child : element.children()) {
-        if (Element.TABLE_ROW.equals(child.name())) {
+        if (child.name() == TR) {
           rows.add(child);
           continue;
         }
         children.addAll(folded(rows, table));
         rows.clear();
-        if (Element.ROW_GROUP.equals(child.name())) {
+        if (child.name() == ROW_GROUP) {
           children.add(rowsOf(child, table));
         } else {
           children.add(occurrence(child));
@@ -184,7 +183,7 @@ public final class RowFolds {
       for (var b = 0; b < blocks.size(); b++) {
         for (var i = blocks.get(b).start(); i <= blocks.get(b).end(); i++) {
           var each = rows.get(i);
-          if ("true".equals(each.attribute("header")) || edited(each)) {
+          if ("true".equals(each.attribute(HEADER)) || edited(each)) {
             for (var near = Math.max(0, b - CONTEXT);
                 near <= Math.min(blocks.size() - 1, b + CONTEXT);
                 near++) {
@@ -223,27 +222,26 @@ public final class RowFolds {
     /** Returns the fold of rows {@code from} to {@code to} of table {@code table}. */
     private static Element fold(int columns, int table, int from, int to) {
       var attributes =
-          Map.of(
-              "rows",
+          Map.<AttributeKey, String>of(
+              MarkAttribute.ROWS,
               String.valueOf(to - from + 1),
-              "columns",
+              AttributeName.COLUMNS,
               String.valueOf(columns),
-              TABLE,
+              MarkAttribute.TABLE,
               String.valueOf(table),
-              FIRST,
+              MarkAttribute.FIRST,
               String.valueOf(from),
-              LAST,
+              MarkAttribute.LAST,
               String.valueOf(to));
-      return new Element(FOLD, attributes, List.of(), "");
+      return new Element(Mark.ROWS, attributes, List.of(), "");
     }
   }
 
   /** Returns whether {@code table} has folds, in it or in its row groups. */
   private static boolean hasFolds(Element table) {
     return table.children().stream()
-        .anyMatch(child ->
-            FOLD.equals(child.name())
-                || (Element.ROW_GROUP.equals(child.name()) && hasFolds(child)));
+        .anyMatch(
+            child -> child.name() == Mark.ROWS || (child.name() == ROW_GROUP && hasFolds(child)));
   }
 
   /**
@@ -258,7 +256,7 @@ public final class RowFolds {
     for (var row : rows) {
       var width = 0;
       for (var cell : row.children()) {
-        width += number(cell.attribute("colspan"));
+        width += number(cell.attribute(COLSPAN));
       }
       widest = Math.max(widest, width);
     }
@@ -269,7 +267,7 @@ public final class RowFolds {
   private static int span(Element row) {
     var most = 1;
     for (var cell : row.children()) {
-      most = Math.max(most, number(cell.attribute("rowspan")));
+      most = Math.max(most, number(cell.attribute(ROWSPAN)));
     }
     return most;
   }
