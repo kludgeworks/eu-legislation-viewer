@@ -15,8 +15,6 @@ import org.jspecify.annotations.Nullable;
  * name that Cellar writes.
  */
 @ValueObject
-// List.of makes the names, and that list cannot change.
-@SuppressWarnings("ImmutableEnumChecker")
 public enum LocationCode {
   /** An article. */
   AR(EIdName.ARTICLE),
@@ -103,6 +101,8 @@ public enum LocationCode {
       Arrays.stream(values())
           .collect(Collectors.toUnmodifiableMap(Enum::name, Function.identity()));
 
+  // List.of makes the names, and that list cannot change.
+  @SuppressWarnings("ImmutableEnumChecker")
   private final List<EIdName> names;
 
   LocationCode(EIdName... names) {

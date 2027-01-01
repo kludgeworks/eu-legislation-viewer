@@ -56,8 +56,6 @@ public record Amendment(
   }
 
   /** What an amendment did, as Cellar types it in {@code fd_375}. */
-  // Set.of makes the codes, and that set cannot change.
-  @SuppressWarnings("ImmutableEnumChecker")
   public enum Role {
     /** Replaced it, wholly or in part. Cellar's codes {@code R} and {@code R/PART}. */
     REPLACEMENT(true, "R", "R/PART"),
@@ -82,6 +80,9 @@ public record Amendment(
     OTHER(false);
 
     private final boolean wording;
+
+    // Set.of makes the codes, and that set cannot change.
+    @SuppressWarnings("ImmutableEnumChecker")
     private final Set<String> codes;
 
     Role(boolean wording, String... codes) {
