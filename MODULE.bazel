@@ -259,7 +259,7 @@ use_repo(modulith, "viewer_modules")
 maven.install(
     name = "pmd_maven",
     artifacts = [
-        "net.sourceforge.pmd:pmd-dist:7.30.0",
+        "net.sourceforge.pmd:pmd-dist:7.31.0",
         "net.sf.saxon:Saxon-HE:12.10",
         "org.slf4j:slf4j-simple:2.0.20",
     ],
