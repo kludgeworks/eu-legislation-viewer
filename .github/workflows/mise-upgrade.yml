@@ -2,6 +2,7 @@
 # Opens and updates mise's upgrade pull requests as kludgebot, one per group of [upgrade_prs] in mise.toml.
 # Then it makes the commits of each open mise/upgrade* pull request again as kludgebot, so that GitHub signs them
 # (mise run github:sign-upgrade-commits).
+# A tick in the rebase box of mise's comment on an upgrade pull request redoes that pull request.
 name: mise upgrade
 
 on:
@@ -13,17 +14,39 @@ on:
         description: The groups to run, comma-separated. Empty runs every group.
         required: false
         type: string
+  # Someone ticked the rebase box that mise commented on an upgrade pull request. Only a person who can write
+  # to the repository can tick a box in the App's comment, the job runs only for that tick, and no step runs
+  # code of the pull request.
+  # arbitre ignore=dangerous-triggers
+  issue_comment:
+    types: [edited]
 
 permissions:
   contents: read
 
-# One run at a time; a run that starts waits for the run before it.
+# One run that updates pull requests at a time; a run that starts waits for the run before it.
+# A comment edit that asks for no rebase does not join them (from mise generate github-action --upgrade-pr).
 concurrency:
-  group: mise-upgrade
+  group: >-
+    mise-upgrade-${{ (github.event_name != 'issue_comment' ||
+    github.event.comment.user.id == github.event.issue.user.id &&
+    contains(github.event.comment.body, '- [x] <!-- mise rebase -->') &&
+    !contains(github.event.changes.body.from, '- [x] <!-- mise rebase -->')) && 'upgrade' ||
+    github.run_id }}
   cancel-in-progress: false
 
 jobs:
   upgrade:
+    # A comment edit runs only when a person, not a bot, ticks the rebase box in the comment of the pull
+    # request's author. mise checks the box again. The edits of github:upgrade-pr-comments come from the App.
+    if: >-
+      github.event_name != 'issue_comment' || (
+        github.event.issue.pull_request &&
+        github.event.comment.user.id == github.event.issue.user.id &&
+        github.event.sender.type != 'Bot' &&
+        github.event.changes.body &&
+        contains(github.event.comment.body, '- [x] <!-- mise rebase -->') &&
+        !contains(github.event.changes.body.from, '- [x] <!-- mise rebase -->'))
     runs-on: ubuntu-26.04
     # The installation token of the App lasts one hour.
     timeout-minutes: 60
@@ -43,6 +66,23 @@ jobs:
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install: false
+      # Early, so that the person who ticked the box soon sees that the run started.
+      - id: react-token
+        if: github.event_name == 'issue_comment'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.KLUDGEBOT_CLIENT_ID }}
+          private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
+          permission-pull-requests: write
+      - name: React to the ticked rebase box
+        if: github.event_name == 'issue_comment'
+        # The reaction only informs: the rebase goes on without it.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.react-token.outputs.token }}
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: mise run --no-deps github:upgrade-pr-comments --repo "$GITHUB_REPOSITORY" --react "$COMMENT_ID"
       - name: Link the plugins of mise deps upgrade
         run: |
           mise plugins link --force bazel-deps "$GITHUB_WORKSPACE/tools/mise-plugins/bazel-deps"
@@ -67,7 +107,7 @@ jobs:
           client-id: ${{ vars.KLUDGEBOT_CLIENT_ID }}
           private-key: ${{ secrets.KLUDGEBOT_PRIVATE_KEY }}
           permission-contents: write
-          permission-pull-requests: read
+          permission-pull-requests: write
           permission-workflows: write
       - name: Make mise's commits again, signed by GitHub
         if: always() && steps.sign-token.outcome == 'success'
@@ -76,3 +116,9 @@ jobs:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         # --no-deps: [deps.pnpm] of mise.toml runs pnpm before every task. The task needs only the runner's gh and jq.
         run: mise run --no-deps github:sign-upgrade-commits
+      - name: Remove the needless note from mise's comments
+        if: always() && steps.sign-token.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.sign-token.outputs.token }}
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: mise run --no-deps github:upgrade-pr-comments --repo "$GITHUB_REPOSITORY"

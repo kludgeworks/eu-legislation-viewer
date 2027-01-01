@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: MIT
+// upgrade-pr-comments.bash's arguments and help (mise run github:upgrade-pr-comments --help). mise
+// rewraps the help to the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+
+long_about """
+    Change mise's comments on its open upgrade pull requests. The mise upgrade workflow runs it.
+
+    It:
+
+    1. with --react, reacts +1 to the comment whose rebase box a person ticked, so that the person sees that the workflow started
+    2. for each open pull request from a mise/upgrade* branch of the repository, removes the note " (needs the workflow `mise generate github-action --upgrade-pr` writes)" from the rebase box of each comment of the pull request's author. It changes nothing else, and keeps the marker that mise matches.
+    """
+
+after_long_help "GH_TOKEN must be a token of a GitHub App with Pull requests: write."
+
+flag "--repo <repo>" env="GITHUB_REPOSITORY" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
+flag "--react <comment>" help="The ID of the comment to react +1 to"
+flag "--dry-run" help="Log what it would do, and react to nothing and edit no comment"
+
+example "mise run github:upgrade-pr-comments --repo kludgeworks/eu-legislation-viewer --dry-run" header="See what it would change" help="With any token that can read the repository"
