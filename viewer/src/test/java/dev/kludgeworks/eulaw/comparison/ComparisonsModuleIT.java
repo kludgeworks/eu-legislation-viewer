@@ -49,6 +49,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.modulith.events.core.EventPublicationRegistry;
 import org.springframework.modulith.test.Scenario;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.GenericContainer;
 
@@ -58,6 +59,8 @@ import org.testcontainers.containers.GenericContainer;
  * modules that it uses.
  */
 @Kind.ModuleIT(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+// A test waits for it twice. It must be longer than BroadcastConfiguration.POLL.
+@TestPropertySource(properties = "spring.data.redis.timeout=3s")
 class ComparisonsModuleIT {
   static final String ORIGINAL = "32015R1998";
   static final String JANUARY = "02015R1998-20260101";

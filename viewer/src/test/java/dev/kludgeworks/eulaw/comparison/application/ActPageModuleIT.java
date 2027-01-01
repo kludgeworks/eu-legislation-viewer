@@ -28,7 +28,9 @@ import dev.kludgeworks.eulaw.testing.Kind;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -63,6 +65,16 @@ class ActPageModuleIT {
   @Autowired Texts texts;
   @Autowired Content content;
 
+  /** The pages that the tests opened: a page does not change, and most tests read the same one. */
+  private static final Map<Asked, ActPage> OPENED = new ConcurrentHashMap<>();
+
+  private record Asked(Selection selection, @Nullable ActIdentifier against) {}
+
+  private ActPage open(Selection selection, @Nullable ActIdentifier against) {
+    return OPENED.computeIfAbsent(
+        new Asked(selection, against), asked -> pages.open(AVSEC, ENGLISH, selection, against));
+  }
+
   @BeforeEach
   void prepare() {
     var act = acts.find(AVSEC).orElseThrow();
@@ -73,7 +85,7 @@ class ActPageModuleIT {
 
   @Test
   void opensTheTextAfter2026Slash449AndFindsTheChangesAndTheirClauses() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var page = open(new Selection.Last(), null);
 
     assertTexts(page, "02015R1998-20260101", "02015R1998-20261001");
     assertThat(page.title()).isEqualTo(RecordedActs.act(AVSEC).title(ENGLISH).orElseThrow());
@@ -85,7 +97,7 @@ class ActPageModuleIT {
 
   @Test
   void selectsTheLastActWithItsTitleAndItsClauses() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var page = open(new Selection.Last(), null);
 
     assertThat(page.amendingActs())
         .filteredOn(ActPage.ActLine::selected)
@@ -107,7 +119,7 @@ class ActPageModuleIT {
 
   @Test
   void listsTheAmendingActsWithTheirDays() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var page = open(new Selection.Last(), null);
 
     assertThat(page.amendingActs().getFirst().adopted()).isTrue();
     assertThat(page.amendingActs().getLast().reference().cited()).isEqualTo("2026/449");
@@ -128,7 +140,7 @@ class ActPageModuleIT {
 
   @Test
   void findsTheChangesWithTheirActsDaysAndLinks() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var page = open(new Selection.Last(), null);
 
     // One inserted level has points 12.9.3.14 to 12.9.3.16: the rule same-acts-one-difference.
     assertThat(page.changes()).hasSize(71).allMatch(ActPage.Change::counts);
@@ -151,7 +163,7 @@ class ActPageModuleIT {
 
   @Test
   void givesTheTextWithASignForEachChangeAndThePlainText() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var page = open(new Selection.Last(), null);
 
     var text = pages.text(page).orElseThrow();
     assertThat(text.signs()).hasSameSizeAs(page.changes());
@@ -176,7 +188,7 @@ class ActPageModuleIT {
 
   @Test
   void opensAChangeAndTheHistoryOfItsProvision() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var page = open(new Selection.After(FEBRUARY_2026), null);
 
     var opened = pages.change(page, POINT_C).orElseThrow();
     assertThat(opened.citation()).isEqualTo(new ActPage.Citation(OccurrenceKind.POINT, "(c)"));
@@ -189,7 +201,7 @@ class ActPageModuleIT {
 
   @Test
   void namesTheActThatMadeAChangeAndItsClause() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var page = open(new Selection.After(FEBRUARY_2026), null);
 
     var opened = pages.change(page, POINT_C).orElseThrow();
     assertThat(opened.change().madeBy())
@@ -206,7 +218,7 @@ class ActPageModuleIT {
 
   @Test
   void givesTheHistoryOfTheProvisionOfAChange() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var page = open(new Selection.After(FEBRUARY_2026), null);
     var opened = pages.change(page, POINT_C).orElseThrow();
 
     var history = pages.history(page, new ProvisionId.Occurrence(POINT_C.eId())).orElseThrow();
@@ -229,7 +241,7 @@ class ActPageModuleIT {
 
   @Test
   void opensFromTheHistoryTheSameChange() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var page = open(new Selection.After(FEBRUARY_2026), null);
     var opened = pages.change(page, POINT_C).orElseThrow();
     var history = pages.history(page, new ProvisionId.Occurrence(POINT_C.eId())).orElseThrow();
     var latest = history.changes().getFirst();
@@ -245,7 +257,7 @@ class ActPageModuleIT {
 
   @Test
   void opensTheChangeOfAProvisionInADifferenceAroundItFromTheTwoTexts() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var page = open(new Selection.After(FEBRUARY_2026), null);
     var history = pages.history(page, new ProvisionId.Occurrence(POINT_IN_LEVEL)).orElseThrow();
     var entry = entryOf(history, FEBRUARY_2026);
 
@@ -267,7 +279,7 @@ class ActPageModuleIT {
 
   @Test
   void findsTheProvisionOfAHistoryUnderItsEIdInTheTextAfterTheAct() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), null);
+    var page = open(new Selection.After(FEBRUARY_2026), null);
     var inLater = pages.history(page, new ProvisionId.Occurrence(POINT_IN_LEVEL)).orElseThrow();
     // Constructed: the history as the text before reads it, under its eId there. A page with that
     // text as its later text needs a text before 2026, which the fixtures do not have.
@@ -287,7 +299,7 @@ class ActPageModuleIT {
   @Test
   void opensTheActAsAdoptedAndFailsWithoutItsText() {
     // The fixtures have no Formex of the act as adopted in English, so its text failed.
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Adopted(), null);
+    var page = open(new Selection.Adopted(), null);
 
     assertThat(page.selected().adopted()).isTrue();
     assertThat(page.selected().reference().act()).isEqualTo(AVSEC);
@@ -299,8 +311,8 @@ class ActPageModuleIT {
   @Test
   void comparesTheTextsAfterTwoActsInEitherOrderAndGivesThePlainTextOfTheSelectedAct() {
     // The first text that includes 2025/920 has no Formex in the fixtures, so its texts failed.
-    var later = pages.open(AVSEC, ENGLISH, new Selection.After(FEBRUARY_2026), JUNE_2025);
-    var earlier = pages.open(AVSEC, ENGLISH, new Selection.After(JUNE_2025), FEBRUARY_2026);
+    var later = open(new Selection.After(FEBRUARY_2026), JUNE_2025);
+    var earlier = open(new Selection.After(JUNE_2025), FEBRUARY_2026);
 
     assertThat(Objects.requireNonNull(later.comparedWith()).reference().act()).isEqualTo(JUNE_2025);
     assertThat(Objects.requireNonNull(earlier.comparedWith()).reference().act())
@@ -317,7 +329,7 @@ class ActPageModuleIT {
   @Test
   void namesTheVersionThatFailedAndTheActsOnEachSideOfIt() {
     // The first text that includes 2025/920 has no Formex in the fixtures.
-    var page = pages.open(AVSEC, ENGLISH, new Selection.After(JUNE_2025), null);
+    var page = open(new Selection.After(JUNE_2025), null);
 
     assertThat(page.texts())
         .isInstanceOfSatisfying(
@@ -333,17 +345,15 @@ class ActPageModuleIT {
 
   @Test
   void failsThePagesOfTheActsBeforeAFailedText() {
-    var page =
-        pages.open(AVSEC, ENGLISH, new Selection.After(new ActIdentifier("32024R2108")), null);
+    var page = open(new Selection.After(new ActIdentifier("32024R2108")), null);
 
     assertThat(page.texts()).isInstanceOf(ActPage.Failed.class);
-    assertThat(pages.open(AVSEC, ENGLISH, new Selection.Adopted(), null).texts())
-        .isInstanceOf(ActPage.Failed.class);
+    assertThat(open(new Selection.Adopted(), null).texts()).isInstanceOf(ActPage.Failed.class);
   }
 
   @Test
   void citesAKeptDeletionInTheHistoryOfItsProvision() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var page = open(new Selection.Last(), null);
 
     var deleted = new ProvisionId.Deleted("anx/pnt_6.8.5.5");
     assertThat(pages.history(page, deleted))
@@ -358,7 +368,7 @@ class ActPageModuleIT {
   /** An act replaced the point that holds the point whole: its line names the holder. */
   @Test
   void namesTheHolderInTheHistoryOfAPointInAPointThatAnActReplacedWhole() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var page = open(new Selection.Last(), null);
     var point = new ProvisionId.Occurrence("anx/pnt_1.2.3.1");
 
     assertThat(pages.history(page, point))
@@ -374,7 +384,7 @@ class ActPageModuleIT {
 
   @Test
   void saysWhichActsAreAmendingActsOfThePage() {
-    var page = pages.open(AVSEC, ENGLISH, new Selection.Last(), null);
+    var page = open(new Selection.Last(), null);
     var none = new ActIdentifier("32099R0001");
 
     assertThat(pages.amends(page, FEBRUARY_2026)).isTrue();
@@ -387,8 +397,7 @@ class ActPageModuleIT {
 
   @Test
   void givesNoTextForAnActThatNoVersionIncludes() {
-    var page =
-        pages.open(AVSEC, ENGLISH, new Selection.After(new ActIdentifier("32021R1133")), null);
+    var page = open(new Selection.After(new ActIdentifier("32021R1133")), null);
 
     assertThat(page.texts()).isInstanceOf(ActPage.NoText.class);
     assertThat(page.changes()).isEmpty();
