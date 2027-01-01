@@ -58,5 +58,5 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
-        # --no-deps: [deps.pnpm] of mise.toml runs pnpm before every task, and no tool is installed here
+        # --no-deps: [deps.node-modules] of mise.toml runs aube before every task, and no tool is installed here
         run: mise run --no-deps github:apply-rulesets

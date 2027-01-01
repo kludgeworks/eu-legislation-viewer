@@ -142,7 +142,7 @@ jobs:
           password: ${{ github.token }}
 
       # Only pack is installed here: the task needs nothing else. --no-deps, here and in discard:
-      # mise run would first run pnpm ([deps.pnpm] in mise.toml), which is not installed.
+      # mise run would first run aube ([deps.node-modules] in mise.toml), which is not installed.
       - env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
           VERSION: ${{ needs.prepare.outputs.version }}

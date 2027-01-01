@@ -35,7 +35,7 @@ mise.local.toml
 # Vale's grammars, which vale sync installs (mise run deps:vale-grammars)
 /tools/vale/styles/config/grammars/
 
-# pnpm's packages, if someone runs pnpm install outside Bazel
+# the npm packages that aube installs for the linters ([deps.node-modules] in mise.toml)
 /viewer/node_modules/
 
 # Python bytecode

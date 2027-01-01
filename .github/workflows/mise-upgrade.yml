@@ -111,7 +111,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.sign-token.outputs.token }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
-        # --no-deps: [deps.pnpm] of mise.toml runs pnpm before every task. The task needs only the runner's gh and jq.
+        # --no-deps: [deps.node-modules] of mise.toml runs aube before every task. The task needs only the runner's gh and jq.
         run: mise run --no-deps github:sign-upgrade-commits
       - name: Correct the text of mise's pull requests
         if: always() && steps.sign-token.outcome == 'success'
