@@ -3,7 +3,7 @@
 // the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
 
 long_about """
-    Make the repository's rulesets on GitHub those of .github/rulesets. The Rulesets workflow runs it, with the token of the GitHub App (kludgeodian), when a ruleset changes on main.
+    Make the repository's rulesets on GitHub those of .github/rulesets. The Apply rulesets workflow runs it, with the token of the GitHub App (kludgeodian), when a ruleset changes on main.
 
     A file is one ruleset, as GitHub's API takes it and as the repository's settings export it. For each file it:
 
@@ -20,4 +20,4 @@ after_long_help "GH_TOKEN must be a token that may administer the repository: th
 flag "--repo <repo>" env="GH_REPO" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
 flag "--dir <dir>" default=".github/rulesets" help="The directory of the rulesets"
 
-example "mise run github:apply-rulesets --repo kludgeworks/eu-legislation-viewer" header="Apply the rulesets" help="As the Rulesets workflow does"
+example "mise run github:apply-rulesets --repo kludgeworks/eu-legislation-viewer" header="Apply the rulesets" help="As the Apply rulesets workflow does"

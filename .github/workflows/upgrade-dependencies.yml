@@ -3,7 +3,7 @@
 # Then it makes the commits of each open mise/upgrade* pull request again as kludgebot, so that GitHub signs them
 # (mise run github:sign-upgrade-commits).
 # A tick in mise's rebase box redoes that upgrade pull request, and a reaction to the comment shows the state of the redo.
-name: mise upgrade
+name: Upgrade dependencies
 
 on:
   schedule:
@@ -25,7 +25,7 @@ permissions:
 # One updating run at a time. Each tick waits for its turn: without queue, a new tick cancels the one that waits.
 concurrency:
   group: >-
-    mise-upgrade-${{ (github.event_name != 'issue_comment' ||
+    upgrade-dependencies-${{ (github.event_name != 'issue_comment' ||
     github.event.issue.user.login == 'kludgebot[bot]' &&
     github.event.comment.user.id == github.event.issue.user.id &&
     contains(github.event.comment.body, '- [x] <!-- mise rebase -->') &&
@@ -36,6 +36,7 @@ concurrency:
 
 jobs:
   upgrade:
+    name: Open and update the pull requests
     # Only a person's new tick in kludgebot's comment on its own pull request; not the App's edits.
     if: >-
       github.event_name != 'issue_comment' || (
@@ -59,13 +60,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
           install: false
-      - id: react-token
+      - name: Mint a kludgebot token for the reaction
+        id: react-token
         if: github.event_name == 'issue_comment'
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
@@ -97,7 +100,8 @@ jobs:
           groups: ${{ inputs.groups }}
           version: ${{ steps.mise-version.outputs.version }}
       # The upgrade action does not output its token, so this step makes its own.
-      - id: sign-token
+      - name: Mint a kludgebot token to sign the commits
+        id: sign-token
         if: always()
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:

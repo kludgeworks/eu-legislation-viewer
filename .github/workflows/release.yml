@@ -21,6 +21,7 @@ jobs:
   # The release prepared on main as it was when the run started (release:prepare): its checks, its
   # tests and its CalVer-stamped JAR, which the image is built from.
   prepare:
+    name: Prepare and test the release
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 180
@@ -40,17 +41,20 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
           version: ${{ steps.mise-version.outputs.version }}
           cache: false
 
-      - id: prepare
+      - name: Prepare the release
+        id: prepare
         run: mise run release:prepare --output "$GITHUB_OUTPUT"
 
-      - if: steps.prepare.outputs.tag == ''
+      - name: Say that there is nothing to release
+        if: steps.prepare.outputs.tag == ''
         run: |
           echo "Nothing to release: nothing changed since the latest release." >> "$GITHUB_STEP_SUMMARY"
 
@@ -62,17 +66,21 @@ jobs:
 
       # every check on the prepared tree, but not hk's check of the pending migrations: they are
       # named released now, by a version not tagged yet. The next step checks them as released.
-      - if: steps.prepare.outputs.tag != ''
+      - name: Run the checks
+        if: steps.prepare.outputs.tag != ''
         env:
           PINACT_GITHUB_TOKEN: ${{ github.token }}
           HK_SKIP_STEPS: flyway_migrations
         run: mise run check
-      - if: steps.prepare.outputs.tag != ''
+      - name: Check the migrations as released
+        if: steps.prepare.outputs.tag != ''
         run: tools/tasks/lint/db-migrations.bash --final
-      - if: steps.prepare.outputs.tag != ''
+      - name: Build and test
+        if: steps.prepare.outputs.tag != ''
         run: bazel test //...
 
-      - if: steps.prepare.outputs.tag != ''
+      - name: Build the JAR and write the release notes
+        if: steps.prepare.outputs.tag != ''
         env:
           VERSION: ${{ steps.prepare.outputs.version }}
           TAG: ${{ steps.prepare.outputs.tag }}
@@ -100,6 +108,7 @@ jobs:
   # the next run, of the same version, replaces them.
   # Ran on 24.04: Docker 29's containerd store on 26.04 breaks pack (buildpacks/pack#2527).
   image:
+    name: Build the image for ${{ matrix.platform }}
     needs: prepare
     if: needs.prepare.outputs.tag != ''
     strategy:
@@ -127,7 +136,8 @@ jobs:
           name: dist
           path: dist
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
@@ -143,7 +153,8 @@ jobs:
 
       # Only pack is installed here: the task needs nothing else. --no-deps, here and in discard:
       # mise run would first run aube ([deps.node-modules] in mise.toml), which is not installed.
-      - env:
+      - name: Build and publish the image
+        env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
           VERSION: ${{ needs.prepare.outputs.version }}
           TAG: ${{ needs.prepare.outputs.version }}-${{ matrix.tag }}
@@ -153,6 +164,7 @@ jobs:
   # The multi-architecture image under the version's tag, and its provenance. The attestation also
   # records where the image is stored (artifact-metadata), for the organisation's Linked Artifacts.
   manifest:
+    name: Publish the image
     needs: [prepare, image]
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -167,7 +179,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
@@ -182,7 +195,8 @@ jobs:
           password: ${{ github.token }}
 
       # pack manifest is experimental, hidden until experimental features are on
-      - id: manifest
+      - name: Join the images of the platforms
+        id: manifest
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         shell: bash
@@ -205,6 +219,7 @@ jobs:
   # Once the JAR and the image are both there: the release committed to main and tagged by the
   # GitHub App (kludgeodian), the commit signed by GitHub, and the GitHub release with the JAR.
   publish:
+    name: Publish the release
     needs: [prepare, manifest]
     runs-on: ubuntu-26.04
     timeout-minutes: 15
@@ -220,7 +235,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
@@ -228,14 +244,15 @@ jobs:
           cache: false
 
       # the same release again, from the same commit: release:publish checks it is the tested tree
-      - run: mise run release:prepare
+      - name: Prepare the release again
+        run: mise run release:prepare
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: ${{ runner.temp }}/dist
 
-      - name: Mint Kludgeodian token for the release's commit, tag and GitHub release
+      - name: Mint a kludgeodian token to publish the release
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
@@ -245,7 +262,8 @@ jobs:
           # Omit owner and repositories to scope the token to this repository.
           permission-contents: write
 
-      - env:
+      - name: Commit and tag the release
+        env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
@@ -253,7 +271,8 @@ jobs:
           RELEASE_TREE: ${{ needs.prepare.outputs.tree }}
         run: mise run release:publish "$TAG"
 
-      - env:
+      - name: Create the GitHub release
+        env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
@@ -269,11 +288,13 @@ jobs:
             --notes-file "$DIST/release-notes.md" \
             "$artifact#Application JAR" \
             "$artifact.sha256#SHA-256 Checksum"
+
   # A run that failed or was cancelled: the images it published, deleted (release:discard), unless
   # it tagged the release, whose images they then are. A cleanup only: the next run of the same
   # version replaces them anyway. The token may delete them if the repository has the Admin role
   # in the package's settings (Manage Actions access).
   discard:
+    name: Discard the images of a failed release
     needs: [prepare, image, manifest, publish]
     if: (failure() || cancelled()) && needs.prepare.outputs.tag != ''
     runs-on: ubuntu-26.04
@@ -286,7 +307,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - id: mise-version
+      - name: Read the mise version
+        id: mise-version
         run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
@@ -294,7 +316,8 @@ jobs:
           install: false
           cache: false
 
-      - env:
+      - name: Delete the images
+        env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.prepare.outputs.version }}

@@ -31,17 +31,6 @@
     <Class name="~.*Builder(\$.*)?" />
   </Match>
   <Match>
-    <Class name="~dev\.kludgeworks\.eulaw\.catalogue\.infra\.CellarDates(\$.*)?" />
-    <Bug code="CC" />
-  </Match>
-  <Match>
-    <Or>
-      <Class name="dev.kludgeworks.eulaw.content.model.PublicTexts" />
-      <Class name="dev.kludgeworks.eulaw.content.model.RunningText" />
-    </Or>
-    <Bug code="CC" />
-  </Match>
-  <Match>
     <Class name="dev.kludgeworks.build.SchemaDatabase" />
     <Bug code="SECCI" />
   </Match>
@@ -87,12 +76,6 @@
     <Class name="~.*(Test|Tests|IT)(\$.*)?" />
     <Bug code="SECXXESF,SECXXEVAL,SECSQLIJDBC,SECCI,SEC,PRMC" />
   </Match>
-  <!-- TheHistory is an injected collaborator, shared by design and not a value to copy. -->
-  <Match>
-    <Class name="dev.kludgeworks.eulaw.catalogue.application.HistoryService" />
-    <Field name="theHistory" />
-    <Bug code="EI2" />
-  </Match>
   <!-- Image bytes are handed on to be stored or served: a copy would double each image in memory. -->
   <Match>
     <Class name="dev.kludgeworks.eulaw.image.Images$Rendition" />
@@ -108,12 +91,6 @@
   <Match>
     <Class name="dev.kludgeworks.eulaw.content.application.TextStore$Kept" />
     <Field name="digest" />
-    <Bug code="EI,EI2" />
-  </Match>
-  <!-- TheHistory is an injected service that the steps share: it is not a value to copy. -->
-  <Match>
-    <Class name="dev.kludgeworks.eulaw.catalogue.TheAct" />
-    <Field name="history" />
     <Bug code="EI,EI2" />
   </Match>
   <!-- Cucumber gives the steps the comparison of the scenario and the services: they share them, and they are not values to copy. -->

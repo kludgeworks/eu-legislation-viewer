@@ -3,7 +3,7 @@
 // rewraps the help to the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
 
 long_about """
-    Make the commits of mise's open upgrade pull requests again through the API, so that GitHub signs them. The mise upgrade workflow runs it after mise's upgrade action, which pushes unsigned commits.
+    Make the commits of mise's open upgrade pull requests again through the API, so that GitHub signs them. The Upgrade dependencies workflow runs it after mise's upgrade action, which pushes unsigned commits.
 
     For each open pull request from a mise/upgrade* branch of the repository that has an unsigned commit, it:
 
