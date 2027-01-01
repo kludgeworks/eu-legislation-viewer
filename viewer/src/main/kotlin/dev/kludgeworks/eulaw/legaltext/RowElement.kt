@@ -34,7 +34,7 @@ internal fun RowElement(
         }
 
         is Rows.Value -> {
-            element.attribute(row.from())?.let { Text(it) }
+            element.written(row.from())?.let { Text(it.value()) }
         }
 
         is Rows.Hidden -> {}
@@ -49,8 +49,17 @@ private fun AttrsScope<*>.writeAttribute(
 ) {
     if (copy && attribute.name() == "id") return
     when (attribute) {
-        is Rows.Fixed -> attr(attribute.name(), attribute.value())
-        is Rows.Copied -> element.attribute(attribute.from())?.let { address(attribute.name(), it) }
-        is Rows.Ending -> attr(attribute.name(), attribute.start() + element.attribute(attribute.from()).orEmpty())
+        is Rows.Fixed -> {
+            attr(attribute.name(), attribute.value())
+        }
+
+        is Rows.Copied -> {
+            element.written(attribute.from())?.let { address(attribute.name(), it.value()) }
+        }
+
+        is Rows.Ending -> {
+            val ending = element.written(attribute.from())?.value().orEmpty()
+            attr(attribute.name(), attribute.start() + ending)
+        }
     }
 }

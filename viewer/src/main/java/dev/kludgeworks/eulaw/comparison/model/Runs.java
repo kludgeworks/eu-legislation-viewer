@@ -7,6 +7,7 @@ import static dev.kludgeworks.eulaw.content.ElementName.T;
 import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Mark;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -114,8 +115,9 @@ final class Runs implements Wording.Sink {
    * like} is null, it has no other attributes.
    */
   static Element text(@Nullable Element like, String v) {
-    var attributes = new HashMap<AttributeKey, String>(like == null ? Map.of() : like.attributes());
-    attributes.put(V, v);
+    var attributes =
+        new HashMap<AttributeKey, Written>(like == null ? Map.of() : like.attributes());
+    attributes.put(V, new Written(v));
     return new Element(T, attributes, List.of(), "");
   }
 
@@ -144,7 +146,7 @@ final class Runs implements Wording.Sink {
   }
 
   /** Returns the attributes of {@code t} other than its words. */
-  private static Map<AttributeKey, String> others(Element t) {
+  private static Map<AttributeKey, Written> others(Element t) {
     var others = new HashMap<>(t.attributes());
     others.remove(V);
     return others;

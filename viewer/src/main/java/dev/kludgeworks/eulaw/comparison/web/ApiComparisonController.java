@@ -21,6 +21,7 @@ import dev.kludgeworks.eulaw.comparison.Ends;
 import dev.kludgeworks.eulaw.comparison.MadeBy;
 import dev.kludgeworks.eulaw.comparison.Summary;
 import dev.kludgeworks.eulaw.comparison.attribution.WhoMadeIt;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.PublicText;
 import dev.kludgeworks.eulaw.site.Requests;
 import java.net.URI;
@@ -367,7 +368,7 @@ class ApiComparisonController {
   record DifferenceSummary(
       String eId,
       String kind,
-      String occurrenceKind,
+      @Nullable OccurrenceKind occurrenceKind,
       String num,
       int inserted,
       int deleted,

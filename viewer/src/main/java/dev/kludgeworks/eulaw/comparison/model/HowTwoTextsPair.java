@@ -2,7 +2,6 @@
 package dev.kludgeworks.eulaw.comparison.model;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
-import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
 import static dev.kludgeworks.eulaw.content.AttributeName.TAG_ID;
 import static dev.kludgeworks.eulaw.content.AttributeName.V;
 import static dev.kludgeworks.eulaw.content.ElementName.CAPTION;
@@ -388,7 +387,7 @@ final class HowTwoTextsPair {
   }
 
   private static void add(Element element, Set<Renumbering> found) {
-    if (Modification.RENUMBERED.word().equals(element.attribute(MODIFICATION))) {
+    if (element.attribute(Modification.KEY) == Modification.RENUMBERED) {
       found.add(new Renumbering(element.attribute(AMENDING_ACT), element.attribute(TAG_ID)));
     }
   }

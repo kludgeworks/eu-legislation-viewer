@@ -6,8 +6,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import dev.kludgeworks.eulaw.content.AttributeName
 import dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT
 import dev.kludgeworks.eulaw.content.AttributeName.E_ID
-import dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION
 import dev.kludgeworks.eulaw.content.AttributeName.V
+import dev.kludgeworks.eulaw.content.ChoiceName
 import dev.kludgeworks.eulaw.content.Element
 import dev.kludgeworks.eulaw.content.ElementName.HEADING
 import dev.kludgeworks.eulaw.content.ElementName.NUM
@@ -48,7 +48,7 @@ internal fun KeptDeletion(element: Element) {
         }
     } else {
         Span({ classes("deleted") }) {
-            AmendmentTag(element.attribute(AMENDING_ACT), element.attribute(MODIFICATION))
+            AmendmentTag(element.attribute(AMENDING_ACT), element.written(ChoiceName.MODIFICATION)?.value())
         }
     }
 }

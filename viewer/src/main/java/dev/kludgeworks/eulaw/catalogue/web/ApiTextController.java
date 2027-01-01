@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.kludgeworks.eulaw.catalogue.Text;
 import dev.kludgeworks.eulaw.catalogue.Texts;
 import dev.kludgeworks.eulaw.catalogue.web.TextModelAssembler.Asked;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Content;
 import dev.kludgeworks.eulaw.content.Outline;
 import dev.kludgeworks.eulaw.content.PublicText;
@@ -242,7 +243,12 @@ class ApiTextController {
      * @param heading its heading. Empty if it has none.
      * @param entries the occurrences ranked below it
      */
-    record Entry(String eId, String kind, String num, String heading, List<Entry> entries) {
+    record Entry(
+        String eId,
+        @Nullable OccurrenceKind kind,
+        String num,
+        String heading,
+        List<Entry> entries) {
 
       static Entry of(Outline.Entry entry) {
         return new Entry(

@@ -3,9 +3,9 @@ package dev.kludgeworks.eulaw.content.model;
 
 import static dev.kludgeworks.eulaw.content.ElementName.LEGAL_TEXT;
 
-import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.TextKey;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +59,7 @@ final class LegalText {
    *
    * @throws IllegalArgumentException if it has none
    */
-  static String attribute(Element element, AttributeKey name) {
+  static String attribute(Element element, TextKey name) {
     var value = element.attribute(name);
     if (value == null) {
       throw new IllegalArgumentException(element.name() + " has no " + name);

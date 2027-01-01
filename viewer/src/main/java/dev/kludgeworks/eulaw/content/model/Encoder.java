@@ -66,7 +66,7 @@ public final class Encoder {
         .sorted(Comparator.comparing(attribute -> attribute.getKey().value()))
         .forEach(attribute -> {
           json.writeName(attribute.getKey().value());
-          json.writeString(attribute.getValue());
+          json.writeString(attribute.getValue().value());
         });
     json.writeEndObject();
     for (var child : element.children()) {

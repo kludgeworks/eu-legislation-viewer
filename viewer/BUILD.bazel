@@ -32,7 +32,9 @@ COMPARISON_PACKAGES = [
 LEGAL_TEXT_NAMES = [
     JAVA + "content/AttributeName.java",
     JAVA + "content/AttributeValues.java",
+    JAVA + "content/ChoiceName.java",
     JAVA + "content/ElementName.java",
+    JAVA + "content/FlagName.java",
 ]
 
 npm_link_all_packages(name = "node_modules")

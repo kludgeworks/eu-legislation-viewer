@@ -3,7 +3,6 @@ package dev.kludgeworks.eulaw.content.model;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
 import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
-import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
 import static dev.kludgeworks.eulaw.content.ElementName.DELETED;
 import static dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE;
 import static dev.kludgeworks.eulaw.content.ElementName.PREFACE;
@@ -242,7 +241,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
      */
     private static @Nullable Tag tag(Element element, boolean onAnOccurrence, boolean inATable) {
       var act = element.attribute(AMENDING_ACT);
-      var modification = element.attribute(MODIFICATION);
+      var modification = element.attribute(Modification.KEY);
       if (act == null || modification == null) {
         return null;
       }
@@ -250,7 +249,7 @@ record TagsOfAnOccurrenceRule(Element text) implements Rule<Tagging> {
           onAnOccurrence && element.name() == TAG
               ? Tag.On.WHOLE
               : inATable ? Tag.On.TABLE : Tag.On.PART;
-      return new Tag(act, Modification.of(modification), on);
+      return new Tag(act, modification, on);
     }
 
     /**

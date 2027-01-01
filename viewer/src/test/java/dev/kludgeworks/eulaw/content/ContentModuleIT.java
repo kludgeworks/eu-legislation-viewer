@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.entry;
 import static org.awaitility.Awaitility.await;
 
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Outline.Entry;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import dev.kludgeworks.eulaw.content.model.Outlines;
@@ -175,7 +176,9 @@ class ContentModuleIT {
     assertThat(content.outline(id))
         .hasValue(
             new Outline(
-                List.of(new Entry("art_1", "article", "Article 1", "Objectives", List.of())),
+                List.of(
+                    new Entry(
+                        "art_1", OccurrenceKind.ARTICLE, "Article 1", "Objectives", List.of())),
                 List.of("art_1", "anx/pnt_6.1.3"),
                 Set.of("art_1")));
     var replaced = new Tag("32017R0815", Modification.REPLACED, Tag.On.WHOLE);

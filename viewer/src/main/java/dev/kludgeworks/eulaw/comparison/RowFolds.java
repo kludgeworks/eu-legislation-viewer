@@ -2,7 +2,6 @@
 package dev.kludgeworks.eulaw.comparison;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.COLSPAN;
-import static dev.kludgeworks.eulaw.content.AttributeName.HEADER;
 import static dev.kludgeworks.eulaw.content.AttributeName.ROWSPAN;
 import static dev.kludgeworks.eulaw.content.ElementName.ROW_GROUP;
 import static dev.kludgeworks.eulaw.content.ElementName.TR;
@@ -11,8 +10,10 @@ import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.AttributeName;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
+import dev.kludgeworks.eulaw.content.FlagName;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -183,7 +184,7 @@ public final class RowFolds {
       for (var b = 0; b < blocks.size(); b++) {
         for (var i = blocks.get(b).start(); i <= blocks.get(b).end(); i++) {
           var each = rows.get(i);
-          if ("true".equals(each.attribute(HEADER)) || edited(each)) {
+          if (each.is(FlagName.HEADER) || edited(each)) {
             for (var near = Math.max(0, b - CONTEXT);
                 near <= Math.min(blocks.size() - 1, b + CONTEXT);
                 near++) {
@@ -219,20 +220,24 @@ public final class RowFolds {
       return out;
     }
 
+    private static Written written(int number) {
+      return new Written(Integer.toString(number));
+    }
+
     /** Returns the fold of rows {@code from} to {@code to} of table {@code table}. */
     private static Element fold(int columns, int table, int from, int to) {
       var attributes =
-          Map.<AttributeKey, String>of(
+          Map.<AttributeKey, Written>of(
               MarkAttribute.ROWS,
-              String.valueOf(to - from + 1),
+              written(to - from + 1),
               AttributeName.COLUMNS,
-              String.valueOf(columns),
+              written(columns),
               MarkAttribute.TABLE,
-              String.valueOf(table),
+              written(table),
               MarkAttribute.FIRST,
-              String.valueOf(from),
+              written(from),
               MarkAttribute.LAST,
-              String.valueOf(to));
+              written(to));
       return new Element(Mark.ROWS, attributes, List.of(), "");
     }
   }

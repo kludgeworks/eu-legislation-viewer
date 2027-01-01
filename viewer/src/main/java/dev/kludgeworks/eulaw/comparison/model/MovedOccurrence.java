@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
-
 import dev.kludgeworks.eulaw.comparison.Replaced;
 import dev.kludgeworks.eulaw.comparison.model.HowTwoTextsPair.Pair;
 import dev.kludgeworks.eulaw.comparison.model.Occurrences.Occurrence;
@@ -74,7 +72,10 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
    */
   @ValueObject
   record MergedIntoTheOneBefore(
-      String kind, String num, List<ReadOccurrence> earlier, List<ReadOccurrence> later)
+      @Nullable OccurrenceKind kind,
+      String num,
+      List<ReadOccurrence> earlier,
+      List<ReadOccurrence> later)
       implements Moved {
     MergedIntoTheOneBefore {
       earlier = List.copyOf(earlier);
@@ -154,7 +155,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
      * @param position its position in that occurrence. -1 if no numbered occurrence holds it.
      */
     @ValueObject
-    record Place(String num, @Nullable String listKind, @Nullable String holderNum, int position) {}
+    record Place(
+        String num, @Nullable ListKind listKind, @Nullable String holderNum, int position) {}
   }
 
   @Override
@@ -176,7 +178,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
             && same.sameCitation()
             && (!is.num().isEmpty()
                 || (holderNum != null && holderNum.equals(is.holderNum()))
-                || OccurrenceKind.DEFINITION.is(same.is().element().attribute(KIND)))
+                || same.is().element().attribute(OccurrenceKind.KIND_KEY)
+                    == OccurrenceKind.DEFINITION)
             && same.sameKind()
         ? List.of(new Pair(same.was(), same.is()))
         : List.of();
@@ -198,8 +201,8 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
 
   /** Returns whether a list of letters became Roman numerals, and the item kept its position. */
   private static boolean keepsItsPosition(Moved.SameWords same) {
-    return ListKind.ALPHA.is(same.wasAt().listKind())
-        && ListKind.ROMAN.is(same.isAt().listKind())
+    return same.wasAt().listKind() == ListKind.ALPHA
+        && same.isAt().listKind() == ListKind.ROMAN
         && same.holdersPair()
         && same.wasAt().position() >= 0
         && same.wasAt().position() == same.isAt().position();
@@ -217,7 +220,7 @@ record MovedOccurrence(MovedOccurrence.Moved moved) implements Rule<List<Pair>> 
         return Optional.empty();
       }
       return Optional.of(
-          OccurrenceKind.LEVEL.is(merged.kind()) && merged.num().isEmpty()
+          merged.kind() == OccurrenceKind.LEVEL && merged.num().isEmpty()
               ? HowTwoTextsPair.inOrder(merged.earlier(), merged.later())
               : List.of());
     }

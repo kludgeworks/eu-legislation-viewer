@@ -16,8 +16,8 @@ public final class Elements {
   public static Element element(
       String name, Map<String, String> attributes, List<Element> children, String text) {
     var of = Name.of(name);
-    var keys = new HashMap<AttributeKey, String>();
-    attributes.forEach((key, value) -> keys.put(AttributeKey.of(of, key), value));
+    var keys = new HashMap<AttributeKey, Written>();
+    attributes.forEach((key, value) -> keys.put(AttributeKey.of(of, key), new Written(value)));
     return new Element(of, keys, children, text);
   }
 }

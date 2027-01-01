@@ -4,12 +4,12 @@ package dev.kludgeworks.eulaw.legaltext
 import androidx.compose.runtime.Composable
 import dev.kludgeworks.eulaw.content.AttributeName.COLSPAN
 import dev.kludgeworks.eulaw.content.AttributeName.COLUMNS
-import dev.kludgeworks.eulaw.content.AttributeName.HEADER
 import dev.kludgeworks.eulaw.content.AttributeName.ROWSPAN
 import dev.kludgeworks.eulaw.content.Element
 import dev.kludgeworks.eulaw.content.ElementName.FOOTNOTES
 import dev.kludgeworks.eulaw.content.ElementName.ROW_GROUP
 import dev.kludgeworks.eulaw.content.ElementName.TR
+import dev.kludgeworks.eulaw.content.FlagName
 import dev.kludgeworks.eulaw.content.MarkAttribute
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.Div
@@ -33,7 +33,7 @@ internal fun LegalTable(element: Element) {
 
 @Composable
 internal fun TableCell(element: Element) {
-    if (element.attribute(HEADER) == "true") {
+    if (element.`is`(FlagName.HEADER)) {
         Th({ cellAttributes(element) }) { LegalChildren(element) }
     } else {
         Td({ cellAttributes(element) }) { LegalChildren(element) }

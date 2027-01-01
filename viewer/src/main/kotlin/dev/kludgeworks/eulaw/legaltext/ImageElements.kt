@@ -2,9 +2,9 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
-import dev.kludgeworks.eulaw.content.AttributeName.CONTENT
 import dev.kludgeworks.eulaw.content.AttributeName.SRC
 import dev.kludgeworks.eulaw.content.AttributeValues.ImageContent
+import dev.kludgeworks.eulaw.content.ChoiceName
 import dev.kludgeworks.eulaw.content.Element
 import dev.kludgeworks.eulaw.content.ElementName.FIGURE
 import dev.kludgeworks.eulaw.image.ImageUrls
@@ -47,7 +47,7 @@ internal fun LegalImage(element: Element) {
 
 private fun AttrsScope<*>.imageData(element: Element) {
     element.attribute(SRC)?.let { attr("data-src", it) }
-    element.attribute(CONTENT)?.let { attr("data-content", it) }
+    element.written(ChoiceName.CONTENT)?.let { attr("data-content", it.value()) }
 }
 
 private fun AttrsScope<*>.previewAttributes(element: Element) {
@@ -74,7 +74,7 @@ private fun imagePreviewUrl(
 }
 
 private fun imageKind(element: Element): String =
-    when (element.attribute(CONTENT)?.let(ImageContent::of)) {
+    when (element.attribute(ImageContent.CONTENT_KEY)) {
         ImageContent.CHARACTER -> "image.character"
         ImageContent.FORM -> "image.form"
         ImageContent.FORMULA -> "image.formula"

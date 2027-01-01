@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison.model;
 
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
 import static dev.kludgeworks.eulaw.content.ElementName.HEADING;
 import static dev.kludgeworks.eulaw.content.ElementName.NUM;
 
@@ -71,7 +70,10 @@ record OneDifferenceForEachOccurrence(
     }
     var later = opening.later().occurrence();
     var first = opening.first().occurrence();
-    var suffix = OccurrenceKind.ARTICLE.is(later.element().attribute(KIND)) ? "/unp_1" : "/sub_1";
+    var suffix =
+        later.element().attribute(OccurrenceKind.KIND_KEY) == OccurrenceKind.ARTICLE
+            ? "/unp_1"
+            : "/sub_1";
     if (opening.firstPairs()
         || first.blocks().isEmpty()
         || !first.eId().equals(later.eId() + suffix)) {

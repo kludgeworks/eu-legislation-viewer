@@ -2,17 +2,16 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
-import dev.kludgeworks.eulaw.content.AttributeName
-import dev.kludgeworks.eulaw.content.AttributeName.BOX
 import dev.kludgeworks.eulaw.content.AttributeName.DEPTH
-import dev.kludgeworks.eulaw.content.AttributeName.NUMBERED
 import dev.kludgeworks.eulaw.content.AttributeName.RANK
 import dev.kludgeworks.eulaw.content.AttributeName.SEPARATOR
+import dev.kludgeworks.eulaw.content.ChoiceName
 import dev.kludgeworks.eulaw.content.Element
 import dev.kludgeworks.eulaw.content.ElementName.HEADING
 import dev.kludgeworks.eulaw.content.ElementName.NUM
 import dev.kludgeworks.eulaw.content.ElementName.OCCURRENCE
 import dev.kludgeworks.eulaw.content.ElementName.TAG
+import dev.kludgeworks.eulaw.content.FlagName
 import kotlinx.browser.dom.HTMLElement
 import org.jetbrains.compose.web.attributes.AttrsScope
 import org.jetbrains.compose.web.dom.Div
@@ -26,13 +25,13 @@ private const val MAX_HEADING_LEVEL = 6
 @Composable
 internal fun Occurrence(element: Element) {
     val rank = element.attribute(RANK)
-    val numbered = element.attribute(NUMBERED) == "true"
+    val numbered = element.`is`(FlagName.NUMBERED)
     val runIn = numbered && element.children().any { it.name() == HEADING }
     val titled = rank != null || runIn
     val occurrenceId = occurrenceId(element)
     Div({
         occurrenceAttributes(element, numbered && !titled, occurrenceId)
-        element.attribute(BOX)?.let { attr("data-box", it) }
+        element.written(FlagName.BOX)?.let { attr("data-box", it.value()) }
     }) {
         ChangeSign(element)
         HistoryControl(occurrenceId)
@@ -80,7 +79,7 @@ private fun Title(
 @Composable
 internal fun LegalList(element: Element) {
     val separator = element.attribute(SEPARATOR)
-    Div({ classes("list", "list-${element.attribute(AttributeName.KIND).orEmpty()}") }) {
+    Div({ classes("list", "list-${element.written(ChoiceName.KIND)?.value().orEmpty()}") }) {
         if (separator == null) {
             LegalChildren(element)
         } else {
@@ -101,7 +100,7 @@ private fun Definition(
     separator: String,
 ) {
     val occurrenceId = occurrenceId(element)
-    Div({ occurrenceAttributes(element, element.attribute(NUMBERED) == "true", occurrenceId) }) {
+    Div({ occurrenceAttributes(element, element.`is`(FlagName.NUMBERED), occurrenceId) }) {
         ChangeSign(element)
         HistoryControl(occurrenceId)
         LegalChildren(element) { it.name() == TAG }
@@ -126,7 +125,7 @@ private fun AttrsScope<*>.occurrenceAttributes(
     numbered: Boolean,
     occurrenceId: String?,
 ) {
-    classes("occurrence", "occurrence-${element.attribute(AttributeName.KIND).orEmpty()}")
+    classes("occurrence", "occurrence-${element.written(ChoiceName.KIND)?.value().orEmpty()}")
     if (numbered) classes("numbered")
     occurrenceId?.let { id(it) }
     changeAttributes(element)

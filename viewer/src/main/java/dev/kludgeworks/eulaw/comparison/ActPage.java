@@ -7,6 +7,7 @@ import dev.kludgeworks.eulaw.catalogue.Applying;
 import dev.kludgeworks.eulaw.catalogue.Preparation;
 import dev.kludgeworks.eulaw.catalogue.ProvisionId;
 import dev.kludgeworks.eulaw.catalogue.Version;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.content.TextId;
@@ -187,7 +188,7 @@ public record ActPage(
   @ValueObject
   public record Section(
       String eId,
-      String kind,
+      @Nullable OccurrenceKind kind,
       String number,
       String heading,
       boolean changed,
@@ -200,7 +201,16 @@ public record ActPage(
 
   /** The kind and number of a provision as the legal text cites it. */
   @ValueObject
-  public record Citation(String kind, String number) {}
+  public record Citation(@Nullable OccurrenceKind kind, String number, boolean ofTheAct) {
+    public Citation(@Nullable OccurrenceKind kind, String number) {
+      this(kind, number, false);
+    }
+
+    /** The title of the act. */
+    public static Citation title() {
+      return new Citation(null, "", true);
+    }
+  }
 
   /** The wording and attribution of an opened change. */
   public sealed interface Wording permits OpenChange, HistoricalChange {

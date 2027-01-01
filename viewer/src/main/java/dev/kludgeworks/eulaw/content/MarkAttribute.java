@@ -2,7 +2,7 @@
 package dev.kludgeworks.eulaw.content;
 
 /** The name of an attribute that a comparison adds to a text. Legal-text does not have them. */
-public enum MarkAttribute implements AttributeKey {
+public enum MarkAttribute implements TextKey {
   /** The number of the change that an occurrence shows. */
   CHANGE("change"),
 
@@ -12,22 +12,11 @@ public enum MarkAttribute implements AttributeKey {
   /** The id of a row or a cell of a compared table. */
   CELL("cell"),
 
-  /**
-   * The attribute of a footnote, or of a reference to a footnote, that only one of the two texts
-   * has. Its value is "ins" or "del". The marker of a footnote and a reference to a footnote are
-   * not words, so no edit is around them. With the attribute, a page can show them only with the
-   * text that has them.
-   */
-  ONLY("diff"),
-
   /** The id of a footnote on a page that shows it more than one time. */
   NOTE_ID("diff:note-id"),
 
   /** The address of the footnote with a {@link #NOTE_ID} that a reference is to. */
   NOTE_HREF("diff:note-href"),
-
-  /** Marks an occurrence: "whole" if the occurrences in it show too, else "own". */
-  CONTENT("diff:content"),
 
   /** Marks a container of occurrences with its position among the children of its parent. */
   CONTAINER("diff:container"),

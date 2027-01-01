@@ -20,6 +20,7 @@ import dev.kludgeworks.eulaw.comparison.Difference.Table;
 import dev.kludgeworks.eulaw.comparison.Difference.Tag;
 import dev.kludgeworks.eulaw.comparison.attribution.Asking;
 import dev.kludgeworks.eulaw.comparison.attribution.WhoMadeIt;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Modification;
 import dev.kludgeworks.eulaw.language.Language;
@@ -250,7 +251,7 @@ class AttributedTest {
         new Difference(
             "anx_I",
             Kind.CHANGED,
-            new Sibling("anx_I", "annex", "ANNEX I"),
+            new Sibling("anx_I", OccurrenceKind.ANNEX, "ANNEX I"),
             Elements.element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
             0,
             0,
@@ -593,7 +594,7 @@ class AttributedTest {
     return new Difference(
         "anx_I",
         Kind.CHANGED,
-        new Sibling("anx_I", "annex", "ANNEX I"),
+        new Sibling("anx_I", OccurrenceKind.ANNEX, "ANNEX I"),
         Elements.element("occurrence", Map.of("eId", "anx_I"), List.of(), ""),
         0,
         0,
@@ -644,7 +645,7 @@ class AttributedTest {
     return new Difference(
         eId,
         kind,
-        new Sibling(eId, "point", ""),
+        new Sibling(eId, OccurrenceKind.POINT, ""),
         Elements.element("occurrence", Map.of("eId", eId), List.of(), ""),
         0,
         0,

@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  */
 @ValueObject
 public record Element(
-    Name name, Map<AttributeKey, String> attributes, List<Element> children, String text) {
+    Name name, Map<AttributeKey, Written> attributes, List<Element> children, String text) {
 
   /** The elements that say which provision an occurrence is: its label and its titles. */
   public static final Set<ElementName> TITLES = Set.of(NUM, HEADING, SUBHEADING);
@@ -62,8 +62,8 @@ public record Element(
       @JsonProperty("children") List<Element> children,
       @JsonProperty("text") String text) {
     var of = Name.of(name);
-    var keys = new HashMap<AttributeKey, String>();
-    attributes.forEach((key, value) -> keys.put(AttributeKey.of(of, key), value));
+    var keys = new HashMap<AttributeKey, Written>();
+    attributes.forEach((key, value) -> keys.put(AttributeKey.of(of, key), new Written(value)));
     return new Element(of, keys, children, text);
   }
 
@@ -71,7 +71,25 @@ public record Element(
    * Returns its attribute {@code name}. Returns null if it has none, so that a view leaves out the
    * HTML attribute.
    */
-  public @Nullable String attribute(AttributeKey name) {
+  public @Nullable String attribute(TextKey name) {
+    var written = attributes.get(name);
+    return written == null ? null : written.value();
+  }
+
+  /** Returns the value of its attribute {@code name}, or null if it has none. */
+  public <T extends Enum<T> & Coded> @Nullable T attribute(Choice<T> name) {
+    var written = attributes.get(name.name());
+    return written == null ? null : name.of().apply(written.value());
+  }
+
+  /** Returns whether its attribute {@code name} is true. */
+  public boolean is(FlagName name) {
+    var written = attributes.get(name);
+    return written != null && Boolean.parseBoolean(written.value());
+  }
+
+  /** Returns any attribute as the text writes it, for code that writes it to a page. */
+  public @Nullable Written written(AttributeKey name) {
     return attributes.get(name);
   }
 

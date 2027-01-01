@@ -13,7 +13,7 @@ import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Elements;
 import dev.kludgeworks.eulaw.content.Mark;
-import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.OnlyIn;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -198,28 +198,26 @@ public class DifferenceSteps {
 
   @Then("it shows footnote {int} below it, {word} whole")
   public void footnoteWhole(int marker, String how) {
-    assertThat(footnote(marker).attribute(MarkAttribute.ONLY))
+    assertThat(footnote(marker).attribute(OnlyIn.KEY))
         .as("footnote %d", marker)
-        .isEqualTo("inserted".equals(how) ? "ins" : "del");
+        .isEqualTo("inserted".equals(how) ? OnlyIn.LATER : OnlyIn.EARLIER);
   }
 
   @Then("it shows footnote {int} below it with its edits, not inserted or deleted whole")
   public void footnoteEdited(int marker) {
     var footnote = footnote(marker);
-    assertThat(footnote.attribute(MarkAttribute.ONLY)).as("footnote %d", marker).isNull();
+    assertThat(footnote.attribute(OnlyIn.KEY)).as("footnote %d", marker).isNull();
     assertThat(runs(footnote)).as("its edits").anyMatch(run -> !run.mark().isEmpty());
   }
 
   @Then("it marks the reference to footnote {int} inserted")
   public void referenceInserted(int marker) {
-    assertThat(reference(marker).attribute(MarkAttribute.ONLY))
-        .as("the reference")
-        .isEqualTo("ins");
+    assertThat(reference(marker).attribute(OnlyIn.KEY)).as("the reference").isEqualTo(OnlyIn.LATER);
   }
 
   @Then("it does not mark the reference to footnote {int}")
   public void referenceNotMarked(int marker) {
-    assertThat(reference(marker).attribute(MarkAttribute.ONLY)).as("the reference").isNull();
+    assertThat(reference(marker).attribute(OnlyIn.KEY)).as("the reference").isNull();
   }
 
   /** Returns the footnote with {@code marker} that the difference shows below it. */
@@ -763,13 +761,13 @@ public class DifferenceSteps {
     }
     switch (name) {
       case ElementName.QUOTE -> {
-        add(runs, at, element.attributes().getOrDefault(AttributeName.START_QUOTE, ""));
+        add(runs, at, Objects.requireNonNullElse(element.attribute(AttributeName.START_QUOTE), ""));
         element.children().forEach(child -> walk(child, at, runs));
-        add(runs, at, element.attributes().getOrDefault(AttributeName.END_QUOTE, ""));
+        add(runs, at, Objects.requireNonNullElse(element.attribute(AttributeName.END_QUOTE), ""));
       }
       case ElementName.MATH -> add(runs, at, "[formula]");
       case ElementName.T, ElementName.NUMBER -> {
-        add(runs, at, element.attributes().getOrDefault(AttributeName.V, ""));
+        add(runs, at, Objects.requireNonNullElse(element.attribute(AttributeName.V), ""));
         element.children().forEach(child -> walk(child, at, runs));
       }
       default -> element.children().forEach(child -> walk(child, at, runs));

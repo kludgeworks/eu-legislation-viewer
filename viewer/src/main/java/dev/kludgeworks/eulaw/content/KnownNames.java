@@ -15,7 +15,12 @@ final class KnownNames {
           .collect(Collectors.toUnmodifiableMap(Name::value, Function.identity()));
 
   static final Map<String, AttributeKey> ATTRIBUTES =
-      Stream.<AttributeKey[]>of(AttributeName.values(), MarkAttribute.values())
+      Stream.<AttributeKey[]>of(
+              AttributeName.values(),
+              ChoiceName.values(),
+              FlagName.values(),
+              MarkAttribute.values(),
+              MarkChoice.values())
           .flatMap(Arrays::stream)
           .collect(Collectors.toUnmodifiableMap(AttributeKey::value, Function.identity()));
 

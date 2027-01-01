@@ -2,8 +2,8 @@
 package dev.kludgeworks.eulaw.legaltext
 
 import androidx.compose.runtime.Composable
-import dev.kludgeworks.eulaw.content.AttributeName
 import dev.kludgeworks.eulaw.content.AttributeName.XML_LANG
+import dev.kludgeworks.eulaw.content.ChoiceName
 import dev.kludgeworks.eulaw.content.Element
 import org.jetbrains.compose.web.dom.Article
 import org.jetbrains.compose.web.dom.Header
@@ -13,7 +13,7 @@ import org.jetbrains.compose.web.dom.Text
 @Composable
 internal fun LegalArticle(element: Element) {
     Article({
-        classes("legal-text", "legal-text-${element.attribute(AttributeName.KIND).orEmpty()}")
+        classes("legal-text", "legal-text-${element.written(ChoiceName.KIND)?.value().orEmpty()}")
         element.attribute(XML_LANG)?.let { attr("lang", it) }
     }) {
         JournalHeader.of(element)?.let { OfficialJournalHeader(it) }

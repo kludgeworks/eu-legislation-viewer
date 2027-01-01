@@ -34,6 +34,7 @@ import dev.kludgeworks.eulaw.comparison.attribution.TheChangesOfAnAct;
 import dev.kludgeworks.eulaw.comparison.attribution.WhenItApplies;
 import dev.kludgeworks.eulaw.comparison.attribution.WhoMadeIt;
 import dev.kludgeworks.eulaw.comparison.model.NeighboursOfAText;
+import dev.kludgeworks.eulaw.content.AttributeValues.OccurrenceKind;
 import dev.kludgeworks.eulaw.content.Content;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Elements;
@@ -124,7 +125,7 @@ class ApiComparisonControllerIT {
   private static final PublicText.Occurrence SHOWN =
       new PublicText.Occurrence(
           "anx/pnt_1.2",
-          "point",
+          OccurrenceKind.POINT,
           "1.2.",
           null,
           null,
@@ -438,7 +439,7 @@ class ApiComparisonControllerIT {
     return new Difference(
         eId,
         kind,
-        new Sibling(eId, "point", "6.1.3"),
+        new Sibling(eId, OccurrenceKind.POINT, "6.1.3"),
         Elements.element("occurrence", Map.of("eId", eId), List.of(), ""),
         kind == Difference.Kind.INSERTED ? 5 : 0,
         kind == Difference.Kind.DELETED ? 5 : 0,

@@ -10,7 +10,7 @@ import org.jmolecules.ddd.annotation.ValueObject;
  * modification, and the EU's authority table calls these the types of a modification.
  */
 @ValueObject
-public enum Modification {
+public enum Modification implements Coded {
   /** New text added. */
   INSERTED,
   /** The text is gone. */
@@ -23,6 +23,15 @@ public enum Modification {
   AMENDED,
   /** A corrigendum corrected it. */
   CORRECTED;
+
+  /** The attribute of a tag that has it. */
+  public static final Choice<Modification> KEY =
+      new Choice<>(ChoiceName.MODIFICATION, Modification::of);
+
+  @Override
+  public String value() {
+    return word();
+  }
 
   /** Returns the modification as legal-text writes it. For example, {@code replaced}. */
   public String word() {

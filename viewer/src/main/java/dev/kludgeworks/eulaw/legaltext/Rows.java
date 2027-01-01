@@ -3,10 +3,7 @@ package dev.kludgeworks.eulaw.legaltext;
 
 import static dev.kludgeworks.eulaw.content.AttributeName.AMENDING_ACT;
 import static dev.kludgeworks.eulaw.content.AttributeName.E_ID;
-import static dev.kludgeworks.eulaw.content.AttributeName.HEADER;
 import static dev.kludgeworks.eulaw.content.AttributeName.HREF;
-import static dev.kludgeworks.eulaw.content.AttributeName.KIND;
-import static dev.kludgeworks.eulaw.content.AttributeName.MODIFICATION;
 import static dev.kludgeworks.eulaw.content.AttributeName.NAME;
 import static dev.kludgeworks.eulaw.content.AttributeName.V;
 import static dev.kludgeworks.eulaw.content.AttributeName.XML_LANG;
@@ -64,11 +61,14 @@ import static dev.kludgeworks.eulaw.content.ElementName.TR;
 
 import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.AttributeName;
+import dev.kludgeworks.eulaw.content.ChoiceName;
+import dev.kludgeworks.eulaw.content.FlagName;
 import dev.kludgeworks.eulaw.content.ForeignAttribute;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
 import dev.kludgeworks.eulaw.content.MathName;
 import dev.kludgeworks.eulaw.content.Name;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -199,7 +199,7 @@ final class Rows {
         tag(
             "div",
             Body.CHILDREN,
-            new Ending("class", "block-container emphasis-", AttributeName.EMPHASIS),
+            new Ending("class", "block-container emphasis-", ChoiceName.EMPHASIS),
             new Copied("lang", XML_LANG)));
     rows.put(
         at(QUOTED_STRUCTURE),
@@ -225,7 +225,7 @@ final class Rows {
         tag(
             "tr",
             Body.CHILDREN,
-            new Copied("data-header", HEADER),
+            new Copied("data-header", FlagName.HEADER),
             new Copied("data-cell", MarkAttribute.CELL)));
     rows.put(in(FIGURE, CAPTION), tag("figcaption", Body.CHILDREN));
     rows.put(at(CAPTION), block("div", "caption"));
@@ -236,12 +236,18 @@ final class Rows {
     // running text
     rows.put(at(T), new Value(V));
     rows.put(at(EOL), new Void("br"));
-    rows.put(at(EMPHASIS), tag("span", Body.CHILDREN, new Ending("class", "emphasis-", KIND)));
+    rows.put(
+        at(EMPHASIS),
+        tag("span", Body.CHILDREN, new Ending("class", "emphasis-", ChoiceName.KIND)));
     rows.put(at(SPAN), tag("span", Body.CHILDREN, new Copied("lang", XML_LANG)));
     rows.put(at(DATE), tag("time", Body.CHILDREN, new Copied("datetime", AttributeName.DATE)));
     rows.put(
         at(REF),
-        tag("a", Body.CHILDREN, new Ending("class", "ref ref-", KIND), new Copied("href", HREF)));
+        tag(
+            "a",
+            Body.CHILDREN,
+            new Ending("class", "ref ref-", ChoiceName.KIND),
+            new Copied("href", HREF)));
     rows.put(
         at(CHANGED),
         tag(
@@ -249,7 +255,7 @@ final class Rows {
             Body.CHILDREN,
             new Fixed("class", "changed"),
             new Copied("data-act", AMENDING_ACT),
-            new Copied("data-modification", MODIFICATION)));
+            new Copied("data-modification", ChoiceName.MODIFICATION)));
     // the edits of a comparison
     rows.put(at(Mark.INS), block("ins", "diff"));
   }
@@ -267,18 +273,39 @@ final class Rows {
   private static void formulas(Map<Place, Row> rows) {
     // formulas: MathML, as the browser reads it
     rows.put(at(MATH), block("span", "math"));
-    rows.put(at(MathName.MATH), tag("math", Body.CHILDREN, copied("display")));
-    for (var name : List.of("mfrac", "mroot", "mrow", "msqrt", "msub", "msubsup", "msup")) {
-      rows.put(math(name), tag(name, Body.CHILDREN));
+    math(rows, MathName.MATH, Body.CHILDREN, ForeignAttribute.DISPLAY);
+    for (var name :
+        List.of(
+            MathName.MFRAC,
+            MathName.MROOT,
+            MathName.MROW,
+            MathName.MSQRT,
+            MathName.MSUB,
+            MathName.MSUBSUP,
+            MathName.MSUP)) {
+      math(rows, name, Body.CHILDREN);
     }
-    for (var name : List.of("mover", "munder", "munderover")) {
-      rows.put(math(name), tag(name, Body.CHILDREN, copied("accent")));
+    for (var name : List.of(MathName.MOVER, MathName.MUNDER, MathName.MUNDEROVER)) {
+      math(rows, name, Body.CHILDREN, ForeignAttribute.ACCENT);
     }
-    rows.put(math("mi"), tag("mi", Body.TEXT, copied("mathvariant")));
-    rows.put(math("mn"), tag("mn", Body.TEXT));
-    rows.put(math("mtext"), tag("mtext", Body.TEXT));
-    rows.put(
-        math("mo"), tag("mo", Body.TEXT, copied("fence"), copied("largeop"), copied("accent")));
+    math(rows, MathName.MI, Body.TEXT, ForeignAttribute.MATHVARIANT);
+    math(rows, MathName.MN, Body.TEXT);
+    math(rows, MathName.MTEXT, Body.TEXT);
+    math(
+        rows,
+        MathName.MO,
+        Body.TEXT,
+        ForeignAttribute.FENCE,
+        ForeignAttribute.LARGEOP,
+        ForeignAttribute.ACCENT);
+  }
+
+  /** Adds an element of MathML. HTML has the same names for it and for its attributes. */
+  private static void math(
+      Map<Place, Row> rows, MathName name, Body body, ForeignAttribute... copied) {
+    var attributes =
+        Arrays.stream(copied).<Attribute>map(each -> new Copied(each.value(), each)).toList();
+    rows.put(at(name), new Tag(name.local(), attributes, body));
   }
 
   private static Place at(Name name) {
@@ -287,16 +314,6 @@ final class Rows {
 
   private static Place in(Name parent, Name name) {
     return new Place(parent, name);
-  }
-
-  /** Returns the place of the element of MathML that HTML writes as {@code name}. */
-  private static Place math(String name) {
-    return at(new MathName(name));
-  }
-
-  /** Copies an attribute of MathML, which has the same name in HTML. */
-  private static Attribute copied(String name) {
-    return new Copied(name, new ForeignAttribute(name));
   }
 
   private static Row block(String tag, String classes) {

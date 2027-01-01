@@ -13,6 +13,7 @@ import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.ElementName;
 import dev.kludgeworks.eulaw.content.Mark;
 import dev.kludgeworks.eulaw.content.MarkAttribute;
+import dev.kludgeworks.eulaw.content.OnlyIn;
 import dev.kludgeworks.eulaw.content.model.LegalTexts;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -383,7 +384,7 @@ class FootnotesInPositionTest {
   }
 
   private static boolean inserted(Element footnoteOrReference) {
-    return "ins".equals(footnoteOrReference.attribute(MarkAttribute.ONLY));
+    return footnoteOrReference.attribute(OnlyIn.KEY) == OnlyIn.LATER;
   }
 
   private static Stream<Element> edits(Element element) {

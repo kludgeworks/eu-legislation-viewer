@@ -4,6 +4,7 @@ package dev.kludgeworks.eulaw.content.model;
 import dev.kludgeworks.eulaw.content.AttributeKey;
 import dev.kludgeworks.eulaw.content.Element;
 import dev.kludgeworks.eulaw.content.Name;
+import dev.kludgeworks.eulaw.content.Written;
 import java.util.ArrayList;
 import java.util.HashMap;
 import tools.jackson.core.JsonParser;
@@ -42,11 +43,11 @@ public final class Decoder {
     expect(json.nextToken(), JsonToken.VALUE_STRING);
     var name = Name.of(json.getString());
     expect(json.nextToken(), JsonToken.START_OBJECT);
-    var attributes = new HashMap<AttributeKey, String>();
+    var attributes = new HashMap<AttributeKey, Written>();
     while (json.nextToken() == JsonToken.PROPERTY_NAME) {
       var attribute = json.currentName();
       expect(json.nextToken(), JsonToken.VALUE_STRING);
-      attributes.put(AttributeKey.of(name, attribute), json.getString());
+      attributes.put(AttributeKey.of(name, attribute), new Written(json.getString()));
     }
     var children = new ArrayList<Element>();
     var text = "";
