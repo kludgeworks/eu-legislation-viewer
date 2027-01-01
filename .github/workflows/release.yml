@@ -41,13 +41,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Read the mise version
-        id: mise-version
-        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: ./.github/actions/mise
         with:
-          version: ${{ steps.mise-version.outputs.version }}
-          cache: false
+          cache: "false"
 
       - name: Prepare the release
         id: prepare
@@ -136,14 +132,10 @@ jobs:
           name: dist
           path: dist
 
-      - name: Read the mise version
-        id: mise-version
-        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: ./.github/actions/mise
         with:
-          version: ${{ steps.mise-version.outputs.version }}
-          install_args: pack
-          cache: false
+          tools: pack
+          cache: "false"
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -179,14 +171,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Read the mise version
-        id: mise-version
-        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: ./.github/actions/mise
         with:
-          version: ${{ steps.mise-version.outputs.version }}
-          install_args: pack
-          cache: false
+          tools: pack
+          cache: "false"
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
@@ -235,13 +223,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Read the mise version
-        id: mise-version
-        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: ./.github/actions/mise
         with:
-          version: ${{ steps.mise-version.outputs.version }}
-          cache: false
+          cache: "false"
 
       # the same release again, from the same commit: release:publish checks it is the tested tree
       - name: Prepare the release again
@@ -307,14 +291,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Read the mise version
-        id: mise-version
-        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: ./.github/actions/mise
         with:
-          version: ${{ steps.mise-version.outputs.version }}
-          install: false
-          cache: false
+          install: "false"
+          cache: "false"
 
       - name: Delete the images
         env:

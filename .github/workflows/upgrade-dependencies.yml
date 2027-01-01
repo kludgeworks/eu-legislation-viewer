@@ -60,13 +60,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Read the mise version
-        id: mise-version
-        run: echo "version=$(yq -er '.min_version' mise.toml)" >> "$GITHUB_OUTPUT"
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: ./.github/actions/mise
+        id: mise
         with:
-          version: ${{ steps.mise-version.outputs.version }}
-          install: false
+          install: "false"
       - name: Mint a kludgebot token for the reaction
         id: react-token
         if: github.event_name == 'issue_comment'
@@ -98,7 +95,7 @@ jobs:
           # The actions group rewrites .github/workflows; the token then gets workflows: write.
           update_workflows: true
           groups: ${{ inputs.groups }}
-          version: ${{ steps.mise-version.outputs.version }}
+          version: ${{ steps.mise.outputs.version }}
       # The upgrade action does not output its token, so this step makes its own.
       - name: Mint a kludgebot token to sign the commits
         id: sign-token
