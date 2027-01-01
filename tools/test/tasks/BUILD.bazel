@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
+load("@bazel_lib//lib:bats.bzl", "bats_test")
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
-load(":task_test.bzl", "task_test")
 
 # The task scripts' tests: each runs its script in a throwaway git repository in its own
 # BATS_TEST_TMPDIR, with the tools the script calls (bazel, gh, pack, osv-scanner, taplo) replaced
@@ -8,103 +8,30 @@ load(":task_test.bzl", "task_test")
 # macOS: git, awk, find, grep, sed, perl, shasum, install, base64 (Bazel gives jq). Here, not
 # beside the scripts: mise takes any executable file below tools/tasks for a task.
 
-# task_test is a symbolic macro, which sees only the source files that the package declares.
-exports_files(
-    glob(["*.bats"]) + [
-        "stub.bash",
-        "test_helper.bash",
-    ],
-    visibility = ["//visibility:private"],
-)
-
-task_test(
-    name = "github_apply_rulesets",
-    scripts = ["//tools/tasks:github/apply-rulesets.bash"],
-)
-
-task_test(
-    name = "github_sign_upgrade_commits",
-    scripts = ["//tools/tasks:github/sign-upgrade-commits.bash"],
-)
-
-task_test(
-    name = "github_upgrade_pr_comments",
-    scripts = ["//tools/tasks:github/upgrade-pr-comments.bash"],
-)
-
-task_test(
-    name = "lint_db_migrations",
-    scripts = ["//tools/tasks:lint/db-migrations.bash"],
-)
-
-task_test(
-    name = "lint_deps",
-    scripts = [
-        "//tools/tasks:lint/deps.bash",
-        "//tools/tasks:lint/maven-sbom.jq",
-    ],
-)
-
-task_test(
-    name = "lint_signed",
-    scripts = ["//tools/tasks:lint/signed.bash"],
-)
-
-task_test(
-    name = "osv_scan",
-    scripts = ["//tools/build:osv-scan.bash"],
-)
-
-task_test(
-    name = "release",
-    scripts = [
-        "//tools/tasks:release.bash",
-        "//tools/tasks:release/notes.bash",
-        "//tools/tasks:release/prepare.bash",
-    ],
-)
-
-task_test(
-    name = "release_artifact",
-    scripts = ["//tools/tasks:release/artifact.bash"],
-)
-
-task_test(
-    name = "release_discard",
-    scripts = ["//tools/tasks:release/discard.bash"],
-)
-
-task_test(
-    name = "release_image",
-    scripts = ["//tools/tasks:release/image.bash"],
-)
-
-task_test(
-    name = "release_notes",
-    scripts = ["//tools/tasks:release/notes.bash"],
-)
-
-task_test(
-    name = "release_prepare",
-    scripts = [
-        "//tools/tasks:release/notes.bash",
-        "//tools/tasks:release/prepare.bash",
-    ],
-)
-
-task_test(
-    name = "release_publish",
-    scripts = ["//tools/tasks:release/publish.bash"],
-)
-
-task_test(
-    name = "bazel_deps",
-    data = [
-        "//tools/mise-plugins/bazel-deps:plugin",
-        "@luajit//:bin/luajit",
-    ],
-    env = {"LUAJIT": "$(rootpath @luajit//:bin/luajit)"},
-)
+# Each .bats file is a test. It gets all the scripts, so that a new test needs no change here.
+[
+    bats_test(
+        name = file.removesuffix(".bats"),
+        size = "small",
+        srcs = [file],
+        args = ["--print-output-on-failure"],
+        data = [
+            "stub.bash",
+            "test_helper.bash",
+            "//tools/build:osv-scan.bash",
+            "//tools/lib:ui.bash",
+            "//tools/mise-plugins/bazel-deps:plugin",
+            "//tools/tasks:scripts",
+            "@luajit//:bin/luajit",
+            "@multitool//tools/jq",
+        ],
+        env = {
+            "JQ": "$(rootpath @multitool//tools/jq)",
+            "LUAJIT": "$(rootpath @luajit//:bin/luajit)",
+        },
+    )
+    for file in glob(["*.bats"])
+]
 
 # The nutest suite of the lint:idea functions, on copies of its declared files.
 sh_test(
