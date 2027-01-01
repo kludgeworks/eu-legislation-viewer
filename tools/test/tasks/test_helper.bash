@@ -7,7 +7,7 @@
 project=$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)
 
 # jq from Bazel, not the machine's, so that a new jq runs the tests again.
-: "${JQ:?is not set: declare the test with task_test (tools/test/tasks/task_test.bzl)}"
+: "${JQ:?is not set: run the test with Bazel (tools/test/tasks/BUILD.bazel sets it)}"
 PATH="$project/$(dirname "$JQ"):$PATH"
 
 make_repo() {
