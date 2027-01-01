@@ -7,7 +7,7 @@ inputs:
     description: "The disk cache that the job saves: tests or docker. A job that saves none leaves it empty"
     default: ""
   cache-save:
-    description: Whether to save the Bazelisk and repository caches at the end of the job
+    description: Whether to save the caches of Bazelisk and of Bazel's downloads at the end of the job
     default: "true"
 
 outputs:
@@ -27,7 +27,6 @@ runs:
     # valid cache. A release is cut from main, so it finds main's actions.
     # Not setup-bazel's: its key holds no source file, so a push that changes only sources saves
     # nothing. With the commit in the key, CI saves one on every push to main.
-    # Before setup-bazel: GitHub evicts by last access, so the repository cache outlives an old one.
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       id: tests
       with:
@@ -69,16 +68,36 @@ runs:
     - uses: bazel-contrib/setup-bazel@f34d6a05eae3c24acab7fa54587492daeaeffdab # 0.19.2
       with:
         bazelisk-cache: true
-        repository-cache: true
+        # setup-bazel's only grows: it adds the new downloads to the old ones
+        repository-cache: false
         cache-save: ${{ inputs.cache-save }}
 
     # setup-bazel writes ~/.bazelrc without a final newline: the next line appended would join
-    # its last line (common --repository_cache=...), and then apply to every command
+    # its last line
     - shell: bash
       run: echo >>~/.bazelrc
 
+    # No restore-keys where it is saved, so that it holds only what this commit downloads
+    - if: inputs.cache-save == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-downloads
+        key: bazel-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion', 'MODULE.bazel', 'MODULE.bazel.lock', 'tools/build/*.json', 'viewer/pnpm-lock.yaml') }}
+    - if: inputs.cache-save != 'true'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-downloads
+        key: bazel-downloads-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.bazelversion', 'MODULE.bazel', 'MODULE.bazel.lock', 'tools/build/*.json', 'viewer/pnpm-lock.yaml') }}
+        restore-keys: bazel-downloads-${{ runner.os }}-${{ runner.arch }}-
+
+    # The repo contents cache would hold each download a second time, unpacked
     - shell: bash
-      run: echo "build --disk_cache=$HOME/.cache/bazel-disk" >>~/.bazelrc
+      run: |
+        {
+          echo "common --repository_cache=$HOME/.cache/bazel-downloads"
+          echo "common --repo_contents_cache="
+          echo "build --disk_cache=$HOME/.cache/bazel-disk"
+        } >>~/.bazelrc
 
     # CI stops at the first test that fails (.bazelrc, config ci). For bazel test only: the config
     # has only test options, and bazel build fails on a --config it has no lines for.
