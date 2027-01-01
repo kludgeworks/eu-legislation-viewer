@@ -57,8 +57,6 @@
 
     ["io.github.apex-dev-tools:vf-parser:2.0.0","643ec98e0500dcb9f7388426deaef1664f83b7b68774c43fe370d5571f695569",-795078963],
 
-    ["io.github.java-diff-utils:java-diff-utils:4.16","620403030d676a4a27f780a3acec7438dee1b1651a1c804fa6bb11bb07399a6f",-147396314],
-
     ["io.methvin:directory-watcher-better-files_2.13:0.18.0","839d3d970babacb606bb2f2e8461c2d7c40f6e36920753c41bf9561ba638d128",-449574902],
 
     ["io.methvin:directory-watcher:0.18.0","18f67869b0d31d39512623226220abeedd6bde486d5599e6256eab7975110754",-1175075283],
@@ -71,91 +69,91 @@
 
     ["net.sf.saxon:Saxon-HE:12.10","b571af282f25d7301059f788b9a149aab8b5cdc14ef3d212dc5425d3dcbb9a97",-642606340,{"requests":[{}]}],
 
-    ["net.sourceforge.pmd:pmd-ant:7.30.0","787115598888b76a139b06b5b254e386512586d35765756d3a4a0df577e86a02",40148459],
+    ["net.sourceforge.pmd:pmd-ant:7.31.0","564082c51f0fb2f67615993c76d3d7ce095331b23223df3a4af6b8688344089f",1899711877],
 
-    ["net.sourceforge.pmd:pmd-apex:7.30.0","263688be13b43ee70a8a9eeff8c5094bb29b3d55104585e8df29b6a1d8ad10b5",666532007],
+    ["net.sourceforge.pmd:pmd-apex:7.31.0","d18f1fce0263e733967721e8a9ed197892cdf2b092b2d5eab4b67215ec6d6799",-289216882],
 
-    ["net.sourceforge.pmd:pmd-cli:7.30.0","bd965f95f43813adcdf302f9f211a7877ff02853366389bbc420fb582e268fc3",-1149944705],
+    ["net.sourceforge.pmd:pmd-cli:7.31.0","23fea39d09d4952c432484f9afb469dc9a35e6072257a65d3a25139f933c3e14",-493854968],
 
-    ["net.sourceforge.pmd:pmd-coco:7.30.0","a4d846abed2cdbf1c96a1c7149a4a9e38b72b7c3d963e2a7538486d80201ecc3",-1201915452],
+    ["net.sourceforge.pmd:pmd-coco:7.31.0","26f2f5ac94ba9122af9f646cd964a41f90f0d60cf5ef8d46171b2a204c5942ef",-1665732470],
 
-    ["net.sourceforge.pmd:pmd-core:7.30.0","73ed5784d49506129741c00985c118c3c9ea962362d4648a9f5aff402e1afd8d",850549947],
+    ["net.sourceforge.pmd:pmd-core:7.31.0","9ce8c39905e1b256fe2e09efff380d57d89c5f5e21f3a819384e0df7a05dff7d",1911853770],
 
-    ["net.sourceforge.pmd:pmd-cpp:7.30.0","8c640981b343d1973d256d7dccf2a61995a879b44408c77d292a98df3d2103cc",1066370696],
+    ["net.sourceforge.pmd:pmd-cpp:7.31.0","1b2f014dc762e1dea5c91e40b3a13d203e45b5756fe598d0ebddc6940fe63302",469277231],
 
-    ["net.sourceforge.pmd:pmd-cs:7.30.0","c6584f4d4466484c3b00f6069b32366512eb56838a581a8f91484d95d801f62b",-1674289285],
+    ["net.sourceforge.pmd:pmd-cs:7.31.0","21c907c5d5767c2690e3627fb9e3c0a4d8b1d6485248f6a9f97be59de3169b16",-553753256],
 
-    ["net.sourceforge.pmd:pmd-css:7.30.0","38d1a33a39cbf401e62d57f2d2ca9a27111fd3c222f25322672fd5ca3ff1acd7",-2066695867],
+    ["net.sourceforge.pmd:pmd-css:7.31.0","33167584a03f5fbcf2fe952a7e33c7e48cb2d94b0ec671e6bd74511fff2dd696",-1176513746],
 
-    ["net.sourceforge.pmd:pmd-dart:7.30.0","f469cddff4bfe035f3101d3757ac5be058bec9ff48fe4d16775ce41175a7c600",1106935165],
+    ["net.sourceforge.pmd:pmd-dart:7.31.0","0657e0e1212f8823a52f41967b811b9fd390aa61c400463ef40bf91e8c4c6268",-513943540],
 
     ["net.sourceforge.pmd:pmd-designer:7.30.0","e2138e04d3adf8ff4c410ad3b461f5046464840b27ea7569ea2ff73f3c78a084",1235760714],
 
-    ["net.sourceforge.pmd:pmd-dist:7.30.0","e92b080ff5b883639bc4de9bedbe7319842034d76b2caea147f257ad4fa1041c",-1498265648,{"requests":[{}]}],
+    ["net.sourceforge.pmd:pmd-dist:7.31.0","a0e9e965a5650df1831cbb24692c4b6acc0db7472351571d77de814394809001",513296319,{"requests":[{}]}],
 
-    ["net.sourceforge.pmd:pmd-fortran:7.30.0","57a346c062634829e799113e0449d6cd88e9463499e384e03f2d8f13c27c2d61",-485576751],
+    ["net.sourceforge.pmd:pmd-fortran:7.31.0","603dc22bf695df528da83178984f18bf26225abdfcac00d79a3b5cb8fe6b4560",255760344],
 
-    ["net.sourceforge.pmd:pmd-gherkin:7.30.0","0fceee387405f090f09274596e11db1cf9bbbf1a4f3ef9aae53afa09923ac78c",-2147354079],
+    ["net.sourceforge.pmd:pmd-gherkin:7.31.0","32363d85a2231fa17db2c760973c7a5628727b078a62eafe644c8b59cbe16af3",-1536005393],
 
-    ["net.sourceforge.pmd:pmd-go:7.30.0","4625a922568b0267a40f29dab82b013f0108656d28c059f3bd138556d374c1ef",-1485156971],
+    ["net.sourceforge.pmd:pmd-go:7.31.0","6a8d34b5ffecb5fd5c7c9936bbc8aa74e6003e0ff362a6a56c53aa92c21235d0",128491689],
 
-    ["net.sourceforge.pmd:pmd-groovy:7.30.0","4f7ea3d46fbabb55db5e1271246267ecfd8631e446f6b6dd7443edc364e38e7c",290803581],
+    ["net.sourceforge.pmd:pmd-groovy:7.31.0","1b11aaaa830a65c342c6c78adfa6d7528cadd22b234076087fe0756094f9a272",-707891113],
 
-    ["net.sourceforge.pmd:pmd-html:7.30.0","1a999c7a4f47c6457bf313071a3a292b03e6df116e2e473bb81f0e7ab47ec1b3",-68388742],
+    ["net.sourceforge.pmd:pmd-html:7.31.0","d545a79b7a5d06d6d2e0638c09241c4ee547b6e852b894a81507237e3ec79d16",1229500067],
 
-    ["net.sourceforge.pmd:pmd-java:7.30.0","0668fe216ababa2f2484805275f87bff032de8b2ad61de7c9cdec9e1a117ce6a",-734641801],
+    ["net.sourceforge.pmd:pmd-java:7.31.0","5c5ba54c02eae2598b6a7edd41c15e27612e9d0722044568bc4faa01ab9f0daa",-1178414385],
 
-    ["net.sourceforge.pmd:pmd-javascript:7.30.0","732008b4275607b9b9210a107438c2801a7a9bbf52610007168af8571de21db1",301070512],
+    ["net.sourceforge.pmd:pmd-javascript:7.31.0","a661c9970a7e7a0e60016e462aca10a9872e78b54f9ef45d72219be1d99bf192",-1801251810],
 
-    ["net.sourceforge.pmd:pmd-jsp:7.30.0","a94838ee4c4d0766eee5e625f2f3c88a95fdb6295fbc282acf34352aeaf98813",-194992232],
+    ["net.sourceforge.pmd:pmd-jsp:7.31.0","04a1346306627ffb6d735dee7def1ca8117c67fd48830e0d11550ad93f223c1a",2092240910],
 
-    ["net.sourceforge.pmd:pmd-julia:7.30.0","7836b73f554f630bdb8663160d58966d1e6ee90793b8c2f04b5861ece0c6535a",-2998835],
+    ["net.sourceforge.pmd:pmd-julia:7.31.0","f17b938e4e6ad0742ffb0ffcd5c7b5be03a148bd260e312e9987245e8491e566",850184508],
 
-    ["net.sourceforge.pmd:pmd-kotlin:7.30.0","454dec31b108fd10c7fc54f671859f13e9362217d1e0718e86f79bfaec2ac5d7",360297866],
+    ["net.sourceforge.pmd:pmd-kotlin:7.31.0","2a39d6df20e471be1840e6de34a0a15a1c8191369b3d3eb9867bf5e22d9c30ad",-712543457],
 
-    ["net.sourceforge.pmd:pmd-languages-deps:7.30.0@pom","c9f4c2ebb2b53d87b94b04583b7abad899ea2af5c8c22680131777387e14f1b2",215166439],
+    ["net.sourceforge.pmd:pmd-languages-deps:7.31.0@pom","3736d511cdeb5300e09941f0fdaa860957a733386c4c53b55fc2ee11faa30659",61403882],
 
-    ["net.sourceforge.pmd:pmd-lua:7.30.0","6088c92154fb11b19185921b66aa435e5ef41427a90cbc07f7ffe947486834ff",1917276005],
+    ["net.sourceforge.pmd:pmd-lua:7.31.0","6df279ef1df74309c3b233eda8314d55470c11c92d3409f20e2d14139a0b53e5",628459392],
 
-    ["net.sourceforge.pmd:pmd-matlab:7.30.0","dcdd14b83a7430d2af3b33c835d0db5e31c82c764485eeaeb29a7c070f457632",-1458282153],
+    ["net.sourceforge.pmd:pmd-matlab:7.31.0","ac83743285a40ed87ea01202722642ce390c6ff57c550e17271405419fc4c748",677609039],
 
-    ["net.sourceforge.pmd:pmd-modelica:7.30.0","ebc29ec6a9acc03043249a4cc4e766fa9165c3fe5b7d1827cdaba9bdf2ad8576",1757362025],
+    ["net.sourceforge.pmd:pmd-modelica:7.31.0","ef602b57f52dc15bfec65815cdfd19ff23c4f60af6d385179bd760b7f7d968c5",1434729427],
 
-    ["net.sourceforge.pmd:pmd-objectivec:7.30.0","a1109210e471451d2986f37ad8d05fdf5dd8d21f8af5e929b6dc821932cfb85b",-1052262877],
+    ["net.sourceforge.pmd:pmd-objectivec:7.31.0","5992ee730dd2e5dcb4379811525ccf604aad6c7a24757ae0ef5a02fb2f61dd06",-1836806433],
 
-    ["net.sourceforge.pmd:pmd-perl:7.30.0","fa69515ea5b28c7e7395b738371f2b29c6d2b5b423996e783990f3c5643ecd84",1359054667],
+    ["net.sourceforge.pmd:pmd-perl:7.31.0","5d39bb5b2a185ba21a41ae4157b2de57ab4716466d7f38d0d453cd4b24f8f9ed",156154166],
 
-    ["net.sourceforge.pmd:pmd-php:7.30.0","b1c1d5ba8064f2e5337a32b0437ad6b7494cccc46c2b4f44c77b130cbc9f50b8",-1315768590],
+    ["net.sourceforge.pmd:pmd-php:7.31.0","b3eb01e14dab891a484dc2ff20abfd071caaddde7bae732b75ae5d992ad8f9e9",-1490408815],
 
-    ["net.sourceforge.pmd:pmd-plsql:7.30.0","376df344cd39f8f1883f55e82930d307c934bb9e4ec5f47cfbf6411f25819b3c",-348510955],
+    ["net.sourceforge.pmd:pmd-plsql:7.31.0","61a5a613b5cfa0f418febe5eea9ce1b03f64d7e8c03e8feee60a45ec3d4d019f",-1075483644],
 
-    ["net.sourceforge.pmd:pmd-python:7.30.0","fd6004b4a1b72bdf8a6c13141c4005a2dcc82d15dadf7465b49e34487179ef26",-348025828],
+    ["net.sourceforge.pmd:pmd-python:7.31.0","455d34171e75ca08891caa5e02adb0bd516446efd029a27bb60b58e1814bb6d7",223712548],
 
-    ["net.sourceforge.pmd:pmd-ruby:7.30.0","5d230ac69a1ba922c072c537c24714cf6dfa7e05a75e04f3ea85f7e5bbfbe247",-2097892383],
+    ["net.sourceforge.pmd:pmd-ruby:7.31.0","68ed402d17853fa89ebac2e1aa0479af7baacff66b9f14ed8259964f93351433",-1002588578],
 
-    ["net.sourceforge.pmd:pmd-rust:7.30.0","b87402c97e8411aa36564abe6a1c4d4060b0072f6f2cc762e56bf681c751b1c6",-776590811],
+    ["net.sourceforge.pmd:pmd-rust:7.31.0","1c9c05a8cc4cf0ebb92a50d5a4c95f47e0375b25740cd83e334703f4fb8faaed",1756057812],
 
-    ["net.sourceforge.pmd:pmd-scala_2.13:7.30.0","308332a3e432805e3b07469a57023e36e86a97144d9f2692724a534d0f113d66",-1895333608],
+    ["net.sourceforge.pmd:pmd-scala_2.13:7.31.0","15c2dda57593163afaaf6c6f19062ce4b82d98986a8067a8453005d60f1da3f6",1957668071],
 
-    ["net.sourceforge.pmd:pmd-swift:7.30.0","28d64664955f8354e46b5198545b093f5ff9fbb3f57794c507aea9788265e98a",-1898716523],
+    ["net.sourceforge.pmd:pmd-swift:7.31.0","2b3156d2fcfa4de59032655992bd1414da0812bb56e3268c625157c1d07d98ce",347632005],
 
-    ["net.sourceforge.pmd:pmd-tsql:7.30.0","3f2b647c31e2280dfc3979a2d23b3487746f542da9c962d243d0ebc79e6466bb",-234327221],
+    ["net.sourceforge.pmd:pmd-tsql:7.31.0","b18c4ae55fd73b70ffacdce02dc2aa8b20f2aba469a2e677e9b4568c9b0db98d",1933455038],
 
-    ["net.sourceforge.pmd:pmd-velocity:7.30.0","cdf36cb21da8de3467f7767c5d8143666b8a1bd22b745444a22efd2999922311",860931226],
+    ["net.sourceforge.pmd:pmd-velocity:7.31.0","27537dc28421b57e7275f8117c0902c179c146f68aa46019eb5bb363a0c7583e",128768734],
 
-    ["net.sourceforge.pmd:pmd-visualforce:7.30.0","344bfd4071e59b141bdf32788ce6d3951941769b8af2bfa36243c586fbd19453",1781101666],
+    ["net.sourceforge.pmd:pmd-visualforce:7.31.0","ba01e71d209ac8ed3b8d9273c362bf60929f2a83c2691171d9ab321191a019d1",1446707963],
 
-    ["net.sourceforge.pmd:pmd-xml:7.30.0","c13b7715b6954415f9226ec41ba6bddc1843e1875a687fee6e9eb6a02fd98e0e",1657006981],
+    ["net.sourceforge.pmd:pmd-xml:7.31.0","2e0b1fb62d568325972dd9582c3cc58275ed093ae4b63cd5080acddfd61cac30",298272801],
 
-    ["nl.stokpop.typemapper:kotlin-type-mapper-analyzer:0.7.2","768943bb5903b0def6dce199916b07fe673e7857b98aa27c8b0a9f7487f986a8",1408530101],
+    ["nl.stokpop.typemapper:kotlin-type-mapper-analyzer:0.9.0","8a75b0b4a115bca43fbe23ffa2b7ed22edd4a50395e468e1c5c21dc8e52a66d1",706653800],
 
-    ["nl.stokpop.typemapper:kotlin-type-mapper-model:0.7.2","e082e53ee368cbef83473bf19171ec9ba6a15f70fd8ee49f1f5c227b99fde87f",-1169196129],
+    ["nl.stokpop.typemapper:kotlin-type-mapper-model:0.9.0","987fc08edd48f820347f7a166fce3f82a7a32128fd8435f4e537394b01024380",-1630940808],
 
     ["org.antlr:antlr4-runtime:4.13.2","dd3e8a13a2d669bf84fb8d834de35ce4875f27157698d206241ec8488aadcaf7",-1338033775],
 
     ["org.apache.commons:commons-lang3:3.22.0","2ea88052c8662bf51874f4159467ba24b040b22dfd54d2596e11936896c76192",1381251006],
 
-    ["org.apache.groovy:groovy:5.1.3","705346207f0736f3419826bbe6c7cf77baaad13d9c14b29c916e75bc43dd9210",-729464131],
+    ["org.apache.groovy:groovy:5.1.5","cd64f34689932fc3ca4fb82e6290e31da557b0a511e468208d69657389609192",-1060437684],
 
     ["org.checkerframework:checker-qual:3.55.1","857658c8bdcbff794949a8d9922f88d63ee3751c203c7cd7d21ea97f9e745288",-722970196],
 
@@ -171,23 +169,7 @@
 
     ["org.fxmisc.wellbehaved:wellbehavedfx:0.3.3","e291005a8e3233b036450d126cbcd270d5b452397719949519c33c8ba09e257c",1911943536],
 
-    ["org.jetbrains.kotlin:kotlin-build-tools-api:2.4.0","66917335497f9ab75a36c34b3d90bad2bc8dc256c34b2413ecd0c9467fcf597d",-342078363],
-
-    ["org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.0","c2b25e8c1c93ec416ba4327f5e31eaec0f0c8847241b9353e294b8db9dce564f",797912388],
-
-    ["org.jetbrains.kotlin:kotlin-daemon-embeddable:2.4.0","383093af5e078435b60043d19bfa83eb6191be0f4d13a28fb1c8a0f3ab24fe66",-1247680796],
-
-    ["org.jetbrains.kotlin:kotlin-reflect:2.4.0","f0d8e8908624eb4478bb131e9f887366680d2e239741195e548fa5c906963b90",882055901],
-
-    ["org.jetbrains.kotlin:kotlin-script-runtime:2.4.0","196e8ecbf63daf477e34e67c2f871ee232ae7bf8b377432d876d1bbf9d273de3",583705298],
-
-    ["org.jetbrains.kotlin:kotlin-scripting-common:2.4.0","5902e5cd0104f9a3bd65aa03679c5898d1ceb36ce01651a48a3db606bb97ada3",-336811676],
-
-    ["org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable:2.4.0","c7d1afbedc0fb4e367316f7ab535d9162b14143b3d2fb6a624b431e142b70c7e",158866159],
-
-    ["org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable:2.4.0","63efa9dfeec5a7ebd239f643dba142548e182c1425b039eb97aa1b03fc9551de",-1145981099],
-
-    ["org.jetbrains.kotlin:kotlin-scripting-jvm:2.4.0","72638e2c43ef0a08981863017780b133212193fbb0bfd0f5f35a24321764105f",-235238965],
+    ["org.jetbrains.kotlin:kotlin-reflect:1.9.0","2070159be514ea8ea3ce2c8b1ee7993e6ff60a93565a299f200629aa7df7f581",1337227451],
 
     ["org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.10","cf95eccc6cc784dff479dee0b8834f3584b93292cc5d91972e82f5d7b9e13e3b",-1172163360],
 
@@ -195,11 +177,9 @@
 
     ["org.jetbrains.kotlin:kotlin-stdlib:2.2.10","9c67cc79efd6b9215b49d2a4308f5f3433537376c7c88e89bdd6729bd096e61a",240255300],
 
-    ["org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.0","9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",1802256847],
+    ["org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.13.0","db2eb98f585a408970ce726af9dfbaccbdfe5df498ccd9dba9918d208974302d",-740047967],
 
-    ["org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.11.0","f4a801c647d4351327cd9e1ac4113e2be9ea37a64ab0abae269c25a52e28f35d",-744554467],
-
-    ["org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.11.0","563a25b4eb5c9128ae9c2479f3d1a5c44dcd176112b91cf03682e906eba5c935",-1427494087],
+    ["org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.13.0","389b0dd9b4b952db889c160a2478b1cbe54680804f5315756108389dbe9df251",-1453715594],
 
     ["org.jetbrains:annotations:13.0","ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",-1509644125],
 
@@ -584,11 +564,7 @@
       "org.checkerframework:checker-qual"
     ],
     "nl.stokpop.typemapper:kotlin-type-mapper-analyzer": [
-      "io.github.java-diff-utils:java-diff-utils",
       "nl.stokpop.typemapper:kotlin-type-mapper-model",
-      "org.jetbrains.kotlin:kotlin-compiler-embeddable",
-      "org.jetbrains.kotlin:kotlin-reflect",
-      "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable",
       "org.jetbrains.kotlin:kotlin-stdlib",
       "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm"
     ],
@@ -612,34 +588,7 @@
     "org.fxmisc.undo:undofx": [
       "org.reactfx:reactfx"
     ],
-    "org.jetbrains.kotlin:kotlin-compiler-embeddable": [
-      "org.jetbrains.kotlin:kotlin-build-tools-api",
-      "org.jetbrains.kotlin:kotlin-daemon-embeddable",
-      "org.jetbrains.kotlin:kotlin-reflect",
-      "org.jetbrains.kotlin:kotlin-script-runtime",
-      "org.jetbrains.kotlin:kotlin-stdlib",
-      "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm"
-    ],
     "org.jetbrains.kotlin:kotlin-reflect": [
-      "org.jetbrains.kotlin:kotlin-stdlib"
-    ],
-    "org.jetbrains.kotlin:kotlin-scripting-common": [
-      "org.jetbrains.kotlin:kotlin-stdlib"
-    ],
-    "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable": [
-      "org.jetbrains.kotlin:kotlin-scripting-common",
-      "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable",
-      "org.jetbrains.kotlin:kotlin-scripting-jvm",
-      "org.jetbrains.kotlin:kotlin-stdlib"
-    ],
-    "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable": [
-      "org.jetbrains.kotlin:kotlin-scripting-common",
-      "org.jetbrains.kotlin:kotlin-scripting-jvm",
-      "org.jetbrains.kotlin:kotlin-stdlib"
-    ],
-    "org.jetbrains.kotlin:kotlin-scripting-jvm": [
-      "org.jetbrains.kotlin:kotlin-script-runtime",
-      "org.jetbrains.kotlin:kotlin-scripting-common",
       "org.jetbrains.kotlin:kotlin-stdlib"
     ],
     "org.jetbrains.kotlin:kotlin-stdlib": [
@@ -750,7 +699,6 @@
       "io.github.apex-dev-tools:sobject-types",
       "io.github.apex-dev-tools:standard-types",
       "io.github.apex-dev-tools:vf-parser",
-      "io.github.java-diff-utils:java-diff-utils",
       "io.methvin:directory-watcher",
       "io.methvin:directory-watcher-better-files_2.13",
       "javax.annotation:jsr250-api",
@@ -807,19 +755,10 @@
       "org.fxmisc.richtext:richtextfx",
       "org.fxmisc.undo:undofx",
       "org.fxmisc.wellbehaved:wellbehavedfx",
-      "org.jetbrains.kotlin:kotlin-build-tools-api",
-      "org.jetbrains.kotlin:kotlin-compiler-embeddable",
-      "org.jetbrains.kotlin:kotlin-daemon-embeddable",
       "org.jetbrains.kotlin:kotlin-reflect",
-      "org.jetbrains.kotlin:kotlin-script-runtime",
-      "org.jetbrains.kotlin:kotlin-scripting-common",
-      "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable",
-      "org.jetbrains.kotlin:kotlin-scripting-compiler-impl-embeddable",
-      "org.jetbrains.kotlin:kotlin-scripting-jvm",
       "org.jetbrains.kotlin:kotlin-stdlib",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
       "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
-      "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm",
       "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
       "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
       "org.jetbrains:annotations",
@@ -1037,60 +976,14 @@
         "org.controlsfx.glyphfont.FontAwesome"
       ]
     },
-    "org.jetbrains.kotlin:kotlin-compiler-embeddable": {
-      "org.jetbrains.kotlin.builtins.BuiltInsLoader": [
-        "org.jetbrains.kotlin.serialization.deserialization.builtins.BuiltInsLoaderImpl"
-      ],
-      "org.jetbrains.kotlin.resolve.ExternalOverridabilityCondition": [
-        "org.jetbrains.kotlin.load.java.ErasedOverridabilityCondition",
-        "org.jetbrains.kotlin.load.java.FieldOverridabilityCondition",
-        "org.jetbrains.kotlin.load.java.JavaIncompatibilityRulesOverridabilityCondition"
-      ],
-      "org.jetbrains.kotlin.resolve.jvm.KotlinToJvmSignatureMapper": [
-        "org.jetbrains.kotlin.codegen.signature.KotlinToJvmSignatureMapperImpl"
-      ],
-      "org.jetbrains.kotlin.util.ModuleVisibilityHelper": [
-        "org.jetbrains.kotlin.cli.common.ModuleVisibilityHelperImpl"
-      ],
-      "org/": [],
-      "org/jline/": [],
-      "org/jline/terminal/": [],
-      "org/jline/terminal/provider/": [],
-      "org/jline/terminal/provider/exec": [
-        "class=org.jline.terminal.impl.exec.ExecTerminalProvider"
-      ],
-      "org/jline/terminal/provider/jansi": [
-        "class=org.jline.terminal.impl.jansi.JansiTerminalProvider"
-      ],
-      "org/jline/terminal/provider/jna": [
-        "class=org.jline.terminal.impl.jna.JnaTerminalProvider"
-      ],
-      "org/jline/terminal/provider/jni": [
-        "class=org.jline.terminal.impl.jni.JniTerminalProvider"
-      ]
-    },
     "org.jetbrains.kotlin:kotlin-reflect": {
       "kotlin.reflect.jvm.internal.impl.builtins.BuiltInsLoader": [
         "kotlin.reflect.jvm.internal.impl.serialization.deserialization.builtins.BuiltInsLoaderImpl"
-      ],
-      "kotlin.reflect.jvm.internal.impl.km.internal.extensions.MetadataExtensions": [
-        "kotlin.reflect.jvm.internal.impl.km.jvm.internal.JvmMetadataExtensions"
       ],
       "kotlin.reflect.jvm.internal.impl.resolve.ExternalOverridabilityCondition": [
         "kotlin.reflect.jvm.internal.impl.load.java.ErasedOverridabilityCondition",
         "kotlin.reflect.jvm.internal.impl.load.java.FieldOverridabilityCondition",
         "kotlin.reflect.jvm.internal.impl.load.java.JavaIncompatibilityRulesOverridabilityCondition"
-      ]
-    },
-    "org.jetbrains.kotlin:kotlin-scripting-compiler-embeddable": {
-      "org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor": [
-        "org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingCommandLineProcessor"
-      ],
-      "org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar": [
-        "org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingK2CompilerPluginRegistrar"
-      ],
-      "org.jetbrains.kotlin.compiler.plugin.ComponentRegistrar": [
-        "org.jetbrains.kotlin.scripting.compiler.plugin.ScriptingCompilerConfigurationComponentRegistrar"
       ]
     },
     "org.jline:jline-terminal": {
