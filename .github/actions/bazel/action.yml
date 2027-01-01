@@ -4,7 +4,7 @@ description: Bazel with the disk caches that every workflow shares.
 
 inputs:
   disk-cache:
-    description: "The disk cache that the job saves: tests or docker. A job that saves none leaves it empty"
+    description: "The disk cache that the job reads: lint, tests or docker. Empty: all of them"
     default: ""
   cache-save:
     description: Whether to save the caches of Bazelisk and of Bazel's downloads at the end of the job
@@ -13,40 +13,38 @@ inputs:
 outputs:
   disk-cache-key:
     description: The key to save the job's disk cache under
-    value: ${{ github.event_name == 'pull_request' && steps.pull-request.outputs.cache-primary-key || inputs.disk-cache == 'docker' && steps.docker.outputs.cache-primary-key || steps.tests.outputs.cache-primary-key }}
-  disk-cache-hit:
-    description: "'true' if a disk cache with exactly that key was restored"
-    # cache-hit is empty when no cache was found: compared, so that one job never gets the other's
-    value: ${{ inputs.disk-cache == 'docker' && steps.docker.outputs.cache-hit == 'true' || inputs.disk-cache == 'tests' && steps.tests.outputs.cache-hit == 'true' }}
+    value: >-
+      ${{ github.event_name == 'pull_request' && steps.pull-request.outputs.cache-primary-key
+      || format('bazel-disk-{0}-{1}-{2}-{3}', inputs.disk-cache, runner.os, runner.arch, github.sha) }}
 
 runs:
   using: composite
   steps:
-    # Two disk caches, one for each CI job that runs tests: tests (without Docker) and docker. Every
-    # job restores both, into one folder: Bazel names the entries by hash, so together they are a
-    # valid cache. A release is cut from main, so it finds main's actions.
-    # Not setup-bazel's: its key holds no source file, so a push that changes only sources saves
-    # nothing. With the commit in the key, CI saves one on every push to main.
-    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      id: tests
+    # One disk cache for each CI job. A release does the work of all jobs, so it restores all of them.
+    # The commit is in the key, because setup-bazel's key has no source file: a push that changes only
+    # sources would save nothing.
+    - if: inputs.disk-cache == '' || inputs.disk-cache == 'lint'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/bazel-disk
+        key: bazel-disk-lint-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+        restore-keys: |
+          bazel-disk-lint-${{ runner.os }}-${{ runner.arch }}-
+          bazel-disk-tests-${{ runner.os }}-${{ runner.arch }}-
+    - if: inputs.disk-cache == '' || inputs.disk-cache == 'tests'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/bazel-disk
         key: bazel-disk-tests-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-        # the last one is the key from before there were two caches
-        restore-keys: |
-          bazel-disk-tests-${{ runner.os }}-${{ runner.arch }}-
-          bazel-disk-${{ runner.os }}-${{ runner.arch }}-
-    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      id: docker
+        restore-keys: bazel-disk-tests-${{ runner.os }}-${{ runner.arch }}-
+    - if: inputs.disk-cache == '' || inputs.disk-cache == 'docker'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/bazel-disk
         key: bazel-disk-docker-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
         restore-keys: bazel-disk-docker-${{ runner.os }}-${{ runner.arch }}-
 
-    # A pull request has a disk cache of its own beside main's: what its last run made. Without it,
-    # each push builds again all that the pull request changes. GitHub gives it only to the runs of
-    # the same pull request, so main and a release never read it. Over the limit of 10 GB, GitHub deletes
-    # the caches first that no run read for the longest time: those of old pushes.
+    # What the last run of the same pull request made, beside main's. Main and a release never read it.
     - if: github.event_name == 'pull_request' && inputs.disk-cache != ''
       shell: bash
       run: |

@@ -15,16 +15,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # The checks, and every test that needs no Docker. The build runs the linters SpotBugs and PMD.
-  # It runs beside integration, from the start.
-  fast-checks:
-    name: Check and test without Docker
+  lint:
+    name: Check and lint
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
       contents: read
-    outputs:
-      disk-cache-key: ${{ steps.bazel.outputs.disk-cache-key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,7 +33,8 @@ jobs:
       - uses: ./.github/actions/bazel
         id: bazel
         with:
-          disk-cache: tests
+          disk-cache: lint
+          # One job saves them, so that the jobs do not race
           cache-save: ${{ github.event_name != 'pull_request' }}
 
       - name: Run the checks
@@ -53,72 +50,57 @@ jobs:
       - name: Scan for advisories
         if: github.event_name != 'pull_request'
         run: mise run lint:deps
-      # the build's checks too: Error Prone and NullAway in the compile, and Refaster, PMD and
-      # SpotBugs beside it
-      - name: Build, and test without Docker
-        run: bazel test //... --test_tag_filters=-requires-docker
+      - name: Build and lint
+        run: bazel build //...
 
       - name: Save the disk cache
-        # On a pull request also when a test fails or a new push cancels the run: the next run then
-        # builds only the rest
+        # On a pull request also after a failure or a cancel: the next run then builds only the rest
         if: >-
-          success() && github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+          success() && github.event_name == 'push'
           || always() && github.event_name == 'pull_request' && steps.bazel.outcome == 'success'
         uses: ./.github/actions/save-disk-cache
         with:
           key: ${{ steps.bazel.outputs.disk-cache-key }}
 
-  # Main's disk caches from before this commit's. A job of its own, without a checkout: the jobs
-  # that run a pull request's code never hold actions: write.
-  old-disk-caches:
-    name: Delete old disk caches
-    needs: [fast-checks, integration]
-    # Also when one of the two fails: the other one's older caches go
-    if: github.event_name == 'push' && !cancelled()
+  # --norun_validations, here and in docker: the job lint runs the linters.
+  tests:
+    name: Test without Docker
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 60
     permissions:
-      actions: write
+      contents: read
     steps:
-      - name: Delete the caches from before this commit's
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TESTS: ${{ needs.fast-checks.outputs.disk-cache-key }}
-          DOCKER: ${{ needs.integration.outputs.disk-cache-key }}
-        run: |
-          caches=$(gh cache list --ref refs/heads/main --key bazel-disk- --limit 100 --json id,key,createdAt)
-          # For each of the two, none if this commit's cache is not there. Those with the key from
-          # before there were two (bazel-disk-Linux-...) go once both are there.
-          old=$(jq -r --arg tests "$TESTS" --arg docker "$DOCKER" '
-            def created($key): map(select(.key == $key)) | first | .createdAt;
-            created($tests) as $t | created($docker) as $d | .[] | select(
-              if .key | startswith("bazel-disk-tests-") then $t and .createdAt < $t
-              elif .key | startswith("bazel-disk-docker-") then $d and .createdAt < $d
-              else $t and $d end) | .id' <<<"$caches")
-          for id in $old; do
-            # GitHub may have evicted it since the list
-            gh cache delete "$id" || echo "::warning::Could not delete cache $id"
-          done
-      - name: Delete the older caches of Bazel's downloads
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          old=$(gh cache list --ref refs/heads/main --key bazel-downloads- --sort created_at --order desc --limit 100 --json id --jq '.[1:][].id')
-          for id in $old; do
-            gh cache delete "$id" || echo "::warning::Could not delete cache $id"
-          done
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # the release tags: the expand-contract check compares the pending migrations with them
+          fetch-tags: true
+          persist-credentials: false
 
-  # The tests that start Postgres and Valkey in Docker (Testcontainers), and the app's JAR.
-  integration:
+      - uses: ./.github/actions/mise
+
+      - uses: ./.github/actions/bazel
+        id: bazel
+        with:
+          disk-cache: tests
+          cache-save: false
+
+      - name: Test without Docker
+        run: bazel test //... --test_tag_filters=-requires-docker --build_tests_only --norun_validations
+
+      - name: Save the disk cache
+        if: >-
+          success() && github.event_name == 'push'
+          || always() && github.event_name == 'pull_request' && steps.bazel.outcome == 'success'
+        uses: ./.github/actions/save-disk-cache
+        with:
+          key: ${{ steps.bazel.outputs.disk-cache-key }}
+
+  docker:
     name: Test with Docker
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     permissions:
       contents: read
-    outputs:
-      disk-cache-key: ${{ steps.bazel.outputs.disk-cache-key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,20 +114,55 @@ jobs:
         id: bazel
         with:
           disk-cache: docker
-          # fast-checks saves these caches: one job saves them, so the two don't race
           cache-save: false
 
       - name: Test with Docker
-        run: bazel test //... --test_tag_filters=requires-docker --build_tests_only
-      - name: Build the JAR
-        run: bazel build //viewer:jar
+        run: bazel test //... --test_tag_filters=requires-docker --build_tests_only --norun_validations
+
       - name: Save the disk cache
         if: >-
-          success() && github.event_name == 'push' && steps.bazel.outputs.disk-cache-hit != 'true'
+          success() && github.event_name == 'push'
           || always() && github.event_name == 'pull_request' && steps.bazel.outcome == 'success'
         uses: ./.github/actions/save-disk-cache
         with:
           key: ${{ steps.bazel.outputs.disk-cache-key }}
+
+  # Main's disk caches from before this commit's. A job of its own, without a checkout: the jobs
+  # that run a pull request's code never hold actions: write.
+  old-disk-caches:
+    name: Delete old disk caches
+    needs: [lint, tests, docker]
+    if: github.event_name == 'push' && !cancelled()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the caches from before this commit's
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          caches=$(gh cache list --ref refs/heads/main --key bazel-disk- --limit 100 --json id,key,createdAt)
+          # Only what this commit's caches replace. Those of a job that is gone go once all three exist.
+          old=$(jq -r --arg sha "$GITHUB_SHA" '
+            def job: .key | sub("-[0-9a-f]{40}$"; "");
+            (map(select(.key | endswith($sha)) | {key: job, value: .createdAt}) | from_entries) as $new
+            | .[] | $new[job] as $created
+            | select(if $created then .createdAt < $created else ($new | length) == 3 end) | .id' <<<"$caches")
+          for id in $old; do
+            # GitHub may have evicted it since the list
+            gh cache delete "$id" || echo "::warning::Could not delete cache $id"
+          done
+      - name: Delete the older caches of Bazel's downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          old=$(gh cache list --ref refs/heads/main --key bazel-downloads- --sort created_at --order desc --limit 100 --json id --jq '.[1:][].id')
+          for id in $old; do
+            gh cache delete "$id" || echo "::warning::Could not delete cache $id"
+          done
 
   # It compares the pull request with its base and fails only on an advisory that the pull request
   # introduces. The CI of main and the daily scan check the whole tree.
@@ -222,7 +239,7 @@ jobs:
   # the check by the job's id.
   ci:
     if: always()
-    needs: [fast-checks, integration, advisories]
+    needs: [lint, tests, docker, advisories]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions: {}

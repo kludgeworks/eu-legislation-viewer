@@ -30,7 +30,7 @@ jobs:
 
       - uses: ./.github/actions/bazel
         with:
-          disk-cache: tests
+          disk-cache: lint
           cache-save: "false"
 
       - name: Count what each exclusion hides

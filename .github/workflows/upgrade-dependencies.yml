@@ -86,6 +86,7 @@ jobs:
           mise plugins link --force types-node "$GITHUB_WORKSPACE/tools/mise-plugins/types-node"
       - uses: ./.github/actions/bazel
         with:
+          disk-cache: lint
           cache-save: "false"
       - uses: jdx/mise-action/upgrade@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
         with:
