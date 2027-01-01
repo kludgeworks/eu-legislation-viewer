@@ -56,6 +56,11 @@ final class FormexConverter {
   static final String VERSION = "/dev/kludgeworks/formex/version.txt";
   static final String ERRORS = "https://kludgeworks.groknull.dev/ns/formex-converter";
 
+  /** The errors that the stylesheet raises. */
+  private static final String OUT_OF_SCOPE = "out-of-scope";
+
+  private static final String UNKNOWN = "unknown";
+
   /**
    * The location of the files of a package, as the stylesheet sees them. For example, {@code
    * formex:/L_2009330EN.01008001.xml}.
@@ -177,8 +182,8 @@ final class FormexConverter {
     var code = e.getErrorCode();
     if (code != null && ERRORS.equals(code.getNamespaceUri().toString())) {
       return switch (code.getLocalName()) {
-        case "out-of-scope" -> new OutOfScopeException(message, e);
-        case "unknown" -> new UnsupportedFormexException(message, e);
+        case OUT_OF_SCOPE -> new OutOfScopeException(message, e);
+        case UNKNOWN -> new UnsupportedFormexException(message, e);
         default -> new ConversionException(message, e);
       };
     }

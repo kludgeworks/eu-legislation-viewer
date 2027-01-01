@@ -57,6 +57,9 @@ final class CellarAmendments {
    */
   record AnUnknownTypeChangesNoWords(String code, String location) implements Rule<Role> {
 
+    /** Cellar's type of an amendment of words. */
+    private static final String TEXT = "TXT";
+
     /** The word with which Cellar writes a renumbering in a location. */
     private static final String RENUMBERED = "DEVIENT";
 
@@ -64,7 +67,7 @@ final class CellarAmendments {
     public Role answer() {
       return Role.of(code)
           .orElseGet(() ->
-              "TXT".equals(code) || (code.isEmpty() && location.contains(RENUMBERED))
+              TEXT.equals(code) || (code.isEmpty() && location.contains(RENUMBERED))
                   ? Role.AMENDMENT
                   : Role.OTHER);
     }

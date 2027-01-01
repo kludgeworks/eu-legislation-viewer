@@ -3,7 +3,6 @@ package dev.kludgeworks.eulaw.catalogue;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -28,35 +27,6 @@ import org.jspecify.annotations.Nullable;
  */
 @ValueObject
 public record Location(String code) {
-
-  /** The eId name of a point. */
-  private static final String POINT = "pnt";
-
-  /** The eId names for each code, in the order tried. */
-  public static final Map<String, List<String>> NAMES =
-      Map.ofEntries(
-          Map.entry("AR", List.of("art")),
-          Map.entry("PA", List.of("par")),
-          Map.entry("ALN", List.of("sub", "unp")),
-          Map.entry("PO", List.of(POINT)),
-          Map.entry("PTA", List.of(POINT)),
-          Map.entry("PT", List.of(POINT)),
-          Map.entry("PTI", List.of(POINT)),
-          Map.entry("SCT", List.of(POINT, "sct", "level_SECTION", "level")),
-          Map.entry("SECTION", List.of(POINT, "sct", "level_SECTION", "level")),
-          Map.entry("SBS", List.of(POINT, "level")),
-          Map.entry("PRT", List.of("prt", "level_PART", "level")),
-          Map.entry("P", List.of("prt", "level_PART")),
-          Map.entry("TIRE", List.of("idt")),
-          Map.entry("AN", List.of("anx")),
-          Map.entry("TIT", List.of("tis")),
-          Map.entry("TIS", List.of("tis")),
-          Map.entry("CHA", List.of("cpt", "chp", POINT, "level_CHAPTER")),
-          Map.entry("APP", List.of("level_ATTACHMENT", "app")));
-
-  /** Codes finer than our occurrences. The location is in the occurrence that contains them. */
-  public static final Set<String> FINER =
-      Set.of("TXT", "TEXT", "FR", "L", "TAB", "TABL", "COL", "FOOTNOTE", "FIGURE");
 
   /** Matches an authority code as Cellar writes it, for example {@code {AR|http://…/fd_370/AR}}. */
   private static final Pattern CODE = Pattern.compile("\\{([A-Z0-9/-]+)\\|[^}]*}");
@@ -83,7 +53,7 @@ public record Location(String code) {
    * other codes is the title of a provision, for example {@code AR 78 TIT}.
    */
   public boolean isTheTitle() {
-    return tokens().equals(List.of("TIT"));
+    return tokens().equals(List.of(LocationCode.TIT.name()));
   }
 
   /**
@@ -92,7 +62,8 @@ public record Location(String code) {
    */
   public boolean isWordsOfItsOccurrence() {
     var tokens = tokens();
-    return !tokens.isEmpty() && FINER.contains(tokens.getLast());
+    var last = tokens.isEmpty() ? null : LocationCode.of(tokens.getLast());
+    return last != null && last.finer();
   }
 
   /**
@@ -104,10 +75,16 @@ public record Location(String code) {
     for (var word : code.replace("\"", "").split("\\s+", -1)) {
       var articleParagraph = ARTICLE_PARAGRAPH.matcher(word);
       var paragraph = PARAGRAPH.matcher(word);
-      if (articleParagraph.matches() && !tokens.isEmpty() && "AR".equals(tokens.getLast())) {
-        tokens.addAll(List.of(articleParagraph.group(1), "PA", articleParagraph.group(2)));
+      if (articleParagraph.matches()
+          && !tokens.isEmpty()
+          && LocationCode.of(tokens.getLast()) == LocationCode.AR) {
+        tokens.addAll(
+            List.of(articleParagraph.group(1), LocationCode.PA.name(), articleParagraph.group(2)));
       } else if (paragraph.matches()) {
-        tokens.addAll(List.of("PA", paragraph.group(1) + (paragraph.group(2) == null ? "" : "a")));
+        tokens.addAll(
+            List.of(
+                LocationCode.PA.name(),
+                paragraph.group(1) + (paragraph.group(2) == null ? "" : "a")));
       } else if (!word.isEmpty()) {
         tokens.add(word);
       }
@@ -117,7 +94,7 @@ public record Location(String code) {
 
   /** Returns whether {@code token}, the token after a code, is the number of the code. */
   public static boolean isNumber(@Nullable String token) {
-    return token != null && !NAMES.containsKey(token) && !FINER.contains(token);
+    return token != null && LocationCode.of(token) == null;
   }
 
   /** Returns a number without its brackets. For example, {@code (c)} and {@code C)} become c. */

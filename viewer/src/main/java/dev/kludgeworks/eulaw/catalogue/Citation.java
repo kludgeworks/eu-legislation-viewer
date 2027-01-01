@@ -15,9 +15,8 @@ import org.jspecify.annotations.Nullable;
  *
  * @param first the number before the slash, with its digits as the reader typed them
  * @param second the number after the slash, with its digits as the reader typed them
- * @param kind the kind of act that it names, as the letter of its CELEX: R for a regulation, L for
- *     a directive, D for a decision. Empty if it names no kind.
- * @param subtype IMPL for an implementing act, DEL for a delegated act. Empty if it names neither.
+ * @param kind the kind of act that it names. Null if it names no kind.
+ * @param subtype whether it names an implementing or a delegated act. Null if it names neither.
  * @param no whether the reader typed "No" before the numbers
  * @param designation the letters in parentheses before the numbers, in upper case: EU, EC, EEC,
  *     EURATOM or ECSC. Empty if the reader typed none.
@@ -28,11 +27,25 @@ import org.jspecify.annotations.Nullable;
 public record Citation(
     String first,
     String second,
-    String kind,
-    String subtype,
+    @Nullable CelexType kind,
+    @Nullable Subtype subtype,
     boolean no,
     String designation,
     String suffix) {
+
+  /** What a delegated or an implementing act has at the end of its {@link ResourceType}. */
+  public enum Subtype {
+    /** An implementing act. */
+    IMPL,
+    /** A delegated act. */
+    DEL
+  }
+
+  private static final String REGULATION = "regulation";
+  private static final String DIRECTIVE = "directive";
+  private static final String DECISION = "decision";
+  private static final String IMPLEMENTING = "implementing";
+  private static final String DELEGATED = "delegated";
 
   private static final Pattern CITATION =
       Pattern.compile(
@@ -49,28 +62,32 @@ public record Citation(
     if (!citation.matches()) {
       return Optional.empty();
     }
-    var kind =
-        switch (lower(citation.group(2))) {
-          case "regulation" -> "R";
-          case "directive" -> "L";
-          case "decision" -> "D";
-          default -> "";
-        };
-    var subtype =
-        switch (lower(citation.group(1))) {
-          case "implementing" -> "IMPL";
-          case "delegated" -> "DEL";
-          default -> "";
-        };
     return Optional.of(
         new Citation(
             citation.group(5),
             citation.group(6),
-            kind,
-            subtype,
+            kind(citation.group(2)),
+            subtype(citation.group(1)),
             citation.group(4) != null,
             upper(citation.group(3)),
             upper(citation.group(7))));
+  }
+
+  private static @Nullable CelexType kind(@Nullable String word) {
+    return switch (lower(word)) {
+      case REGULATION -> CelexType.REGULATION;
+      case DIRECTIVE -> CelexType.DIRECTIVE;
+      case DECISION -> CelexType.DECISION;
+      default -> null;
+    };
+  }
+
+  private static @Nullable Subtype subtype(@Nullable String word) {
+    return switch (lower(word)) {
+      case IMPLEMENTING -> Subtype.IMPL;
+      case DELEGATED -> Subtype.DEL;
+      default -> null;
+    };
   }
 
   /** Returns the two numbers as the reader typed them, with the slash: for example, 2531/98. */

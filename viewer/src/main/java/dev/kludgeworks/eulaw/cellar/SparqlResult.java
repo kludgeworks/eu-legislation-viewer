@@ -5,7 +5,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -13,6 +16,7 @@ import tools.jackson.databind.json.JsonMapper;
  * each bound variable. An unbound variable has no entry.
  */
 public record SparqlResult(List<String> variables, List<Row> rows) {
+  private static final Set<String> TRUE = Set.of("true", "1");
 
   public SparqlResult {
     variables = List.copyOf(variables);
@@ -42,6 +46,14 @@ public record SparqlResult(List<String> variables, List<Row> rows) {
       rows.add(new Row(values));
     }
     return new SparqlResult(variables, rows);
+  }
+
+  /**
+   * Reads an {@code xsd:boolean} as SPARQL JSON writes it. True is {@code "true"}, or {@code "1"}
+   * from Virtuoso.
+   */
+  public static boolean isTrue(@Nullable String value) {
+    return TRUE.contains(Objects.requireNonNullElse(value, ""));
   }
 
   /** One solution. */

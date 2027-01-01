@@ -4,8 +4,10 @@ package dev.kludgeworks.eulaw.catalogue.model;
 import dev.kludgeworks.eulaw.catalogue.Amendment;
 import dev.kludgeworks.eulaw.catalogue.Location;
 import dev.kludgeworks.eulaw.catalogue.Location.Found;
+import dev.kludgeworks.eulaw.catalogue.LocationCode;
 import dev.kludgeworks.eulaw.catalogue.TextOccurrences;
 import dev.kludgeworks.eulaw.catalogue.TextTags;
+import dev.kludgeworks.eulaw.content.EIdName;
 import dev.kludgeworks.eulaw.rules.Rule;
 import java.util.List;
 import java.util.Optional;
@@ -51,7 +53,7 @@ public final class WhereAPlaceIs {
    *     know, and for a range of points.
    */
   @ValueObject
-  record Missing(String at, @Nullable String outer, List<String> names, @Nullable String number)
+  record Missing(String at, @Nullable String outer, List<EIdName> names, @Nullable String number)
       implements Walk {
     Missing {
       names = List.copyOf(names);
@@ -73,14 +75,21 @@ public final class WhereAPlaceIs {
      * Codes that may only frame what our eIds keep flat. Such a code is passed when no occurrence
      * has it.
      */
-    Set<String> FRAMES = Set.of("TIT", "CHA", "SCT", "SECTION", "SBS", "PRT");
+    Set<LocationCode> FRAMES =
+        Set.of(
+            LocationCode.TIT,
+            LocationCode.CHA,
+            LocationCode.SCT,
+            LocationCode.SECTION,
+            LocationCode.SBS,
+            LocationCode.PRT);
 
     /**
      * Codes of an occurrence that our eIds do not always number. Where no occurrence has the
      * number, the location is in the occurrence found so far. {@code P} is a part of an annex in
      * some acts and a paragraph of a point in others.
      */
-    Set<String> WITHIN = Set.of("ALN", "PA", "P");
+    Set<LocationCode> WITHIN = Set.of(LocationCode.ALN, LocationCode.PA, LocationCode.P);
 
     /** Returns how far {@code location} goes in {@code text}: a fact that each rule reads. */
     static Walk of(Location location, TextOccurrences text) {
@@ -90,20 +99,20 @@ public final class WhereAPlaceIs {
       var within = false;
       var i = 0;
       while (i < tokens.size()) {
-        var token = tokens.get(i);
+        var code = LocationCode.of(tokens.get(i));
         var next = i + 1 < tokens.size() ? tokens.get(i + 1) : null;
         var numbered = Location.isNumber(next);
-        if (Location.FINER.contains(token)) {
+        if (code == null) {
+          return new Missing(at, null, List.of(), null);
+        }
+        if (code.finer()) {
           within = true;
           i += numbered ? 2 : 1;
           continue;
         }
-        var names = Location.NAMES.get(token);
-        if (names == null) {
-          return new Missing(at, null, List.of(), null);
-        }
+        var names = code.names();
         if (!numbered || next == null) {
-          if (!"AN".equals(token)) {
+          if (code != LocationCode.AN) {
             within = true;
             i++;
             continue;
@@ -118,26 +127,31 @@ public final class WhereAPlaceIs {
         }
         i += 2;
         var number = Location.number(next);
-        if (number.contains("-") && ("PO".equals(token) || "PTA".equals(token))) {
+        if (number.contains("-") && (code == LocationCode.PO || code == LocationCode.PTA)) {
           return range(text, at, outer, names, number, within);
         }
         var found = text.below(at, outer, names, number);
         // a numbered paragraph coded as a point
-        if (found.isEmpty() && ("PO".equals(token) || "PT".equals(token)) && isDigits(number)) {
-          found = text.below(at, outer, List.of("par"), number);
+        if (found.isEmpty()
+            && (code == LocationCode.PO || code == LocationCode.PT)
+            && isDigits(number)) {
+          found = text.below(at, outer, List.of(EIdName.PARAGRAPH), number);
         }
         // a numbered point coded as a paragraph, for example a definition of an article
-        if (found.isEmpty() && "PA".equals(token) && text.has(at + "/pnt_" + number)) {
-          found = List.of(at + "/pnt_" + number);
+        if (found.isEmpty() && code == LocationCode.PA) {
+          var point = at + "/" + EIdName.POINT.numbered(number);
+          if (text.has(point)) {
+            found = List.of(point);
+          }
         }
-        outer = outerAfter(token, found, at);
+        outer = outerAfter(code, found, at);
         if (found.size() == 1) {
           at = found.getFirst();
         } else if (found.size() > 1) {
           return new DeadEnd();
-        } else if (!FRAMES.contains(token)) {
+        } else if (!FRAMES.contains(code)) {
           // A frame that our eIds do not have is passed over.
-          if (!WITHIN.contains(token)) {
+          if (!WITHIN.contains(code)) {
             return new Missing(at, outer, names, number);
           }
           // A subparagraph or a paragraph that our occurrences do not number, for example one of a
@@ -148,9 +162,9 @@ public final class WhereAPlaceIs {
       return at.isEmpty() ? new DeadEnd() : new Reached(List.of(at), within);
     }
 
-    /** Returns the place around the next one: {@code at}, if {@code token} found a frame in it. */
-    private static @Nullable String outerAfter(String token, List<String> found, String at) {
-      return found.size() == 1 && FRAMES.contains(token) ? at : null;
+    /** Returns the place around the next one: {@code at}, if {@code code} found a frame in it. */
+    private static @Nullable String outerAfter(LocationCode code, List<String> found, String at) {
+      return found.size() == 1 && FRAMES.contains(code) ? at : null;
     }
 
     /**
@@ -162,7 +176,7 @@ public final class WhereAPlaceIs {
         TextOccurrences text,
         String at,
         @Nullable String outer,
-        List<String> names,
+        List<EIdName> names,
         String number,
         boolean within) {
       var ends = number.split("-", 2);

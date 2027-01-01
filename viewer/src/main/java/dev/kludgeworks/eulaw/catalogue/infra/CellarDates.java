@@ -282,6 +282,16 @@ final class CellarDates {
     return resolved;
   }
 
+  /** Returns the code of {@code codes} that Cellar writes as {@code token}, or null if none is. */
+  private static <C extends Enum<C>> @Nullable C codeOf(Class<C> codes, String token) {
+    for (var code : codes.getEnumConstants()) {
+      if (code.name().equals(token)) {
+        return code;
+      }
+    }
+    return null;
+  }
+
   /**
    * Reads one date. It applies the rules in order: the type of the date ({@link TheTypeOfADate}),
    * the day ({@link APlaceholderIsNoDay}) and the clause ({@link #clause}). For a type that it does
@@ -317,6 +327,14 @@ final class CellarDates {
    */
   record TheTypeOfADate(String type, String text) implements Rule<Optional<DateType>> {
 
+    /** Cellar's codes for a type of date, by the names that Cellar writes. */
+    private enum DateCode {
+      EV,
+      MA,
+      APPLICATION,
+      PE
+    }
+
     /** The code after a type of date, for a date for a part of the act: {@code MA/PART}. */
     private static final String PART = "PART";
 
@@ -332,11 +350,11 @@ final class CellarDates {
       var code = parts.matches() ? parts.group(1) : type;
       var suffix = parts.matches() ? parts.group(2) : "";
       var kind =
-          switch (code) {
-            case "EV" -> Kind.ENTRY_INTO_FORCE;
-            case "MA", "APPLICATION" -> Kind.APPLICATION;
-            case "PE" -> Kind.TAKING_EFFECT;
-            default -> null;
+          switch (codeOf(DateCode.class, code)) {
+            case EV -> Kind.ENTRY_INTO_FORCE;
+            case MA, APPLICATION -> Kind.APPLICATION;
+            case PE -> Kind.TAKING_EFFECT;
+            case null -> null;
           };
       if (kind == null
           || !(suffix.isEmpty() || PART.equals(suffix) || PROVISIONAL.equals(suffix))) {
@@ -474,6 +492,31 @@ final class CellarDates {
    *  lang="properties" file="catalogue/when-an-act-applies.feature" region="what-sets-a-date"}
    */
   record WhatSetsADate(String text) implements Rule<ReadClause> {
+
+    /** Cellar's codes in the comment on a date, by the names that Cellar writes. */
+    private enum ClauseCode {
+      /** The date counts from the publication. */
+      DATPUB,
+      /** The date counts from the notification. */
+      DATNOT,
+      /** The date counts from the date of the document. */
+      DATDOC,
+      /** An article. */
+      ART,
+      /** An annex. */
+      ANN,
+      /** And: one more provision, or a later act. */
+      ET,
+      /** See. */
+      V
+    }
+
+    /** Between the first and the last provision of a range. */
+    private static final String DASH = "-";
+
+    /** Before a number of days that is a token of its own. */
+    private static final String PLUS = "+";
+
     private static final Pattern PLUS_DAYS = Pattern.compile("\\+(\\d+)");
     private static final Pattern PLAIN_DAYS = Pattern.compile("\\d{1,3}");
     private static final Pattern DIGITS = Pattern.compile("\\d+");
@@ -492,17 +535,18 @@ final class CellarDates {
       while (i < tokens.length) {
         var token = tokens[i];
         var next = i + 1 < tokens.length ? tokens[i + 1] : null;
-        switch (token) {
-          case "DATPUB", "DATNOT", "DATDOC" -> {
+        var code = codeOf(ClauseCode.class, token);
+        switch (code) {
+          case DATPUB, DATNOT, DATDOC -> {
             from =
-                switch (token) {
-                  case "DATPUB" -> Anchor.PUBLICATION;
-                  case "DATNOT" -> Anchor.NOTIFICATION;
+                switch (code) {
+                  case DATPUB -> Anchor.PUBLICATION;
+                  case DATNOT -> Anchor.NOTIFICATION;
                   default -> Anchor.DOCUMENT;
                 };
             // The days are one token "+20", two tokens "+" and "20", or digits only up to 3 digits.
             if (i + 2 < tokens.length
-                && "+".equals(next)
+                && PLUS.equals(next)
                 && DIGITS.matcher(tokens[i + 2]).matches()) {
               days = Integer.valueOf(tokens[i + 2]);
               i += 2;
@@ -517,8 +561,8 @@ final class CellarDates {
               }
             }
           }
-          case "ART", "ANN" -> {
-            last = "ART".equals(token) ? Provision.Type.ARTICLE : Provision.Type.ANNEX;
+          case ART, ANN -> {
+            last = code == ClauseCode.ART ? Provision.Type.ARTICLE : Provision.Type.ANNEX;
             if (next != null && isNumber(last, next)) {
               provisions.add(new Provision(last, next));
               i++;
@@ -526,13 +570,7 @@ final class CellarDates {
               provisions.add(new Provision(last, null));
             }
           }
-          case "-" -> {
-            if (next != null && last != null && isNumber(last, next)) {
-              provisions.add(new Provision(last, next));
-              i++;
-            }
-          }
-          case "ET" -> {
+          case ET -> {
             if (next != null && ActIdentifier.isCelex(next) && next.matches("\\d{5}[A-Z].*")) {
               named.add(new ActIdentifier(next));
               i++;
@@ -541,9 +579,14 @@ final class CellarDates {
               i++;
             }
           }
-          default -> {
+          case null, default -> {
+            if (next != null && last != null && DASH.equals(token) && isNumber(last, next)) {
+              provisions.add(new Provision(last, next));
+              i++;
+            }
             // Skip V and VOIR ("see"), a repeat of the type such as MA/PART or PE, and unknown
-            // codes. The clause keeps them in its text.
+            // codes.
+            // The clause keeps them in its text.
           }
         }
         i++;
@@ -552,7 +595,7 @@ final class CellarDates {
     }
 
     private static boolean isDashAndNumber(Provision.Type type, String[] tokens, int at) {
-      return at + 1 < tokens.length && "-".equals(tokens[at]) && isNumber(type, tokens[at + 1]);
+      return at + 1 < tokens.length && DASH.equals(tokens[at]) && isNumber(type, tokens[at + 1]);
     }
 
     /**
@@ -562,7 +605,9 @@ final class CellarDates {
      */
     private static boolean isNumber(Provision.Type type, String token) {
       return Character.isDigit(token.charAt(0))
-          || (type == Provision.Type.ANNEX && !"V".equals(token) && ROMAN.matcher(token).matches());
+          || (type == Provision.Type.ANNEX
+              && codeOf(ClauseCode.class, token) != ClauseCode.V
+              && ROMAN.matcher(token).matches());
     }
   }
 

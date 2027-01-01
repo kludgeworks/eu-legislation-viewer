@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.catalogue;
 
+import dev.kludgeworks.eulaw.content.EIdName;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -28,7 +29,8 @@ public record Amended(Map<String, List<Amendment>> byOccurrence, int unplaced) {
    * Matches the eId of a numbered point, for example {@code pnt_3} or {@code pnt_11.2}. legal-text
    * keeps the points numbered under such a point beside it, not in it.
    */
-  private static final Pattern NUMBERED = Pattern.compile("pnt_\\d+(\\.\\d+)*");
+  private static final Pattern NUMBERED =
+      Pattern.compile(EIdName.POINT.prefix() + "\\d+(\\.\\d+)*");
 
   public Amended {
     var copy = new LinkedHashMap<String, List<Amendment>>();
