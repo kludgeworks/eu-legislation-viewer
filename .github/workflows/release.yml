@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
 name: Release
 
-# Started by hand (mise run release, or the Actions tab) on main. Nothing is committed or tagged
-# until the release is tested and its JAR and image are built: a run that fails leaves main and
-# the tags as they were, and the next run makes the same version.
+# Started by hand (mise run release, or the Actions tab) on main. The first job commits the release
+# to main at once, so a pull request merged during the run cannot stop it; the later jobs test,
+# build and tag that commit. A run that fails after it leaves the commit on main without a tag: the
+# next run finds it and releases it. The image is pinned on main last, in a commit of its own.
 on:
   workflow_dispatch:
 
@@ -18,22 +19,22 @@ env:
   IMAGE: ghcr.io/kludgeworks/eu-legislation-viewer
 
 jobs:
-  # The release prepared on main as it was when the run started (release:prepare): its checks, its
-  # tests and its CalVer-stamped JAR, which the image is built from.
-  prepare:
-    name: Prepare and test the release
+  # The release prepared on main (release:prepare) and committed to main by the GitHub App
+  # (kludgeodian) in seconds (release:land), or the commit of an earlier run that was not tagged.
+  land:
+    name: Commit the release to main
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
-    timeout-minutes: 180
+    timeout-minutes: 15
+    # The App's key is a secret of this environment, which only main may use: a workflow on another
+    # branch cannot read it
+    environment: kludgeodian
     permissions:
       contents: read
-      attestations: write
-      id-token: write
     outputs:
-      base: ${{ steps.checkout.outputs.commit }}
       tag: ${{ steps.prepare.outputs.tag }}
       version: ${{ steps.prepare.outputs.version }}
-      tree: ${{ steps.prepare.outputs.tree }}
+      commit: ${{ steps.prepare.outputs.commit || steps.land.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: checkout
@@ -54,44 +55,82 @@ jobs:
         run: |
           echo "Nothing to release: nothing changed since the latest release." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Mint a kludgeodian token to commit the release
+        id: app-token
+        if: steps.prepare.outputs.tag != '' && steps.prepare.outputs.commit == ''
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          # The client ID of github.com/apps/kludgeodian
+          client-id: ${{ vars.KLUDGEODIAN_CLIENT_ID }}
+          private-key: ${{ secrets.KLUDGEODIAN_PRIVATE_KEY }}
+          # Omit owner and repositories to scope the token to this repository.
+          permission-contents: write
+
+      - name: Commit the release to main
+        id: land
+        if: steps.prepare.outputs.tag != '' && steps.prepare.outputs.commit == ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.prepare.outputs.tag }}
+          RELEASE_BASE: ${{ steps.checkout.outputs.commit }}
+          RELEASE_TREE: ${{ steps.prepare.outputs.tree }}
+        run: mise run release:land "$TAG" --output "$GITHUB_OUTPUT"
+
+  # The release's commit: its checks, its tests and its CalVer-stamped JAR, which the image is
+  # built from.
+  build:
+    name: Test and build the release
+    needs: land
+    if: needs.land.outputs.tag != ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.land.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/mise
+        with:
+          cache: "false"
+
       # main's disk caches, which CI saves: a release only reads them
-      - if: steps.prepare.outputs.tag != ''
-        uses: ./.github/actions/bazel
+      - uses: ./.github/actions/bazel
         with:
           cache-save: false
 
-      # every check on the prepared tree, but not hk's check of the pending migrations: they are
-      # named released now, by a version not tagged yet. The next step checks them as released.
+      # every check on the release, but not hk's check of the pending migrations: they are named
+      # released now, by a version not tagged yet. The next step checks them as released.
       - name: Run the checks
-        if: steps.prepare.outputs.tag != ''
         env:
           PINACT_GITHUB_TOKEN: ${{ github.token }}
           HK_SKIP_STEPS: flyway_migrations
         run: mise run check
       - name: Check the migrations as released
-        if: steps.prepare.outputs.tag != ''
         run: tools/tasks/lint/db-migrations.bash --final
       - name: Build and test
-        if: steps.prepare.outputs.tag != ''
         run: bazel test //...
 
       - name: Build the JAR and write the release notes
-        if: steps.prepare.outputs.tag != ''
         env:
-          VERSION: ${{ steps.prepare.outputs.version }}
-          TAG: ${{ steps.prepare.outputs.tag }}
+          VERSION: ${{ needs.land.outputs.version }}
+          TAG: ${{ needs.land.outputs.tag }}
           REPO: ${{ github.repository }}
         run: |
           mise run release:artifact "$VERSION"
           mise run release:notes "$TAG" --repo "$REPO" --output dist/release-notes.md
 
-      - if: steps.prepare.outputs.tag != ''
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/kludgeworks-viewer-${{ steps.prepare.outputs.version }}.jar
+          subject-path: dist/kludgeworks-viewer-${{ needs.land.outputs.version }}.jar
 
-      - if: steps.prepare.outputs.tag != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
@@ -105,8 +144,7 @@ jobs:
   # Ran on 24.04: Docker 29's containerd store on 26.04 breaks pack (buildpacks/pack#2527).
   image:
     name: Build the image for ${{ matrix.platform }}
-    needs: prepare
-    if: needs.prepare.outputs.tag != ''
+    needs: [land, build]
     strategy:
       fail-fast: true
       matrix:
@@ -125,6 +163,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.land.outputs.commit }}
           persist-credentials: false
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -148,8 +187,8 @@ jobs:
       - name: Build and publish the image
         env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
-          VERSION: ${{ needs.prepare.outputs.version }}
-          TAG: ${{ needs.prepare.outputs.version }}-${{ matrix.tag }}
+          VERSION: ${{ needs.land.outputs.version }}
+          TAG: ${{ needs.land.outputs.version }}-${{ matrix.tag }}
           PLATFORM: ${{ matrix.platform }}
         run: mise run --no-deps release:image "$VERSION" --tag "$TAG" --platform "$PLATFORM" --publish
 
@@ -157,7 +196,7 @@ jobs:
   # records where the image is stored (artifact-metadata), for the organisation's Linked Artifacts.
   manifest:
     name: Publish the image
-    needs: [prepare, image]
+    needs: [land, image]
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -169,6 +208,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.land.outputs.commit }}
           persist-credentials: false
 
       - uses: ./.github/actions/mise
@@ -186,7 +226,7 @@ jobs:
       - name: Join the images of the platforms
         id: manifest
         env:
-          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION: ${{ needs.land.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail
@@ -204,32 +244,25 @@ jobs:
           subject-digest: ${{ steps.manifest.outputs.digest }}
           push-to-registry: true
 
-  # Once the JAR and the image are both there: the release committed to main and tagged by the
-  # GitHub App (kludgeodian), the commit signed by GitHub, and the GitHub release with the JAR.
+  # Once the JAR and the image are both there: the release's commit tagged by the GitHub App
+  # (kludgeodian), and the GitHub release with the JAR.
   publish:
     name: Publish the release
-    needs: [prepare, manifest]
+    needs: [land, manifest]
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    # The App's key is a secret of this environment, which only main may use: a workflow on another
-    # branch cannot read it
     environment: kludgeodian
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.base }}
-          fetch-depth: 0
+          ref: ${{ needs.land.outputs.commit }}
           persist-credentials: false
 
       - uses: ./.github/actions/mise
         with:
           cache: "false"
-
-      # the same release again, from the same commit: release:publish checks it is the tested tree
-      - name: Prepare the release again
-        run: mise run release:prepare
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -240,27 +273,24 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          # The client ID of github.com/apps/kludgeodian
           client-id: ${{ vars.KLUDGEODIAN_CLIENT_ID }}
           private-key: ${{ secrets.KLUDGEODIAN_PRIVATE_KEY }}
-          # Omit owner and repositories to scope the token to this repository.
           permission-contents: write
 
-      - name: Commit and tag the release
+      - name: Tag the release
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.prepare.outputs.tag }}
-          RELEASE_BASE: ${{ needs.prepare.outputs.base }}
-          RELEASE_TREE: ${{ needs.prepare.outputs.tree }}
+          TAG: ${{ needs.land.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.land.outputs.commit }}
         run: mise run release:publish "$TAG"
 
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.prepare.outputs.tag }}
-          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.land.outputs.tag }}
+          VERSION: ${{ needs.land.outputs.version }}
           DIST: ${{ runner.temp }}/dist
         shell: bash
         run: |
@@ -273,14 +303,48 @@ jobs:
             "$artifact#Application JAR" \
             "$artifact.sha256#SHA-256 Checksum"
 
+  # After the tag, because discard keeps a tagged release's images: main never pins a missing image
+  pin:
+    name: Pin the image on main
+    needs: [land, publish]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    environment: kludgeodian
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.land.outputs.commit }}
+          persist-credentials: false
+
+      - uses: ./.github/actions/mise
+        with:
+          cache: "false"
+
+      - name: Mint a kludgeodian token to pin the image
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.KLUDGEODIAN_CLIENT_ID }}
+          private-key: ${{ secrets.KLUDGEODIAN_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Pin the image
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.land.outputs.version }}
+        run: mise run release:pin "$VERSION"
+
   # A run that failed or was cancelled: the images it published, deleted (release:discard), unless
   # it tagged the release, whose images they then are. A cleanup only: the next run of the same
   # version replaces them anyway. The token may delete them if the repository has the Admin role
   # in the package's settings (Manage Actions access).
   discard:
     name: Discard the images of a failed release
-    needs: [prepare, image, manifest, publish]
-    if: (failure() || cancelled()) && needs.prepare.outputs.tag != ''
+    needs: [land, build, image, manifest, publish, pin]
+    if: (failure() || cancelled()) && needs.land.outputs.tag != ''
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -300,6 +364,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION: ${{ needs.land.outputs.version }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: mise run --no-deps release:discard "$VERSION"

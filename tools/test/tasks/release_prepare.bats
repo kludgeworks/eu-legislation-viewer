@@ -59,32 +59,6 @@ viewer/src/main/resources/db/migration/ingest/NEXT_001__ingest_job.sql" ]
 	[ -f "$repo/viewer/src/main/resources/db/migration/catalogue/NEXT_001__catalogue_title.sql" ]
 }
 
-@test "pins the deployment's image to the release's version, staged" {
-	pin_image 2026.11.0
-
-	[ "$(cat "$repo/deploy/k8s/base/viewer.yaml")" = 'containers:
-  - name: viewer
-    image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.11.0' ]
-	[ "$(git -C "$repo" diff --cached --name-only)" = deploy/k8s/base/viewer.yaml ]
-}
-
-@test "shows the image's pin without making it in a dry run" {
-	usage_dry_run=true run pin_image 2026.11.0
-
-	[ "$status" -eq 0 ]
-	[[ "$output" = *"Would pin the image version=2026.11.0 in=deploy/k8s/base/viewer.yaml"* ]] || false
-	grep -q 'viewer:2026.10.0$' "$repo/deploy/k8s/base/viewer.yaml"
-}
-
-@test "does not release without one image of the viewer to pin" {
-	write "deploy/k8s/base/viewer.yaml" $'containers:\n  - name: viewer\n    image: ghcr.io/kludgeworks/other:1\n'
-
-	run pin_image 2026.11.0
-
-	[ "$status" -ne 0 ]
-	[[ "$output" = *"has no image ghcr.io/kludgeworks/eu-legislation-viewer to pin, or more than one"* ]] || false
-}
-
 @test "sees nothing changed since a release until main changes" {
 	git -C "$repo" tag v2026.11.0
 	unchanged_since v2026.11.0
@@ -98,7 +72,7 @@ viewer/src/main/resources/db/migration/ingest/NEXT_001__ingest_job.sql" ]
 
 	[ "$status" -eq 0 ]
 	[ -f "$repo/viewer/src/main/resources/db/migration/ingest/V2026_11_0_001__ingest_job.sql" ]
-	grep -q 'viewer:2026.11.0$' "$repo/deploy/k8s/base/viewer.yaml"
+	[ -z "$(git -C "$repo" diff --cached --name-only -- deploy)" ]
 	[ "$(cat "$BATS_TEST_TMPDIR/output")" = "tag=v2026.11.0
 version=2026.11.0
 tree=$(git -C "$repo" write-tree)" ]
@@ -123,6 +97,35 @@ tree=$(git -C "$repo" write-tree)" ]
 	[[ "$output" = *"Nothing to release: nothing changed since the latest release version=v2026.11.0"* ]] || false
 	[ "$(cat "$BATS_TEST_TMPDIR/output")" = "tag=" ]
 	[ -z "$(git -C "$repo" status --porcelain)" ]
+}
+
+@test "resumes the release that an earlier run committed to main but did not tag" {
+	git -C "$repo" tag v2026.10.0
+	rename_migrations 2026.11.0 >/dev/null
+	git -C "$repo" commit --quiet -m "chore(release): prepare v2026.11.0"
+	landed=$(git -C "$repo" rev-parse HEAD)
+	write README.md "merged after the release was committed\n"
+	commit
+
+	usage_output="$BATS_TEST_TMPDIR/output" run main
+
+	[ "$status" -eq 0 ]
+	[ "$(cat "$BATS_TEST_TMPDIR/output")" = "tag=v2026.11.0
+version=2026.11.0
+commit=$landed" ]
+	[ -z "$(git -C "$repo" status --porcelain)" ]
+}
+
+@test "does not resume a release commit whose version is not later than the latest release" {
+	git -C "$repo" tag v2026.10.2
+	git -C "$repo" commit --quiet --allow-empty -m "chore(release): prepare v2026.10.1"
+	write README.md "changed\n"
+	commit
+
+	usage_output="$BATS_TEST_TMPDIR/output" run main
+
+	[ "$status" -eq 0 ]
+	[[ "$(cat "$BATS_TEST_TMPDIR/output")" = tag=v2026.11.0$'\n'*tree=* ]] || false
 }
 
 @test "does not prepare a release on a working tree with changes" {

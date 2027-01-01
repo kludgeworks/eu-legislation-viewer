@@ -109,9 +109,19 @@ load_prepare() {
 	REPO_ROOT="$repo" source "$project/tools/tasks/release/prepare.bash"
 }
 
+load_land() {
+	# shellcheck source=/dev/null # the task itself, checked on its own
+	REPO_ROOT="$repo" source "$project/tools/tasks/release/land.bash"
+}
+
 load_publish() {
 	# shellcheck source=/dev/null # the task itself, checked on its own
-	REPO_ROOT="$repo" source "$project/tools/tasks/release/publish.bash"
+	source "$project/tools/tasks/release/publish.bash"
+}
+
+load_pin() {
+	# shellcheck source=/dev/null # the task itself, checked on its own
+	source "$project/tools/tasks/release/pin.bash"
 }
 
 load_discard() {

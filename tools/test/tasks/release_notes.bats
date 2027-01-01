@@ -29,6 +29,7 @@ git_commit() {
 	git_commit "chore: initial commit"
 	git -C "$repo" tag v2026.11.0
 
+	git_commit "chore(release): pin the image to v2026.11.0"
 	git_commit "feat(search): add full text search"
 	git_commit "fix(viewer): handle missing metadata"
 	git_commit "perf(cache): speed up document loading"
@@ -62,6 +63,7 @@ git_commit() {
 
 	# The release prep commit must be excluded
 	[[ "$output" != *"chore(release): prepare v2026.11.1"* ]] || false
+	[[ "$output" != *"chore(release): pin"* ]] || false
 
 	# Initial commit before v2026.11.0 must not be included
 	[[ "$output" != *"chore: initial commit"* ]] || false

@@ -46,7 +46,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: viewer
-          # the release's image: the Release workflow pins the tag to the version it releases (release:prepare)
+          # the release's image: the Release workflow pins the tag to the version it releases (release:pin)
           image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.12.11
           ports:
             - name: http

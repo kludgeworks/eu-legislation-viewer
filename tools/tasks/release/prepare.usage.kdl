@@ -3,7 +3,7 @@
 // the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
 
 long_about """
-    Prepare the next CalVer release (vYYYY.MM.MICRO) in the working tree. The Release workflow runs it, then tests what it prepared.
+    Prepare the next CalVer release (vYYYY.MM.MICRO) in the working tree. The Release workflow runs it, commits what it prepared to main (release:land), then tests that commit.
 
     The version is the month's (Europe/Amsterdam) with the next MICRO: v2026.11.0 is November's first, v2026.11.1 its second, and December starts again at v2026.12.0. The calendar and the tags decide it.
 
@@ -11,14 +11,15 @@ long_about """
 
     1. checks the migrations (lint:db-migrations, a dependency)
     2. names the pending migrations with the version, keeping their numbers: NEXT_007__catalogue_x.sql becomes V2026_11_0_007__catalogue_x.sql
-    3. pins the deployment's image to the version
-    4. stages both, and writes the tag, the version and the staged tree to --output
+    3. stages the renames, and writes the tag, the version and the staged tree to --output
+
+    If main has a release commit ("chore(release): prepare vYYYY.MM.MICRO") later than the latest release and not tagged, an earlier run failed after it committed the release. Then it changes nothing, and writes that tag, its version and the commit (commit=), so that the workflow releases that commit.
 
     If nothing changed since the latest release, it changes nothing and writes an empty tag.
     """
 
-flag "-n --dry-run" env="RELEASE_DRY_RUN" help="Show the version, the renames, the pin and the notes, changing nothing"
-flag "--output <path>" env="RELEASE_OUTPUT" help="Append tag=, version= and tree= to this file: the workflow's GITHUB_OUTPUT"
+flag "-n --dry-run" env="RELEASE_DRY_RUN" help="Show the version, the renames and the notes, changing nothing"
+flag "--output <path>" env="RELEASE_OUTPUT" help="Append tag=, version= and tree= (or commit=) to this file: the workflow's GITHUB_OUTPUT"
 
-example "mise run release:prepare --dry-run" header="See what the next release would be" help="The version, the renames, the pin and the notes"
+example "mise run release:prepare --dry-run" header="See what the next release would be" help="The version, the renames and the notes"
 example "mise run release:prepare --output \"$GITHUB_OUTPUT\"" header="Prepare the release" help="As the Release workflow does"

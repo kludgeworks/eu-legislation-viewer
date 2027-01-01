@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-#MISE description="Prepare the next CalVer release in the working tree: name its migrations, pin its image"
+#MISE description="Prepare the next CalVer release in the working tree: name its migrations"
 #MISE quiet=true
 #MISE depends=["lint:db-migrations"]
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/prepare.usage.kdl"
@@ -15,8 +15,6 @@ tasks=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=${REPO_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}
 cd "$root"
 migrations=viewer/src/main/resources/db/migration
-deployment=deploy/k8s/base/viewer.yaml
-image=ghcr.io/kludgeworks/eu-legislation-viewer
 notes=$tasks/notes.bash
 
 latest_tag() {
@@ -76,19 +74,17 @@ rename_migrations() {
 	done < <(pending_migrations)
 }
 
-# The deployment's image at the release's version: its one image: line, the tag replaced
-pin_image() {
-	local version=$1
-	[[ $(grep -Fc "image: $image:" "$deployment" || true) = 1 ]] ||
-		die "$deployment has no image $image to pin, or more than one"
-	if [[ ${usage_dry_run:-false} = true ]]; then
-		info "Would pin the image" version "$version" in "$deployment"
-		return
-	fi
-	sed -E "s#(image: $image:).*\$#\1$version#" "$deployment" >"$deployment.pinning"
-	mv "$deployment.pinning" "$deployment"
-	git add "$deployment"
-	info "Pinned the image" version "$version" in "$deployment"
+# A release commit later than the latest tag, which an earlier run did not tag
+landed_release() {
+	local latest=$1 range=HEAD sha subject
+	local pattern='^chore\(release\): prepare (v20[0-9]{2}\.(0[1-9]|1[0-2])\.[0-9]+)$'
+	[[ -z "$latest" ]] || range="$latest..HEAD"
+	while IFS=' ' read -r sha subject; do
+		[[ "$subject" =~ $pattern ]] || continue
+		[[ -z "$latest" ]] || is_later_than "${BASH_REMATCH[1]}" "$latest" || continue
+		echo "$sha ${BASH_REMATCH[1]}"
+		return 0
+	done < <(git log --format='%H %s' "$range")
 }
 
 # origin's GitHub repository (owner/name), when origin is on GitHub
@@ -111,9 +107,19 @@ emit() {
 }
 
 main() {
-	local tag version latest
+	local tag version latest landed
 	[[ -z $(git status --porcelain) ]] || die "the working tree has changes: prepare a release from a clean checkout"
 	latest=$(latest_tag)
+	landed=$(landed_release "$latest")
+	if [[ -n "$landed" ]]; then
+		tag=${landed#* }
+		info "Resumed the release that main has but that is not tagged" version "$tag" commit "${landed%% *}"
+		[[ ${usage_dry_run:-false} = true ]] && return 0
+		emit tag "$tag"
+		emit version "${tag#v}"
+		emit commit "${landed%% *}"
+		return 0
+	fi
 	if [[ -n "$latest" ]] && unchanged_since "$latest"; then
 		info "Nothing to release: nothing changed since the latest release" version "$latest"
 		emit tag ""
@@ -127,7 +133,6 @@ main() {
 
 	info "Next release" version "$tag" migrations "$(pending_migrations | grep -c . || true)"
 	rename_migrations "$version"
-	pin_image "$version"
 	if [[ ${usage_dry_run:-false} = true ]]; then
 		show_notes "$tag"
 		return 0

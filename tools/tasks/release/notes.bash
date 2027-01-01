@@ -52,7 +52,7 @@ tab=$(printf '\t')
 
 while IFS="$tab" read -r full_sha short_sha subject; do
 	[[ -z "$full_sha" ]] && continue
-	if [[ "$subject" =~ ^chore\(release\):[[:space:]]*prepare[[:space:]]+v ]]; then
+	if [[ "$subject" =~ ^chore\(release\):[[:space:]]*(prepare|pin)[[:space:]] ]]; then
 		continue
 	fi
 	link="https://github.com/$repo/commit/$full_sha"
