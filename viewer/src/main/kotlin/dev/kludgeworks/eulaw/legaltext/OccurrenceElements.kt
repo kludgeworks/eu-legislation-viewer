@@ -52,7 +52,7 @@ internal fun Occurrence(element: Element) {
  */
 @Composable
 private fun HistoryControl(occurrenceId: String?) {
-    occurrenceId?.let { LocalHistoryTag.current?.invoke(it) }?.invoke()
+    occurrenceId?.let { LocalHistoryTag.current?.invoke(Provision.Live(it)) }?.invoke()
 }
 
 @Composable

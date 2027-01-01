@@ -84,6 +84,9 @@ public final class Words {
   /** The language of the words where the reader has no other: British English. */
   public static final Locale SOURCE = Locale.UK;
 
+  /** The tag of a locale without a language. */
+  private static final String UNDETERMINED = "und";
+
   /**
    * The tag of the language that does not exist: English with a mark on each letter. On a page in
    * this language, a word without marks is a word that no bundle holds.
@@ -150,7 +153,7 @@ public final class Words {
     }
     accepted.stream()
         .map(Locale::toLanguageTag)
-        .filter(tag -> !"und".equals(tag))
+        .filter(tag -> !UNDETERMINED.equals(tag))
         .forEach(tag -> asked.add(new Locale.LanguageRange(tag)));
     var found = asked.isEmpty() ? null : Locale.lookup(asked, LANGUAGES);
     return in(found == null ? SOURCE : found);

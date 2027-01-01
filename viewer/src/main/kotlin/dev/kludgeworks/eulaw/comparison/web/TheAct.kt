@@ -4,7 +4,6 @@ package dev.kludgeworks.eulaw.comparison.web
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import dev.kludgeworks.eulaw.catalogue.ActAddress
-import dev.kludgeworks.eulaw.catalogue.ProvisionId
 import dev.kludgeworks.eulaw.comparison.ActPage
 import dev.kludgeworks.eulaw.comparison.ActText
 import dev.kludgeworks.eulaw.legaltext.LegalTextWithChanges
@@ -223,8 +222,8 @@ private fun TextOrState(
                             text.element(),
                             ready.images,
                             ready.deletedImages,
-                            historyTag = { path ->
-                                val provision = ProvisionId.ofPath(path)
+                            historyTag = { asked ->
+                                val provision = identity(asked)
                                 if (provision in withHistory) {
                                     { HistoryTag(ActDetailAddress(address, null, provision, null), detail) }
                                 } else {

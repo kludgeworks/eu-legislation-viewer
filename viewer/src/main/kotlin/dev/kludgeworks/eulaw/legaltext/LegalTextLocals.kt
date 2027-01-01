@@ -29,10 +29,9 @@ internal val LocalChangeSign: ProvidableCompositionLocal<(@Composable (Int) -> U
     staticCompositionLocalOf { null }
 
 /**
- * Gives the control that opens the history of a provision, in place of its first tag. The key is
- * the path of the provision: its eId, `deleted/` and the eId for a kept deletion, or `title`.
+ * Gives the control that opens the history of a provision, in place of its first tag.
  */
-internal val LocalHistoryTag: ProvidableCompositionLocal<((String) -> (@Composable () -> Unit)?)?> =
+internal val LocalHistoryTag: ProvidableCompositionLocal<((Provision) -> (@Composable () -> Unit)?)?> =
     staticCompositionLocalOf { null }
 
 /** True where the text is a copy: an excerpt or earlier content keeps no eId, so the live anchors stay unique. */

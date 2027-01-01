@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 package dev.kludgeworks.eulaw.comparison;
 
+import dev.kludgeworks.eulaw.catalogue.ProvisionId;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 /**
@@ -24,7 +25,7 @@ public record DifferenceId(boolean deleted, String eId) {
    * The segment before the eId in the path of a deleted difference. No eId starts with it: the
    * first segment of an eId is the abbreviation of a kind of subdivision, such as art, anx or pnt.
    */
-  public static final String DELETED = "deleted";
+  private static final String DELETED = ProvisionId.DELETED;
 
   /** Returns the identity of {@code difference}. */
   public static DifferenceId of(Difference difference) {

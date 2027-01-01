@@ -165,7 +165,7 @@ internal fun CompareWith(
         Select({
             id(COMPARE_FIELD)
             classes("choice")
-            name("with")
+            name(ActAddress.WITH)
         }) {
             for (line in choices) {
                 val act = line.reference().act()

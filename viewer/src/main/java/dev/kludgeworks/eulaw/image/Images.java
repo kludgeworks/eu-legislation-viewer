@@ -3,7 +3,9 @@ package dev.kludgeworks.eulaw.image;
 
 import dev.kludgeworks.eulaw.content.TextId;
 import java.net.URI;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import org.jmolecules.ddd.annotation.ValueObject;
@@ -54,7 +56,19 @@ public interface Images {
      */
     PREVIEW,
     /** Full-size image as published in Formex. */
-    ORIGINAL
+    ORIGINAL;
+
+    /** Returns the word for it in an address, for example {@code original}. */
+    public String word() {
+      return name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Returns the variant that an address has as {@code word}, in any case, or empty if none is.
+     */
+    public static Optional<Variant> of(String word) {
+      return Arrays.stream(values()).filter(each -> each.name().equalsIgnoreCase(word)).findFirst();
+    }
   }
 
   /**
