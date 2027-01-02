@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: MIT
+// mise rewraps the help but keeps line breaks: one line per paragraph.
+
+long_about """
+    Commit a prepared release to main. The Release workflow runs it right after release:prepare, so that a pull request merged during the run cannot stop the release.
+
+    It:
+
+    1. checks that the staged tree is the one release:prepare wrote
+    2. commits it to main as "chore(release): prepare vYYYY.MM.MICRO", through GitHub's API, which signs it, only if main is still at the base
+    3. checks that the commit on main has the prepared tree
+    4. writes the commit to --output
+
+    If release:prepare staged nothing (no pending migrations), it commits nothing and writes the base as the release's commit.
+    """
+
+after_long_help "GH_TOKEN must be a token that may write the repository's contents: the App's, so that the App is the author of the commit."
+
+arg "<tag>" env="TAG" help="The release's tag: v2026.11.0"
+flag "--repo <repo>" env="GH_REPO" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
+flag "--base <sha>" env="RELEASE_BASE" required=#true help="The commit of main that the release was prepared from"
+flag "--tree <sha>" env="RELEASE_TREE" required=#true help="The tree that release:prepare staged (its tree=)"
+flag "--output <path>" env="RELEASE_OUTPUT" help="Append commit= to this file: the workflow's GITHUB_OUTPUT"
+
+example "mise run release:land v2026.11.0 --repo kludgeworks/eu-legislation-viewer --base \"$BASE\" --tree \"$TREE\"" header="Commit a prepared release" help="As the Release workflow does"

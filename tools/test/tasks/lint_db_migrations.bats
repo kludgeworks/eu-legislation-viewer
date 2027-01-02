@@ -17,7 +17,6 @@ check() {
 	run env REPO_ROOT="$repo" "$project/tools/tasks/lint/db-migrations.bash" "$@"
 }
 
-# the migrations' paths below db/migration, sorted
 names() {
 	(cd "$repo/$migrations" && find . -type f | sed 's#^\./##' | LC_ALL=C sort)
 }
@@ -28,6 +27,25 @@ names() {
 
 	check
 	[ "$status" -eq 0 ]
+}
+
+@test "accepts the pending release's migrations, which the latest tag lacks" {
+	write "$migrations/catalogue/V2026_11_1_001__catalogue_title.sql" "alter table act add column title text;\n"
+	git -C "$repo" add .
+	git -C "$repo" commit --quiet -m "chore(release): prepare v2026.11.1"
+	write "$migrations/catalogue/NEXT_001__catalogue_fix.sql" "alter table act add column fixed text;\n"
+
+	check
+	[ "$status" -eq 0 ]
+}
+
+@test "rejects versioned migrations that the latest tag lacks, with no pending release" {
+	write "$migrations/catalogue/V2026_11_1_001__catalogue_title.sql" "alter table act add column title text;\n"
+	commit
+
+	check
+	[ "$status" -ne 0 ]
+	[[ "$output" = *"Misnamed"* ]] || false
 }
 
 @test "rejects a released migration whose contents change" {

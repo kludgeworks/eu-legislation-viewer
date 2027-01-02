@@ -1,19 +1,21 @@
 // SPDX-License-Identifier: MIT
-// release.bash's arguments and help (mise run release --help). mise rewraps the help to the
-// terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+// mise rewraps the help but keeps line breaks: one line per paragraph.
 
 long_about """
     Release the next CalVer version (vYYYY.MM.MICRO): run the Release workflow on origin's main, and follow it.
 
-    The workflow, not this machine, makes the release. From the commit of main that it starts on, it:
+    The workflow makes the release from the commit of main that it starts on:
 
-    1. prepares the release (release:prepare): names the pending migrations with the version, and pins the deployment's image
-    2. runs every check and every test on what it prepared, and builds the JAR
-    3. builds and publishes the image
-    4. commits the release to main as kludgeworks' GitHub App (kludgeodian), signed by GitHub, and tags it (release:publish)
-    5. publishes the GitHub release, with the JAR
+    1. prepares the release (release:prepare): names the pending migrations with the version
+    2. commits it to main at once as kludgeworks' GitHub App (kludgeodian), signed by GitHub (release:land), so that a pull request merged during the run cannot stop it
+    3. runs every check and every test on that commit, and builds the JAR
+    4. builds and publishes the image
+    5. tags the commit (release:publish), and publishes the GitHub release, with the JAR
+    6. pins the deployment's image to the version, in a commit of its own on main (release:pin)
 
-    Nothing is committed or tagged until the JAR and the image are built. A run that fails leaves main and the tags as they were, and the next run makes the same version.
+    A run that fails before step 5 leaves its version untagged. The next run keeps that version, and releases main's head: a fix merged after the failed run is in it. When step 1 renames nothing, step 2 makes no commit, and the release is main's head.
+
+    A run that fails in step 6 has tagged the release already: a new run does not pin the image again. Rerun the failed pin job.
 
     If nothing changed since the latest release, the workflow makes no release.
 
@@ -22,9 +24,9 @@ long_about """
 
 after_long_help "The workflow releases origin's main, whatever is checked out here: commits that are not pushed are not in it, and it warns of them. A release's version is in its migrations' names, which databases record, and in what the workflow published, so a tag is never moved: a bad release is fixed by the next one."
 
-flag "-n --dry-run" env="RELEASE_DRY_RUN" help="Show what the workflow would release from origin's main: the version, the renames, the pin and the notes. It starts nothing"
+flag "-n --dry-run" env="RELEASE_DRY_RUN" help="Show what the workflow would release from origin's main: the version, the renames and the notes. It starts nothing"
 flag "--watch" negate="--no-watch" env="RELEASE_WATCH" default=#true help="Follow the run until it ends, and fail if it fails"
 
 example "mise run release" header="Release" help="Starts the Release workflow on main and follows it"
 example "mise run release --no-watch" header="Release, not followed" help="Starts the workflow and prints the link to its run"
-example "mise run release --dry-run" header="See what would be released" help="The version, the renames, the pin and the notes"
+example "mise run release --dry-run" header="See what would be released" help="The version, the renames and the notes"

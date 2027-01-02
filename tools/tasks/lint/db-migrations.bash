@@ -5,7 +5,7 @@
 #MISE sources=["viewer/src/main/resources/db/migration/**/*", "tools/tasks/lint/db-migrations.bash", ".git/packed-refs", ".git/refs/tags/**"]
 #MISE outputs={auto=true}
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/lint/db-migrations.usage.kdl"
-# Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
+# Bash 3.2+: runs on macOS's own Bash.
 set -euo pipefail
 
 ui_prefix=lint:db-migrations
@@ -15,7 +15,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../lib/ui.bash"
 root=${REPO_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}
 cd "$root"
 migrations=viewer/src/main/resources/db/migration
-root_module=__root # Spring Modulith's migrations, of no module
+root_module=__root # Spring Modulith's own migrations
 tab=$'\t'
 
 latest_tag() {
@@ -23,12 +23,23 @@ latest_tag() {
 		tail -n 1 || true
 }
 
-# released migrations as the latest tag has them
+# A release commit later than the latest tag, not tagged yet
+pending_release() {
+	local tag=$1 subject
+	local pattern='^chore\(release\): prepare v(20[0-9]{2}\.(0[1-9]|1[0-2])\.[0-9]+)$'
+	while IFS= read -r subject; do
+		[[ "$subject" =~ $pattern ]] || continue
+		[[ -z "$tag" || "$(version_key "${BASH_REMATCH[1]}")" > "$(version_key "${tag#v}")" ]] || continue
+		echo "${BASH_REMATCH[1]}"
+		return 0
+	done < <(git log --format='%s' ${tag:+"$tag..HEAD"})
+}
+
 check_released() {
 	local tag=$1 path
 	while IFS= read -r path; do
 		[[ -n "$path" ]] || continue
-		# a module's repeatable migration changes by design: Flyway runs it again when it does
+		# Flyway reruns a changed repeatable migration by design
 		[[ "${path##*/}" != R__* ]] || continue
 		if ! git diff --quiet "$tag" -- "$path"; then
 			die "A released migration changed: $path differs from released tag $tag" restore "git checkout $tag -- $path"
@@ -37,8 +48,7 @@ check_released() {
 	info "Released migrations are unchanged" version "$tag"
 }
 
-# The files hk passes (none: every file), and so the modules they are in: a module's pending
-# migrations are numbered together, so it is checked and fixed whole
+# hk's files (none: all) and their modules, each checked whole
 selection='' scope=''
 
 selected() {
@@ -49,20 +59,17 @@ in_scope() {
 	[[ -z "$selection" ]] || grep -qxF -- "$1" <<<"$scope"
 }
 
-# A file's problem, to report, if it is one of the files selected: the others in its module are
-# read for their numbers alone, their problems their own commits'. In pending, whose problems it adds to.
 problem() {
 	if selected "$1"; then
 		problems="$problems$1: $2\n"
 	fi
 }
 
-# lower case words joined by _
 description() {
 	echo "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/_/g; s/^_+//; s/_+$//'
 }
 
-# each part of a version zero-padded, so that sort orders them as numbers
+# zero-padded, so that sort orders the parts as numbers
 version_key() {
 	local part key=''
 	for part in $(echo "$1" | tr '._' '  '); do
@@ -71,14 +78,12 @@ version_key() {
 	echo "$key"
 }
 
-# the module's name, as a description's first word: none in Spring Modulith's own
 module_word() {
 	local module=${1%/*}
 	module=${module##*/}
 	[[ "$module" = "$root_module" ]] || echo "$module"
 }
 
-# a description that starts with the module's name
 with_module() {
 	local module
 	module=$(module_word "$1")
@@ -89,11 +94,10 @@ with_module() {
 	fi
 }
 
-# The pending migrations of the modules in scope, a line each: their order (0: NEXT_, 1: numbered
-# otherwise, 2: unnumbered), its key, the module's directory, the description and the path. What
-# can't be named, of the files selected, is reported, and ends the run.
+# Prints: order (0 NEXT_, 1 numbered, 2 unnumbered), key, directory, description, path
 pending() {
-	local tag=$1 path relative name stem class key summary problems=''
+	local tag=$1 path relative name stem class key summary problems='' landed
+	landed=$(pending_release "$tag")
 	while IFS= read -r path; do
 		if ! selected "$path" && ! in_scope "${path%/*}"; then
 			continue
@@ -107,14 +111,15 @@ pending() {
 			continue
 		fi
 		name=${path##*/}
+		if [[ -n "$landed" && "$name" =~ ^V${landed//./_}_[0-9]{3}__[a-z0-9_]+\.sql$ ]]; then
+			continue
+		fi
 		if [[ ! "$name" =~ \.[Ss][Qq][Ll]$ ]]; then
 			problem "$path" "not a migration (.sql)"
 			continue
 		fi
 		stem=${name%.*}
 		if [[ "$stem" =~ ^[Rr]__ ]]; then
-			# the one repeatable migration a module may have: it empties the module, and runs again
-			# each time its text changes
 			if [[ "$stem" != "R__$(with_module "$path" emptied)" ]]; then
 				problem "$path" "a repeatable migration other than R__$(with_module "$path" emptied).sql, which empties its module"
 			fi
@@ -144,8 +149,7 @@ pending() {
 	fi
 }
 
-# The renames that give the pending migrations their names, a line each: from, to. In a module, two
-# NEXT_ with one number, or two unnumbered, are reported, and end the run.
+# Prints: from, to
 renames() {
 	local lines=$1 class key module summary path number=0 previous='' clashes target
 	clashes=$(echo "$lines" | awk -F "$tab" '
@@ -173,7 +177,6 @@ renames() {
 	done < <(echo "$lines" | LC_ALL=C sort -t "$tab" -k3,3 -k1,1n -k2,2)
 }
 
-# a file renamed as git sees it, when git has it
 move() {
 	if git ls-files --error-unmatch -- "$1" >/dev/null 2>&1; then
 		git mv -- "$1" "$2"
@@ -182,7 +185,7 @@ move() {
 	fi
 }
 
-# The renames, by way of names of their own: so that one may take a name another gives up.
+# Through temporary names, so that one may take a name another gives up
 apply() {
 	local from to
 	while IFS="$tab" read -r from to; do
@@ -241,7 +244,7 @@ main() {
 }
 
 if [[ ${BASH_SOURCE[0]} = "$0" ]]; then
-	# flags and files as mise passes them, when the script is run itself (the release, CI, hk)
+	# run directly (the release, CI, hk): no usage to parse the arguments
 	for arg in "$@"; do
 		case $arg in
 		--fix) usage_fix=true ;;

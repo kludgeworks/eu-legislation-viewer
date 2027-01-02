@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-#MISE description="Prepare the next CalVer release in the working tree: name its migrations, pin its image"
+#MISE description="Prepare the next CalVer release in the working tree: name its migrations"
 #MISE quiet=true
 #MISE depends=["lint:db-migrations"]
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/prepare.usage.kdl"
-# Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
+# Bash 3.2+: runs on macOS's own Bash.
 set -euo pipefail
 
 ui_prefix=release:prepare
@@ -52,46 +52,55 @@ next_tag() {
 	echo "v$month.$micro"
 }
 
-# HEAD is what the tag released: nothing to release
+# The image pinned to the tag (release:pin) is not a change
 unchanged_since() {
-	git diff --quiet "$1" HEAD
+	local tag=$1 released now
+	git diff --quiet "$tag" HEAD -- . ":(exclude)$deployment" || return 1
+	released=$(git show "$tag:$deployment" 2>/dev/null || true)
+	now=$(git show "HEAD:$deployment" 2>/dev/null || true)
+	[[ "$now" = "$released" || "$now" = "$(sed -E "s#(image: $image:).*\$#\1${tag#v}#" <<<"$released")" ]]
 }
 
 pending_migrations() {
 	find "$migrations" -type f -name 'NEXT_*.sql' | LC_ALL=C sort
 }
 
+# NEXT_ numbers follow the version's migrations already on main
 rename_migrations() {
-	local version=$1 old new name
+	local version=$1 old new name landed renames=''
 	while IFS= read -r old; do
 		[[ -n "$old" ]] || continue
 		name=${old##*/}
-		new="${old%/*}/V${version//./_}_${name#NEXT_}"
+		name=${name#NEXT_}
+		landed=$(find "${old%/*}" -maxdepth 1 -name "V${version//./_}_[0-9][0-9][0-9]__*.sql" |
+			sed -E 's#.*_([0-9]{3})__[^/]*$#\1#' | sort -n | tail -n 1)
+		new="${old%/*}/V${version//./_}_$(printf '%03d' $((10#${name%%__*} + 10#${landed:-0})))__${name#*__}"
+		renames="$renames$old $new"$'\n'
+	done < <(pending_migrations)
+	while read -r old new; do
+		[[ -n "$old" ]] || continue
 		if [[ ${usage_dry_run:-false} = true ]]; then
 			info "Would rename" from "$old" to "${new##*/}"
 			continue
 		fi
 		git mv "$old" "$new"
 		info "Renamed" from "$old" to "${new##*/}"
-	done < <(pending_migrations)
+	done <<<"$renames"
 }
 
-# The deployment's image at the release's version: its one image: line, the tag replaced
-pin_image() {
-	local version=$1
-	[[ $(grep -Fc "image: $image:" "$deployment" || true) = 1 ]] ||
-		die "$deployment has no image $image to pin, or more than one"
-	if [[ ${usage_dry_run:-false} = true ]]; then
-		info "Would pin the image" version "$version" in "$deployment"
-		return
-	fi
-	sed -E "s#(image: $image:).*\$#\1$version#" "$deployment" >"$deployment.pinning"
-	mv "$deployment.pinning" "$deployment"
-	git add "$deployment"
-	info "Pinned the image" version "$version" in "$deployment"
+# A release commit later than the latest tag, not tagged yet
+pending_release() {
+	local latest=$1 range=HEAD subject
+	local pattern='^chore\(release\): prepare (v20[0-9]{2}\.(0[1-9]|1[0-2])\.[0-9]+)$'
+	[[ -z "$latest" ]] || range="$latest..HEAD"
+	while IFS= read -r subject; do
+		[[ "$subject" =~ $pattern ]] || continue
+		[[ -z "$latest" ]] || is_later_than "${BASH_REMATCH[1]}" "$latest" || continue
+		echo "${BASH_REMATCH[1]}"
+		return 0
+	done < <(git log --format='%s' "$range")
 }
 
-# origin's GitHub repository (owner/name), when origin is on GitHub
 github_repo() {
 	local url
 	url=$(git remote get-url origin 2>/dev/null) || return 0
@@ -99,12 +108,10 @@ github_repo() {
 	echo "${BASH_REMATCH[1]%.git}"
 }
 
-# The release's notes, as its GitHub release will show them, rendered on a terminal
 show_notes() {
 	REPO_ROOT=$root usage_tag=$1 usage_repo=$(github_repo) "$notes" | markdown
 }
 
-# name=value, for the workflow's later steps (GITHUB_OUTPUT), when --output names a file
 emit() {
 	[[ -n "${usage_output:-}" ]] || return 0
 	printf '%s=%s\n' "$1" "$2" >>"$usage_output"
@@ -114,20 +121,23 @@ main() {
 	local tag version latest
 	[[ -z $(git status --porcelain) ]] || die "the working tree has changes: prepare a release from a clean checkout"
 	latest=$(latest_tag)
-	if [[ -n "$latest" ]] && unchanged_since "$latest"; then
+	tag=$(pending_release "$latest")
+	if [[ -n "$tag" ]]; then
+		info "Prepared main's head as the pending release, which no run tagged" version "$tag"
+	elif [[ -n "$latest" ]] && unchanged_since "$latest"; then
 		info "Nothing to release: nothing changed since the latest release" version "$latest"
 		emit tag ""
 		return 0
+	else
+		tag=$(next_tag)
+		if [[ -n "$latest" ]] && ! is_later_than "$tag" "$latest"; then
+			die "computed $tag is not later than existing release $latest"
+		fi
 	fi
-	tag=$(next_tag)
 	version=${tag#v}
-	if [[ -n "$latest" ]] && ! is_later_than "$tag" "$latest"; then
-		die "computed $tag is not later than existing release $latest"
-	fi
 
 	info "Next release" version "$tag" migrations "$(pending_migrations | grep -c . || true)"
 	rename_migrations "$version"
-	pin_image "$version"
 	if [[ ${usage_dry_run:-false} = true ]]; then
 		show_notes "$tag"
 		return 0

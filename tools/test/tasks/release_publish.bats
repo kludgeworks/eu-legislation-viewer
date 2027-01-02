@@ -5,95 +5,108 @@ load test_helper
 bats_require_minimum_version 1.5.0
 
 setup() {
-	make_repo
-	write "viewer/src/main/resources/db/migration/ingest/NEXT_001__ingest_job.sql" $'create table ingest_job ();\n'
-	write "deploy/k8s/base/viewer.yaml" $'image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.10.0\n'
-	commit
-	base=$(git -C "$repo" rev-parse HEAD)
-	# A release, prepared as release:prepare does: a rename and a change, staged
-	git -C "$repo" mv viewer/src/main/resources/db/migration/ingest/NEXT_001__ingest_job.sql \
-		viewer/src/main/resources/db/migration/ingest/V2026_11_0_001__ingest_job.sql
-	write "deploy/k8s/base/viewer.yaml" $'image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.11.0\n'
-	git -C "$repo" add deploy/k8s/base/viewer.yaml
-	tree=$(git -C "$repo" write-tree)
 	load_publish
-	usage_tag=v2026.11.0 usage_repo=kludgeworks/viewer usage_base=$base usage_tree=$tree
-	github
-}
-
-# gh as GitHub's API answers it: the commit's oid, the commit's tree ($committed_tree, else the
-# tested tree), and the tag object's sha. It keeps what each call was sent in $BATS_TEST_TMPDIR.
-# $commit_fails makes the commit fail, as when main moved.
-github() {
+	usage_tag=v2026.11.0 usage_repo=kludgeworks/viewer usage_commit=1111111111111111111111111111111111111111
+	usage_image=ghcr.io/kludgeworks/viewer
+	echo '[]' >"$BATS_TEST_TMPDIR/refs.json"
+	stub docker '[[ -z "${image_gone:-}" ]]'
 	fake_gh <<GH
-"api graphql --input -"*)
-	cat >"$BATS_TEST_TMPDIR/commit.json"
-	[[ -z "\${commit_fails:-}" ]] || { echo "Expected branch to point to $base" >&2; exit 1; }
-	echo 1111111111111111111111111111111111111111 ;;
-"api repos/kludgeworks/viewer/git/commits/1111111111111111111111111111111111111111"*)
-	echo "\${committed_tree:-$tree}" ;;
+"api repos/kludgeworks/viewer/git/matching-refs/tags/v2026.11.0"*)
+	answer <"$BATS_TEST_TMPDIR/refs.json" ;;
+"api repos/kludgeworks/viewer/git/tags/2222222222222222222222222222222222222222"*)
+	echo "\${tagged_commit:-1111111111111111111111111111111111111111}" ;;
 "api repos/kludgeworks/viewer/git/tags"*)
 	echo 2222222222222222222222222222222222222222 ;;
 "api repos/kludgeworks/viewer/git/refs"*) ;;
+"release view"*) [[ -n "\${draft:-}" ]] && echo "\$draft" ;;
+"release create"*|"release upload"*|"release edit"*) ;;
 GH
 }
 
-decoded() {
-	jq -r --arg path "$1" '.variables.input.fileChanges.additions[] | select(.path == $path) | .contents' \
-		"$BATS_TEST_TMPDIR/commit.json" | base64 --decode
+# origin has the tag, as an annotated tag object 2222…
+tagged() {
+	echo '[{"ref":"refs/tags/v2026.11.0","object":{"type":"tag","sha":"2222222222222222222222222222222222222222"}}]' >"$BATS_TEST_TMPDIR/refs.json"
 }
 
-@test "commits the staged release on main, only if main is still at the base" {
-	run main
+@test "tags the release's commit with an annotated tag, and says it is tagged" {
+	usage_output="$BATS_TEST_TMPDIR/output" run main
 
 	[ "$status" -eq 0 ]
-	input=$(jq -c '.variables.input | {branch, message, expectedHeadOid}' "$BATS_TEST_TMPDIR/commit.json")
-	[ "$input" = "{\"branch\":{\"repositoryNameWithOwner\":\"kludgeworks/viewer\",\"branchName\":\"main\"},\"message\":{\"headline\":\"chore(release): prepare v2026.11.0\"},\"expectedHeadOid\":\"$base\"}" ]
-	[[ "$output" = *"Committed, signed commit=1111111111111111111111111111111111111111"* ]] || false
-}
-
-@test "commits a renamed migration as its old path deleted and its new path added, with its content" {
-	main >/dev/null
-
-	[ "$(jq -r '.variables.input.fileChanges.deletions[].path' "$BATS_TEST_TMPDIR/commit.json")" = \
-		viewer/src/main/resources/db/migration/ingest/NEXT_001__ingest_job.sql ]
-	[ "$(jq -r '.variables.input.fileChanges.additions[].path' "$BATS_TEST_TMPDIR/commit.json" | sort)" = "deploy/k8s/base/viewer.yaml
-viewer/src/main/resources/db/migration/ingest/V2026_11_0_001__ingest_job.sql" ]
-	[ "$(decoded viewer/src/main/resources/db/migration/ingest/V2026_11_0_001__ingest_job.sql)" = "create table ingest_job ();" ]
-	[ "$(decoded deploy/k8s/base/viewer.yaml)" = "image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.11.0" ]
-}
-
-@test "tags the release's commit, with an annotated tag, after it is committed" {
-	main >/dev/null
-
-	[ "$(grep -c . "$BATS_TEST_TMPDIR/gh.calls")" = 4 ]
 	grep -qx "api repos/kludgeworks/viewer/git/tags -f tag=v2026.11.0 -f message=Release v2026.11.0 -f object=1111111111111111111111111111111111111111 -f type=commit --jq .sha" "$BATS_TEST_TMPDIR/gh.calls"
 	grep -qx "api repos/kludgeworks/viewer/git/refs -f ref=refs/tags/v2026.11.0 -f sha=2222222222222222222222222222222222222222" "$BATS_TEST_TMPDIR/gh.calls"
+	[ "$(cat "$BATS_TEST_TMPDIR/output")" = tagged=true ]
+	run ! grep -q "^release" "$BATS_TEST_TMPDIR/gh.calls"
 }
 
-@test "does not publish a tree that is not the one the workflow tested" {
-	write README.md "not tested\n"
-	git -C "$repo" add README.md
+@test "keeps a tag that is on the release's commit already" {
+	tagged
 
-	run main
+	usage_output="$BATS_TEST_TMPDIR/output" run main
 
-	[ "$status" -ne 0 ]
-	[[ "$output" = *"the prepared tree is not the one the workflow tested"* ]] || false
-	[ ! -f "$BATS_TEST_TMPDIR/gh.calls" ]
+	[ "$status" -eq 0 ]
+	[[ "$output" = *"Tagged already version=v2026.11.0"* ]] || false
+	run ! grep -q "git/refs -f\|git/tags -f" "$BATS_TEST_TMPDIR/gh.calls"
+	[ "$(cat "$BATS_TEST_TMPDIR/output")" = tagged=true ]
 }
 
-@test "does not tag when main moved since the release began" {
-	commit_fails=true run main
+@test "stops when the tag is on another commit" {
+	tagged
+
+	tagged_commit=3333333333333333333333333333333333333333 usage_output="$BATS_TEST_TMPDIR/output" run main
 
 	[ "$status" -ne 0 ]
-	[[ "$output" = *"could not commit the release to main: main may have moved since the release began"* ]] || false
-	run ! grep -q "git/tags\|git/refs" "$BATS_TEST_TMPDIR/gh.calls"
+	[[ "$output" = *"the tag exists on another commit"* ]] || false
+	[ ! -s "$BATS_TEST_TMPDIR/output" ]
 }
 
-@test "does not tag a commit whose tree is not the one the workflow tested" {
-	committed_tree=3333333333333333333333333333333333333333 run main
+@test "makes the GitHub release with the JAR when given its folder" {
+	tagged
+
+	usage_dist=/dist run main
+
+	[ "$status" -eq 0 ]
+	grep -qx "release create v2026.11.0 --repo kludgeworks/viewer --verify-tag --title v2026.11.0 --notes-file /dist/release-notes.md /dist/kludgeworks-viewer-2026.11.0.jar#Application JAR /dist/kludgeworks-viewer-2026.11.0.jar.sha256#SHA-256 Checksum" "$BATS_TEST_TMPDIR/gh.calls"
+}
+
+@test "keeps a GitHub release that exists already" {
+	tagged
+
+	draft=false usage_dist=/dist run main
+
+	[ "$status" -eq 0 ]
+	[[ "$output" = *"The GitHub release exists already version=v2026.11.0"* ]] || false
+	run ! grep -q "^release create" "$BATS_TEST_TMPDIR/gh.calls"
+}
+
+@test "completes a draft GitHub release that an earlier run left" {
+	tagged
+
+	draft=true usage_dist=/dist run main
+
+	[ "$status" -eq 0 ]
+	grep -qx "release upload v2026.11.0 --repo kludgeworks/viewer --clobber /dist/kludgeworks-viewer-2026.11.0.jar#Application JAR /dist/kludgeworks-viewer-2026.11.0.jar.sha256#SHA-256 Checksum" "$BATS_TEST_TMPDIR/gh.calls"
+	grep -qx "release edit v2026.11.0 --repo kludgeworks/viewer --draft=false" "$BATS_TEST_TMPDIR/gh.calls"
+	run ! grep -q "^release create" "$BATS_TEST_TMPDIR/gh.calls"
+}
+
+@test "makes no tag when the release's image is gone" {
+	image_gone=true usage_output="$BATS_TEST_TMPDIR/output" run main
 
 	[ "$status" -ne 0 ]
-	[[ "$output" = *"the commit on main is not the tree the workflow tested"* ]] || false
-	run ! grep -q "git/tags\|git/refs" "$BATS_TEST_TMPDIR/gh.calls"
+	[[ "$output" = *"the release's image is gone (release:discard): start a new Release run image=ghcr.io/kludgeworks/viewer:2026.11.0"* ]] || false
+	[ "$(args_of docker)" = "buildx
+imagetools
+inspect
+ghcr.io/kludgeworks/viewer:2026.11.0" ]
+	run ! grep -q "git/tags -f\|git/refs -f" "$BATS_TEST_TMPDIR/gh.calls"
+	[ ! -s "$BATS_TEST_TMPDIR/output" ]
+}
+
+@test "keeps a tag on the release's commit without looking for the image" {
+	tagged
+
+	image_gone=true run main
+
+	[ "$status" -eq 0 ]
+	[[ "$output" = *"Tagged already"* ]] || false
 }

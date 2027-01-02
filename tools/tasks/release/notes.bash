@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 #MISE description="Generate structured release notes for a release tag"
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/notes.usage.kdl"
-# Bash 3.2+ only: Linux and macOS.
+# Bash 3.2+: runs on macOS's own Bash.
 set -euo pipefail
 
 ui_prefix=release:notes
@@ -16,15 +16,12 @@ tag=${usage_tag:?}
 repo=${usage_repo:-kludgeworks/eu-legislation-viewer}
 output=${usage_output:-}
 
-# The release tags, oldest version first
 release_tags() {
 	git tag --list --sort=version:refname | grep -E '^v20[0-9]{2}\.(0[1-9]|1[0-2])\.[0-9]+$' || true
 }
 
-# The previous release is the one with the version before, not the latest tag that the commit
-# contains: a release's tag may be on a commit that main does not contain (v2026.11.19's is).
-# A tag that isn't made yet is the release of HEAD: the Release workflow writes its notes before
-# it tags it.
+# The previous version, not the latest tag HEAD contains: a tag may be off main
+# An untagged release is HEAD: the workflow writes the notes before the tag
 if git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null; then
 	ref=$tag
 	prev_tag=$(release_tags | grep -B1 -Fx "$tag" | head -n 1)
@@ -52,7 +49,7 @@ tab=$(printf '\t')
 
 while IFS="$tab" read -r full_sha short_sha subject; do
 	[[ -z "$full_sha" ]] && continue
-	if [[ "$subject" =~ ^chore\(release\):[[:space:]]*prepare[[:space:]]+v ]]; then
+	if [[ "$subject" =~ ^chore\(release\):[[:space:]]*(prepare|pin)[[:space:]] ]]; then
 		continue
 	fi
 	link="https://github.com/$repo/commit/$full_sha"

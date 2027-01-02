@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 
-# An assertion with [[ ]] ends in || false: macOS's Bash (3.2) doesn't stop a test on a [[ ]] that
-# fails, unless it is the test's last command (bats-core's "Gotchas").
+# End [[ ]] assertions with || false: Bash 3.2 ignores a failed [[ ]] (bats Gotchas)
 
 project=$(cd "$BATS_TEST_DIRNAME/../../.." && pwd)
 
-# jq from Bazel, not the machine's, so that a new jq runs the tests again.
+# jq from Bazel, so that a new jq runs the tests again
 : "${JQ:?is not set: run the test with Bazel (tools/test/tasks/BUILD.bazel sets it)}"
 PATH="$project/$(dirname "$JQ"):$PATH"
 
@@ -14,7 +13,6 @@ make_repo() {
 	repo="$BATS_TEST_TMPDIR/repo"
 	mkdir -p "$repo"
 	git init --quiet --template= --initial-branch=main "$repo"
-	# One write, not one git process for each value
 	cat >>"$repo/.git/config" <<'CONFIG'
 [user]
 	email = tests@example.invalid
@@ -38,8 +36,7 @@ commit() {
 	git -C "$repo" commit --quiet -m fixture
 }
 
-# A bare repository as the repo's origin, with main pushed to it. The repo prunes tags on fetch,
-# as some people's git does, so a script must not lose a tag that only it has.
+# pruneTags, as some people's git does: a script must not lose a tag only it has
 make_origin() {
 	origin="$BATS_TEST_TMPDIR/origin.git"
 	git init --quiet --bare "$origin"
@@ -50,8 +47,7 @@ make_origin() {
 	git -C "$repo" fetch --quiet origin
 }
 
-# Puts a command on PATH that records its arguments and runs a body: $1 is its name, the rest is the
-# body. stub.bash says where the files are; a test can also write the body file itself.
+# A command on PATH that records its arguments and runs the body: stub <name> <body>
 stub() {
 	local name=$1
 	shift
@@ -89,7 +85,6 @@ fake_signing() {
 	git -C "$repo" config user.signingkey tests@example.invalid
 }
 
-# The arguments the stub {name} was called with, one per line.
 args_of() {
 	cat "$BATS_TEST_TMPDIR/$1.args"
 }
@@ -109,9 +104,19 @@ load_prepare() {
 	REPO_ROOT="$repo" source "$project/tools/tasks/release/prepare.bash"
 }
 
+load_land() {
+	# shellcheck source=/dev/null # the task itself, checked on its own
+	REPO_ROOT="$repo" source "$project/tools/tasks/release/land.bash"
+}
+
 load_publish() {
 	# shellcheck source=/dev/null # the task itself, checked on its own
-	REPO_ROOT="$repo" source "$project/tools/tasks/release/publish.bash"
+	source "$project/tools/tasks/release/publish.bash"
+}
+
+load_pin() {
+	# shellcheck source=/dev/null # the task itself, checked on its own
+	source "$project/tools/tasks/release/pin.bash"
 }
 
 load_discard() {
