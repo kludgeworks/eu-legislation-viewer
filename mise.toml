@@ -14,6 +14,7 @@ includes = ["tools/tasks.toml", "tools/tasks"]
 
 [env]
 HK_MISE = 1
+UV_PYTHON_DOWNLOADS = "never"
 # the linters of viewer/package.json (stylelint and its plugins), for hk and the shell
 _.path = ["{{config_root}}/viewer/node_modules/.bin"]
 LICENSE_TYPE = "mit"
@@ -34,6 +35,8 @@ google-java-format = "2.0.0"
 ktlint = "2.0.0"
 "github:detekt/detekt" = { version = "1.23.8", asset_pattern = "detekt-cli-*.zip" }
 "github:google/addlicense" = "1.2.0"
+# pipx tools run on it; uv downloads none
+python = "3.15.3"
 # REUSE: every file's copyright and licence (REUSE.toml)
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
 taplo = "0.10.0"
