@@ -1,0 +1,110 @@
+# SPDX-License-Identifier: MIT
+name: Spike pack on 26.04
+
+# Spike for buildpacks/pack#2527: this workflow is never merged.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jar:
+    name: Build the viewer JAR
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/mise
+
+      - uses: ./.github/actions/bazel
+        with:
+          disk-cache: lint
+          cache-save: false
+
+      - name: Build the JAR
+        run: mise run release:artifact 0.0.0
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  pack:
+    name: pack on ${{ matrix.runner }}, ${{ matrix.mode }}
+    needs: jar
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-26.04, ubuntu-24.04, ubuntu-26.04-arm, ubuntu-24.04-arm]
+        mode: [publish, daemon]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    services:
+      registry:
+        image: registry:2@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
+        ports:
+          - 5000:5000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - uses: ./.github/actions/mise
+        with:
+          tools: pack
+          cache: "false"
+
+      - name: Show Docker
+        run: |
+          docker version
+          docker info --format 'server={{.ServerVersion}} driver={{.Driver}} status={{json .DriverStatus}}'
+
+      # The arguments of tools/tasks/release/image.bash, with --network host so that the lifecycle
+      # reaches the registry on localhost
+      - name: Build the image
+        env:
+          MODE: ${{ matrix.mode }}
+          RUNNER: ${{ matrix.runner }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pack --version
+          case "$RUNNER" in *-arm) platform=linux/arm64 ;; *) platform=linux/amd64 ;; esac
+          image=localhost:5000/viewer
+          args=(
+            --path dist/kludgeworks-viewer-0.0.0.jar
+            --builder paketobuildpacks/builder-noble-java-tiny
+            --trust-builder
+            --env BP_JVM_VERSION=25
+            --env BP_OCI_SOURCE=https://github.com/kludgeworks/eu-legislation-viewer
+            --env BP_OCI_VERSION=0.0.0
+            --env BP_OCI_REVISION="$(git rev-parse HEAD)"
+            --platform "$platform"
+          )
+          if [[ $MODE = publish ]]; then
+            args+=(--publish --cache-image "$image:build-cache-${platform//\//-}" --network host)
+          fi
+          pack build "$image:spike" "${args[@]}"
+
+      - name: Show the lifecycle
+        if: always()
+        run: pack builder inspect paketobuildpacks/builder-noble-java-tiny | grep -i -A3 lifecycle || true
