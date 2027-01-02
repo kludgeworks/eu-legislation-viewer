@@ -65,6 +65,16 @@ GH
 	[ ! -f "$BATS_TEST_TMPDIR/commit.1.json" ]
 }
 
+@test "commits nothing when main pins a later version" {
+	printf 'containers:\n  - image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.11.2\n' >"$BATS_TEST_TMPDIR/deployment"
+
+	run main
+
+	[ "$status" -eq 0 ]
+	[[ "$output" = *"main pins a later version already: changed nothing version=2026.11.0 pinned=2026.11.2"* ]] || false
+	[ ! -f "$BATS_TEST_TMPDIR/commit.1.json" ]
+}
+
 @test "does not pin without one image of the viewer in the deployment" {
 	printf 'containers:\n  - image: ghcr.io/kludgeworks/other:1\n' >"$BATS_TEST_TMPDIR/deployment"
 

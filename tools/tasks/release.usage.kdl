@@ -14,7 +14,9 @@ long_about """
     5. tags the commit (release:publish), and publishes the GitHub release, with the JAR
     6. pins the deployment's image to the version, in a commit of its own on main (release:pin)
 
-    A run that fails after step 2 leaves the release's commit on main without a tag: the next run releases that commit.
+    A run that fails before step 5 leaves its version untagged. The next run keeps that version, and releases main's head: a fix merged after the failed run is in it. When step 1 renames nothing, step 2 makes no commit, and the release is main's head.
+
+    A run that fails in step 6 has tagged the release already: a new run does not pin the image again. Rerun the failed pin job.
 
     If nothing changed since the latest release, the workflow makes no release.
 

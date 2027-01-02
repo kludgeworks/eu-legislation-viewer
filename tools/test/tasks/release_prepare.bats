@@ -99,24 +99,62 @@ tree=$(git -C "$repo" write-tree)" ]
 	[ -z "$(git -C "$repo" status --porcelain)" ]
 }
 
-@test "resumes the release that an earlier run committed to main but did not tag" {
+# The state after a run that committed v2026.11.0 to main and failed before its tag
+land_pending_release() {
+	git -C "$repo" rm --quiet --cached -- "viewer/src/main/resources/db/migration/*/NEXT_*"
+	git -C "$repo" commit --quiet -m released
 	git -C "$repo" tag v2026.10.0
+	commit
 	rename_migrations 2026.11.0 >/dev/null
 	git -C "$repo" commit --quiet -m "chore(release): prepare v2026.11.0"
-	landed=$(git -C "$repo" rev-parse HEAD)
-	write README.md "merged after the release was committed\n"
+}
+
+@test "prepares main's head as the pending release, keeping its version, past the migrations check" {
+	land_pending_release
+	write "viewer/src/main/resources/db/migration/catalogue/NEXT_001__catalogue_fix.sql" "alter table act add column fixed text;\n"
 	commit
+	RELEASE_MONTH=2026.12
+
+	run env REPO_ROOT="$repo" "$project/tools/tasks/lint/db-migrations.bash"
+	[ "$status" -eq 0 ]
+	usage_output="$BATS_TEST_TMPDIR/output" run main
+
+	[ "$status" -eq 0 ]
+	[ -f "$repo/viewer/src/main/resources/db/migration/catalogue/V2026_11_0_002__catalogue_fix.sql" ]
+	[ "$(cat "$BATS_TEST_TMPDIR/output")" = "tag=v2026.11.0
+version=2026.11.0
+tree=$(git -C "$repo" write-tree)" ]
+}
+
+@test "prepares the pending release again after its commit is reverted" {
+	land_pending_release
+	git -C "$repo" revert --quiet --no-edit HEAD
+	RELEASE_MONTH=2026.12
 
 	usage_output="$BATS_TEST_TMPDIR/output" run main
 
 	[ "$status" -eq 0 ]
-	[ "$(cat "$BATS_TEST_TMPDIR/output")" = "tag=v2026.11.0
-version=2026.11.0
-commit=$landed" ]
-	[ -z "$(git -C "$repo" status --porcelain)" ]
+	[ -f "$repo/viewer/src/main/resources/db/migration/catalogue/V2026_11_0_001__catalogue_title.sql" ]
+	[ "$(head -n 1 "$BATS_TEST_TMPDIR/output")" = tag=v2026.11.0 ]
 }
 
-@test "does not resume a release commit whose version is not later than the latest release" {
+@test "sees nothing changed when main only pins the latest release's image" {
+	git -C "$repo" tag v2026.11.0
+	write "deploy/k8s/base/viewer.yaml" $'containers:\n  - name: viewer\n    image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.11.0\n'
+	commit
+
+	unchanged_since v2026.11.0
+}
+
+@test "sees a change to the deployment other than the pin" {
+	git -C "$repo" tag v2026.11.0
+	write "deploy/k8s/base/viewer.yaml" $'containers:\n  - name: other\n    image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.11.0\n'
+	commit
+
+	run ! unchanged_since v2026.11.0
+}
+
+@test "does not take a release commit not later than the latest release for the pending release" {
 	git -C "$repo" tag v2026.10.2
 	git -C "$repo" commit --quiet --allow-empty -m "chore(release): prepare v2026.10.1"
 	write README.md "changed\n"

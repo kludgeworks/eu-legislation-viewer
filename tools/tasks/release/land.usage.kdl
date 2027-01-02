@@ -12,7 +12,7 @@ long_about """
     3. checks that the commit on main has the prepared tree
     4. writes the commit to --output
 
-    If release:prepare staged nothing (no pending migrations), it commits nothing and writes the base as the release's commit. A run that fails then leaves nothing to resume.
+    If release:prepare staged nothing (no pending migrations), it commits nothing and writes the base as the release's commit.
     """
 
 after_long_help "GH_TOKEN must be a token that may write the repository's contents: the App's, so that the App is the author of the commit."

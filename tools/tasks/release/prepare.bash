@@ -15,6 +15,8 @@ tasks=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=${REPO_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}
 cd "$root"
 migrations=viewer/src/main/resources/db/migration
+deployment=deploy/k8s/base/viewer.yaml
+image=ghcr.io/kludgeworks/eu-legislation-viewer
 notes=$tasks/notes.bash
 
 latest_tag() {
@@ -50,41 +52,52 @@ next_tag() {
 	echo "v$month.$micro"
 }
 
-# HEAD is what the tag released: nothing to release
+# HEAD is what the tag released, with its image pinned (release:pin): nothing to release
 unchanged_since() {
-	git diff --quiet "$1" HEAD
+	local tag=$1 released now
+	git diff --quiet "$tag" HEAD -- . ":(exclude)$deployment" || return 1
+	released=$(git show "$tag:$deployment" 2>/dev/null || true)
+	now=$(git show "HEAD:$deployment" 2>/dev/null || true)
+	[[ "$now" = "$released" || "$now" = "$(sed -E "s#(image: $image:).*\$#\1${tag#v}#" <<<"$released")" ]]
 }
 
 pending_migrations() {
 	find "$migrations" -type f -name 'NEXT_*.sql' | LC_ALL=C sort
 }
 
+# A module's NEXT_ numbers follow the migrations of the version that main has already
 rename_migrations() {
-	local version=$1 old new name
+	local version=$1 old new name landed renames=''
 	while IFS= read -r old; do
 		[[ -n "$old" ]] || continue
 		name=${old##*/}
-		new="${old%/*}/V${version//./_}_${name#NEXT_}"
+		name=${name#NEXT_}
+		landed=$(find "${old%/*}" -maxdepth 1 -name "V${version//./_}_[0-9][0-9][0-9]__*.sql" | grep -c . || true)
+		new="${old%/*}/V${version//./_}_$(printf '%03d' $((10#${name%%__*} + landed)))__${name#*__}"
+		renames="$renames$old $new"$'\n'
+	done < <(pending_migrations)
+	while read -r old new; do
+		[[ -n "$old" ]] || continue
 		if [[ ${usage_dry_run:-false} = true ]]; then
 			info "Would rename" from "$old" to "${new##*/}"
 			continue
 		fi
 		git mv "$old" "$new"
 		info "Renamed" from "$old" to "${new##*/}"
-	done < <(pending_migrations)
+	done <<<"$renames"
 }
 
-# A release commit later than the latest tag, which an earlier run did not tag
-landed_release() {
-	local latest=$1 range=HEAD sha subject
+# The pending release: a release commit later than the latest tag, which no run tagged
+pending_release() {
+	local latest=$1 range=HEAD subject
 	local pattern='^chore\(release\): prepare (v20[0-9]{2}\.(0[1-9]|1[0-2])\.[0-9]+)$'
 	[[ -z "$latest" ]] || range="$latest..HEAD"
-	while IFS=' ' read -r sha subject; do
+	while IFS= read -r subject; do
 		[[ "$subject" =~ $pattern ]] || continue
 		[[ -z "$latest" ]] || is_later_than "${BASH_REMATCH[1]}" "$latest" || continue
-		echo "$sha ${BASH_REMATCH[1]}"
+		echo "${BASH_REMATCH[1]}"
 		return 0
-	done < <(git log --format='%H %s' "$range")
+	done < <(git log --format='%s' "$range")
 }
 
 # origin's GitHub repository (owner/name), when origin is on GitHub
@@ -107,29 +120,23 @@ emit() {
 }
 
 main() {
-	local tag version latest landed
+	local tag version latest
 	[[ -z $(git status --porcelain) ]] || die "the working tree has changes: prepare a release from a clean checkout"
 	latest=$(latest_tag)
-	landed=$(landed_release "$latest")
-	if [[ -n "$landed" ]]; then
-		tag=${landed#* }
-		info "Resumed the release that main has but that is not tagged" version "$tag" commit "${landed%% *}"
-		[[ ${usage_dry_run:-false} = true ]] && return 0
-		emit tag "$tag"
-		emit version "${tag#v}"
-		emit commit "${landed%% *}"
-		return 0
-	fi
-	if [[ -n "$latest" ]] && unchanged_since "$latest"; then
+	tag=$(pending_release "$latest")
+	if [[ -n "$tag" ]]; then
+		info "Prepared main's head as the pending release, which no run tagged" version "$tag"
+	elif [[ -n "$latest" ]] && unchanged_since "$latest"; then
 		info "Nothing to release: nothing changed since the latest release" version "$latest"
 		emit tag ""
 		return 0
+	else
+		tag=$(next_tag)
+		if [[ -n "$latest" ]] && ! is_later_than "$tag" "$latest"; then
+			die "computed $tag is not later than existing release $latest"
+		fi
 	fi
-	tag=$(next_tag)
 	version=${tag#v}
-	if [[ -n "$latest" ]] && ! is_later_than "$tag" "$latest"; then
-		die "computed $tag is not later than existing release $latest"
-	fi
 
 	info "Next release" version "$tag" migrations "$(pending_migrations | grep -c . || true)"
 	rename_migrations "$version"

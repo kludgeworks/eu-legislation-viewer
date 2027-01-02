@@ -7,7 +7,7 @@ long_about """
 
     It reads main's head and the deployment there, changes the tag of the image, and commits the change on that head through GitHub's API (GitHub signs it). If main moved in the meantime, it reads the head again and tries again, at most 3 times.
 
-    If the deployment pins the version already, it changes nothing.
+    If the deployment pins the version already, or a later one, it changes nothing: a rerun of an older pin job does not go back.
     """
 
 after_long_help "GH_TOKEN must be a token that may write the repository's contents: the App's, so that the App is the author of the commit."

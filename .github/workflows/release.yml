@@ -3,8 +3,9 @@ name: Release
 
 # Started by hand (mise run release, or the Actions tab) on main. The first job commits the release
 # to main at once, so a pull request merged during the run cannot stop it; the later jobs test,
-# build and tag that commit. A run that fails after it leaves the commit on main without a tag: the
-# next run finds it and releases it. The image is pinned on main last, in a commit of its own.
+# build and tag that commit. After a run that fails before the tag, the next run keeps the version
+# and releases main's head. The image is pinned on main last, in a commit of its own: a failed pin
+# is retried by a rerun of its job.
 on:
   workflow_dispatch:
 
@@ -19,8 +20,8 @@ env:
   IMAGE: ghcr.io/kludgeworks/eu-legislation-viewer
 
 jobs:
-  # The release prepared on main (release:prepare) and committed to main by the GitHub App
-  # (kludgeodian) in seconds (release:land), or the commit of an earlier run that was not tagged.
+  # The release prepared on main's head (release:prepare) and committed to main by the GitHub App
+  # (kludgeodian) in seconds (release:land). With nothing to commit, the release is main's head.
   land:
     name: Commit the release to main
     if: github.ref == 'refs/heads/main'
@@ -34,7 +35,7 @@ jobs:
     outputs:
       tag: ${{ steps.prepare.outputs.tag }}
       version: ${{ steps.prepare.outputs.version }}
-      commit: ${{ steps.prepare.outputs.commit || steps.land.outputs.commit }}
+      commit: ${{ steps.land.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         id: checkout
@@ -57,7 +58,7 @@ jobs:
 
       - name: Mint a kludgeodian token to commit the release
         id: app-token
-        if: steps.prepare.outputs.tag != '' && steps.prepare.outputs.commit == ''
+        if: steps.prepare.outputs.tag != ''
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           # The client ID of github.com/apps/kludgeodian
@@ -68,7 +69,7 @@ jobs:
 
       - name: Commit the release to main
         id: land
-        if: steps.prepare.outputs.tag != '' && steps.prepare.outputs.commit == ''
+        if: steps.prepare.outputs.tag != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}

@@ -23,6 +23,18 @@ latest_tag() {
 		tail -n 1 || true
 }
 
+# The pending release (release:prepare): a release commit later than the latest tag
+pending_release() {
+	local tag=$1 subject
+	local pattern='^chore\(release\): prepare v(20[0-9]{2}\.(0[1-9]|1[0-2])\.[0-9]+)$'
+	while IFS= read -r subject; do
+		[[ "$subject" =~ $pattern ]] || continue
+		[[ -z "$tag" || "$(version_key "${BASH_REMATCH[1]}")" > "$(version_key "${tag#v}")" ]] || continue
+		echo "${BASH_REMATCH[1]}"
+		return 0
+	done < <(git log --format='%s' ${tag:+"$tag..HEAD"})
+}
+
 # released migrations as the latest tag has them
 check_released() {
 	local tag=$1 path
@@ -93,7 +105,8 @@ with_module() {
 # otherwise, 2: unnumbered), its key, the module's directory, the description and the path. What
 # can't be named, of the files selected, is reported, and ends the run.
 pending() {
-	local tag=$1 path relative name stem class key summary problems=''
+	local tag=$1 path relative name stem class key summary problems='' landed
+	landed=$(pending_release "$tag")
 	while IFS= read -r path; do
 		if ! selected "$path" && ! in_scope "${path%/*}"; then
 			continue
@@ -107,6 +120,9 @@ pending() {
 			continue
 		fi
 		name=${path##*/}
+		if [[ -n "$landed" && "$name" =~ ^V${landed//./_}_[0-9]{3}__[a-z0-9_]+\.sql$ ]]; then
+			continue
+		fi
 		if [[ ! "$name" =~ \.[Ss][Qq][Ll]$ ]]; then
 			problem "$path" "not a migration (.sql)"
 			continue
