@@ -9,12 +9,13 @@
 *.iml
 .vscode/
 
-# coding agents' local configuration
-/.claude/
+# coding agents' local configuration (.claude/settings.json, its hooks and CLAUDE.md are shared)
+/.claude/*
+!/.claude/settings.json
+!/.claude/hooks/
 /.codex/
 /.opencode/
 /AGENTS.md
-/CLAUDE.md
 
 # local tool configuration and output (dist/: release:artifact's JAR; formex-corpus/: corpus:fetch's
 # mirror of Cellar; text-compare/: text:compare's references and reports; ui-snapshots/:

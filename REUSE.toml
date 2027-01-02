@@ -19,6 +19,7 @@ SPDX-FileCopyrightText = "The Project Contributors"
 [[annotations]]
 path = [
   ".bazelversion",
+  ".claude/settings.json",
   "MODULE.bazel.lock",
   "tools/build/maven_install.json",
   "tools/build/pmd_maven_install.json",
