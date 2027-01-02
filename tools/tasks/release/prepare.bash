@@ -4,7 +4,7 @@
 #MISE quiet=true
 #MISE depends=["lint:db-migrations"]
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/prepare.usage.kdl"
-# Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
+# Bash 3.2+: runs on macOS's own Bash.
 set -euo pipefail
 
 ui_prefix=release:prepare
@@ -52,7 +52,7 @@ next_tag() {
 	echo "v$month.$micro"
 }
 
-# HEAD is what the tag released, with its image pinned (release:pin): nothing to release
+# The image pinned to the tag (release:pin) is not a change
 unchanged_since() {
 	local tag=$1 released now
 	git diff --quiet "$tag" HEAD -- . ":(exclude)$deployment" || return 1
@@ -65,7 +65,7 @@ pending_migrations() {
 	find "$migrations" -type f -name 'NEXT_*.sql' | LC_ALL=C sort
 }
 
-# A module's NEXT_ numbers follow the migrations of the version that main has already
+# NEXT_ numbers follow the version's migrations already on main
 rename_migrations() {
 	local version=$1 old new name landed renames=''
 	while IFS= read -r old; do
@@ -87,7 +87,7 @@ rename_migrations() {
 	done <<<"$renames"
 }
 
-# The pending release: a release commit later than the latest tag, which no run tagged
+# A release commit later than the latest tag, not tagged yet
 pending_release() {
 	local latest=$1 range=HEAD subject
 	local pattern='^chore\(release\): prepare (v20[0-9]{2}\.(0[1-9]|1[0-2])\.[0-9]+)$'
@@ -100,7 +100,6 @@ pending_release() {
 	done < <(git log --format='%s' "$range")
 }
 
-# origin's GitHub repository (owner/name), when origin is on GitHub
 github_repo() {
 	local url
 	url=$(git remote get-url origin 2>/dev/null) || return 0
@@ -108,12 +107,10 @@ github_repo() {
 	echo "${BASH_REMATCH[1]%.git}"
 }
 
-# The release's notes, as its GitHub release will show them, rendered on a terminal
 show_notes() {
 	REPO_ROOT=$root usage_tag=$1 usage_repo=$(github_repo) "$notes" | markdown
 }
 
-# name=value, for the workflow's later steps (GITHUB_OUTPUT), when --output names a file
 emit() {
 	[[ -n "${usage_output:-}" ]] || return 0
 	printf '%s=%s\n' "$1" "$2" >>"$usage_output"

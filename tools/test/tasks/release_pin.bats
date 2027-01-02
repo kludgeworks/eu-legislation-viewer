@@ -11,9 +11,7 @@ setup() {
 	github
 }
 
-# gh as GitHub's API answers it: main's head is aaaa… for the first read, then bbbb…; the deployment
-# is $BATS_TEST_TMPDIR/deployment. The first $commit_fails commits fail, as when main moved. It keeps
-# each commit's input in commit.<n>.json.
+# main moves after the first read; the first $commit_fails commits fail
 github() {
 	fake_gh <<GH
 "api repos/kludgeworks/viewer/commits/main"*)

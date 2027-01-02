@@ -3,7 +3,7 @@
 #MISE description="Tag a released commit of main as the GitHub App"
 #MISE quiet=true
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/publish.usage.kdl"
-# Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
+# Bash 3.2+: runs on macOS's own Bash.
 set -euo pipefail
 
 ui_prefix=release:publish

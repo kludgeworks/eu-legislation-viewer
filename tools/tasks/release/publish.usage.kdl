@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
-// publish.bash's arguments and help (mise run release:publish --help). mise rewraps the help to
-// the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+// mise rewraps the help but keeps line breaks: one line per paragraph.
 
 long_about """
-    Tag a release's commit on main (release:land) with the version, as an annotated tag. The Release workflow runs it with the token of the GitHub App (kludgeodian), once the commit is tested and its JAR and image are built.
+    Tag a release's commit (release:land) with the version, as an annotated tag. The Release workflow runs it once the JAR and the image are built.
     """
 
 after_long_help "GH_TOKEN must be a token that may write the repository's contents: the App's, so that the App is the author of the tag."

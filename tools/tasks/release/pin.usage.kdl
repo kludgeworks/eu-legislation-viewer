@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
-// pin.bash's arguments and help (mise run release:pin --help). mise rewraps the help to
-// the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+// mise rewraps the help but keeps line breaks: one line per paragraph.
 
 long_about """
-    Pin the deployment's image on main to a released version, in a commit of its own. The Release workflow runs it last, with the token of the GitHub App (kludgeodian), after the image is published and the release is tagged: main never pins an image that does not exist.
+    Pin the deployment's image on main to a released version, in a commit of its own. The Release workflow runs it last, after the tag: main never pins an image that does not exist.
 
     It reads main's head and the deployment there, changes the tag of the image, and commits the change on that head through GitHub's API (GitHub signs it). If main moved in the meantime, it reads the head again and tries again, at most 3 times.
 

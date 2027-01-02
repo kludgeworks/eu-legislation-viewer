@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MIT
-// prepare.bash's arguments and help (mise run release:prepare --help). mise rewraps the help to
-// the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+// mise rewraps the help but keeps line breaks: one line per paragraph.
 
 long_about """
-    Prepare the next CalVer release (vYYYY.MM.MICRO) in the working tree. The Release workflow runs it, commits what it prepared to main (release:land), then tests that commit.
+    Prepare the next CalVer release (vYYYY.MM.MICRO) in the working tree. The Release workflow runs it before release:land.
 
-    The version is the month's (Europe/Amsterdam) with the next MICRO: v2026.11.0 is November's first, v2026.11.1 its second, and December starts again at v2026.12.0. The calendar and the tags decide it.
+    The version is the month's (Europe/Amsterdam) with the next MICRO: v2026.11.0 is November's first, v2026.11.1 its second, and December starts again at v2026.12.0.
 
     From a clean checkout, it:
 

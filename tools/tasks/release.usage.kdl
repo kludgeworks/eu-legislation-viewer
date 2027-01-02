@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MIT
-// release.bash's arguments and help (mise run release --help). mise rewraps the help to the
-// terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+// mise rewraps the help but keeps line breaks: one line per paragraph.
 
 long_about """
     Release the next CalVer version (vYYYY.MM.MICRO): run the Release workflow on origin's main, and follow it.
 
-    The workflow, not this machine, makes the release. From the commit of main that it starts on, it:
+    The workflow makes the release from the commit of main that it starts on:
 
     1. prepares the release (release:prepare): names the pending migrations with the version
     2. commits it to main at once as kludgeworks' GitHub App (kludgeodian), signed by GitHub (release:land), so that a pull request merged during the run cannot stop it

@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: MIT
-// land.bash's arguments and help (mise run release:land --help). mise rewraps the help to
-// the terminal but keeps its line breaks: a paragraph, or a list's item, is one line.
+// mise rewraps the help but keeps line breaks: one line per paragraph.
 
 long_about """
-    Commit a prepared release to main. The Release workflow runs it first, with the token of the GitHub App (kludgeodian), seconds after release:prepare, so that a pull request merged during the run cannot stop the release. The later jobs test, build and tag the commit that it makes.
+    Commit a prepared release to main. The Release workflow runs it right after release:prepare, so that a pull request merged during the run cannot stop the release.
 
     It:
 
     1. checks that the staged tree is the one release:prepare wrote
-    2. commits it to main as "chore(release): prepare vYYYY.MM.MICRO", through GitHub's API: GitHub signs a commit that an App makes, so it is Verified. The commit is made only if main is still at the base, the commit the workflow prepared from
+    2. commits it to main as "chore(release): prepare vYYYY.MM.MICRO", through GitHub's API, which signs it, only if main is still at the base
     3. checks that the commit on main has the prepared tree
     4. writes the commit to --output
 

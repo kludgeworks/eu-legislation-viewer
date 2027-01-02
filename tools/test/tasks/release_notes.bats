@@ -61,17 +61,13 @@ git_commit() {
 	[[ "$output" = *"### Other Changes"* ]] || false
 	[[ "$output" = *"* unconventional commit subject"* ]] || false
 
-	# The release prep commit must be excluded
 	[[ "$output" != *"chore(release): prepare v2026.11.1"* ]] || false
 	[[ "$output" != *"chore(release): pin"* ]] || false
 
-	# Initial commit before v2026.11.0 must not be included
 	[[ "$output" != *"chore: initial commit"* ]] || false
 
-	# Full Changelog compare link
 	[[ "$output" = *"**Full Changelog**: https://github.com/kludgeworks/eu-legislation-viewer/compare/v2026.11.0...v2026.11.1"* ]] || false
 
-	# No getting-started instructions
 	[[ "$output" != *"Getting Started"* ]] || false
 	[[ "$output" != *"docker pull"* ]] || false
 }
@@ -129,7 +125,6 @@ git_commit() {
 	git_commit "chore: initial commit"
 	git -C "$repo" tag v2026.11.0
 	git_commit "feat: released in v2026.11.1"
-	# v2026.11.1 tagged a commit that main then replaced, as v2026.11.19's release was
 	git -C "$repo" checkout --quiet --detach
 	git_commit "chore(release): prepare v2026.11.1"
 	git -C "$repo" tag v2026.11.1

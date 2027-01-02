@@ -3,7 +3,7 @@
 #MISE description="Commit a prepared release to main as the GitHub App, signed"
 #MISE quiet=true
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/land.usage.kdl"
-# Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
+# Bash 3.2+: runs on macOS's own Bash.
 set -euo pipefail
 
 ui_prefix=release:land
@@ -13,8 +13,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../lib/ui.bash"
 root=${REPO_ROOT:-$(cd "$(dirname "$0")/../../.." && pwd)}
 cd "$root"
 
-# The staged changes from the base, as createCommitOnBranch's fileChanges: each added or changed
-# file with its staged content in Base64, and each deleted path. A rename is both.
+# The staged changes as createCommitOnBranch's fileChanges; a rename is both
 file_changes() {
 	local base=$1 status path
 	git diff --cached -z --name-status --no-renames "$base" |
@@ -29,8 +28,6 @@ file_changes() {
 		jq -cs '{additions: (map(.additions // []) | add // []), deletions: (map(.deletions // []) | add // [])}'
 }
 
-# Commits the staged changes on main as the token's App, which GitHub signs. It fails, changing
-# nothing, if main is no longer at the base: the release was prepared on the base.
 commit_on_main() {
 	local repo=$1 base=$2 message=$3
 	jq -n \
@@ -50,7 +47,6 @@ commit_on_main() {
 		gh api graphql --input - --jq '.data.createCommitOnBranch.commit.oid'
 }
 
-# name=value, for the workflow's later jobs (GITHUB_OUTPUT), when --output names a file
 emit() {
 	[[ -n "${usage_output:-}" ]] || return 0
 	printf '%s=%s\n' "$1" "$2" >>"$usage_output"

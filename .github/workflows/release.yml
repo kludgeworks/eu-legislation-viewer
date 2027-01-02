@@ -1,17 +1,13 @@
 # SPDX-License-Identifier: MIT
 name: Release
 
-# Started by hand (mise run release, or the Actions tab) on main. The first job commits the release
-# to main at once, so a pull request merged during the run cannot stop it; the later jobs test,
-# build and tag that commit. After a run that fails before the tag, the next run keeps the version
-# and releases main's head. The image is pinned on main last, in a commit of its own: a failed pin
-# is retried by a rerun of its job.
+# The release lands on main first, so a merge during the run cannot block it.
 on:
   workflow_dispatch:
 
 permissions: {}
 
-# One release at a time: each takes the next version from the tags
+# Each run takes the next version from the tags
 concurrency:
   group: release
   cancel-in-progress: false
@@ -20,15 +16,12 @@ env:
   IMAGE: ghcr.io/kludgeworks/eu-legislation-viewer
 
 jobs:
-  # The release prepared on main's head (release:prepare) and committed to main by the GitHub App
-  # (kludgeodian) in seconds (release:land). With nothing to commit, the release is main's head.
   land:
     name: Commit the release to main
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
-    # The App's key is a secret of this environment, which only main may use: a workflow on another
-    # branch cannot read it
+    # Only main may use this environment, which holds the App's key
     environment: kludgeodian
     permissions:
       contents: read
@@ -61,10 +54,8 @@ jobs:
         if: steps.prepare.outputs.tag != ''
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
-          # The client ID of github.com/apps/kludgeodian
           client-id: ${{ vars.KLUDGEODIAN_CLIENT_ID }}
           private-key: ${{ secrets.KLUDGEODIAN_PRIVATE_KEY }}
-          # Omit owner and repositories to scope the token to this repository.
           permission-contents: write
 
       - name: Commit the release to main
@@ -78,8 +69,6 @@ jobs:
           RELEASE_TREE: ${{ steps.prepare.outputs.tree }}
         run: mise run release:land "$TAG" --output "$GITHUB_OUTPUT"
 
-  # The release's commit: its checks, its tests and its CalVer-stamped JAR, which the image is
-  # built from.
   build:
     name: Test and build the release
     needs: land
@@ -101,13 +90,11 @@ jobs:
         with:
           cache: "false"
 
-      # main's disk caches, which CI saves: a release only reads them
       - uses: ./.github/actions/bazel
         with:
           cache-save: false
 
-      # every check on the release, but not hk's check of the pending migrations: they are named
-      # released now, by a version not tagged yet. The next step checks them as released.
+      # flyway_migrations: the next step checks them as released
       - name: Run the checks
         env:
           PINACT_GITHUB_TOKEN: ${{ github.token }}
@@ -138,11 +125,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  # Each architecture's image is built on its own runner, with Paketo's buildpacks, from the
-  # same JAR, and published under a per-architecture tag; manifest joins them. They are published
-  # before the release is tagged: a run that fails after them leaves them without a release, and
-  # the next run, of the same version, replaces them.
-  # Ran on 24.04: Docker 29's containerd store on 26.04 breaks pack (buildpacks/pack#2527).
+  # 24.04: Docker 29's containerd store on 26.04 breaks pack (buildpacks/pack#2527)
   image:
     name: Build the image for ${{ matrix.platform }}
     needs: [land, build]
@@ -183,8 +166,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # Only pack is installed here: the task needs nothing else. --no-deps, here and in discard:
-      # mise run would first run aube ([deps.node-modules] in mise.toml), which is not installed.
+      # --no-deps, here and in discard: aube ([deps.node-modules]) is not installed
       - name: Build and publish the image
         env:
           MISE_TASK_RUN_AUTO_INSTALL: "false"
@@ -193,8 +175,6 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: mise run --no-deps release:image "$VERSION" --tag "$TAG" --platform "$PLATFORM" --publish
 
-  # The multi-architecture image under the version's tag, and its provenance. The attestation also
-  # records where the image is stored (artifact-metadata), for the organisation's Linked Artifacts.
   manifest:
     name: Publish the image
     needs: [land, image]
@@ -223,7 +203,6 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
-      # pack manifest is experimental, hidden until experimental features are on
       - name: Join the images of the platforms
         id: manifest
         env:
@@ -245,8 +224,6 @@ jobs:
           subject-digest: ${{ steps.manifest.outputs.digest }}
           push-to-registry: true
 
-  # Once the JAR and the image are both there: the release's commit tagged by the GitHub App
-  # (kludgeodian), and the GitHub release with the JAR.
   publish:
     name: Publish the release
     needs: [land, manifest]
@@ -304,7 +281,7 @@ jobs:
             "$artifact#Application JAR" \
             "$artifact.sha256#SHA-256 Checksum"
 
-  # After the tag, because discard keeps a tagged release's images: main never pins a missing image
+  # After the tag, so discard never deletes a pinned image
   pin:
     name: Pin the image on main
     needs: [land, publish]
@@ -338,10 +315,7 @@ jobs:
           VERSION: ${{ needs.land.outputs.version }}
         run: mise run release:pin "$VERSION"
 
-  # A run that failed or was cancelled: the images it published, deleted (release:discard), unless
-  # it tagged the release, whose images they then are. A cleanup only: the next run of the same
-  # version replaces them anyway. The token may delete them if the repository has the Admin role
-  # in the package's settings (Manage Actions access).
+  # Deleting needs the repository's Admin role in the package's settings
   discard:
     name: Discard the images of a failed release
     needs: [land, build, image, manifest, publish, pin]

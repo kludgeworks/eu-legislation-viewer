@@ -10,7 +10,6 @@ setup() {
 	write "deploy/k8s/base/viewer.yaml" $'image: ghcr.io/kludgeworks/eu-legislation-viewer:2026.10.0\n'
 	commit
 	base=$(git -C "$repo" rev-parse HEAD)
-	# A release, prepared as release:prepare does: a rename, staged
 	git -C "$repo" mv viewer/src/main/resources/db/migration/ingest/NEXT_001__ingest_job.sql \
 		viewer/src/main/resources/db/migration/ingest/V2026_11_0_001__ingest_job.sql
 	tree=$(git -C "$repo" write-tree)
@@ -19,9 +18,7 @@ setup() {
 	github
 }
 
-# gh as GitHub's API answers it: the commit's oid, and the commit's tree ($committed_tree, else the
-# prepared tree). It keeps what each call was sent in $BATS_TEST_TMPDIR.
-# $commit_fails makes the commit fail, as when main moved.
+# $commit_fails fails the commit; $committed_tree replaces the commit's tree
 github() {
 	fake_gh <<GH
 "api graphql --input -"*)

@@ -17,7 +17,6 @@ check() {
 	run env REPO_ROOT="$repo" "$project/tools/tasks/lint/db-migrations.bash" "$@"
 }
 
-# the migrations' paths below db/migration, sorted
 names() {
 	(cd "$repo/$migrations" && find . -type f | sed 's#^\./##' | LC_ALL=C sort)
 }

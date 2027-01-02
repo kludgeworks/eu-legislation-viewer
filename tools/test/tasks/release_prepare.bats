@@ -99,7 +99,7 @@ tree=$(git -C "$repo" write-tree)" ]
 	[ -z "$(git -C "$repo" status --porcelain)" ]
 }
 
-# The state after a run that committed v2026.11.0 to main and failed before its tag
+# A run committed v2026.11.0 to main and failed before its tag
 land_pending_release() {
 	git -C "$repo" rm --quiet --cached -- "viewer/src/main/resources/db/migration/*/NEXT_*"
 	git -C "$repo" commit --quiet -m released

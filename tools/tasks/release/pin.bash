@@ -3,7 +3,7 @@
 #MISE description="Pin the deployment's image on main to a released version, as the GitHub App"
 #MISE quiet=true
 #USAGE include file="$MISE_CONFIG_ROOT/tools/tasks/release/pin.usage.kdl"
-# Bash 3.2+ only: that includes the Bash shipped with supported macOS versions.
+# Bash 3.2+: runs on macOS's own Bash.
 set -euo pipefail
 
 ui_prefix=release:pin
@@ -13,7 +13,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../lib/ui.bash"
 deployment=deploy/k8s/base/viewer.yaml
 attempts=3
 
-# Commits one file on main as the token's App, which GitHub signs, only if main is at the head
 commit_on_main() {
 	local repo=$1 head=$2 message=$3 path=$4 contents=$5
 	jq -n \
