@@ -255,6 +255,7 @@ jobs:
           client-id: ${{ vars.KLUDGEODIAN_CLIENT_ID }}
           private-key: ${{ secrets.KLUDGEODIAN_PRIVATE_KEY }}
           permission-contents: write
+          permission-workflows: write
 
       - name: Tag the release
         id: tag
