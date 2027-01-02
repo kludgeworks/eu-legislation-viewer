@@ -7,7 +7,9 @@ bats_require_minimum_version 1.5.0
 setup() {
 	load_publish
 	usage_tag=v2026.11.0 usage_repo=kludgeworks/viewer usage_commit=1111111111111111111111111111111111111111
+	usage_image=ghcr.io/kludgeworks/viewer
 	echo '[]' >"$BATS_TEST_TMPDIR/refs.json"
+	stub docker '[[ -z "${image_gone:-}" ]]'
 	fake_gh <<GH
 "api repos/kludgeworks/viewer/git/matching-refs/tags/v2026.11.0"*)
 	answer <"$BATS_TEST_TMPDIR/refs.json" ;;
@@ -16,8 +18,8 @@ setup() {
 "api repos/kludgeworks/viewer/git/tags"*)
 	echo 2222222222222222222222222222222222222222 ;;
 "api repos/kludgeworks/viewer/git/refs"*) ;;
-"release view"*) [[ -n "\${released:-}" ]] ;;
-"release create"*) ;;
+"release view"*) [[ -n "\${draft:-}" ]] && echo "\$draft" ;;
+"release create"*|"release upload"*|"release edit"*) ;;
 GH
 }
 
@@ -69,9 +71,42 @@ tagged() {
 @test "keeps a GitHub release that exists already" {
 	tagged
 
-	released=true usage_dist=/dist run main
+	draft=false usage_dist=/dist run main
 
 	[ "$status" -eq 0 ]
 	[[ "$output" = *"The GitHub release exists already version=v2026.11.0"* ]] || false
 	run ! grep -q "^release create" "$BATS_TEST_TMPDIR/gh.calls"
+}
+
+@test "completes a draft GitHub release that an earlier run left" {
+	tagged
+
+	draft=true usage_dist=/dist run main
+
+	[ "$status" -eq 0 ]
+	grep -qx "release upload v2026.11.0 --repo kludgeworks/viewer --clobber /dist/kludgeworks-viewer-2026.11.0.jar#Application JAR /dist/kludgeworks-viewer-2026.11.0.jar.sha256#SHA-256 Checksum" "$BATS_TEST_TMPDIR/gh.calls"
+	grep -qx "release edit v2026.11.0 --repo kludgeworks/viewer --draft=false" "$BATS_TEST_TMPDIR/gh.calls"
+	run ! grep -q "^release create" "$BATS_TEST_TMPDIR/gh.calls"
+}
+
+@test "makes no tag when the release's image is gone" {
+	image_gone=true usage_output="$BATS_TEST_TMPDIR/output" run main
+
+	[ "$status" -ne 0 ]
+	[[ "$output" = *"the release's image is gone (release:discard): start a new Release run image=ghcr.io/kludgeworks/viewer:2026.11.0"* ]] || false
+	[ "$(args_of docker)" = "buildx
+imagetools
+inspect
+ghcr.io/kludgeworks/viewer:2026.11.0" ]
+	run ! grep -q "git/tags -f\|git/refs -f" "$BATS_TEST_TMPDIR/gh.calls"
+	[ ! -s "$BATS_TEST_TMPDIR/output" ]
+}
+
+@test "keeps a tag on the release's commit without looking for the image" {
+	tagged
+
+	image_gone=true run main
+
+	[ "$status" -eq 0 ]
+	[[ "$output" = *"Tagged already"* ]] || false
 }

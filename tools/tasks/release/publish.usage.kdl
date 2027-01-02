@@ -4,7 +4,7 @@
 long_about """
     Tag a release's commit (release:land) with the version, as an annotated tag, and with --dist make its GitHub release. The Release workflow runs it once the JAR and the image are built.
 
-    A rerun is safe: a tag on the release's commit and a GitHub release that exists are kept. A tag on another commit stops it.
+    A rerun is safe: a tag on the release's commit and a published GitHub release are kept, and a draft GitHub release is completed. A tag on another commit stops it. It makes no tag when the release's image is gone (release:discard deleted it): then start a new Release run.
     """
 
 after_long_help "GH_TOKEN must be a token that may write the repository's contents: the App's, so that the App is the author of the tag."
@@ -12,6 +12,7 @@ after_long_help "GH_TOKEN must be a token that may write the repository's conten
 arg "<tag>" env="TAG" help="The release's tag: v2026.11.0"
 flag "--repo <repo>" env="GH_REPO" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
 flag "--commit <sha>" env="RELEASE_COMMIT" required=#true help="The release's commit on main (release:land's commit=)"
+flag "--image <image>" env="IMAGE" default="ghcr.io/kludgeworks/eu-legislation-viewer" help="The image's name"
 flag "--dist <dir>" help="Make the GitHub release from this folder: the JAR, its checksum and release-notes.md"
 flag "--output <path>" env="RELEASE_OUTPUT" help="Append tagged=true to this file once the tag exists: the workflow's GITHUB_OUTPUT"
 
