@@ -2,7 +2,9 @@
 // mise rewraps the help but keeps line breaks: one line per paragraph.
 
 long_about """
-    Tag a release's commit (release:land) with the version, as an annotated tag. The Release workflow runs it once the JAR and the image are built.
+    Tag a release's commit (release:land) with the version, as an annotated tag, and with --dist make its GitHub release. The Release workflow runs it once the JAR and the image are built.
+
+    A rerun is safe: a tag on the release's commit and a GitHub release that exists are kept. A tag on another commit stops it.
     """
 
 after_long_help "GH_TOKEN must be a token that may write the repository's contents: the App's, so that the App is the author of the tag."
@@ -10,5 +12,7 @@ after_long_help "GH_TOKEN must be a token that may write the repository's conten
 arg "<tag>" env="TAG" help="The release's tag: v2026.11.0"
 flag "--repo <repo>" env="GH_REPO" required=#true help="The GitHub repository: kludgeworks/eu-legislation-viewer"
 flag "--commit <sha>" env="RELEASE_COMMIT" required=#true help="The release's commit on main (release:land's commit=)"
+flag "--dist <dir>" help="Make the GitHub release from this folder: the JAR, its checksum and release-notes.md"
+flag "--output <path>" env="RELEASE_OUTPUT" help="Append tagged=true to this file once the tag exists: the workflow's GITHUB_OUTPUT"
 
-example "mise run release:publish v2026.11.0 --repo kludgeworks/eu-legislation-viewer --commit \"$COMMIT\"" header="Tag a release" help="As the Release workflow does"
+example "mise run release:publish v2026.11.0 --repo kludgeworks/eu-legislation-viewer --commit \"$COMMIT\" --dist dist" header="Publish a release" help="Tags it and makes its GitHub release"

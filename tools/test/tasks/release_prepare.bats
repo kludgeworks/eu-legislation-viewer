@@ -126,6 +126,18 @@ version=2026.11.0
 tree=$(git -C "$repo" write-tree)" ]
 }
 
+@test "numbers new migrations after the highest of the pending release, not their count" {
+	land_pending_release
+	git -C "$repo" mv viewer/src/main/resources/db/migration/catalogue/V2026_11_0_001__catalogue_title.sql \
+		viewer/src/main/resources/db/migration/catalogue/V2026_11_0_003__catalogue_title.sql
+	write "viewer/src/main/resources/db/migration/catalogue/NEXT_001__catalogue_fix.sql" "alter table act add column fixed text;\n"
+	commit
+
+	main >/dev/null
+
+	[ -f "$repo/viewer/src/main/resources/db/migration/catalogue/V2026_11_0_004__catalogue_fix.sql" ]
+}
+
 @test "prepares the pending release again after its commit is reverted" {
 	land_pending_release
 	git -C "$repo" revert --quiet --no-edit HEAD

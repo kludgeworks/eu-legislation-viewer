@@ -72,8 +72,9 @@ rename_migrations() {
 		[[ -n "$old" ]] || continue
 		name=${old##*/}
 		name=${name#NEXT_}
-		landed=$(find "${old%/*}" -maxdepth 1 -name "V${version//./_}_[0-9][0-9][0-9]__*.sql" | grep -c . || true)
-		new="${old%/*}/V${version//./_}_$(printf '%03d' $((10#${name%%__*} + landed)))__${name#*__}"
+		landed=$(find "${old%/*}" -maxdepth 1 -name "V${version//./_}_[0-9][0-9][0-9]__*.sql" |
+			sed -E 's#.*_([0-9]{3})__[^/]*$#\1#' | sort -n | tail -n 1)
+		new="${old%/*}/V${version//./_}_$(printf '%03d' $((10#${name%%__*} + 10#${landed:-0})))__${name#*__}"
 		renames="$renames$old $new"$'\n'
 	done < <(pending_migrations)
 	while read -r old new; do

@@ -232,6 +232,8 @@ jobs:
     environment: kludgeodian
     permissions:
       contents: read
+    outputs:
+      tagged: ${{ steps.tag.outputs.tagged }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -256,35 +258,28 @@ jobs:
           permission-contents: write
 
       - name: Tag the release
+        id: tag
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.land.outputs.tag }}
           RELEASE_COMMIT: ${{ needs.land.outputs.commit }}
-        run: mise run release:publish "$TAG"
+        run: mise run release:publish "$TAG" --output "$GITHUB_OUTPUT"
 
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.land.outputs.tag }}
-          VERSION: ${{ needs.land.outputs.version }}
+          RELEASE_COMMIT: ${{ needs.land.outputs.commit }}
           DIST: ${{ runner.temp }}/dist
-        shell: bash
-        run: |
-          set -euo pipefail
-          artifact="$DIST/kludgeworks-viewer-$VERSION.jar"
-          gh release create "$TAG" \
-            --verify-tag \
-            --title "$TAG" \
-            --notes-file "$DIST/release-notes.md" \
-            "$artifact#Application JAR" \
-            "$artifact.sha256#SHA-256 Checksum"
+        run: mise run release:publish "$TAG" --dist "$DIST"
 
   # After the tag, so discard never deletes a pinned image
   pin:
     name: Pin the image on main
     needs: [land, publish]
+    if: always() && needs.publish.outputs.tagged == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     environment: kludgeodian
